@@ -84,7 +84,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/placement">آزمون تعیین سطح رایگان</Link></li>
                 <li><Link href="/dictionary">دیکشنری تصویری ۲۸۸ واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
-                <li><Link href="/github">🐙 راهنمای انتشار در گیت‌هاب</Link></li>
               </ul>
             </div>
             <div>
