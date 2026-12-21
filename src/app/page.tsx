@@ -1,0 +1,177 @@
+import Link from "next/link";
+import { SEED_BOOKS } from "@/lib/family-data";
+
+const FEATURES = [
+  { e: "📖", t: "متن کامل کتاب‌ها با تصویر", d: "۳۶ درس از ۶ کتاب Family and Friends با داستان مصور انگلیسی + ترجمه فارسی خط‌به‌خط." },
+  { e: "🔊", t: "تلفظ هوشمند دو لهجه", d: "تلفظ آمریکایی و بریتانیایی همه ۲۸۸ واژه با سرعت قابل تنظیم و تکرار." },
+  { e: "🃏", t: "فلش‌کارت با تکرار هوشمند", d: "سیستم لایتنر ۵ مرحله‌ای؛ کلمات سخت خودکار بیشتر تکرار می‌شوند." },
+  { e: "🎮", t: "۵ بازی آموزشی", d: "به‌هم‌ریختگی کلمه، حافظه، املا، شنیداری و مسابقه سرعتی با امتیاز." },
+  { e: "🎯", t: "تعیین سطح رایگان", d: "آزمون ۱۵ سوالی تطبیقی؛ سطح دقیق CEFR و کتاب مناسب را پیشنهاد می‌دهد." },
+  { e: "📊", t: "داشبورد پیشرفت", d: "نمودار مطالعه، استریک روزانه، XP و درصد تسلط هر کتاب." },
+  { e: "🎤", t: "تمرین مکالمه", d: "ضبط صدا + تشخیص گفتار؛ تلفظت را با جمله اصلی مقایسه کن." },
+  { e: "📝", t: "آزمون هر درس", d: "۱۸۰ سوال چهارگزینه‌ای واژگان، گرامر و درک مطلب با توضیح فارسی." },
+  { e: "🏆", t: "گیمیفیکیشن کامل", d: "امتیاز XP، مدال‌ها، جدول رتبه و چالش روزانه برای انگیزه کودک." },
+  { e: "🌙", t: "برنامه مطالعه ۱۵ دقیقه‌ای", d: "مسیر پیشنهادی روزانه: ۵ واژه + ۱ داستان + ۱ بازی، کاملا خودکار." },
+];
+
+const STEPS = [
+  { n: "۱", t: "تعیین سطح کن", d: "۳ دقیقه آزمون بده تا بفهمی از کدام کتاب شروع کنی.", link: "/placement", c: "from-amber-400 to-orange-500" },
+  { n: "۲", t: "کتابت را انتخاب کن", d: "۶ سطح از استارتر تا ۵؛ هر کتاب ۶ درس تصویری.", link: "/books", c: "from-blue-500 to-indigo-600" },
+  { n: "۳", t: "درس بخوان و گوش بده", d: "واژه → داستان مصور → گرامر → تمرین، همه در یک صفحه.", link: "/books", c: "from-emerald-500 to-teal-600" },
+  { n: "۴", t: "بازی و مرور", d: "با فلش‌کارت و بازی تثبیت کن و XP جمع کن.", link: "/games", c: "from-fuchsia-500 to-pink-600" },
+];
+
+export default function Home() {
+  const totalWords = SEED_BOOKS.reduce((s, b) => s + b.units.length * 8, 0);
+  const totalQ = SEED_BOOKS.reduce((s, b) => s + b.units.length * 5, 0);
+  return (
+    <div>
+      {/* HERO */}
+      <section className="hero-mesh relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 pt-12 pb-10 grid lg:grid-cols-2 gap-10 items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 bg-white rounded-full px-4 py-1.5 text-xs font-black text-indigo-700 shadow border border-indigo-100">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> ✨ کامل‌ترین مرجع Family and Friends به فارسی
+            </div>
+            <h1 className="mt-5 text-4xl md:text-6xl font-black leading-[1.25]">
+              انگلیسی را مثل
+              <span className="text-shine"> بازی و قصه </span>
+              یاد بگیر 🦊
+            </h1>
+            <p className="mt-5 text-slate-600 leading-8 text-[15px] md:text-lg">
+              از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، ۲۸۸ واژه تصویری با تلفظ، گرامر ساده فارسی، ۱۸۰ آزمون، فلش‌کارت هوشمند و ۵ بازی هیجانی — همه در یک وب‌اپ پرسرعت.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/books" className="px-7 py-3.5 rounded-2xl btn-magic text-white font-black text-lg">📚 شروع رایگان</Link>
+              <Link href="/placement" className="px-7 py-3.5 rounded-2xl bg-white font-black text-lg border-2 border-indigo-100 hover:border-indigo-400 shadow">🎯 تعیین سطح ۳ دقیقه‌ای</Link>
+            </div>
+            <div className="mt-7 grid grid-cols-4 gap-3 max-w-md">
+              {[["۶", "کتاب کامل"], [`${totalWords}`, "واژه تصویری"], [`${totalQ}`, "سوال تعاملی"], ["۳۶", "داستان مصور"]].map(([n, l]) => (
+                <div key={l} className="bg-white/80 rounded-2xl p-3 text-center border border-white shadow">
+                  <div className="text-2xl font-black text-indigo-700 font-en">{n}</div>
+                  <div className="text-[11px] font-bold text-slate-500">{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="relative">
+            <div className="absolute -inset-4 bg-gradient-to-tr from-orange-300/40 via-fuchsia-300/40 to-indigo-300/40 blur-3xl rounded-full" />
+            <img src="/images/hero-kids.jpg" alt="کودکان در حال یادگیری انگلیسی" className="relative rounded-[2rem] shadow-2xl border-8 border-white rotate-1 w-full object-cover aspect-[4/3]" />
+            <div className="absolute -bottom-5 -right-2 bg-white rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3 anim-floaty border border-amber-100">
+              <span className="text-3xl">🔥</span>
+              <div><div className="font-black text-sm">استریک روزانه</div><div className="text-xs text-slate-500">هر روز ۱۵ دقیقه = جایزه!</div></div>
+            </div>
+            <div className="absolute -top-4 -left-2 bg-white rounded-2xl shadow-xl px-4 py-2 anim-floaty border border-indigo-100" style={{ animationDelay: "1s" }}>
+              <span className="font-en font-black text-indigo-600">Hello! 👋</span> <span className="text-xs font-bold">سلام! من رزی هستم</span>
+            </div>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 pb-8 flex gap-3 overflow-x-auto scrollbar-cute text-[13px] font-bold">
+          {["🎧 شنیداری", "🗣️ مکالمه", "✍️ املا", "📖 خواندن", "🧠 گرامر", "🎮 بازی", "🏆 مسابقه", "📊 پیشرفت"].map((x) => (
+            <span key={x} className="whitespace-nowrap bg-white/80 border border-white rounded-full px-4 py-2 shadow">{x}</span>
+          ))}
+        </div>
+      </section>
+
+      {/* BOOKS */}
+      <section className="max-w-7xl mx-auto px-4 mt-12">
+        <div className="flex items-end justify-between">
+          <div>
+            <h2 className="text-2xl md:text-3xl font-black">📚 کتاب‌های Family and Friends</h2>
+            <p className="text-slate-500 mt-1 text-sm">هر کتاب ۶ درس کامل با داستان، واژه، گرامر و آزمون — روی کتاب بزن و وارد درس شو</p>
+          </div>
+          <Link href="/books" className="text-indigo-600 font-black text-sm whitespace-nowrap">همه کتاب‌ها ←</Link>
+        </div>
+        <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {SEED_BOOKS.map((b) => (
+            <Link key={b.slug} href={`/books/${b.slug}`} className="card-hover bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-lg group">
+              <div className="relative">
+                <img src={b.cover} alt={b.titleFa} className="h-44 w-full object-cover group-hover:scale-105 transition duration-500" />
+                <span className="absolute top-3 right-3 text-xs font-black px-3 py-1 rounded-full text-white shadow" style={{ background: b.color }}>{b.cefr}</span>
+                <span className="absolute bottom-3 right-3 text-xs font-black px-3 py-1 rounded-full bg-white/90">🎂 {b.age}</span>
+              </div>
+              <div className="p-5">
+                <div className="font-black text-lg">{b.titleFa}</div>
+                <div className="font-en text-xs text-slate-400 font-bold">{b.titleEn}</div>
+                <p className="mt-2 text-[13px] text-slate-500 leading-6">{b.tagline}</p>
+                <div className="mt-3 flex items-center gap-2 text-[12px] font-bold">
+                  <span className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">📖 {b.units.length} درس</span>
+                  <span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">🔤 {b.units.length * 8} واژه</span>
+                  <span className="bg-amber-50 text-amber-700 px-3 py-1 rounded-full">📝 {b.units.length * 5} تست</span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* PATH */}
+      <section className="max-w-7xl mx-auto px-4 mt-14">
+        <h2 className="text-2xl md:text-3xl font-black text-center">🗺️ مسیر یادگیری در ۴ قدم</h2>
+        <p className="text-center text-slate-500 text-sm mt-2">پیشنهاد هوشمند ما برای سریع‌ترین پیشرفت</p>
+        <div className="mt-6 grid md:grid-cols-4 gap-4">
+          {STEPS.map((s) => (
+            <Link key={s.n} href={s.link} className="relative bg-white rounded-3xl p-6 border border-slate-100 shadow card-hover overflow-hidden">
+              <div className={`absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-l ${s.c}`} />
+              <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${s.c} text-white grid place-items-center text-2xl font-black`}>{s.n}</div>
+              <div className="mt-3 font-black text-lg">{s.t}</div>
+              <div className="text-[13px] text-slate-500 leading-6 mt-1">{s.d}</div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* FEATURES */}
+      <section className="max-w-7xl mx-auto px-4 mt-14">
+        <h2 className="text-2xl md:text-3xl font-black text-center">⚡ چرا لینگو فمیلی پیشرفته‌ترین است؟</h2>
+        <p className="text-center text-slate-500 text-sm mt-2">۱۰ قابلیتی که همه پیشنهادها را یکجا اجرا می‌کند</p>
+        <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {FEATURES.map((f) => (
+            <div key={f.t} className="bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover">
+              <div className="text-4xl">{f.e}</div>
+              <div className="mt-2 font-black">{f.t}</div>
+              <div className="text-[13px] text-slate-500 leading-6 mt-1">{f.d}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* STUDY PLAN */}
+      <section className="max-w-7xl mx-auto px-4 mt-14">
+        <div className="rounded-[2rem] overflow-hidden bg-slate-900 text-white grid lg:grid-cols-2">
+          <div className="p-8 md:p-12">
+            <div className="text-amber-300 font-black text-sm">💡 پیشنهاد طلایی مشاور آموزشی</div>
+            <h3 className="mt-2 text-2xl md:text-3xl font-black leading-10">برنامه ۱۵ دقیقه‌ای روزانه = ۳ برابر حفظی بیشتر</h3>
+            <ul className="mt-5 space-y-3 text-sm leading-7 text-slate-300">
+              <li>🌅 <b className="text-white">۵ دقیقه واژه:</b> ۵ فلش‌کارت جدید با تلفظ بلند + مثال بساز</li>
+              <li>🎧 <b className="text-white">۵ دقیقه داستان:</b> یک بار گوش بده، یک بار با صدای بلند بخوان (شدویینگ)</li>
+              <li>🎮 <b className="text-white">۵ دقیقه بازی:</b> یک بازی املا یا حافظه برای تثبیت همان درس</li>
+              <li>🏆 <b className="text-white">آخر هفته:</b> آزمون یک درس + مرور لایتنر کلمات قرمز</li>
+            </ul>
+            <div className="mt-6 flex gap-3">
+              <Link href="/flashcards" className="px-6 py-3 rounded-2xl bg-amber-400 text-slate-900 font-black">شروع مرور امروز 🃏</Link>
+              <Link href="/progress" className="px-6 py-3 rounded-2xl bg-white/10 font-black border border-white/20">داشبورد من 📊</Link>
+            </div>
+          </div>
+          <div className="relative min-h-[280px]">
+            <img src="/images/story-family.jpg" className="absolute inset-0 w-full h-full object-cover" alt="خانواده در حال مطالعه" />
+            <div className="absolute inset-0 bg-gradient-to-l from-slate-900 via-slate-900/30 to-transparent" />
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="max-w-4xl mx-auto px-4 mt-14 text-center">
+        <div className="rounded-[2rem] btn-magic text-white p-10">
+          <div className="text-5xl anim-wiggle inline-block">🚀</div>
+          <h3 className="mt-3 text-2xl md:text-3xl font-black">همین امروز اولین داستان را بخوان!</h3>
+          <p className="mt-2 text-white/80 text-sm">بدون ثبت‌نام • رایگان • با تصویر و تلفظ • فقط ۵ دقیقه</p>
+          <div className="mt-5 flex justify-center gap-3 flex-wrap">
+            <Link href="/books/starter" className="px-7 py-3 rounded-2xl bg-white text-indigo-700 font-black">شروع از استارتر 👶</Link>
+            <Link href="/games" className="px-7 py-3 rounded-2xl bg-black/25 font-black border border-white/30">بازی کنم 🎮</Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,59 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { SEED_BOOKS } from "@/lib/family-data";
+import { addXP } from "@/lib/client";
+
+export default function Placement() {
+  const allQ = SEED_BOOKS.flatMap((b) => b.units.flatMap((u) =>
+    u.questions.slice(0, 2).map((q) => ({ ...q, level: b.level, bookFa: b.titleFa, slug: b.slug }))
+  )).slice(0, 15);
+  const [i, setI] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [done, setDone] = useState(false);
+
+  if (done) {
+    const pct = score / allQ.length;
+    const rec = pct >= 0.85 ? SEED_BOOKS[5] : pct >= 0.65 ? SEED_BOOKS[4] : pct >= 0.5 ? SEED_BOOKS[3] : pct >= 0.35 ? SEED_BOOKS[2] : pct >= 0.2 ? SEED_BOOKS[1] : SEED_BOOKS[0];
+    const cefr = pct >= 0.85 ? "B1" : pct >= 0.65 ? "A2+" : pct >= 0.5 ? "A2" : pct >= 0.35 ? "A1+" : pct >= 0.2 ? "A1" : "Pre-A1";
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-10 text-center">
+        <div className="bg-white rounded-[2rem] p-8 border shadow anim-pop">
+          <div className="text-6xl">🎯</div>
+          <h1 className="mt-2 font-black text-2xl">نتیجه تعیین سطح تو!</h1>
+          <div className="mt-4 text-5xl font-black font-en text-shine">{cefr}</div>
+          <div className="mt-1 font-black">نمره: {score} از {allQ.length}</div>
+          <div className="mt-4 rounded-2xl bg-indigo-50 p-4 text-sm leading-7">📚 کتاب پیشنهادی تو: <b>{rec.titleFa}</b><br />{rec.descFa.slice(0, 120)}...</div>
+          <div className="mt-4 flex justify-center gap-2 flex-wrap">
+            <Link href={`/books/${rec.slug}`} className="px-6 py-3 rounded-2xl btn-magic text-white font-black">شروع کتاب پیشنهادی 🚀</Link>
+            <button onClick={() => { setI(0); setScore(0); setPicked(null); setDone(false); }} className="px-6 py-3 rounded-2xl bg-slate-100 font-black">🔁 تلاش دوباره</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const q = allQ[i];
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-8">
+      <h1 className="text-2xl font-black text-center">🎯 آزمون تعیین سطح (۳ دقیقه)</h1>
+      <p className="text-center text-xs text-slate-500 mt-1">۱۵ سوال از آسان به سخت • سطح دقیق + کتاب مناسب</p>
+      <div className="mt-4 bg-white rounded-3xl p-6 border shadow">
+        <div className="flex justify-between text-xs font-black"><span>سوال {i + 1} از {allQ.length}</span><span>⭐ {score}</span></div>
+        <div className="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${((i + 1) / allQ.length) * 100}%` }} /></div>
+        <div className="mt-3 text-[11px] font-black px-3 py-1 rounded-full bg-slate-100 inline-block">سطح سوال: {q.bookFa}</div>
+        <div className="mt-2 font-black">{q.qFa}</div>
+        <div className="font-en font-bold mt-1" dir="ltr" style={{ textAlign: "left" }}>{q.qEn}</div>
+        <div className="mt-3 grid gap-2">
+          {q.options.map((op, idx) => (
+            <button key={idx} onClick={() => setPicked(idx)} className={`px-4 py-3 rounded-2xl border-2 text-sm font-bold text-right ${picked === idx ? "border-indigo-500 bg-indigo-50" : "border-slate-100 bg-slate-50/50"}`}>{op}</button>
+          ))}
+        </div>
+        <button disabled={picked === null} onClick={() => {
+          if (picked === q.answer) { setScore((s) => s + 1); addXP(5); }
+          if (i + 1 >= allQ.length) { setDone(true); addXP(40); } else { setI((x) => x + 1); setPicked(null); }
+        }} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">ثبت و بعدی ←</button>
+      </div>
+    </div>
+  );
+}

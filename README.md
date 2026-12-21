@@ -1,0 +1,108 @@
+<div dir="rtl" align="right">
+
+# 🦊 لینگو فمیلی | Lingo Family
+
+پلتفرم حرفه‌ای آموزش زبان انگلیسی کودکان با سری کامل **Family and Friends** — داستان مصور، فلش‌کارت هوشمند، بازی، آزمون و تعیین سطح.
+
+**English learning platform for kids based on Family and Friends (Starter – Level 5): illustrated stories, smart flashcards, games, quizzes and placement test.**
+
+![Next.js](https://img.shields.io/badge/Next.js-16-black) ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791) ![Drizzle](https://img.shields.io/badge/Drizzle-ORM-C5F74F) ![Tailwind](https://img.shields.io/badge/Tailwind-4-38bdf8)
+
+---
+
+## ✨ امکانات
+
+| بخش | توضیح |
+|---|---|
+| 📚 ۶ کتاب کامل | Starter تا Level 5 — هر کتاب ۶ درس، هر درس ۸ واژه و ۵ تست |
+| 📖 ۳۶ داستان مصور | متن انگلیسی + ترجمه فارسی خط‌به‌خط با تصویر |
+| 🔤 ۲۸۸ واژه تصویری | فونتیک، مثال، تلفظ آمریکایی و بریتانیایی (Web Speech API) |
+| 🃏 فلش‌کارت هوشمند | افکت سه‌بعدی + سیستم لایتنر |
+| 🎮 ۴ بازی | به‌هم‌ریختگی کلمه، حافظه، املا شنیداری، مسابقه سرعتی |
+| 🎯 تعیین سطح | آزمون ۱۵ سوالی تطبیقی با نمره CEFR و پیشنهاد کتاب |
+| 📖 دیکشنری زنده | جست‌وجوی فارسی/انگلیسی در همه واژه‌ها |
+| 🎤 تمرین مکالمه | تشخیص گفتار + تکنیک شدویینگ |
+| 📊 داشبورد پیشرفت | XP، استریک، مدال‌ها، نمودار هر کتاب، تحلیل هوشمند |
+| 🏆 گیمیفیکیشن | امتیاز، جدول قهرمانان، چالش روزانه |
+
+## 🧱 تکنولوژی‌ها
+
+- **Next.js 16 (App Router)** + TypeScript + Tailwind CSS 4
+- **PostgreSQL + Drizzle ORM**
+- **Web Speech API** برای تلفظ و تشخیص گفتار (بدون هزینه و کلید)
+- راست‌چین کامل فارسی با فونت وزیرمتن
+
+## 🚀 اجرای محلی
+
+```bash
+# 1) نصب
+npm install
+
+# 2) تنظیم دیتابیس (فایل .env)
+# DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db
+
+# 3) ساخت جدول‌ها
+npx drizzle-kit push
+
+# 4) اجرا
+npm run dev
+# http://localhost:3000
+
+# 5) پر کردن دیتابیس (اختیاری — برنامه بدون دیتابیس هم با داده داخلی کار می‌کند)
+curl -X POST http://localhost:3000/api/seed
+```
+
+## 🗄️ ساختار دیتابیس
+
+- `books` — کتاب‌ها (slug, سطح, CEFR, جلد)
+- `units` — درس‌ها (داستان، گرامر، عبارت‌های کلیدی)
+- `vocab` — واژه‌ها (انگلیسی، فارسی، فونتیک، مثال، ایموجی)
+- `questions` — تست‌ها (۴ گزینه‌ای + توضیح فارسی)
+- `profiles` / `progress` / `study_logs` — کاربر، پیشرفت و امتیاز
+
+## 📁 ساختار پروژه
+
+```
+src/
+  app/
+    page.tsx              خانه (هیرو + کتاب‌ها + مسیر یادگیری)
+    books/                کتابخانه و صفحه هر کتاب
+    learn/[unitId]/       صفحه درس (واژه / داستان / گرامر / آزمون / مکالمه)
+    flashcards/           فلش‌کارت هوشمند
+    games/                ۴ بازی آموزشی
+    dictionary/           دیکشنری تصویری
+    placement/            تعیین سطح
+    progress/             داشبورد پیشرفت
+    leaderboard/          جدول قهرمانان
+    github/               راهنمای انتشار در گیت‌هاب
+    api/                  books, book, unit, dictionary, activity, leaderboard, seed, health
+  lib/
+    family-data.ts        محتوای کامل ۶ کتاب (منبع seed)
+    client.ts             تلفظ، XP، حافظه محلی
+  db/
+    schema.ts             اسکیمای Drizzle
+public/images/            جلد کتاب‌ها و تصاویر داستانی
+```
+
+## ✅ کنترل کیفیت
+
+```bash
+npx next typegen
+npm exec tsc -- --noEmit
+npm run build
+```
+
+## 📦 استقرار
+
+- **Vercel:** کافی است ریپو را وصل کنید + متغیر `DATABASE_URL` را بدهید (Neon/Supabase).
+- **سرور شخصی:** `npm run build && npm run start`
+
+## 🤝 مشارکت
+
+پول‌ریکوئست آزاد است! برای محتوای جدید، فایل `src/lib/family-data.ts` را ویرایش و بعد `POST /api/seed` بزنید.
+
+## 📄 لایسنس
+
+MIT — آزاد برای استفاده آموزشی.
+
+</div>

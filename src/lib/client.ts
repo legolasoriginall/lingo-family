@@ -1,0 +1,53 @@
+"use client";
+export function speak(text: string, lang: string = "en-US") {
+  try {
+    const s = window.speechSynthesis;
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    u.rate = 0.9;
+    u.pitch = 1.05;
+    const voices = s.getVoices();
+    const v = voices.find((x) => x.lang?.startsWith("en") && x.name.toLowerCase().includes("female"))
+      || voices.find((x) => x.lang?.startsWith("en"));
+    if (v) u.voice = v;
+    s.speak(u);
+  } catch {}
+}
+
+export function getProfile() {
+  try {
+    const raw = localStorage.getItem("lf_profile");
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return { name: "زبان‌آموز", emoji: "🦊", xp: 0, streak: 1 };
+}
+export function addXP(amount: number) {
+  try {
+    const p = getProfile();
+    p.xp = (p.xp || 0) + amount;
+    const today = new Date().toDateString();
+    if (p.lastDay !== today) { p.streak = (p.streak || 0) + 1; p.lastDay = today; }
+    localStorage.setItem("lf_profile", JSON.stringify(p));
+    // sync server (fire & forget)
+    fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity: "study", xp: amount }) }).catch(() => {});
+    return p;
+  } catch { return null; }
+}
+export function markUnitDone(unitId: number, score: number, total: number) {
+  try {
+    const raw = localStorage.getItem("lf_done");
+    const done: Record<string, { score: number; total: number }> = raw ? JSON.parse(raw) : {};
+    const prev = done[String(unitId)];
+    if (!prev || score >= prev.score) done[String(unitId)] = { score, total };
+    localStorage.setItem("lf_done", JSON.stringify(done));
+  } catch {}
+}
+export function getDone(): Record<string, { score: number; total: number }> {
+  try { return JSON.parse(localStorage.getItem("lf_done") || "{}"); } catch { return {}; }
+}
+export function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}

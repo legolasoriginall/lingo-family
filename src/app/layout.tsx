@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "لینگو فمیلی | آموزش حرفه‌ای زبان انگلیسی کودکان",
+  description: "پلتفرم حرفه‌ای آموزش انگلیسی با کتاب‌های Family and Friends: داستان مصور، فلش‌کارت هوشمند، بازی، آزمون و تعیین سطح",
+};
+
+function Nav() {
+  return (
+    <header className="sticky top-0 z-50 glass border-b border-white/60 shadow-[0_8px_30px_-12px_rgba(79,70,229,.25)]">
+      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <Link href="/" className="flex items-center gap-3">
+          <span className="w-11 h-11 rounded-2xl btn-magic grid place-items-center text-2xl shadow-lg">🦊</span>
+          <span className="leading-tight">
+            <span className="block font-black text-lg">لینگو فمیلی</span>
+            <span className="block text-[11px] text-indigo-600 font-bold font-en tracking-wide">LINGO FAMILY • Family and Friends</span>
+          </span>
+        </Link>
+        <nav className="hidden md:flex items-center gap-1 text-sm font-bold">
+          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/">خانه</Link>
+          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/books">📚 کتاب‌ها</Link>
+          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/flashcards">🃏 فلش‌کارت</Link>
+          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/games">🎮 بازی</Link>
+          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/dictionary">📖 دیکشنری</Link>
+          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/placement">🎯 تعیین سطح</Link>
+          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/progress">📊 پیشرفت</Link>
+        </nav>
+        <div className="flex items-center gap-2">
+          <Link href="/leaderboard" className="hidden sm:inline-flex px-3 py-2 rounded-xl bg-amber-100 text-amber-800 text-sm font-black">🏆 رتبه</Link>
+          <Link href="/books" className="px-4 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">شروع یادگیری ✨</Link>
+        </div>
+      </div>
+      <div className="md:hidden border-t border-indigo-50 overflow-x-auto scrollbar-cute">
+        <div className="flex gap-1 px-3 py-2 text-[13px] font-bold whitespace-nowrap">
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/">خانه</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/books">📚 کتاب‌ها</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/flashcards">🃏 فلش‌کارت</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/games">🎮 بازی</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/dictionary">📖 دیکشنری</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/placement">🎯 تعیین سطح</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/progress">📊 پیشرفت</Link>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="fa" dir="rtl">
+      <head>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+      </head>
+      <body className="min-h-screen">
+        <Nav />
+        <main className="min-h-[70vh]">{children}</main>
+        <footer className="mt-16 bg-slate-900 text-slate-200">
+          <div className="max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-4 gap-8">
+            <div>
+              <div className="flex items-center gap-2 text-xl font-black text-white"><span className="text-3xl">🦊</span> لینگو فمیلی</div>
+              <p className="mt-3 text-sm leading-7 text-slate-400">مرجع حرفه‌ای آموزش انگلیسی کودکان با سری کامل Family and Friends — داستان مصور، تلفظ آمریکایی و بریتانیایی، بازی و آزمون هوشمند.</p>
+              <div className="mt-4 flex gap-2 text-2xl"><span>🌍</span><span>🎧</span><span>📚</span><span>🏆</span></div>
+            </div>
+            <div>
+              <div className="font-black text-white mb-3">📚 کتاب‌ها</div>
+              <ul className="space-y-2 text-sm">
+                <li><Link href="/books/starter">استارتر (۴ تا ۶ سال)</Link></li>
+                <li><Link href="/books/level-1">سطح ۱ — مدرسه و خانه</Link></li>
+                <li><Link href="/books/level-2">سطح ۲ — پارک و شهر</Link></li>
+                <li><Link href="/books/level-3">سطح ۳ — سفر و طبیعت</Link></li>
+                <li><Link href="/books/level-4">سطح ۴ — فضا و تاریخ</Link></li>
+                <li><Link href="/books/level-5">سطح ۵ — جهان واقعی</Link></li>
+              </ul>
+            </div>
+            <div>
+              <div className="font-black text-white mb-3">🚀 یادگیری هوشمند</div>
+              <ul className="space-y-2 text-sm">
+                <li><Link href="/flashcards">فلش‌کارت با تکرار هوشمند</Link></li>
+                <li><Link href="/games">بازی واژگان و املا</Link></li>
+                <li><Link href="/placement">آزمون تعیین سطح رایگان</Link></li>
+                <li><Link href="/dictionary">دیکشنری تصویری ۲۸۸ واژه</Link></li>
+                <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
+                <li><Link href="/github">🐙 راهنمای انتشار در گیت‌هاب</Link></li>
+              </ul>
+            </div>
+            <div>
+              <div className="font-black text-white mb-3">💡 پیشنهاد مطالعه امروز</div>
+              <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-fuchsia-600 p-4 text-sm leading-7">
+                هر روز فقط <b>۱۵ دقیقه</b>: ۵ واژه جدید + ۱ بار گوش دادن به داستان + ۱ بازی. مغز با تکرار روزانه ۳ برابر بهتر حفظ می‌کند! 🧠✨
+              </div>
+            </div>
+          </div>
+          <div className="border-t border-white/10 py-4 text-center text-xs text-slate-500">ساخته شده با ❤️ برای کودکان ایران • نسخه پرسرعت نسل جدید • ۱۴۰۵</div>
+        </footer>
+      </body>
+    </html>
+  );
+}
