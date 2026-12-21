@@ -7,6 +7,7 @@ import { getLeitner, leitnerReview, isDue, LEITNER_GAPS } from "@/lib/advanced";
 type Card = { key: string; en: string; fa: string; ph: string; exEn: string; emoji: string; book: string };
 
 const BOX_NAMES = ["🆕 جدید", "📦 جعبه ۱", "📦 جعبه ۲", "📦 جعبه ۳", "📦 جعبه ۴", "🏆 حفظ شده"];
+type Dir = "en2fa" | "fa2en";
 
 export default function Flashcards() {
   const [level, setLevel] = useState("all");
@@ -16,6 +17,7 @@ export default function Flashcards() {
   const [flipped, setFlipped] = useState(false);
   const [streak, setStreak] = useState(0);
   const [ver, setVer] = useState(0);
+  const [dir, setDir] = useState<Dir>("en2fa");
 
   const build = (lv: string, m: string) => {
     const all: Card[] = [];
@@ -76,6 +78,10 @@ export default function Flashcards() {
         <button onClick={() => { setMode("due"); setVer((v) => v + 1); setTimeout(() => build(level, "due"), 0); }} className={`px-5 py-2 rounded-full text-xs font-black border ${mode === "due" ? "btn-magic text-white" : "bg-white"}`}>⏳ فقط سررسیده‌ها</button>
         <button onClick={() => { setMode("all"); setTimeout(() => build(level, "all"), 0); }} className={`px-5 py-2 rounded-full text-xs font-black border ${mode === "all" ? "btn-magic text-white" : "bg-white"}`}>🌍 همه کارت‌ها</button>
       </div>
+      <div className="mt-2 flex gap-2 justify-center">
+        <button onClick={() => setDir("en2fa")} className={`px-5 py-2 rounded-full text-xs font-black border ${dir === "en2fa" ? "bg-indigo-600 text-white" : "bg-white"}`}>🔤 انگلیسی → فارسی</button>
+        <button onClick={() => setDir("fa2en")} className={`px-5 py-2 rounded-full text-xs font-black border ${dir === "fa2en" ? "bg-indigo-600 text-white" : "bg-white"}`}>🔤 فارسی → انگلیسی (سخت‌تر!)</button>
+      </div>
       <div className="mt-3 flex gap-1.5 justify-center flex-wrap">
         {boxCounts.map((n, b) => (
           <span key={b} className="text-[10px] font-black bg-white border rounded-full px-2.5 py-1">{BOX_NAMES[b]}: {n}</span>
@@ -117,8 +123,11 @@ export default function Flashcards() {
               <div className="flip-face absolute inset-0 rounded-[2rem] bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white grid place-items-center cursor-pointer shadow-2xl">
                 <div className="text-center p-6">
                   <div className="text-7xl anim-floaty">{c.emoji}</div>
-                  <div className="font-en font-black text-4xl mt-3">{c.en}</div>
-                  <div className="font-en text-white/60 text-sm mt-1">{c.ph}</div>
+                  {dir === "en2fa" ? (
+                    <><div className="font-en font-black text-4xl mt-3">{c.en}</div><div className="font-en text-white/60 text-sm mt-1">{c.ph}</div></>
+                  ) : (
+                    <><div className="font-black text-4xl mt-3">{c.fa}</div><div className="text-white/60 text-xs mt-1 font-bold">به انگلیسی بگو! 🗣️</div></>
+                  )}
                   <div className="mt-3 inline-flex gap-2">
                     <button onClick={(e) => { e.stopPropagation(); speak(c.en, "en-US"); }} className="px-4 py-1.5 rounded-full bg-white/20 text-xs font-black">🇺🇸 پخش</button>
                     <button onClick={(e) => { e.stopPropagation(); speak(c.en, "en-GB"); }} className="px-4 py-1.5 rounded-full bg-white/20 text-xs font-black">🇬🇧 پخش</button>
@@ -128,8 +137,11 @@ export default function Flashcards() {
               </div>
               <div className="flip-face flip-back absolute inset-0 rounded-[2rem] bg-white border-4 border-amber-200 grid place-items-center cursor-pointer shadow-2xl">
                 <div className="text-center p-6">
-                  <div className="font-black text-4xl">{c.fa}</div>
-                  <div className="font-en text-slate-500 mt-2" dir="ltr">“{c.exEn}”</div>
+                  {dir === "en2fa" ? (
+                    <><div className="font-black text-4xl">{c.fa}</div><div className="font-en text-slate-500 mt-2" dir="ltr">“{c.exEn}”</div></>
+                  ) : (
+                    <><div className="font-en font-black text-4xl text-indigo-700">{c.en}</div><div className="font-en text-slate-400 text-sm mt-1">{c.ph}</div></>
+                  )}
                   <button onClick={(e) => { e.stopPropagation(); speak(c.exEn); }} className="mt-3 px-4 py-1.5 rounded-full bg-amber-100 text-xs font-black">🔊 پخش مثال</button>
                 </div>
               </div>

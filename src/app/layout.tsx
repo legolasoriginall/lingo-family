@@ -54,6 +54,8 @@ function Nav() {
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/placement">🎯 تعیین سطح</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/progress">📊 پیشرفت</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/search">🔍 جست‌وجو</Link>
+          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phonics">🔤 فونیکس</Link>
+          <Link className="px-3 py-2 rounded-xl hover:bg-gradient-to-l hover:from-amber-100 hover:to-orange-100 hover:text-orange-700" href="/tutor">🦉 معلم هوشمند</Link>
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
@@ -71,6 +73,8 @@ function Nav() {
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/placement">🎯 تعیین سطح</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/progress">📊 پیشرفت</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/search">🔍 جست‌وجو</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/phonics">🔤 فونیکس</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/tutor">🦉 معلم هوشمند</Link>
         </div>
       </div>
     </header>

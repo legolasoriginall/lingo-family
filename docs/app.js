@@ -90,6 +90,7 @@
       + '<a class="a-q" href="#/search"><span>🔍</span>جست‌وجو</a>'
       + '<a class="a-q" href="#/placement"><span>🎯</span>تعیین سطح</a>'
       + '</div>';
+    h += "<a class='a-q' href='#/tutor'><span>🦉</span>معلم هوشمند</a>";
     var wod = seededPick(allWords(), 1, dailySeed() + "-word")[0];
     h += '<a href="#/dictionary" style="display:flex;gap:12px;align-items:center;background:#fffbeb;border:2px solid #fde68a;border-radius:20px;padding:14px 18px;margin-top:14px"><span style="font-size:44px">' + wod.emoji + '</span><span><span class="a-sub2">🌟 کلمه امروز</span><br/><b class="a-en" dir="ltr" style="font-size:22px">' + esc(wod.en) + '</b> <b>' + esc(wod.fa) + '</b><br/><span class="a-sub2">' + esc(wod.book) + '</span></span><span class="a-mini" style="margin-right:auto">📖 دیکشنری</span></a>';
     var wk = weekSeries(); var mx = Math.max.apply(null, [10].concat(wk.map(function (w) { return w.xp; })));
@@ -117,18 +118,30 @@
   /* ----- lesson ----- */
   var lessonState = { tab: "vocab", qi: 0, picked: null, score: 0, finished: false, fi: 0, flipped: false, showFa: true };
   function lessonKey() { return lessonState.tab + location.hash; }
+  function sheetHtml(b, u) {
+    var h = "<div class='a-sheet'><h3>🦊 کاربرگ " + esc(u.titleFa) + "</h3>";
+    h += "<table><tr><th>English</th><th>فارسی</th><th>بنویس</th></tr>";
+    h += u.vocab.map(function (v) {
+      var r = "<tr><td>" + esc(v.en) + "</td>";
+      r += "<td>" + esc(v.fa) + "</td><td>...</td></tr>";
+      return r;
+    }).join("");
+    h += "</table><p>" + esc(u.storyEn) + "</p>";
+    h += "<p>" + esc(u.storyFa) + "</p></div>";
+    return h;
+  }
   function vLearn(level, pos) {
     var f = findUnit(level, pos);
     if (!f) return '<p class="a-sub">درس پیدا نشد.</p>';
     var b = f.book, u = f.unit;
     var id = uid(b.level, u.position);
-    var tabs = [["vocab", "🔤 واژگان"], ["story", "📖 داستان"], ["grammar", "🧠 گرامر"], ["quiz", "📝 آزمون"], ["speak", "🎤 مکالمه"]];
+    var tabs = [["vocab", "🔤 واژگان"], ["story", "📖 داستان"], ["grammar", "🧠 گرامر"], ["quiz", "📝 آزمون"], ["extra", "📝 تکمیلی"], ["speak", "🎤 مکالمه"]];
     var prevL = u.position > 1 ? "#/learn/" + b.level + "_" + (u.position - 1) : null;
     var nextL = u.position < b.units.length ? "#/learn/" + b.level + "_" + (u.position + 1) : null;
     var h = '<a class="a-back" href="#/book/' + b.slug + '">← ' + esc(b.titleFa) + "</a>";
-    h += '<div class="a-head"><div><h2 class="a-title">' + u.position + ". " + esc(u.titleFa) + ' <span class="a-en">' + esc(u.titleEn) + '</span></h2><p class="a-sub">🎯 ' + esc(u.themeFa) + " • " + u.vocab.length + " واژه • " + u.questions.length + " تست • ⭐ " + getXP() + " XP</p></div><div class='a-row'><button class='a-btn ghost' onclick='LF.toggleFa()'>" + (lessonState.showFa ? "🙈 مخفی ترجمه" : "🐵 نمایش ترجمه") + "</button><button class='a-btn ghost' onclick='LF.slowStory()'>🐢 شمرده</button><button class='a-btn' onclick='LF.speakStory()'>🔊 پخش داستان</button></div></div>";
+    h += '<div class="a-head"><div><h2 class="a-title">' + u.position + ". " + esc(u.titleFa) + ' <span class="a-en">' + esc(u.titleEn) + '</span></h2><p class="a-sub">🎯 ' + esc(u.themeFa) + " • " + u.vocab.length + " واژه • " + u.questions.length + " تست • ⭐ " + getXP() + " XP</p></div><div class='a-row'><button class='a-btn ghost' onclick='LF.toggleFa()'>" + (lessonState.showFa ? "🙈 مخفی ترجمه" : "🐵 نمایش ترجمه") + "</button><button class='a-btn ghost' onclick='LF.slowStory()'>🐢 شمرده</button><button class='a-btn' onclick='LF.speakStory()'>🔊 پخش داستان</button><button class='a-btn ghost' onclick='window.print()'>🖨️ کاربرگ</button></div></div>";
     h += '<div class="a-row">' + (prevL ? '<a class="a-mini" href="' + prevL + '">→ درس قبلی</a>' : '') + (nextL ? '<a class="a-mini" href="' + nextL + '">درس بعدی ←</a>' : '') + '<a class="a-mini" href="#/book/' + b.slug + '">🗺️ نقشه کتاب</a></div>';
-    h += '<div class="a-tabs">' + tabs.map(function (t) { return "<button class='a-tab" + (lessonState.tab === t[0] ? " on" : "") + "' onclick='LF.tab(\"" + t[0] + "\")'>" + t[1] + "</button>"; }).join("") + "</div><div id='lesson-body'>";
+    h += '<div class="a-tabs">' + tabs.map(function (t) { return "<button class='a-tab" + (lessonState.tab === t[0] ? " on" : "") + "' onclick='LF.tab(\"" + t[0] + "\")'>" + t[1] + "</button>"; }).join("") + "</div>" + sheetHtml(b, u) + "<div id='lesson-body'>";
     if (lessonState.tab === "vocab") {
       h += '<div class="a-grid4">' + u.vocab.map(function (v) {
         return "<div class='a-word'><div style='font-size:44px'>" + v.emoji + "</div><div class='a-en big'>" + esc(v.en) + "</div><div class='a-ph'>" + esc(v.ph) + " • " + esc(v.pos) + "</div><div class='a-fa'>" + (lessonState.showFa ? esc(v.fa) : "؟؟؟") + "</div><div class='a-ex'><span class='a-en'>“" + esc(v.exEn) + "”</span>" + (lessonState.showFa ? "<br/>" + esc(v.exFa) : "") + "</div><div class='a-row center'><button class='a-mini' onclick='LF.speak(\"" + esc(v.en).replace(/"/g, "&quot;") + "\",\"en-US\")'>🇺🇸</button><button class='a-mini' onclick='LF.speak(\"" + esc(v.en).replace(/"/g, "&quot;") + "\",\"en-GB\")'>🇬🇧</button><button class='a-mini' onclick='LF.speakStoryEx(\"" + esc(v.exEn).replace(/"/g, "&quot;") + "\")'>🔊</button></div></div>";
@@ -149,6 +162,8 @@
         var pct = lessonState.score / u.questions.length;
         h += "<div class='a-quiz center'><div style='font-size:60px'>" + (pct >= 0.8 ? "🏆" : pct >= 0.5 ? "🎉" : "💪") + "</div><h3>نمره‌ات: " + lessonState.score + " از " + u.questions.length + "</h3><p class='a-sub'>" + (pct >= 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : pct >= 0.5 ? "خوب پیش می‌روی! داستان را یک بار دیگر بخوان 📖" : "اشکالی ندارد! فلش‌کارت‌ها را مرور کن 🃏") + "</p><div class='a-row center'><button class='a-btn ghost' onclick='LF.retryQ()'>🔁 تلاش دوباره</button><a class='a-btn' href='#/book/" + b.slug + "'>درس بعد ←</a><button class='a-btn' style='background:#0ea5e9' onclick='LF.shareQuiz()'>📤 اشتراک</button></div><div class='a-sub2'>کلیدهای ۱ تا ۴ هم جواب می‌دهند ⌨️</div></div>";
       }
+    } else if (lessonState.tab === "extra") {
+      h += vExtra(b, u);
     } else {
       var v = u.vocab[lessonState.fi % u.vocab.length];
       h += "<div class='a-speak2'><div class='a-flip" + (lessonState.flipped ? " on" : "") + "' onclick='LF.flip()'><div class='a-flip-in'><div class='a-face front'><div style='font-size:56px'>" + v.emoji + "</div><div class='a-en big'>" + esc(v.en) + "</div><div class='a-sub2'>بزن تا برگردد 👆</div></div><div class='a-face back'><div class='a-fa big'>" + esc(v.fa) + "</div><div class='a-en' dir='ltr'>“" + esc(v.exEn) + "”</div></div></div></div><div class='a-row'><button class='a-btn ok' onclick='LF.know(1)'>بلدم ✅</button><button class='a-btn ghost' onclick='LF.know(0)'>هنوز نه 🔁</button></div><div class='a-say'><b>🎤 جمله اول داستان را بلند بخوان و نمره بگیر:</b><div class='a-en' dir='ltr'>“" + esc(u.storyEn.split(".")[0]) + ".”</div><div class='a-row'><button class='a-btn ghost' onclick='LF.speakStory()'>🔊 گوش بده</button><button class='a-btn bad' onclick='LF.record()'>🎙️ ضبط و نمره</button></div>" + (lessonState.heard ? "<div class='a-tip'>شنیدم: <b class='a-en' dir='ltr'>" + esc(lessonState.heard) + "</b><br/>🎯 نمره تلفظ: <b>" + pronScore(u.storyEn.split(".")[0] + ".", lessonState.heard).pct + "٪</b> " + esc(pronScore(u.storyEn.split(".")[0] + ".", lessonState.heard).tip) + "</div>" : "") + "</div></div>";
@@ -156,8 +171,72 @@
     return h + "</div>";
   }
 
+  /* ----- auto workbook quiz ----- */
+  function buildAutoQ(vocab) {
+    var out = [];
+    vocab.forEach(function (v, i) {
+      var idx = [], k, j;
+      for (k = 0; k < vocab.length; k++) if (k !== i) idx.push(k);
+      idx = shuffle(idx);
+      var of = [], oe = [];
+      for (j = 0; j < Math.min(3, idx.length); j++) {
+        of.push(vocab[idx[j]].fa);
+        oe.push(vocab[idx[j]].en);
+      }
+      var o1 = shuffle([v.fa].concat(of));
+      out.push({ qEn: 'Say "' + v.en + '"?', qFa: "معنی؟",
+        options: o1, answer: o1.indexOf(v.fa),
+        explainFa: v.en + " = " + v.fa });
+      var o2 = shuffle([v.en].concat(oe));
+      out.push({ qEn: 'Say "' + v.fa + '"?', qFa: "انگلیسی؟",
+        options: o2, answer: o2.indexOf(v.en),
+        explainFa: v.fa + " = " + v.en });
+    });
+    return shuffle(out).slice(0, 10);
+  }
+  var ex2 = { i: 0, picked: null, score: 0, fin: false, list: [], key: "" };
+  function vExtra(b, u) {
+    var k = b.level + "_" + u.position;
+    if (ex2.key !== k) {
+      ex2 = { i: 0, picked: null, score: 0, fin: false,
+        list: buildAutoQ(u.vocab), key: k };
+    }
+    if (ex2.fin) {
+      var t = "<div class='a-quiz center'>";
+      t += "<div style='font-size:56px'>📝</div>";
+      t += "<h3>تکمیلی: " + ex2.score + " از " + ex2.list.length + "</h3>";
+      t += "<div class='a-row center'>";
+      t += "<button class='a-btn ghost' onclick='LF.exR()'>🔁</button>";
+      t += "<button class='a-btn' style='background:#0ea5e9'";
+      t += " onclick='LF.shareQuiz()'>📤 اشتراک</button></div></div>";
+      return t;
+    }
+    var q = ex2.list[ex2.i];
+    if (!q) return "";
+    var h = "<div class='a-quiz'><div class='a-row between'>";
+    h += "<span>تکمیلی " + (ex2.i + 1) + " از " + ex2.list.length + "</span>";
+    h += "<span>⭐ " + ex2.score + "</span></div>";
+    h += "<div class='a-en big' dir='ltr'>" + esc(q.qEn) + "</div>";
+    h += "<div class='a-opts'>" + q.options.map(function (op, idx) {
+      var cls = "";
+      if (ex2.picked !== null) {
+        if (idx === q.answer) cls = " ok";
+        else if (idx === ex2.picked) cls = " bad";
+      }
+      var b1 = "<button class='a-opt" + cls + "' onclick='LF.exA(";
+      return b1 + idx + ")'>" + esc(op) + "</button>";
+    }).join("") + "</div>";
+    if (ex2.picked !== null) {
+      h += "<div class='a-tip'>💡 " + esc(q.explainFa) + "</div>";
+      var last = ex2.i + 1 >= ex2.list.length;
+      h += "<button class='a-btn wide' onclick='LF.exN()'>";
+      h += (last ? "🏁 پایان" : "بعدی ←") + "</button>";
+    }
+    return h + "</div>";
+  }
+
   /* ----- flashcards: real 5-box Leitner ----- */
-  var fc = { list: [], i: 0, flipped: false, filter: "all", mode: "due", streak: 0 };
+  var fc = { list: [], i: 0, flipped: false, filter: "all", mode: "due", streak: 0, dir: "en2fa" };
   var BOXN = ["🆕 جدید", "📦 ۱", "📦 ۲", "📦 ۳", "📦 ۴", "🏆 حفظ"];
   function fcBuild(filter, mode) {
     fc.filter = filter; fc.mode = mode || fc.mode || "due";
@@ -173,13 +252,31 @@
     var c = fc.list[fc.i % (fc.list.length || 1)];
     var h = '<h2 class="a-title center">🃏 فلش‌کارت لایتنر</h2><p class="a-sub center">⏳ ' + fcDueCount() + ' کارت سررسیده امروز • بلدی → جعبه بعد • سخته → جعبه صفر</p><div class="a-row center wrap"><button class="a-mini' + (fc.mode === "due" ? " on" : "") + '" onclick=\'LF.fcMode("due")\'>⏳ سررسیده‌ها</button><button class="a-mini' + (fc.mode === "all" ? " on" : "") + '" onclick=\'LF.fcMode("all")\'>🌍 همه</button></div><div class="a-row center wrap">' + "<button class='a-mini" + (fc.filter === "all" ? " on" : "") + "' onclick='LF.fcFilter(\"all\")'>🌍 همه کتاب‌ها</button>" + BOOKS.map(function (b) { return "<button class='a-mini" + (fc.filter === b.slug ? " on" : "") + "' onclick='LF.fcFilter(\"" + b.slug + "\")'>" + esc(b.titleFa) + "</button>"; }).join("") + "</div>";
     if (!fc.list.length) return h + "<div class='a-win'>🎉 هیچ کارت سررسیده‌ای نیست! فردا برگرد 🧠</div>";
+    h += "<div class='a-row center wrap'><button class='a-mini" + (fc.dir === "en2fa" ? " on" : "") + "' onclick='LF.fcDir(0)'>A ان→فا</button><button class='a-mini" + (fc.dir === "fa2en" ? " on" : "") + "' onclick='LF.fcDir(1)'>B فا→ان</button></div>";
     h += "<div class='a-fc-top'><span>کارت " + (fc.i + 1) + " از " + fc.list.length + " • " + BOXN[leitBox(c.book + ":" + c.en)] + "</span><span>🔥 " + fc.streak + "</span><span>⭐ " + getXP() + "</span></div>";
-    h += "<div class='a-flip big" + (fc.flipped ? " on" : "") + "' onclick='LF.fcFlip()'><div class='a-flip-in'><div class='a-face front'><div style='font-size:64px'>" + c.emoji + "</div><div class='a-en xl'>" + esc(c.en) + "</div><div class='a-sub2'>" + esc(c.ph || "") + " • " + esc(c.book) + "</div><button class='a-mini light' onclick='event.stopPropagation();LF.speak(\"" + esc(c.en).replace(/"/g, "&quot;") + "\",\"en-US\")'>🇺🇸 پخش</button></div><div class='a-face back'><div class='a-fa xl'>" + esc(c.fa) + "</div><div class='a-en' dir='ltr'>“" + esc(c.exEn) + "”</div></div></div></div>";
+    var FQ = fc.dir === "en2fa" ? "<div class='a-en xl'>" + esc(c.en) + "</div><div class='a-sub2'>" + esc(c.ph || "") + "</div>" : "<div class='a-fa xl'>" + esc(c.fa) + "</div><div class='a-sub2'>Say it! 🗣️</div>";
+    var BA = fc.dir === "en2fa" ? "<div class='a-fa xl'>" + esc(c.fa) + "</div>" : "<div class='a-en xl'>" + esc(c.en) + "</div>";
+    h += "<div class='a-flip big" + (fc.flipped ? " on" : "") + "' onclick='LF.fcFlip()'><div class='a-flip-in'><div class='a-face front'><div style='font-size:64px'>" + c.emoji + "</div>" + FQ + "<div class='a-sub2'>" + esc(c.book) + "</div><button class='a-mini light' onclick='event.stopPropagation();LF.speak(\"" + esc(c.en).replace(/"/g, "&quot;") + "\",\"en-US\")'>🇺🇸 پخش</button></div><div class='a-face back'>" + BA + "</div><div class='a-en' dir='ltr'>“" + esc(c.exEn) + "”</div></div></div></div>";
     h += "<div class='a-row'><button class='a-btn bad' onclick='LF.fcMark(0)'>😅 سخته → جعبه ۰</button><button class='a-btn ok' onclick='LF.fcMark(1)'>😎 بلدم! → بعد (+۵)</button></div>";
     var counts = [0, 0, 0, 0, 0, 0];
     allWords(fc.filter === "all" ? null : fc.filter).forEach(function (w) { counts[leitBox(w.book + ":" + w.en)]++; });
     var mxb = Math.max.apply(null, [1].concat(counts));
     h += "<div class='a-panel' style='margin-top:12px'><div class='a-sub2'>📊 توزیع حافظه‌ات</div><div style='display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:8px'>" + counts.map(function (n, bi) { return "<div style='flex:1;text-align:center'><div style='font-size:10px;font-weight:900'>" + n + "</div><div style='height:" + Math.max(5, (n / mxb) * 40) + "px;border-radius:8px 8px 4px 4px;background:" + (bi === 5 ? "linear-gradient(180deg,#fbbf24,#f59e0b)" : bi === 0 ? "linear-gradient(180deg,#fda4af,#f43f5e)" : "linear-gradient(180deg,#a5b4fc,#6366f1)") + "'></div><div style='font-size:9px;color:#94a3b8'>جعبه " + bi + "</div></div>"; }).join("") + "</div></div>";
+    var counts = [0, 0, 0, 0, 0, 0];
+    var _all = allWords(fc.filter === "all" ? null : fc.filter);
+    _all.forEach(function (w) { counts[leitBox(w.book + ":" + w.en)]++; });
+    var mxb = Math.max.apply(null, [1].concat(counts));
+    h += "<div class='a-panel' style='margin-top:10px'>";
+    h += "<div class='a-sub2'>📊 توزیع جعبه‌ها</div>";
+    h += "<div style='display:flex;gap:6px;align-items:flex-end;height:64px'>";
+    h += counts.map(function (n, bi) {
+      var hh = Math.max(5, (n / mxb) * 40);
+      var cell = "<div style='font-size:10px'>" + n + "</div>";
+      cell += "<div style='height:" + hh + "px;background:#818cf8'></div>";
+      cell += "<div style='font-size:9px'>B" + bi + "</div>";
+      return "<div style='flex:1;text-align:center'>" + cell + "</div>";
+    }).join("");
+    h += "</div></div>";
     return h;
   }
 
@@ -201,6 +298,58 @@
     return h + "</div>";
   }
 
+  /* ----- phonics + songs ----- */
+  var ALPHA = [["A", "apple", "🍎"], ["B", "ball", "⚽"], ["C", "cat", "🐱"]];
+  ALPHA = ALPHA.concat([["D", "dog", "🐶"], ["E", "egg", "🥚"], ["F", "fish", "🐟"]]);
+  ALPHA = ALPHA.concat([["G", "grapes", "🍇"], ["H", "hat", "👒"], ["I", "ice cream", "🍦"]]);
+  ALPHA = ALPHA.concat([["J", "juice", "🧃"], ["K", "kite", "🪁"], ["L", "lion", "🦁"]]);
+  ALPHA = ALPHA.concat([["M", "moon", "🌙"], ["N", "nose", "👃"], ["O", "orange", "🍊"]]);
+  ALPHA = ALPHA.concat([["P", "pizza", "🍕"], ["Q", "queen", "👸"], ["R", "rainbow", "🌈"]]);
+  ALPHA = ALPHA.concat([["S", "sun", "☀️"], ["T", "tiger", "🐯"], ["U", "umbrella", "☔"]]);
+  ALPHA = ALPHA.concat([["V", "vegetable", "🥦"], ["W", "whale", "🐳"], ["X", "box", "📦"]]);
+  ALPHA = ALPHA.concat([["Y", "yellow", "💛"], ["Z", "zebra", "🦓"]]);
+  var DIGR = [["sh", "fish,🐟", "ship,🚢"], ["ch", "cheese,🧀", "chair,💺"]];
+  DIGR = DIGR.concat([["th", "this,👉", "mouth,👄"], ["ph", "phone,☎️", "photo,📷"]]);
+  DIGR = DIGR.concat([["wh", "whale,🐳", "white,⚪"], ["ck", "duck,🦆", "black,⬛"]]);
+  DIGR = DIGR.concat([["ee", "bee,🐝", "tree,🌳"], ["oo", "book,📖", "moon,🌙"]]);
+  DIGR = DIGR.concat([["ai", "rain,🌧️", "train,🚂"], ["oa", "boat,⛵", "coat,🧥"]]);
+  DIGR = DIGR.concat([["ar", "star,⭐", "car,🚗"], ["or", "horse,🐴", "short,📐"]]);
+  var CHANTS = [];
+  CHANTS.push(["استارتر", "Hello, hello, clap your hands! Red and yellow!"]);
+  CHANTS.push(["سطح ۱", "Pen and pencil! School is fun, hooray!"]);
+  CHANTS.push(["سطح ۲", "Monday, Tuesday, ride my bike! Feeling fine!"]);
+  CHANTS.push(["سطح ۳", "Trains and planes! Pack your bags!"]);
+  CHANTS.push(["سطح ۴", "Rockets to the moon! Dream and do!"]);
+  CHANTS.push(["سطح ۵", "Biggest, smallest! You will succeed!"]);
+  function vPhonics() {
+    var h = '<h2 class="a-title center">🔤 فونیکس + آهنگ‌ها</h2>';
+    h += '<p class="a-sub center">روی هر کارت بزن 🔊</p>';
+    h += '<h3 class="a-h3">🔠 الفبا</h3><div class="a-grid4">';
+    h += ALPHA.map(function (a, i) {
+      return "<button class='a-word sm' onclick='LF.phSay(" + i + ")'>"
+        + "<div class='a-en big'>" + a[0] + a[0].toLowerCase() + "</div>"
+        + "<div style='font-size:32px'>" + a[2] + "</div>"
+        + "<div class='a-en' dir='ltr'>" + a[1] + "</div></button>";
+    }).join("");
+    h += "</div><h3 class='a-h3'>🧩 ترکیب‌ها</h3><div class='a-grid3'>";
+    h += DIGR.map(function (d) {
+      var btns = d.slice(1).map(function (x) {
+        var p = x.split(",");
+        var b1 = "<button class='a-mini' onclick='LF.speak(";
+        return b1 + '"' + p[0] + '","en-US")">' + p[1] + " " + p[0] + "</button>";
+      }).join("");
+      return "<div class='a-word sm'><div class='a-en big' dir='ltr'>"
+        + d[0] + "</div><div class='a-row center'>" + btns + "</div></div>";
+    }).join("");
+    h += "</div><h3 class='a-h3'>🎵 آهنگ‌ها</h3>";
+    h += CHANTS.map(function (c, i) {
+      return "<div class='a-panel' style='margin-top:10px'><b>🎵 آهنگ "
+        + c[0] + "</b><div class='a-en' dir='ltr'>" + c[1] + "</div>"
+        + "<button class='a-btn' onclick='LF.chant(" + i + ")'>🔊 پخش</button></div>";
+    }).join("");
+    return h;
+  }
+
   /* ----- global search ----- */
   var gQ = "";
   function vSearch() {
@@ -220,11 +369,34 @@
   }
 
   /* ----- games ----- */
-  var gm = { game: "scramble", i: 0, guess: "", msg: "", words: [], memOpen: [], memDone: [], moves: 0, score: 0, time: 30, timer: null, opts: [] };
+  var gm = { game: "scramble", i: 0, guess: "", msg: "", words: [], memOpen: [], memDone: [], moves: 0, score: 0, time: 30, timer: null, opts: [], sIdx: 0, sGuess: "", sMsg: "" };
   function gmWords() { if (!gm.words.length) gm.words = shuffle(allWords()).slice(0, 12); return gm.words; }
+  var sentPool = [];
+  function sentList() {
+    if (!sentPool.length) {
+      BOOKS.forEach(function (b) {
+        b.units.forEach(function (u) {
+          u.storyEn.split(". ").forEach(function (s) {
+            s = s.replace(/[.?!]+$/, "").trim();
+            var n = s.split(/\s+/).length;
+            if (n >= 3 && n <= 14) {
+              sentPool.push({ s: s, b: b.titleFa, u: u.titleFa });
+            }
+          });
+        });
+      });
+      sentPool = shuffle(sentPool).slice(0, 20);
+    }
+    return sentPool;
+  }
+  function normS(s) {
+    var t = String(s || "").toLowerCase();
+    t = t.replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+    return t;
+  }
   function vGames() {
     gmWords();
-    var tabs = [["scramble", "🧩 به‌هم‌ریخته"], ["memory", "🧠 حافظه"], ["spelling", "✍️ املا"], ["speed", "⚡ سرعتی"]];
+    var tabs = [["scramble", "🧩 به‌هم‌ریخته"], ["memory", "🧠 حافظه"], ["spelling", "✍️ املا"], ["speed", "⚡ سرعتی"], ["sentence", "🧩 جمله‌سازی"]];
     var h = '<h2 class="a-title center">🎮 پارک بازی واژگان</h2><p class="a-sub center">بازی کن، XP جمع کن! ⭐ ' + getXP() + (dailyDone() ? ' • ✅ چالش امروز انجام شده' : ' • 🔥 <a href="#/daily">چالش روزانه امروز</a> +۵۰ XP!') + '</p><div class="a-tabs">' + tabs.map(function (t) { return "<button class='a-tab" + (gm.game === t[0] ? " on" : "") + "' onclick='LF.game(\"" + t[0] + "\")'>" + t[1] + "</button>"; }).join("") + '<a class="a-tab" href="#/daily">📅 چالش روزانه</a></div>';
     if (gm.game === "scramble") {
       var w = gm.words[gm.i % gm.words.length];
@@ -240,6 +412,22 @@
     } else if (gm.game === "spelling") {
       var w2 = gm.words[gm.i % gm.words.length];
       h += "<div class='a-panel center'><div style='font-size:56px'>🎧</div><b>آنچه می‌شنوی بنویس</b><div style='font-size:36px'>" + w2.emoji + " " + esc(w2.fa) + "</div><button class='a-btn' onclick='LF.speak(\"" + esc(w2.en).replace(/"/g, "&quot;") + "\",\"en-US\")'>🔊 پخش</button><input id='gm-in' class='a-in' dir='ltr' placeholder='type...' value='" + esc(gm.guess) + "' oninput='LF.gmType(this.value)' onkeydown='if(event.key===\"Enter\")LF.spCheck()'/><button class='a-btn wide' onclick='LF.spCheck()'>بررسی</button>" + (gm.msg ? "<div class='a-msg'>" + esc(gm.msg) + "</div>" : "") + "</div>";
+    } else if (gm.game === "sentence") {
+      var pool = sentList();
+      var cur = pool[gm.sIdx % pool.length];
+      var sw = shuffle(cur.s.split(/\s+/));
+      h += "<div class='a-panel center'><b>🧩 جمله از «" + esc(cur.u) + "»</b>";
+      h += "<div class='a-sub2'>📚 " + esc(cur.b) + "</div>";
+      h += "<div class='a-row center' dir='ltr'>";
+      h += sw.map(function (w) {
+        return "<span class='a-chip'>" + esc(w) + "</span>";
+      }).join("");
+      h += "</div><input id='gm-in' class='a-in' dir='ltr' placeholder='Type...'";
+      h += " value='" + esc(gm.sGuess) + "' oninput='LF.sentType(this.value)'";
+      h += " onkeydown='if(event.key===\"Enter\")LF.sentCheck()'/>";
+      h += "<button class='a-btn wide' onclick='LF.sentCheck()'>بررسی ✅</button>";
+      if (gm.sMsg) h += "<div class='a-msg'>" + esc(gm.sMsg) + "</div>";
+      h += "</div>";
     } else {
       var w3 = gm.words[gm.i % gm.words.length];
       if (gm.time <= 0) h += "<div class='a-panel center'><div style='font-size:56px'>⏰</div><h3>وقت تمام! امتیاز: " + gm.score + "</h3><button class='a-btn' onclick='LF.speedReset()'>🔁 دوباره</button></div>";
@@ -284,6 +472,159 @@
     return "<div class='a-panel'><h3>🎯 تعیین سطح (" + (pl.i + 1) + " از " + qs.length + ")</h3><div class='a-bar'><i style='width:" + Math.round(((pl.i + 1) / qs.length) * 100) + "%'></i></div><div class='a-sub2'>" + esc(qs[pl.i].bookFa) + "</div><b>" + esc(q.qFa) + "</b><div class='a-en' dir='ltr'>" + esc(q.qEn) + "</div><div class='a-opts'>" + q.options.map(function (op, idx) { return "<button class='a-opt" + (pl.picked === idx ? " sel" : "") + "' onclick='LF.plPick(" + idx + ")'>" + esc(op) + "</button>"; }).join("") + "</div><button class='a-btn wide' " + (pl.picked === null ? "disabled" : "") + " onclick='LF.plNext()'>ثبت و بعدی ←</button></div>";
   }
 
+
+  /* ----- smart tutor ----- */
+  var chatLog = [];
+  var tq = { on: false, list: [], i: 0, picked: null, score: 0, fin: false };
+  function tutorFindWord(q) {
+    var ws = allWords(), i, t, h, best = null, bs = 0;
+    var lats = (q.toLowerCase().match(/[a-z][a-z' -]*[a-z]/g) || []);
+    lats.sort(function (a, b) { return b.length - a.length; });
+    for (i = 0; i < lats.length; i++) {
+      t = lats[i].trim(); h = null;
+      ws.forEach(function (w) { if (!h && w.en.toLowerCase() === t) h = w; });
+      if (h) return h;
+    }
+    ws.forEach(function (w) {
+      var sc = 0;
+      q.split(/\s+/).forEach(function (p) {
+        if (p.length > 1 && w.fa.indexOf(p) > -1) sc += p.length;
+      });
+      if (sc > bs) { bs = sc; best = w; }
+    });
+    return bs >= 2 ? best : null;
+  }
+  function tutorFindG(q) {
+    var toks = q.split(/\s+/).concat(q.toLowerCase().match(/[a-z']+/g) || []);
+    var bb = 0, bu = 0, bs = -1;
+    BOOKS.forEach(function (b, bi) {
+      b.units.forEach(function (u, ui) {
+        var hay = u.gFa + " " + u.gEn + " " + u.titleFa + " " + u.themeFa;
+        hay = hay.toLowerCase();
+        var sc = 0;
+        toks.forEach(function (t) {
+          if (t.length > 2 && hay.indexOf(t.toLowerCase()) > -1) sc += t.length;
+        });
+        if (sc > bs) { bs = sc; bb = bi; bu = ui; }
+      });
+    });
+    if (bs < 3) return null;
+    return { b: BOOKS[bb], u: BOOKS[bb].units[bu] };
+  }
+  function tutorCardWord(w) {
+    var t = w.en + " یعنی " + w.fa + "\n" + w.ph + "\n" + w.exEn;
+    t += "\nدرس: " + w.unitFa;
+    var href = "#/learn/" + w.level + "_" + w.upos;
+    return { t: t, sp: w.en, href: href, hl: "رفتن به درس" };
+  }
+  function tutorAnswer(q) {
+    q = (q || "").trim();
+    if (!q) return { t: "یک چیزی بنویس تا کمکت کنم!" };
+    if (/^(سلام|hi|hello|درود)/i.test(q)) {
+      return { t: "سلام عزیزم! من استاد هوهو هستم! کلمه بپرس، گرامر بپرس، بگو داستان، یا بگو آزمون!" };
+    }
+    if (q.indexOf("کلمه روز") > -1 || q.indexOf("کلمه امروز") > -1) {
+      var w = seededPick(allWords(), 1, dailySeed() + "-w")[0];
+      return tutorCardWord(w);
+    }
+    if (/یادم|تصادفی/.test(q) || q.indexOf("کلمه تازه") > -1) {
+      var ws = allWords();
+      return tutorCardWord(ws[Math.floor(Math.random() * ws.length)]);
+    }
+    if (q.indexOf("مرسی") > -1 || q.indexOf("ممنون") > -1) {
+      return { t: "خواهش می‌کنم! باز هم بپرس!" };
+    }
+    var wd = tutorFindWord(q);
+    if (wd) return tutorCardWord(wd);
+    if (/گرامر|grammar|گذشته|آینده|مجهول|شرطی|مقایسه|جمع|منفی|فعل|صفت|will|going to|must|should|have to|was|were|there is|some|any|can|could/.test(q)) {
+      var g = tutorFindG(q);
+      if (g) {
+        var e0 = g.u.gEx[0], e1 = g.u.gEx[1] || g.u.gEx[0];
+        var t = g.u.gFa + " (" + g.u.gEn + ")\n" + g.u.gExplain;
+        t += "\n" + e0.en + " یعنی " + e0.fa;
+        t += "\n" + e1.en + " یعنی " + e1.fa;
+        var href = "#/learn/" + g.b.level + "_" + g.u.position;
+        return { t: t, sp: e0.en, href: href, hl: "رفتن به درس" };
+      }
+    }
+    if (q.indexOf("داستان") > -1 || q.indexOf("قصه") > -1) {
+      var b = BOOKS[Math.floor(Math.random() * BOOKS.length)];
+      var u = b.units[Math.floor(Math.random() * b.units.length)];
+      var first = u.storyEn.split(".")[0] + ".";
+      var t2 = "بذار داستان بگویم: " + u.sFaTitle + "\n" + first;
+      var href2 = "#/learn/" + b.level + "_" + u.position;
+      return { t: t2, sp: first, href: href2, hl: "خواندن داستان" };
+    }
+    return { t: "نفهمیدم! یک کلمه بنویس، یا بگو آزمون، داستان، گرامر!" };
+  }
+  function tutorQuiz() {
+    var pool = [];
+    BOOKS.forEach(function (b) {
+      b.units.forEach(function (u) {
+        u.questions.forEach(function (q) {
+          pool.push({ q: q, bookFa: b.titleFa });
+        });
+      });
+    });
+    tq = { on: true, list: seededPick(pool, 5, String(Date.now())), i: 0,
+      picked: null, score: 0, fin: false };
+  }
+  function vTutor() {
+    if (!chatLog.length) {
+      chatLog.push({ me: 0, t: "سلام! من استاد هوهو هستم! هر سوالی داری بپرس!" });
+    }
+    var h = '<h2 class="a-title center">معلم هوشمند</h2>';
+    h += '<p class="a-sub center">720 واژه - گرامر 90 درس - آزمون</p>';
+    h += "<div class='a-panel' style='max-width:640px;margin:12px auto'>";
+    h += "<div style='max-height:44vh;overflow-y:auto'>";
+    h += chatLog.map(function (m, i) {
+      var body = esc(m.t).split("\n").join("<br/>");
+      var ex = "";
+      if (m.sp) ex += "<button class='a-mini' onclick='LF.tSpeak(" + i + ")'>🔊 تلفظ</button>";
+      if (m.href) ex += "<a class='a-mini' href='" + m.href + "'>" + esc(m.hl || "باز کن") + "</a>";
+      var face = m.me ? "🧍" : "🦉";
+      return "<div style='display:flex;gap:6px;margin:6px 0'><span>" + face
+        + "</span><div class='a-word sm' style='flex:1'>" + body
+        + "<div class='a-row'>" + ex + "</div></div></div>";
+    }).join("");
+    h += "</div>";
+    if (tq.on && !tq.fin) {
+      var q = tq.list[tq.i];
+      h += "<div class='a-panel' style='margin-top:8px'><b>سوال " + (tq.i + 1) + " از ۵</b>";
+      h += "<div>" + esc(q.q.qFa) + "</div>";
+      h += "<div class='a-en' dir='ltr'>" + esc(q.q.qEn) + "</div>";
+      h += "<div class='a-opts'>" + q.q.options.map(function (op, idx) {
+        var cls = "";
+        if (tq.picked !== null) {
+          if (idx === q.q.answer) cls = " ok";
+          else if (idx === tq.picked) cls = " bad";
+        }
+        return "<button class='a-opt" + cls + "' onclick='LF.tqPick(" + idx + ")'>"
+          + esc(op) + "</button>";
+      }).join("") + "</div>";
+      if (tq.picked !== null) {
+        h += "<div class='a-tip'>" + esc(q.q.explainFa) + "</div>";
+        h += "<button class='a-btn wide' onclick='LF.tqNext()'>" + (tq.i + 1 >= tq.list.length ? "🎱 پایان" : "بعدی ←") + "</button>";
+      }
+      h += "</div>";
+    }
+    if (tq.on && tq.fin) {
+      h += "<div class='a-win'>نمره: " + tq.score + " از 5</div>";
+      h += "<div class='a-row center'>";
+      h += "<button class='a-btn' onclick='LF.tQuiz()'>دوباره 🔙</button></div>";
+    }
+    h += "<div class='a-row center wrap'>";
+    h += "<button class='a-mini' onclick='LF.tChip(0)'>کلمه 🎲</button>";
+    h += "<button class='a-mini' onclick='LF.tChip(1)'>آزمون 📝</button>";
+    h += "<button class='a-mini' onclick='LF.tChip(2)'>داستان 📖</button>";
+    h += "<button class='a-mini' onclick='LF.tChip(3)'>گرامر 🧠</button></div>";
+    h += "<div class='a-row'><input id='tutor-in' class='a-in' style='margin-top:0;flex:1'";
+    h += " placeholder='از استاد بپرس...' onkeydown='if(event.key===\"Enter\")LF.tSend()'/>";
+    h += "<button class='a-btn' onclick='LF.tSend()'>بفرست</button></div>";
+    h += "</div>";
+    return h;
+  }
+
   /* ---------- router ---------- */
   function route() {
     var hsh = location.hash || "#/";
@@ -304,6 +645,8 @@
     else if (name === "games") { html = vGames(); }
     else if (name === "daily") { html = vDaily(); }
     else if (name === "search") { html = vSearch(); }
+    else if (name === "tutor") { html = vTutor(); }
+    else if (name === "phonics") { html = vPhonics(); }
     else if (name === "dictionary") { html = vDict(); }
     else if (name === "placement") { html = vPlace(); }
     else { html = vHome(); }
@@ -330,6 +673,15 @@
   /* ---------- public API ---------- */
   window.LF = {
     speak: speak,
+    phSay: function (i) {
+      var a = ALPHA[i];
+      if (!a) return;
+      speak(a[0]);
+      setTimeout(function () { speak(a[1]); }, 700);
+    },
+    chant: function (i) {
+      try { speak(CHANTS[i][1]); } catch (e) {}
+    },
     share: function (text) {
       var url = location.href;
       try {
@@ -420,7 +772,23 @@
     flip: function () { lessonState.flipped = !lessonState.flipped; rerender(); },
     know: function (k) { if (k) addXP(5); lessonState.fi++; lessonState.flipped = false; rerender(); },
     fcFilter: function (f) { fcBuild(f, fc.mode); rerender(); },
+    exA: function (idx) {
+      if (ex2.picked !== null) return;
+      ex2.picked = idx;
+      if (idx === ex2.list[ex2.i].answer) { ex2.score++; addXP(5); }
+      rerender();
+    },
+    exN: function () {
+      if (ex2.i + 1 >= ex2.list.length) { ex2.fin = true; addXP(20); }
+      else { ex2.i++; ex2.picked = null; }
+      rerender();
+    },
+    exR: function () {
+      ex2.i = 0; ex2.picked = null; ex2.score = 0; ex2.fin = false;
+      rerender();
+    },
     fcFlip: function () { fc.flipped = !fc.flipped; rerender(); },
+    fcDir: function (d) { fc.dir = d ? "fa2en" : "en2fa"; fc.flipped = false; rerender(); },
     fcMark: function (ok) {
       var c = fc.list[fc.i % (fc.list.length || 1)];
       if (c) { var nb = leitReview(c.book + ":" + c.en, !!ok); addXP(nb >= 5 ? 15 : ok ? 5 : 0); }
@@ -455,6 +823,21 @@
       rerender();
     },
     memReset: function () { gm.memOpen = []; gm.memDone = []; gm.moves = 0; gm.deck = null; rerender(); },
+    sentType: function (v) { gm.sGuess = v; },
+    sentCheck: function () {
+      var pool = sentList();
+      var cur = pool[gm.sIdx % pool.length];
+      if (normS(gm.sGuess) === normS(cur.s)) {
+        gm.sMsg = "🎉 +۲۵ XP";
+        addXP(25);
+        setTimeout(function () {
+          gm.sIdx++; gm.sGuess = ""; gm.sMsg = ""; rerender();
+        }, 1100);
+      } else {
+        gm.sMsg = "😅 دوباره!";
+      }
+      rerender();
+    },
     speedPick: function (o) {
       var w = gm.words[gm.i % gm.words.length];
       if (o === w.fa) { gm.score++; addXP(5); }
@@ -485,7 +868,51 @@
       if (pl.i + 1 >= qs.length) { pl.done = true; addXP(40); } else { pl.i++; pl.picked = null; }
       rerender();
     },
-    plReset: function () { pl.i = 0; pl.picked = null; pl.score = 0; pl.done = false; rerender(); }
+    plReset: function () { pl.i = 0; pl.picked = null; pl.score = 0; pl.done = false; rerender(); },
+    tSendText: function (t) {
+      chatLog.push({ me: 1, t: t });
+      if (/آزمون|تست|کوییز|امتحان/.test(t)) {
+        tutorQuiz();
+        chatLog.push({ me: 0, t: "اشه ! ۵ سوال از همه کتاب ها می پرسم!" });
+      } else {
+        var r = tutorAnswer(t);
+        chatLog.push({ me: 0, t: r.t, sp: r.sp, href: r.href, hl: r.hl });
+        if (r.sp) speak(r.sp);
+      }
+      rerender();
+      var inp = document.getElementById("tutor-in");
+      if (inp) inp.focus();
+    },
+    tSend: function () {
+      var inp = document.getElementById("tutor-in");
+      var t = inp ? inp.value : "";
+      if (inp) inp.value = "";
+      if (t && t.trim()) window.LF.tSendText(t.trim());
+      else rerender();
+    },
+    tChip: function (i) {
+      var texts = ["یه کلمه تازه", "از من آزمون بگیر", "یه داستان بگو", "گرامر گذشته ساده"];
+      window.LF.tSendText(texts[i] || "");
+    },
+    tSpeak: function (i) {
+      if (chatLog[i] && chatLog[i].sp) speak(chatLog[i].sp);
+    },
+    tQuiz: function () {
+      tutorQuiz();
+      chatLog.push({ me: 0, t: "اشه ! ۵ سوال از همه کتاب ها می پرسم!" });
+      rerender();
+    },
+    tqPick: function (idx) {
+      if (tq.picked !== null) return;
+      tq.picked = idx;
+      if (idx === tq.list[tq.i].q.answer) { tq.score++; addXP(10); }
+      rerender();
+    },
+    tqNext: function () {
+      if (tq.i + 1 >= tq.list.length) { tq.fin = true; addXP(30); }
+      else { tq.i++; tq.picked = null; }
+      rerender();
+    },
   };
 
   function speedTick() {

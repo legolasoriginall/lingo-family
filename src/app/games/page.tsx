@@ -4,12 +4,18 @@ import { SEED_BOOKS } from "@/lib/family-data";
 import { speak, addXP, shuffle } from "@/lib/client";
 import { seededPick, dailySeed, dailyDone, markDailyDone } from "@/lib/advanced";
 import { ShareButton } from "@/components/extras";
+import { storySentences, normSentence } from "@/lib/auto-practice";
 
 type W = { en: string; fa: string; emoji: string };
 type DQ = { qEn: string; qFa: string; options: string[]; answer: number; explainFa: string; bookFa: string };
 
 export default function Games() {
-  const [game, setGame] = useState<"scramble" | "memory" | "spelling" | "speed" | "daily">("daily");
+  const [game, setGame] = useState<"scramble" | "memory" | "spelling" | "speed" | "daily" | "sentence">("daily");
+  const sentences: { s: string; book: string; unit: string }[] = useMemo(() => {
+    const a: { s: string; book: string; unit: string }[] = [];
+    SEED_BOOKS.forEach((b) => b.units.forEach((u) => storySentences(u.storyEn).forEach((s) => a.push({ s, book: b.titleFa, unit: u.titleFa }))));
+    return shuffle(a).slice(0, 20);
+  }, []);
   const words: W[] = useMemo(() => {
     const a: W[] = [];
     SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => a.push({ en: v.en, fa: v.fa, emoji: v.emoji }))));
@@ -21,11 +27,11 @@ export default function Games() {
       <h1 className="text-3xl font-black text-center">🎮 پارک بازی واژگان</h1>
       <p className="text-center text-slate-500 text-sm mt-1">بازی کن، XP جمع کن، کلمات را برای همیشه حفظ شو! {doneToday ? "✅ چالش امروز انجام شده" : "🔥 چالش امروز منتظرته!"}</p>
       <div className="mt-4 flex gap-2 justify-center flex-wrap text-sm font-black">
-        {[["daily", `📅 چالش روزانه${doneToday ? " ✅" : " 🔥"}`], ["scramble", "🧩 به‌هم‌ریخته"], ["memory", "🧠 حافظه"], ["spelling", "✍️ املا"], ["speed", "⚡ سرعتی"]].map(([k, l]) => (
+        {[["daily", `📅 چالش روزانه${doneToday ? " ✅" : " 🔥"}`], ["scramble", "🧩 به‌هم‌ریخته"], ["memory", "🧠 حافظه"], ["spelling", "✍️ املا"], ["speed", "⚡ سرعتی"], ["sentence", "🧩 جمله‌سازی"]].map(([k, l]) => (
           <button key={k} onClick={() => setGame(k as typeof game)} className={`px-5 py-2.5 rounded-2xl border ${game === k ? "btn-magic text-white" : "bg-white"}`}>{l}</button>
         ))}
       </div>
-      <div className="mt-6">{game === "daily" && <DailyChallenge />}{game === "scramble" && <Scramble words={words} />}{game === "memory" && <Memory words={words.slice(0, 8)} />}{game === "spelling" && <Spelling words={words} />}{game === "speed" && <Speed words={words} />}</div>
+      <div className="mt-6">{game === "daily" && <DailyChallenge />}{game === "scramble" && <Scramble words={words} />}{game === "memory" && <Memory words={words.slice(0, 8)} />}{game === "spelling" && <Spelling words={words} />}{game === "speed" && <Speed words={words} />}{game === "sentence" && <SentenceGame sentences={sentences} />}</div>
     </div>
   );
 }
@@ -189,6 +195,39 @@ function Speed({ words }: { words: W[] }) {
           <button key={o} onClick={() => { if (o === w.fa) { setScore((s) => s + 1); addXP(5); } setI((x) => x + 1); }} className="py-3 rounded-2xl bg-slate-50 border-2 hover:border-indigo-400 font-black text-sm">{o}</button>
         ))}
       </div>
+    </div>
+  );
+}
+
+function SentenceGame({ sentences }: { sentences: { s: string; book: string; unit: string }[] }) {
+  const [i, setI] = useState(0);
+  const [guess, setGuess] = useState("");
+  const [msg, setMsg] = useState("");
+  const [hint, setHint] = useState(false);
+  const cur = sentences[i % sentences.length];
+  const words = useMemo(() => shuffle(cur.s.replace(/[.!?]/g, "").split(/\s+/)), [cur]);
+  const check = () => {
+    if (normSentence(guess) === normSentence(cur.s)) {
+      setMsg("🎉 جمله درست شد! +۲۵ XP"); addXP(25);
+      setTimeout(() => { setI((x) => x + 1); setGuess(""); setMsg(""); setHint(false); }, 1100);
+    } else setMsg("😅 هنوز مرتب نیست — دوباره بچین!");
+  };
+  return (
+    <div className="bg-white rounded-3xl p-8 border shadow text-center max-w-xl mx-auto">
+      <div className="font-black">🧩 جمله به‌هم‌ریخته از داستان «{cur.unit}»</div>
+      <div className="text-[11px] text-slate-400 font-bold mt-1">📚 {cur.book}</div>
+      <div className="mt-3 flex flex-wrap justify-center gap-1.5" dir="ltr">
+        {words.map((w, idx) => <span key={idx} className="font-en font-bold bg-indigo-50 border border-indigo-200 rounded-xl px-2.5 py-1.5 text-sm">{w}</span>)}
+      </div>
+      <div className="mt-2 flex justify-center gap-2">
+        <button onClick={() => speak(cur.s)} className="text-xs font-black px-3 py-1.5 rounded-xl bg-amber-50">🔊 گوش بده</button>
+        <button onClick={() => setHint(!hint)} className="text-xs font-black px-3 py-1.5 rounded-xl bg-slate-100">💡 {hint ? "مخفی" : "اول کلمه؟"}</button>
+      </div>
+      {hint && <div className="mt-1 font-en font-black text-indigo-600" dir="ltr">Starts with: “{cur.s.split(/\s+/)[0]}...”</div>}
+      <input value={guess} onChange={(e) => setGuess(e.target.value)} onKeyDown={(e) => e.key === "Enter" && check()} placeholder="Type the sentence..." className="mt-4 w-full px-5 py-3 rounded-2xl border-2 border-indigo-100 font-en font-bold text-center outline-none focus:border-indigo-400" dir="ltr" />
+      <button onClick={check} className="mt-3 w-full py-3 rounded-2xl btn-magic text-white font-black">بررسی ✅</button>
+      {msg && <div className="mt-2 font-black text-sm">{msg}</div>}
+      <div className="text-xs text-slate-400 font-bold mt-2">جمله {i + 1} از {sentences.length} • نقطه‌گذاری لازم نیست</div>
     </div>
   );
 }

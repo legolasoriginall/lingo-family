@@ -5,6 +5,7 @@ import { speak, addXP, markUnitDone } from "@/lib/client";
 import { pronunciationScore } from "@/lib/advanced";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ShareButton } from "@/components/extras";
+import { buildVocabQuiz, type AutoQ } from "@/lib/auto-practice";
 
 type V = { id: number; wordEn: string; fa: string; phonetic: string; exampleEn: string; exampleFa: string; emoji: string; pos: string };
 type Q = { id: number; kind: string; qEn: string; qFa: string; options: string[]; answer: number; explainFa: string };
@@ -12,7 +13,7 @@ type Q = { id: number; kind: string; qEn: string; qFa: string; options: string[]
 export default function LearnPage({ params }: { params: Promise<{ unitId: string }> }) {
   const [unitId, setUnitId] = useState("");
   const [data, setData] = useState<{ unit: Record<string, unknown>; book: Record<string, unknown> | null; vocab: V[]; questions: Q[] } | null>(null);
-  const [tab, setTab] = useState<"vocab" | "story" | "grammar" | "quiz" | "speak">("vocab");
+  const [tab, setTab] = useState<"vocab" | "story" | "grammar" | "quiz" | "speak" | "extra">("vocab");
   const [qi, setQi] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
@@ -119,10 +120,11 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
           <h1 className="text-2xl md:text-3xl font-black mt-1">{u.titleFa} <span className="font-en text-base text-slate-400">{u.titleEn}</span></h1>
           <div className="text-xs font-bold text-slate-500 mt-1">🎯 موضوع: {u.themeFa} • {vocab.length} واژه • {questions.length} تست</div>
         </div>
-        <div className="flex gap-2 text-xs font-black flex-wrap">
+        <div className="flex gap-2 text-xs font-black flex-wrap no-print">
           <button onClick={() => setShowFa(!showFa)} className="px-4 py-2 rounded-full bg-white border shadow">{showFa ? "🙈 مخفی کردن ترجمه" : "🐵 نمایش ترجمه"}</button>
           <button onClick={() => setSlow((s) => !s)} className="px-4 py-2 rounded-full bg-white border shadow">{slow ? "⚡ سرعت عادی" : "🐢 پخش شمرده"}</button>
           <button onClick={() => slowSpeak(u.storyEn)} className="px-4 py-2 rounded-full btn-magic text-white">🔊 پخش کل داستان</button>
+          <button onClick={() => window.print()} className="px-4 py-2 rounded-full bg-white border shadow">🖨️ کاربرگ</button>
         </div>
       </div>
       <div className="mt-3 flex gap-2 text-xs font-black">
@@ -314,6 +316,58 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function ExtraQuiz({ vocab, unitTitle }: { vocab: V[]; unitTitle: string }) {
+  const [qs] = useState<AutoQ[]>(() => buildVocabQuiz(vocab.map((v) => ({ wordEn: v.wordEn, fa: v.fa, exampleEn: v.exampleEn }))));
+  const [qi, setQi] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [fin, setFin] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      if (fin) return;
+      const n = ["1", "2", "3", "4"].indexOf(e.key);
+      if (n >= 0 && picked === null) {
+        setPicked(n);
+        if (n === qs[qi].answer) { setScore((s) => s + 1); addXP(5); }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  if (!qs.length) return null;
+  if (fin) return (
+    <div className="bg-white rounded-3xl p-8 border shadow text-center anim-pop">
+      <div className="text-6xl">📝</div>
+      <h3 className="mt-2 font-black text-2xl">تکمیلی: {score} از {qs.length}</h3>
+      <p className="text-sm text-slate-500 mt-1">{score >= qs.length * 0.8 ? "واژه‌ها ملکه ذهنته! 👑" : "چند واژه را در فلش‌کارت مرور کن 🃏"}</p>
+      <div className="mt-4 flex justify-center gap-2 flex-wrap items-center">
+        <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFin(false); }} className="px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 دوباره</button>
+        <ShareButton text={`📝 آزمون تکمیلی «${unitTitle}»: ${score} از ${qs.length} 🦊`} />
+      </div>
+    </div>
+  );
+  const q = qs[qi];
+  return (
+    <div className="bg-white rounded-3xl p-6 md:p-8 border shadow">
+      <div className="flex items-center justify-between text-xs font-black"><span>تکمیلی {qi + 1} از {qs.length} (خودکار از واژه‌های همین درس ✨)</span><span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">⭐ {score}</span></div>
+      <div className="mt-2 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500 transition-all" style={{ width: `${((qi + 1) / qs.length) * 100}%` }} /></div>
+      <div className="mt-3 font-black">{q.qFa}</div>
+      <div className="mt-1 font-en font-bold" dir="ltr" style={{ textAlign: "left" }}>{q.qEn}</div>
+      <div className="mt-4 grid gap-2">
+        {q.options.map((op, idx) => {
+          const isAns = picked !== null && idx === q.answer;
+          const isWrong = picked === idx && idx !== q.answer;
+          return <button key={idx} onClick={() => { if (picked !== null) return; setPicked(idx); if (idx === q.answer) { setScore((s) => s + 1); addXP(5); } }} className={`text-right px-4 py-3 rounded-2xl border-2 font-bold text-sm ${isAns ? "border-emerald-400 bg-emerald-50" : isWrong ? "border-rose-400 bg-rose-50" : "border-slate-100 hover:border-amber-300 bg-slate-50/50"}`}>{op} {isAns && "✅"} {isWrong && "❌"}</button>;
+        })}
+      </div>
+      {picked !== null && <div className="mt-3 text-[13px] bg-amber-50 border border-amber-200 rounded-2xl p-3">💡 {q.explainFa}</div>}
+      <button disabled={picked === null} onClick={() => { if (qi + 1 >= qs.length) { setFin(true); addXP(20); } else { setQi((i) => i + 1); setPicked(null); } }} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{qi + 1 >= qs.length ? "🏁 پایان" : "بعدی ←"}</button>
     </div>
   );
 }

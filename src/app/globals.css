@@ -80,7 +80,14 @@ body {
   .no-print { display: none !important; }
   body { background: #fff !important; }
   header, footer { display: none !important; }
+  .print-only { display: block !important; }
+  main { padding: 0 !important; }
 }
+.print-only { display: none; }
+.print-sheet { color: #000; }
+.print-sheet table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.print-sheet th, .print-sheet td { border: 1px solid #999; padding: 6px 8px; text-align: right; }
+.print-sheet h2 { font-size: 20px; font-weight: 900; margin: 12px 0 6px; }
 
 /* ---------- dark mode ---------- */
 .dark body, .dark main { background: #0b1026 !important; color: #e2e8f0 !important; }
