@@ -6,6 +6,12 @@
 <title>لینگو فمیلی | آموزش انگلیسی کودکان با Family and Friends</title>
 <meta name="description" content="پلتفرم آموزش زبان انگلیسی کودکان: ۶ کتاب Family and Friends، ۹۰ داستان مصور، فلش‌کارت هوشمند، بازی و آزمون" />
 <link rel="icon" type="image/png" href="assets/icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#4f46e5" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -296,5 +302,12 @@
 
 <script src="assets/data.js"></script>
 <script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
