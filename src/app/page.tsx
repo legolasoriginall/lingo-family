@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { InstallPwa } from "@/components/pwa";
+import { WordOfDay } from "@/components/extras";
 
 const FEATURES = [
   { e: "📖", t: "متن کامل کتاب‌ها با تصویر", d: "۳۶ درس از ۶ کتاب Family and Friends با داستان مصور انگلیسی + ترجمه فارسی خط‌به‌خط." },

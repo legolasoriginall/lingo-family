@@ -81,6 +81,21 @@ export default function Flashcards() {
           <span key={b} className="text-[10px] font-black bg-white border rounded-full px-2.5 py-1">{BOX_NAMES[b]}: {n}</span>
         ))}
       </div>
+      <div className="mt-3 max-w-xl mx-auto bg-white border rounded-2xl p-3 shadow">
+        <div className="text-[11px] font-black text-slate-500 mb-2">📊 توزیع حافظه‌ات (هرچه بیشتر سمت راست، بهتر!)</div>
+        <div className="flex items-end justify-center gap-1.5 h-16">
+          {boxCounts.map((n, b) => {
+            const mx = Math.max(1, ...boxCounts);
+            return (
+              <div key={b} className="flex flex-col items-center gap-1 flex-1">
+                <div className="text-[10px] font-black font-en">{n}</div>
+                <div className="chart-bar w-full rounded-t-lg" style={{ height: `${Math.max(5, (n / mx) * 44)}px`, background: b === 5 ? "linear-gradient(180deg,#fbbf24,#f59e0b)" : b === 0 ? "linear-gradient(180deg,#fda4af,#f43f5e)" : "linear-gradient(180deg,#a5b4fc,#6366f1)" }} />
+                <div className="text-[9px] font-bold text-slate-400">جعبه {b}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
       <div className="mt-3 flex gap-2 justify-center flex-wrap text-xs font-black">
         <button onClick={() => { setLevel("all"); setTimeout(() => build("all", mode), 0); }} className={`px-4 py-2 rounded-full border ${level === "all" ? "btn-magic text-white" : "bg-white"}`}>🌍 همه</button>
         {SEED_BOOKS.map((b) => (

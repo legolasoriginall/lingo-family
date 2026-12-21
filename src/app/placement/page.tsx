@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { addXP } from "@/lib/client";
+import { ShareButton } from "@/components/extras";
 
 export default function Placement() {
   const allQ = SEED_BOOKS.flatMap((b) => b.units.flatMap((u) =>
@@ -12,6 +13,18 @@ export default function Placement() {
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      if (done) return;
+      const n = ["1", "2", "3", "4"].indexOf(e.key);
+      if (n >= 0) setPicked(n);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [done]);
 
   if (done) {
     const pct = score / allQ.length;
@@ -25,9 +38,10 @@ export default function Placement() {
           <div className="mt-4 text-5xl font-black font-en text-shine">{cefr}</div>
           <div className="mt-1 font-black">نمره: {score} از {allQ.length}</div>
           <div className="mt-4 rounded-2xl bg-indigo-50 p-4 text-sm leading-7">📚 کتاب پیشنهادی تو: <b>{rec.titleFa}</b><br />{rec.descFa.slice(0, 120)}...</div>
-          <div className="mt-4 flex justify-center gap-2 flex-wrap">
+          <div className="mt-4 flex justify-center gap-2 flex-wrap items-center">
             <Link href={`/books/${rec.slug}`} className="px-6 py-3 rounded-2xl btn-magic text-white font-black">شروع کتاب پیشنهادی 🚀</Link>
             <button onClick={() => { setI(0); setScore(0); setPicked(null); setDone(false); }} className="px-6 py-3 rounded-2xl bg-slate-100 font-black">🔁 تلاش دوباره</button>
+            <ShareButton text={`🎯 سطح زبان من ${cefr} شد! (نمره ${score} از ${allQ.length}) 🦊 تو هم تعیین سطح بده!`} />
           </div>
         </div>
       </div>
@@ -37,7 +51,7 @@ export default function Placement() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       <h1 className="text-2xl font-black text-center">🎯 آزمون تعیین سطح (۳ دقیقه)</h1>
-      <p className="text-center text-xs text-slate-500 mt-1">۱۵ سوال از آسان به سخت • سطح دقیق + کتاب مناسب</p>
+      <p className="text-center text-xs text-slate-500 mt-1">۱۵ سوال از آسان به سخت • سطح دقیق + کتاب مناسب • کلیدهای ۱ تا ۴ ⌨️</p>
       <div className="mt-4 bg-white rounded-3xl p-6 border shadow">
         <div className="flex justify-between text-xs font-black"><span>سوال {i + 1} از {allQ.length}</span><span>⭐ {score}</span></div>
         <div className="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${((i + 1) / allQ.length) * 100}%` }} /></div>

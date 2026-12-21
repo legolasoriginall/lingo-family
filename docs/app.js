@@ -90,6 +90,8 @@
       + '<a class="a-q" href="#/search"><span>🔍</span>جست‌وجو</a>'
       + '<a class="a-q" href="#/placement"><span>🎯</span>تعیین سطح</a>'
       + '</div>';
+    var wod = seededPick(allWords(), 1, dailySeed() + "-word")[0];
+    h += '<a href="#/dictionary" style="display:flex;gap:12px;align-items:center;background:#fffbeb;border:2px solid #fde68a;border-radius:20px;padding:14px 18px;margin-top:14px"><span style="font-size:44px">' + wod.emoji + '</span><span><span class="a-sub2">🌟 کلمه امروز</span><br/><b class="a-en" dir="ltr" style="font-size:22px">' + esc(wod.en) + '</b> <b>' + esc(wod.fa) + '</b><br/><span class="a-sub2">' + esc(wod.book) + '</span></span><span class="a-mini" style="margin-right:auto">📖 دیکشنری</span></a>';
     var wk = weekSeries(); var mx = Math.max.apply(null, [10].concat(wk.map(function (w) { return w.xp; })));
     h += '<div class="a-week">' + wk.map(function (w) { return '<div class="a-wd"><i style="height:' + Math.max(4, (w.xp / mx) * 44) + 'px;opacity:' + (w.xp ? 1 : 0.3) + '"></i><span>' + w.label + '</span></div>'; }).join("") + '</div><div class="a-sub2">📈 فعالیت ۷ روز اخیر (XP روزانه)</div></div>';
     h += '<div class="a-head" style="margin-top:18px"><div><h3 class="a-h3">📚 کتاب‌ها — یکی را انتخاب کن</h3></div><a class="a-btn ghost" href="#/placement">نمی‌دانی از کجا؟ 🎯</a></div>' + booksGrid();
@@ -145,7 +147,7 @@
         }).join("") + "</div>" + (lessonState.picked !== null ? "<div class='a-tip'>💡 " + esc(q.explainFa) + "</div><button class='a-btn wide' onclick='LF.nextQ()'>" + (lessonState.qi + 1 >= u.questions.length ? "دیدن نتیجه 🏁" : "سوال بعد ←") + "</button>" : "") + "</div>";
       } else {
         var pct = lessonState.score / u.questions.length;
-        h += "<div class='a-quiz center'><div style='font-size:60px'>" + (pct >= 0.8 ? "🏆" : pct >= 0.5 ? "🎉" : "💪") + "</div><h3>نمره‌ات: " + lessonState.score + " از " + u.questions.length + "</h3><p class='a-sub'>" + (pct >= 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : pct >= 0.5 ? "خوب پیش می‌روی! داستان را یک بار دیگر بخوان 📖" : "اشکالی ندارد! فلش‌کارت‌ها را مرور کن 🃏") + "</p><div class='a-row center'><button class='a-btn ghost' onclick='LF.retryQ()'>🔁 تلاش دوباره</button><a class='a-btn' href='#/book/" + b.slug + "'>درس بعد ←</a></div></div>";
+        h += "<div class='a-quiz center'><div style='font-size:60px'>" + (pct >= 0.8 ? "🏆" : pct >= 0.5 ? "🎉" : "💪") + "</div><h3>نمره‌ات: " + lessonState.score + " از " + u.questions.length + "</h3><p class='a-sub'>" + (pct >= 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : pct >= 0.5 ? "خوب پیش می‌روی! داستان را یک بار دیگر بخوان 📖" : "اشکالی ندارد! فلش‌کارت‌ها را مرور کن 🃏") + "</p><div class='a-row center'><button class='a-btn ghost' onclick='LF.retryQ()'>🔁 تلاش دوباره</button><a class='a-btn' href='#/book/" + b.slug + "'>درس بعد ←</a><button class='a-btn' style='background:#0ea5e9' onclick='LF.shareQuiz()'>📤 اشتراک</button></div><div class='a-sub2'>کلیدهای ۱ تا ۴ هم جواب می‌دهند ⌨️</div></div>";
       }
     } else {
       var v = u.vocab[lessonState.fi % u.vocab.length];
@@ -174,6 +176,10 @@
     h += "<div class='a-fc-top'><span>کارت " + (fc.i + 1) + " از " + fc.list.length + " • " + BOXN[leitBox(c.book + ":" + c.en)] + "</span><span>🔥 " + fc.streak + "</span><span>⭐ " + getXP() + "</span></div>";
     h += "<div class='a-flip big" + (fc.flipped ? " on" : "") + "' onclick='LF.fcFlip()'><div class='a-flip-in'><div class='a-face front'><div style='font-size:64px'>" + c.emoji + "</div><div class='a-en xl'>" + esc(c.en) + "</div><div class='a-sub2'>" + esc(c.ph || "") + " • " + esc(c.book) + "</div><button class='a-mini light' onclick='event.stopPropagation();LF.speak(\"" + esc(c.en).replace(/"/g, "&quot;") + "\",\"en-US\")'>🇺🇸 پخش</button></div><div class='a-face back'><div class='a-fa xl'>" + esc(c.fa) + "</div><div class='a-en' dir='ltr'>“" + esc(c.exEn) + "”</div></div></div></div>";
     h += "<div class='a-row'><button class='a-btn bad' onclick='LF.fcMark(0)'>😅 سخته → جعبه ۰</button><button class='a-btn ok' onclick='LF.fcMark(1)'>😎 بلدم! → بعد (+۵)</button></div>";
+    var counts = [0, 0, 0, 0, 0, 0];
+    allWords(fc.filter === "all" ? null : fc.filter).forEach(function (w) { counts[leitBox(w.book + ":" + w.en)]++; });
+    var mxb = Math.max.apply(null, [1].concat(counts));
+    h += "<div class='a-panel' style='margin-top:12px'><div class='a-sub2'>📊 توزیع حافظه‌ات</div><div style='display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:8px'>" + counts.map(function (n, bi) { return "<div style='flex:1;text-align:center'><div style='font-size:10px;font-weight:900'>" + n + "</div><div style='height:" + Math.max(5, (n / mxb) * 40) + "px;border-radius:8px 8px 4px 4px;background:" + (bi === 5 ? "linear-gradient(180deg,#fbbf24,#f59e0b)" : bi === 0 ? "linear-gradient(180deg,#fda4af,#f43f5e)" : "linear-gradient(180deg,#a5b4fc,#6366f1)") + "'></div><div style='font-size:9px;color:#94a3b8'>جعبه " + bi + "</div></div>"; }).join("") + "</div></div>";
     return h;
   }
 
@@ -188,7 +194,7 @@
     return dl.qs;
   }
   function vDaily() {
-    if (dailyDone()) { var s = 0; try { s = parseInt(localStorage.getItem("lf_daily_score") || "0", 10) || 0; } catch (e) {} return "<div class='a-panel center'><div style='font-size:56px'>🏅</div><h3>چالش امروز تمام شد!</h3><p class='a-sub'>نمره: " + s + " از ۵ • فردا چالش جدید 🔥</p><a class='a-btn' href='#/games'>بازی بیشتر 🎮</a></div>"; }
+    if (dailyDone()) { var s = 0; try { s = parseInt(localStorage.getItem("lf_daily_score") || "0", 10) || 0; } catch (e) {} return "<div class='a-panel center'><div style='font-size:56px'>🏅</div><h3>چالش امروز تمام شد!</h3><p class='a-sub'>نمره: " + s + " از ۵ • فردا چالش جدید 🔥</p><div class='a-row center'><a class='a-btn' href='#/games'>بازی بیشتر 🎮</a><button class='a-btn' style='background:#0ea5e9' onclick='LF.share(\"📅 چالش روزانه: " + s + " از ۵ 🏅\")'>📤 اشتراک</button></div></div>"; }
     var qs = dlQs(); var cur = qs[dl.i];
     var h = "<div class='a-panel'><h3>📅 چالش روزانه " + dailySeed() + " (" + (dl.i + 1) + " از ۵)</h3><div class='a-bar'><i style='width:" + Math.round(((dl.i + 1) / 5) * 100) + "%'></i></div><div class='a-sub2'>" + esc(cur.bookFa) + "</div><b>" + esc(cur.q.qFa) + "</b><div class='a-en' dir='ltr'>" + esc(cur.q.qEn) + "</div><div class='a-opts'>" + cur.q.options.map(function (op, idx) { var cls = ""; if (dl.picked !== null) { if (idx === cur.q.answer) cls = " ok"; else if (idx === dl.picked) cls = " bad"; } return "<button class='a-opt" + cls + "' onclick='LF.dlPick(" + idx + ")'>" + esc(op) + "</button>"; }).join("") + "</div>";
     if (dl.picked !== null) h += "<div class='a-tip'>💡 " + esc(cur.q.explainFa) + "</div><button class='a-btn wide' onclick='LF.dlNext()'>" + (dl.i + 1 >= 5 ? "🏁 پایان + ۵۰ XP" : "بعدی ←") + "</button>";
@@ -324,10 +330,32 @@
   /* ---------- public API ---------- */
   window.LF = {
     speak: speak,
+    share: function (text) {
+      var url = location.href;
+      try {
+        if (navigator.share) { navigator.share({ title: "لینگو فمیلی", text: text, url: url }); return; }
+        throw new Error("x");
+      } catch (e) {
+        try {
+          var done2 = function () { alert("کپی شد! بفرست برای دوستت"); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + "\n" + url).then(done2, done2);
+          else { var ta = document.createElement("textarea"); ta.value = text + "\n" + url; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) {} document.body.removeChild(ta); done2(); }
+        } catch (e3) {}
+      }
+    },
     toggleTheme: function () {
       try {
         var dark = document.body.classList.toggle("dark");
         localStorage.setItem("lf_theme", dark ? "dark" : "light");
+      } catch (e) {}
+    },
+    shareQuiz: function () {
+      try {
+        var hsh = location.hash.replace(/^#\/?/, "").split("/");
+        var lp = (hsh[1] || "0_1").split("_");
+        var f = findUnit(parseInt(lp[0], 10) || 0, parseInt(lp[1], 10) || 1);
+        var t = f ? ("نمره من در " + f.unit.titleFa + ": " + lessonState.score + " از " + f.unit.questions.length) : ("نمره من: " + lessonState.score);
+        window.LF.share(t + " 🏆");
       } catch (e) {}
     },
     slowStory: function () {
@@ -475,6 +503,14 @@
     app = document.getElementById("app-view");
     landingEls = Array.prototype.slice.call(document.querySelectorAll(".landing-only"));
     window.addEventListener("hashchange", route);
+    document.addEventListener("keydown", function (e) {
+      var t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      var n = ["1", "2", "3", "4"].indexOf(e.key);
+      if (n < 0 || !app || app.style.display === "none") return;
+      var opts = app.querySelectorAll(".a-opt:not(.ok):not(.bad):not(.sel)");
+      if (opts && opts[n]) { opts[n].click(); }
+    });
     try { var badge = document.getElementById("xp-badge"); if (badge) badge.textContent = "⭐ " + getXP(); } catch (e2) {}
     fcBuild("all", "due");
     gm.words = shuffle(allWords()).slice(0, 12);

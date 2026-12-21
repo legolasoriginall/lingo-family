@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { speak, addXP, shuffle } from "@/lib/client";
 import { seededPick, dailySeed, dailyDone, markDailyDone } from "@/lib/advanced";
+import { ShareButton } from "@/components/extras";
 
 type W = { en: string; fa: string; emoji: string };
 type DQ = { qEn: string; qFa: string; options: string[]; answer: number; explainFa: string; bookFa: string };
@@ -39,11 +40,25 @@ function DailyChallenge() {
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [fin, setFin] = useState(dailyDone());
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      if (fin) return;
+      const n = ["1", "2", "3", "4"].indexOf(e.key);
+      if (n >= 0 && picked === null) {
+        setPicked(n);
+        if (n === qs[i].answer) { setScore((s) => s + 1); addXP(10); }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   const q = qs[i];
   if (!q) return null;
   if (fin) {
     const s = Number(localStorage.getItem("lf_daily_score") || score);
-    return <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-10 text-center max-w-xl mx-auto anim-pop"><div className="text-6xl">🏅</div><div className="font-black text-2xl mt-2">چالش امروز تمام شد!</div><p className="text-sm text-slate-500 mt-1">نمره‌ات: {s} از ۵ • فردا یک چالش جدید می‌آید 🔥 استریکت را نگه دار!</p></div>;
+    return <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-10 text-center max-w-xl mx-auto anim-pop"><div className="text-6xl">🏅</div><div className="font-black text-2xl mt-2">چالش امروز تمام شد!</div><p className="text-sm text-slate-500 mt-1">نمره‌ات: {s} از ۵ • فردا یک چالش جدید می‌آید 🔥 استریکت را نگه دار!</p><div className="mt-4"><ShareButton text={`📅 چالش روزانه لینگو فمیلی: ${s} از ۵ 🏅 رکورد من را بزن!`} /></div></div>;
   }
   return (
     <div className="bg-white rounded-3xl p-6 md:p-8 border shadow max-w-xl mx-auto">

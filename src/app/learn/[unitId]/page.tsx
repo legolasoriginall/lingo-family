@@ -4,6 +4,7 @@ import Link from "next/link";
 import { speak, addXP, markUnitDone } from "@/lib/client";
 import { pronunciationScore } from "@/lib/advanced";
 import { SEED_BOOKS } from "@/lib/family-data";
+import { ShareButton } from "@/components/extras";
 
 type V = { id: number; wordEn: string; fa: string; phonetic: string; exampleEn: string; exampleFa: string; emoji: string; pos: string };
 type Q = { id: number; kind: string; qEn: string; qFa: string; options: string[]; answer: number; explainFa: string };
@@ -77,6 +78,18 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
     rec.onend = () => setRecording(false);
     try { rec.start(); } catch {}
   };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      if (tab !== "quiz" || finished) return;
+      const n = ["1", "2", "3", "4"].indexOf(e.key);
+      if (n >= 0 && n < questions.length) answer(n);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const nid = Number(unitId);
   const isSeedMode = nid >= 100;
@@ -241,11 +254,13 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
               <div className="text-6xl">{score >= questions.length * 0.8 ? "🏆" : score >= questions.length * 0.5 ? "🎉" : "💪"}</div>
               <h3 className="mt-3 font-black text-2xl">نمره‌ات: {score} از {questions.length}</h3>
               <p className="text-sm text-slate-500 mt-1">{score >= questions.length * 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : score >= questions.length * 0.5 ? "خوب پیش می‌روی! یک بار دیگر داستان را بخوان 📖" : "اشکالی ندارد! اول فلش‌کارت‌ها را مرور کن 🃏"}</p>
-              <div className="mt-4 flex justify-center gap-2 flex-wrap">
+              <div className="mt-4 flex justify-center gap-2 flex-wrap items-center">
                 <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFinished(false); }} className="px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 تلاش دوباره</button>
                 <button onClick={() => setTab("vocab")} className="px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-sm">مرور واژه‌ها 🔤</button>
                 {book && <Link href={`/books/${book.slug}`} className="px-6 py-2.5 rounded-2xl btn-magic text-white font-black text-sm">درس بعد ←</Link>}
+                <ShareButton text={`🦊 نمره من در «${u.titleFa}»: ${score} از ${questions.length} 🏆 تو هم بیا بازی کن!`} />
               </div>
+              <p className="text-[11px] text-slate-400 font-bold mt-3">💡 با کلیدهای ۱ تا ۴ هم می‌توانی جواب بدهی ⌨️</p>
             </div>
           )}
         </div>
@@ -274,8 +289,8 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
             <div className="mt-2 text-xs font-bold text-slate-500">یاد گرفته‌ای: {known.length} از {vocab.length}</div>
           </div>
           <div className="bg-white rounded-3xl p-6 border shadow">
-            <div className="font-black">🎤 ضبط و مقایسه تلفظ</div>
-            <p className="text-xs text-slate-500 mt-1">یک جمله داستان را بخوان و ضبط کن؛ هوش مصنوعی مرورگر گفتارت را می‌نویسد:</p>
+            <div className="font-black">🎤 ضبط و مقایسه تلفظ <span className="text-[10px] text-slate-400 font-bold">(کلید ۱ تا ۴ در آزمون جواب می‌دهد ⌨️)</span></div>
+            <p className="text-xs text-slate-500 mt-1">جمله داستان را بخوان و ضبط کن؛ نمره تلفظت را بگیر:</p>
             <div className="mt-3 bg-slate-50 rounded-2xl p-3 font-en text-sm" dir="ltr" style={{ textAlign: "left" }}>“{u.storyEn.split(".")[0]}.”</div>
             <div className="mt-3 flex gap-2">
               <button onClick={() => speak(u.storyEn.split(".")[0] + ".")} className="px-4 py-2 rounded-2xl bg-indigo-100 text-indigo-700 text-sm font-black">🔊 گوش بده</button>
