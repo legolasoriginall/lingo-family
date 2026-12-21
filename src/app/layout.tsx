@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Viewport } from "next";
-import { PwaRegister, InstallPwa } from "@/components/pwa";
+import { PwaRegister, InstallPwa, PwaInstallButton } from "@/components/pwa";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -103,7 +103,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/placement">آزمون تعیین سطح رایگان</Link></li>
                 <li><Link href="/dictionary">دیکشنری تصویری ۲۸۸ واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
-                <li>📲 <b className="text-white">نصب نسخه PWA:</b> دکمه شناور «نصب» پایین صفحه یا بخش نصب در خانه — بدون نیاز به مارکت، با کار آفلاین!</li>
+                <li><PwaInstallButton /></li>
               </ul>
             </div>
             <div>

@@ -1,8 +1,62 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
+/* ---------- shared install store (one deferred prompt for the whole app) ---------- */
+let deferredPrompt: BIPEvent | null = null;
+let installedFlag = false;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
+export function isIosDevice() {
+  if (typeof navigator === "undefined") return false;
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) && !(window as unknown as { MSStream?: unknown }).MSStream;
+}
+
+/** Triggers the real browser install prompt. Returns true if install started/accepted. */
+export async function requestPwaInstall(): Promise<boolean> {
+  if (typeof window === "undefined" || !deferredPrompt) return false;
+  try {
+    await deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    if (choice && choice.outcome === "accepted") {
+      deferredPrompt = null;
+      installedFlag = true;
+      emit();
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function usePwaState() {
+  const deferred = useSyncExternalStore(subscribe, () => deferredPrompt, () => null);
+  const installed = useSyncExternalStore(subscribe, () => installedFlag, () => false);
+  const [isIos, setIsIos] = useState(false);
+  const [standalone, setStandalone] = useState(false);
+  useEffect(() => {
+    setIsIos(isIosDevice());
+    try {
+      if (window.matchMedia("(display-mode: standalone)").matches) {
+        installedFlag = true;
+        emit();
+        setStandalone(true);
+      }
+    } catch {}
+  }, []);
+  return { deferred, installed: installed || standalone, isIos };
+}
+
+/* ---------- always-mounted: registers SW + captures the install prompt ---------- */
 export function PwaRegister() {
   useEffect(() => {
     if ("serviceWorker" in navigator) {
@@ -10,49 +64,51 @@ export function PwaRegister() {
       if (document.readyState === "complete") reg();
       else window.addEventListener("load", reg, { once: true });
     }
+    const onBIP = (e: Event) => {
+      e.preventDefault();
+      deferredPrompt = e as BIPEvent;
+      emit();
+    };
+    const onInstalled = () => {
+      installedFlag = true;
+      deferredPrompt = null;
+      emit();
+    };
+    window.addEventListener("beforeinstallprompt", onBIP);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBIP);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
   }, []);
   return null;
 }
 
+/* ---------- floating banner + home card (existing UI, now on the shared store) ---------- */
 export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }) {
-  const [deferred, setDeferred] = useState<BIPEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
-  const [isIos, setIsIos] = useState(false);
-  const [showIosHelp, setShowIosHelp] = useState(false);
+  const { installed } = usePwaState();
+  const [showHelp, setShowHelp] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     try {
       if (localStorage.getItem("lf_pwa_dismiss") === "1") setDismissed(true);
-      if (window.matchMedia("(display-mode: standalone)").matches) setInstalled(true);
     } catch {}
-    const ua = navigator.userAgent;
-    setIsIos(/iphone|ipad|ipod/i.test(ua) && !(window as unknown as { MSStream?: unknown }).MSStream);
-    const onBIP = (e: Event) => { e.preventDefault(); setDeferred(e as BIPEvent); };
-    const onInstalled = () => { setInstalled(true); setDeferred(null); };
-    window.addEventListener("beforeinstallprompt", onBIP);
-    window.addEventListener("appinstalled", onInstalled);
-    return () => { window.removeEventListener("beforeinstallprompt", onBIP); window.removeEventListener("appinstalled", onInstalled); };
   }, []);
 
   const dismiss = () => {
     setDismissed(true);
-    try { localStorage.setItem("lf_pwa_dismiss", "1"); } catch {}
+    try {
+      localStorage.setItem("lf_pwa_dismiss", "1");
+    } catch {}
   };
 
   const install = async () => {
-    if (deferred) {
-      await deferred.prompt();
-      const choice = await deferred.userChoice;
-      if (choice.outcome === "accepted") setDeferred(null);
-      return;
-    }
-    if (isIos) { setShowIosHelp(true); return; }
-    setShowIosHelp(true);
+    const ok = await requestPwaInstall();
+    if (!ok) setShowHelp(true);
   };
 
   if (installed || dismissed) return null;
-  if (!deferred && !isIos) return null;
 
   if (variant === "card") {
     return (
@@ -70,7 +126,7 @@ export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }
           <button onClick={install} className="px-7 py-3.5 rounded-2xl bg-white text-indigo-700 font-black shadow-lg">📲 نصب نسخه PWA</button>
           <button onClick={dismiss} className="text-xs text-white/60 font-bold">فعلاً نه</button>
         </div>
-        {showIosHelp && <IosHelp onClose={() => setShowIosHelp(false)} />}
+        {showHelp && <InstallHelp onClose={() => setShowHelp(false)} />}
       </div>
     );
   }
@@ -88,22 +144,59 @@ export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }
           <button onClick={dismiss} className="text-slate-400 text-sm px-1" aria-label="بستن">✕</button>
         </div>
       </div>
-      {showIosHelp && <IosHelp onClose={() => setShowIosHelp(false)} />}
+      {showHelp && <InstallHelp onClose={() => setShowHelp(false)} />}
     </>
   );
 }
 
-function IosHelp({ onClose }: { onClose: () => void }) {
+/* ---------- footer button: visible install entry at the bottom of the app ---------- */
+export function PwaInstallButton() {
+  const { installed } = usePwaState();
+  const [showHelp, setShowHelp] = useState(false);
+  const [justDone, setJustDone] = useState(false);
+
+  const onClick = async () => {
+    const ok = await requestPwaInstall();
+    if (ok) setJustDone(true);
+    else setShowHelp(true);
+  };
+
+  if (installed || justDone) {
+    return <span className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black text-sm">✅ نصب شد! از صفحه اصلی بازش کن</span>;
+  }
+
+  return (
+    <>
+      <button
+        onClick={onClick}
+        className="group inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm shadow-[0_10px_30px_-8px_rgba(251,191,36,.6)] transition"
+      >
+        <span className="text-xl group-hover:scale-125 transition">📲</span>
+        نصب نسخه PWA
+      </button>
+      <span className="block mt-2 text-[11px] text-slate-400 leading-5">با یک ضربه روی گوشی یا کامپیوتر نصب می‌شود — آفلاین هم کار می‌کند ⚡</span>
+      {showHelp && <InstallHelp onClose={() => setShowHelp(false)} />}
+    </>
+  );
+}
+
+/* ---------- manual-install guide (Android / iPhone / computer) ---------- */
+function InstallHelp({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[60] bg-black/50 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl p-6 max-w-sm w-full anim-pop" onClick={(e) => e.stopPropagation()}>
-        <div className="font-black text-lg">📲 نصب روی آیفون / اندروید</div>
-        <ol className="mt-3 text-[13px] leading-8 text-slate-600 list-decimal pr-5">
-          <li>در <b>Safari یا Chrome</b> دکمه <b>Share (⎙ اشتراک‌گذاری)</b> را بزن</li>
-          <li>گزینه <b>Add to Home Screen (افزودن به صفحه اصلی)</b> را انتخاب کن</li>
-          <li>دکمه <b>Add</b> را بزن — تمام! 🎉</li>
-        </ol>
-        <div className="mt-2 text-[12px] bg-indigo-50 rounded-2xl p-3 leading-6">در اندروید با Chrome معمولاً دکمه <b>«نصب»</b> خودکار بالای همین صفحه ظاهر می‌شود.</div>
+      <div className="bg-white rounded-3xl p-6 max-w-sm w-full anim-pop text-right" onClick={(e) => e.stopPropagation()}>
+        <div className="font-black text-lg text-slate-900">📲 نصب لینگو فمیلی</div>
+        <div className="mt-3 space-y-3 text-[13px] leading-7 text-slate-600">
+          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <b>🤖 اندروید (Chrome):</b> منوی <b>⋮</b> بالای مرورگر → <b>Install app / نصب برنامه</b> (یا روی همین دکمه «نصب» بزن)
+          </div>
+          <div className="bg-sky-50 border border-sky-200 rounded-2xl p-3">
+            <b>🍎 آیفون (Safari):</b> دکمه <b>Share (⎙)</b> پایین صفحه → <b>Add to Home Screen</b> → <b>Add</b>
+          </div>
+          <div className="bg-violet-50 border border-violet-200 rounded-2xl p-3">
+            <b>💻 کامپیوتر (Chrome/Edge):</b> آیکون <b>نصب (🖥️⬇)</b> سمت چپ آدرس‌بار → <b>Install</b> (یا منوی ⋮ → Save and share → Install)
+          </div>
+        </div>
         <button onClick={onClose} className="mt-4 w-full py-2.5 rounded-2xl btn-magic text-white font-black text-sm">فهمیدم! ✅</button>
       </div>
     </div>
