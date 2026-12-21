@@ -49,12 +49,37 @@
   /* ---------- shell ---------- */
   function chip(t) { return '<span class="a-chip">' + t + "</span>"; }
 
-  function vBooks() {
-    var h = '<div class="a-head"><div><h2 class="a-title">📚 کتابخانه Family and Friends</h2><p class="a-sub">۶ سطح کامل • ۳۶ درس تصویری • ۲۸۸ واژه • ۱۸۰ آزمون</p></div><a class="a-btn" href="#/placement">🎯 تعیین سطح</a></div><div class="a-books">';
+  function booksGrid() {
+    var h = '<div class="a-books">';
     BOOKS.forEach(function (b) {
       h += '<a class="a-book" href="#/book/' + b.slug + '"><div class="a-book-img"><img loading="lazy" src="' + esc(b.cover) + '" alt="' + esc(b.titleFa) + '"/><span class="a-cefr" style="background:' + esc(b.color) + '">' + esc(b.cefr) + '</span></div><div class="a-book-body"><b>' + esc(b.titleFa) + '</b><div class="a-en">' + esc(b.titleEn) + '</div><p>' + esc(b.tagline) + ' • 🎂 ' + esc(b.age) + '</p><div class="a-row">' + chip("📖 " + b.units.length + " درس") + chip("🔤 " + b.units.length * 8 + " واژه") + "</div></div></a>";
     });
     return h + "</div>";
+  }
+
+  function vBooks() {
+    return '<div class="a-head"><div><h2 class="a-title">📚 کتابخانه Family and Friends</h2><p class="a-sub">۶ سطح کامل • ۳۶ درس تصویری • ۲۸۸ واژه • ۱۸۰ آزمون</p></div><a class="a-btn" href="#/placement">🎯 تعیین سطح</a></div>' + booksGrid();
+  }
+
+  /* ----- instant app home: the project itself, visible on page open ----- */
+  function vHome() {
+    var done = getDone();
+    var doneCount = Object.keys(done).length;
+    var h = '<div class="a-welcome"><div><div class="a-badge">🦊 لینگو فمیلی • نسخه وب</div><h2 class="a-title">انگلیسی را مثل <span class="a-shine">بازی و قصه</span> یاد بگیر!</h2><p class="a-sub">کتابت را انتخاب کن و وارد درس شو — واژه، داستان مصور، گرامر، آزمون و بازی، همه همین‌جا کار می‌کند. ⭐ ' + getXP() + ' XP • 📖 ' + doneCount + ' درس تمام‌شده</p></div><div class="a-quick">'
+      + '<a class="a-q" href="#/books"><span>📚</span>کتاب‌ها</a>'
+      + '<a class="a-q" href="#/flashcards"><span>🃏</span>فلش‌کارت</a>'
+      + '<a class="a-q" href="#/games"><span>🎮</span>بازی</a>'
+      + '<a class="a-q" href="#/dictionary"><span>📖</span>دیکشنری</a>'
+      + '<a class="a-q" href="#/placement"><span>🎯</span>تعیین سطح</a>'
+      + '</div></div>';
+    h += '<div class="a-head" style="margin-top:18px"><div><h3 class="a-h3">📚 کتاب‌ها — یکی را انتخاب کن</h3></div><a class="a-btn ghost" href="#/placement">نمی‌دانی از کجا؟ 🎯</a></div>' + booksGrid();
+    h += '<div class="a-feats">'
+      + '<div class="a-feat">🔊<b>تلفظ دو لهجه</b><span>آمریکایی و بریتانیایی هر واژه</span></div>'
+      + '<div class="a-feat">📖<b>۳۶ داستان مصور</b><span>متن + ترجمه خط‌به‌خط</span></div>'
+      + '<div class="a-feat">🃏<b>فلش‌کارت هوشمند</b><span>مرور با امتیاز XP</span></div>'
+      + '<div class="a-feat">🎮<b>۴ بازی</b><span>حافظه، املا، سرعتی</span></div>'
+      + '</div>';
+    return h;
   }
 
   function vBookDetail(slug) {
@@ -206,9 +231,9 @@
     else if (name === "games") { html = vGames(); }
     else if (name === "dictionary") { html = vDict(); }
     else if (name === "placement") { html = vPlace(); }
-    else return showLanding();
+    else { html = vHome(); }
     showApp(html);
-    try { window.scrollTo({ top: 0 }); } catch (e) { window.scrollTo(0, 0); }
+    try { if (window.scrollTo) { try { window.scrollTo({ top: 0 }); } catch (e2) { window.scrollTo(0, 0); } } } catch (e) {}
   }
 
   function showLanding() {
