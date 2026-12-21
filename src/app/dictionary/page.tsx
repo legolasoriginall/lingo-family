@@ -19,7 +19,7 @@ export default function Dictionary() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">📖 دیکشنری تصویری فمیلی</h1>
-      <p className="text-center text-slate-500 text-sm mt-1">۳۸۴ واژه هر ۶ کتاب با تلفظ، مثال و ترجمه — فارسی یا انگلیسی جست‌وجو کن</p>
+      <p className="text-center text-slate-500 text-sm mt-1">۷۲۰ واژه هر ۶ کتاب با تلفظ، مثال و ترجمه — فارسی یا انگلیسی جست‌وجو کن</p>
       <div className="mt-5 max-w-2xl mx-auto flex gap-2">
         <input value={q} onChange={(e) => { setQ(e.target.value); search(e.target.value); }} placeholder="...مثل apple یا سیب جست‌وجو کن" className="flex-1 px-5 py-3.5 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold shadow" />
         <button onClick={() => search(q)} className="px-6 py-3.5 rounded-2xl btn-magic text-white font-black">🔍</button>

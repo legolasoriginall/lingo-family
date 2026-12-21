@@ -74,7 +74,7 @@
   }
 
   function vBooks() {
-    return '<div class="a-head"><div><h2 class="a-title">📚 کتابخانه Family and Friends</h2><p class="a-sub">۶ سطح کامل • ۴۸ درس تصویری • ۳۸۴ واژه • ۲۴۰ آزمون</p></div><a class="a-btn" href="#/placement">🎯 تعیین سطح</a></div>' + booksGrid();
+    return '<div class="a-head"><div><h2 class="a-title">📚 کتابخانه Family and Friends</h2><p class="a-sub">۶ سطح کامل • ۹۰ درس تصویری • ۷۲۰ واژه • ۴۵۰ آزمون</p></div><a class="a-btn" href="#/placement">🎯 تعیین سطح</a></div>' + booksGrid();
   }
 
   /* ----- instant app home: the project itself, visible on page open ----- */
@@ -257,7 +257,7 @@
     var q = dictQ.trim().toLowerCase();
     var all = allWords();
     var res = all.filter(function (v) { return !q || v.en.toLowerCase().indexOf(q) > -1 || v.fa.indexOf(dictQ.trim()) > -1; }).slice(0, 60);
-    var h = '<h2 class="a-title center">📖 دیکشنری تصویری</h2><p class="a-sub center">۳۸۴ واژه هر ۶ کتاب — فارسی یا انگلیسی جست‌وجو کن</p><input class="a-in wide" placeholder="مثل apple یا سیب..." value="' + esc(dictQ) + '" oninput=\'LF.dict(this.value)\'/><p class="a-sub center">' + res.length + " واژه</p><div class='a-grid3'>";
+    var h = '<h2 class="a-title center">📖 دیکشنری تصویری</h2><p class="a-sub center">۷۲۰ واژه هر ۶ کتاب — فارسی یا انگلیسی جست‌وجو کن</p><input class="a-in wide" placeholder="مثل apple یا سیب..." value="' + esc(dictQ) + '" oninput=\'LF.dict(this.value)\'/><p class="a-sub center">' + res.length + " واژه</p><div class='a-grid3'>";
     h += res.map(function (r) { return "<div class='a-word sm'><div style='font-size:36px'>" + r.emoji + "</div><div class='a-en big' dir='ltr'>" + esc(r.en) + "</div><div class='a-fa'>" + esc(r.fa) + "</div><div class='a-sub2'>" + esc(r.book) + " • " + esc(r.unit) + "</div><button class='a-mini' onclick='LF.speak(\"" + esc(r.en).replace(/"/g, "&quot;") + "\",\"en-US\")'>🔊 پخش</button></div>"; }).join("");
     return h + "</div>";
   }
