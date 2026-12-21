@@ -32,6 +32,16 @@
 - **Web Speech API** برای تلفظ و تشخیص گفتار (بدون هزینه و کلید)
 - راست‌چین کامل فارسی با فونت وزیرمتن
 
+## 🌐 استقرار آنلاین (یک کلیک)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/legolasoriginall/lingo-family)
+
+روی دکمه بالا بزن → وارد Vercel شو → Deploy. تمام! دیتابیس لازم نیست — برنامه بدون `DATABASE_URL` هم با محتوای داخلی کامل کار می‌کند. (برای جدول رتبه و ذخیره ابری، بعداً یک دیتابیس رایگان Neon/Supabase بساز و `DATABASE_URL` را در Environment Variables اضافه کن.)
+
+## 📲 نصب نسخه PWA
+
+برنامه **Progressive Web App** است: دکمه «📲 نصب نسخه PWA» داخل سایت (بنر شناور + صفحه خانه) اپ را بدون کافه‌بازار روی گوشی نصب می‌کند؛ با سرویس‌ورکر، داستان‌ها و فلش‌کارت‌ها **آفلاین** هم باز می‌شوند.
+
 ## 🚀 اجرای محلی
 
 ```bash

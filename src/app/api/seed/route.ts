@@ -6,6 +6,9 @@ import { sql } from "drizzle-orm";
 
 export async function POST() {
   try {
+    if (!process.env.DATABASE_URL) {
+      return NextResponse.json({ ok: false, error: "no database configured — app runs on built-in content" }, { status: 503 });
+    }
     // wipe
     await db.execute(sql`DELETE FROM questions`);
     await db.execute(sql`DELETE FROM vocab`);

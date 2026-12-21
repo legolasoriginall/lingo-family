@@ -34,6 +34,15 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local github auth + helper binaries (never commit)
+.token.json
+.token_raw
+.askpass.sh
+.device.json
+.device_code
+.ghbin/
+.cache-bin/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

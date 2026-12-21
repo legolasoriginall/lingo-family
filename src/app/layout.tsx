@@ -1,11 +1,28 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import type { Viewport } from "next";
+import { PwaRegister, InstallPwa } from "@/components/pwa";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  themeColor: "#4f46e5",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   title: "لینگو فمیلی | آموزش حرفه‌ای زبان انگلیسی کودکان",
   description: "پلتفرم حرفه‌ای آموزش انگلیسی با کتاب‌های Family and Friends: داستان مصور، فلش‌کارت هوشمند، بازی، آزمون و تعیین سطح",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "لینگو فمیلی" },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 function Nav() {
@@ -57,7 +74,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-screen">
         <Nav />
+        <PwaRegister />
         <main className="min-h-[70vh]">{children}</main>
+        <InstallPwa />
         <footer className="mt-16 bg-slate-900 text-slate-200">
           <div className="max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-4 gap-8">
             <div>
@@ -84,6 +103,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/placement">آزمون تعیین سطح رایگان</Link></li>
                 <li><Link href="/dictionary">دیکشنری تصویری ۲۸۸ واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
+                <li>📲 <b className="text-white">نصب نسخه PWA:</b> دکمه شناور «نصب» پایین صفحه یا بخش نصب در خانه — بدون نیاز به مارکت، با کار آفلاین!</li>
               </ul>
             </div>
             <div>

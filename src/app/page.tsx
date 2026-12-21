@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
+import { InstallPwa } from "@/components/pwa";
 
 const FEATURES = [
   { e: "📖", t: "متن کامل کتاب‌ها با تصویر", d: "۳۶ درس از ۶ کتاب Family and Friends با داستان مصور انگلیسی + ترجمه فارسی خط‌به‌خط." },
@@ -158,6 +159,11 @@ export default function Home() {
             <div className="absolute inset-0 bg-gradient-to-l from-slate-900 via-slate-900/30 to-transparent" />
           </div>
         </div>
+      </section>
+
+      {/* PWA INSTALL */}
+      <section className="max-w-4xl mx-auto px-4 mt-14">
+        <InstallPwa variant="card" />
       </section>
 
       {/* CTA */}
