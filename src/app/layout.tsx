@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   keywords: ["آموزش انگلیسی کودکان", "Family and Friends", "فمیلی فرندز", "فلش‌کارت انگلیسی", "داستان انگلیسی کودکان"],
   openGraph: {
     title: "لینگو فمیلی 🦊 — انگلیسی را مثل بازی یاد بگیر",
-    description: "۶ کتاب Family and Friends • ۳۶ داستان مصور • ۲۸۸ واژه • بازی و آزمون",
+    description: "۶ کتاب Family and Friends • ۴۸ داستان مصور • ۳۸۴ واژه • بازی و آزمون",
     type: "website",
     locale: "fa_IR",
   },
@@ -115,7 +115,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/flashcards">فلش‌کارت با تکرار هوشمند</Link></li>
                 <li><Link href="/games">بازی واژگان و املا</Link></li>
                 <li><Link href="/placement">آزمون تعیین سطح رایگان</Link></li>
-                <li><Link href="/dictionary">دیکشنری تصویری ۲۸۸ واژه</Link></li>
+                <li><Link href="/dictionary">دیکشنری تصویری ۳۸۴ واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
                 <li><PwaInstallButton /></li>
               </ul>

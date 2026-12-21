@@ -4,21 +4,21 @@ import { InstallPwa } from "@/components/pwa";
 import { WordOfDay } from "@/components/extras";
 
 const FEATURES = [
-  { e: "📖", t: "متن کامل کتاب‌ها با تصویر", d: "۳۶ درس از ۶ کتاب Family and Friends با داستان مصور انگلیسی + ترجمه فارسی خط‌به‌خط." },
-  { e: "🔊", t: "تلفظ هوشمند دو لهجه", d: "تلفظ آمریکایی و بریتانیایی همه ۲۸۸ واژه با سرعت قابل تنظیم و تکرار." },
+  { e: "📖", t: "متن کامل کتاب‌ها با تصویر", d: "۴۸ درس از ۶ کتاب Family and Friends با داستان مصور انگلیسی + ترجمه فارسی خط‌به‌خط." },
+  { e: "🔊", t: "تلفظ هوشمند دو لهجه", d: "تلفظ آمریکایی و بریتانیایی همه ۳۸۴ واژه با سرعت قابل تنظیم و تکرار." },
   { e: "🃏", t: "فلش‌کارت با تکرار هوشمند", d: "سیستم لایتنر ۵ مرحله‌ای؛ کلمات سخت خودکار بیشتر تکرار می‌شوند." },
   { e: "🎮", t: "۶ بخش بازی (با چالش روزانه)", d: "چالش روزانه ۵ سوالی + به‌هم‌ریختگی، حافظه، املا و مسابقه سرعتی با امتیاز." },
   { e: "🎯", t: "تعیین سطح رایگان", d: "آزمون ۱۵ سوالی تطبیقی؛ سطح دقیق CEFR و کتاب مناسب را پیشنهاد می‌دهد." },
   { e: "📊", t: "داشبورد پیشرفت", d: "نمودار مطالعه، استریک روزانه، XP و درصد تسلط هر کتاب." },
   { e: "🎤", t: "تمرین مکالمه", d: "ضبط صدا + تشخیص گفتار؛ تلفظت را با جمله اصلی مقایسه کن." },
-  { e: "📝", t: "آزمون هر درس", d: "۱۸۰ سوال چهارگزینه‌ای واژگان، گرامر و درک مطلب با توضیح فارسی." },
+  { e: "📝", t: "آزمون هر درس", d: "۲۴۰ سوال چهارگزینه‌ای واژگان، گرامر و درک مطلب با توضیح فارسی." },
   { e: "🏆", t: "گیمیفیکیشن کامل", d: "امتیاز XP، مدال‌ها، جدول رتبه و چالش روزانه برای انگیزه کودک." },
   { e: "🌙", t: "حالت شب + برنامه ۱۵ دقیقه‌ای", d: "تم تیره ذخیره‌شونده، جست‌وجوی سراسری با کلید /، نمره تلفظ و کارنامه چاپی والدین." },
 ];
 
 const STEPS = [
   { n: "۱", t: "تعیین سطح کن", d: "۳ دقیقه آزمون بده تا بفهمی از کدام کتاب شروع کنی.", link: "/placement", c: "from-amber-400 to-orange-500" },
-  { n: "۲", t: "کتابت را انتخاب کن", d: "۶ سطح از استارتر تا ۵؛ هر کتاب ۶ درس تصویری.", link: "/books", c: "from-blue-500 to-indigo-600" },
+  { n: "۲", t: "کتابت را انتخاب کن", d: "۶ سطح از استارتر تا ۵؛ هر کتاب ۸ درس تصویری.", link: "/books", c: "from-blue-500 to-indigo-600" },
   { n: "۳", t: "درس بخوان و گوش بده", d: "واژه → داستان مصور → گرامر → تمرین، همه در یک صفحه.", link: "/books", c: "from-emerald-500 to-teal-600" },
   { n: "۴", t: "بازی و مرور", d: "با فلش‌کارت و بازی تثبیت کن و XP جمع کن.", link: "/games", c: "from-fuchsia-500 to-pink-600" },
 ];
@@ -41,14 +41,14 @@ export default function Home() {
               یاد بگیر 🦊
             </h1>
             <p className="mt-5 text-slate-600 leading-8 text-[15px] md:text-lg">
-              از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، ۲۸۸ واژه تصویری با تلفظ، گرامر ساده فارسی، ۱۸۰ آزمون، فلش‌کارت هوشمند و ۵ بازی هیجانی — همه در یک وب‌اپ پرسرعت.
+              از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، ۳۸۴ واژه تصویری با تلفظ، گرامر ساده فارسی، ۲۴۰ آزمون، فلش‌کارت هوشمند و ۵ بازی هیجانی — همه در یک وب‌اپ پرسرعت.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/books" className="px-7 py-3.5 rounded-2xl btn-magic text-white font-black text-lg">📚 شروع رایگان</Link>
               <Link href="/placement" className="px-7 py-3.5 rounded-2xl bg-white font-black text-lg border-2 border-indigo-100 hover:border-indigo-400 shadow">🎯 تعیین سطح ۳ دقیقه‌ای</Link>
             </div>
             <div className="mt-7 grid grid-cols-4 gap-3 max-w-md">
-              {[["۶", "کتاب کامل"], [`${totalWords}`, "واژه تصویری"], [`${totalQ}`, "سوال تعاملی"], ["۳۶", "داستان مصور"]].map(([n, l]) => (
+              {[["۶", "کتاب کامل"], [`${totalWords}`, "واژه تصویری"], [`${totalQ}`, "سوال تعاملی"], ["۴۸", "داستان مصور"]].map(([n, l]) => (
                 <div key={l} className="bg-white/80 rounded-2xl p-3 text-center border border-white shadow">
                   <div className="text-2xl font-black text-indigo-700 font-en">{n}</div>
                   <div className="text-[11px] font-bold text-slate-500">{l}</div>
@@ -80,7 +80,7 @@ export default function Home() {
         <div className="flex items-end justify-between">
           <div>
             <h2 className="text-2xl md:text-3xl font-black">📚 کتاب‌های Family and Friends</h2>
-            <p className="text-slate-500 mt-1 text-sm">هر کتاب ۶ درس کامل با داستان، واژه، گرامر و آزمون — روی کتاب بزن و وارد درس شو</p>
+            <p className="text-slate-500 mt-1 text-sm">هر کتاب ۸ درس کامل با داستان، واژه، گرامر و آزمون — روی کتاب بزن و وارد درس شو</p>
           </div>
           <Link href="/books" className="text-indigo-600 font-black text-sm whitespace-nowrap">همه کتاب‌ها ←</Link>
         </div>

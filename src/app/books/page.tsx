@@ -6,7 +6,7 @@ export default function BooksPage() {
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="text-center">
         <h1 className="text-3xl md:text-4xl font-black">📚 کتابخانه Family and Friends</h1>
-        <p className="text-slate-500 mt-2 text-sm md:text-base">۶ سطح کامل • ۳۶ درس تصویری • ۲۸۸ واژه • ۱۸۰ آزمون — سطحت را انتخاب کن و وارد ماجرا شو</p>
+        <p className="text-slate-500 mt-2 text-sm md:text-base">۶ سطح کامل • ۴۸ درس تصویری • ۳۸۴ واژه • ۲۴۰ آزمون — سطحت را انتخاب کن و وارد ماجرا شو</p>
         <div className="mt-4 inline-flex gap-2 text-xs font-black">
           <Link href="/placement" className="px-4 py-2 rounded-full bg-indigo-600 text-white">🎯 نمی‌دانی از کجا؟ تعیین سطح</Link>
           <Link href="/dictionary" className="px-4 py-2 rounded-full bg-white border">📖 جست‌وجو در واژه‌ها</Link>
