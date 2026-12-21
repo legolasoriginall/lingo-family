@@ -76,4 +76,34 @@ body {
 
 .prose-story p { margin-bottom: .7rem; line-height: 2.1; }
 
-@media print { .no-print { display: none !important; } }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+  header, footer { display: none !important; }
+}
+
+/* ---------- dark mode ---------- */
+.dark body, .dark main { background: #0b1026 !important; color: #e2e8f0 !important; }
+.dark .hero-mesh {
+  background:
+    radial-gradient(800px 400px at 15% 10%, rgba(249,115,22,.12), transparent 60%),
+    radial-gradient(700px 420px at 85% 15%, rgba(99,102,241,.18), transparent 60%),
+    linear-gradient(180deg, #0b1026 0%, #131a3a 100%);
+}
+.dark .glass { background: rgba(15,23,42,.8); border-color: rgba(255,255,255,.08); }
+.dark header { background: rgba(11,16,38,.85) !important; border-color: rgba(255,255,255,.08) !important; }
+.dark header a, .dark header nav a { color: #cbd5e1 !important; }
+.dark .bg-white { background: #141c3f !important; border-color: rgba(255,255,255,.08) !important; color: #e2e8f0 !important; }
+.dark .text-slate-500, .dark .text-slate-400, .dark .text-slate-600 { color: #94a3b8 !important; }
+.dark .bg-slate-50, .dark .bg-indigo-50, .dark .bg-amber-50, .dark .bg-emerald-50, .dark .bg-violet-50, .dark .bg-fuchsia-50 { background: rgba(255,255,255,.06) !important; }
+.dark .border-slate-100, .dark .border-indigo-100, .dark .border-amber-200 { border-color: rgba(255,255,255,.1) !important; }
+.dark input, .dark textarea { background: #0f1633 !important; color: #fff !important; border-color: rgba(255,255,255,.14) !important; }
+.dark .story-paper { background: linear-gradient(180deg, #1a1440, #141c3f); border-color: rgba(251,191,36,.3); }
+.dark .story-paper p { color: #e2e8f0 !important; }
+
+/* ---------- certificate ---------- */
+.cert-frame { border: 6px double #f59e0b; background: linear-gradient(180deg,#fffdf5,#fef9c3); }
+.dark .cert-frame { background: linear-gradient(180deg,#1a1440,#141c3f); border-color: #f59e0b; }
+
+/* ---------- weekly chart ---------- */
+.chart-bar { transition: height .6s cubic-bezier(.2,.8,.3,1); }

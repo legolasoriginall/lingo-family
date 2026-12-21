@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { speak, addXP, markUnitDone } from "@/lib/client";
+import { pronunciationScore } from "@/lib/advanced";
+import { SEED_BOOKS } from "@/lib/family-data";
 
 type V = { id: number; wordEn: string; fa: string; phonetic: string; exampleEn: string; exampleFa: string; emoji: string; pos: string };
 type Q = { id: number; kind: string; qEn: string; qFa: string; options: string[]; answer: number; explainFa: string };
@@ -20,6 +22,8 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
   const [known, setKnown] = useState<number[]>([]);
   const [recording, setRecording] = useState(false);
   const [heard, setHeard] = useState("");
+  const [pron, setPron] = useState<{ pct: number; tip: string } | null>(null);
+  const [slow, setSlow] = useState(false);
 
   useEffect(() => { params.then((p) => setUnitId(p.unitId)); }, [params]);
   useEffect(() => {
@@ -48,15 +52,49 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
     } else { setQi((i) => i + 1); setPicked(null); }
   };
 
+  const slowSpeak = (t: string, lang = "en-US") => {
+    try {
+      const s = window.speechSynthesis; s.cancel();
+      const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = slow ? 1 : 0.55; u.pitch = 1.05; s.speak(u);
+    } catch {}
+  };
+
   const startListen = () => {
     const SR = (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: (e: { results: { transcript: string }[][] }) => void; onend: () => void; start: () => void }; SpeechRecognition?: new () => { lang: string; onresult: (e: { results: { transcript: string }[][] }) => void; onend: () => void; start: () => void } }).webkitSpeechRecognition || (window as unknown as { SpeechRecognition?: new () => { lang: string; onresult: (e: { results: { transcript: string }[][] }) => void; onend: () => void; start: () => void } }).SpeechRecognition;
     if (!SR) { alert("مرورگرت از تشخیص صدا پشتیبانی نمی‌کند؛ از کروم استفاده کن 🎤"); return; }
     const rec = new SR(); rec.lang = "en-US";
-    setRecording(true);
-    rec.onresult = (e) => { setHeard(e.results[0][0].transcript); setRecording(false); addXP(15); };
+    setRecording(true); setPron(null);
+    rec.onresult = (e) => {
+      const txt = e.results[0][0].transcript;
+      setHeard(txt); setRecording(false);
+      try {
+        const target = (u.storyEn.split(".")[0] + ".").trim();
+        const sc = pronunciationScore(target, txt);
+        setPron(sc);
+        addXP(sc.pct >= 90 ? 25 : sc.pct >= 70 ? 15 : 5);
+      } catch { addXP(10); }
+    };
     rec.onend = () => setRecording(false);
     try { rec.start(); } catch {}
   };
+
+  const nid = Number(unitId);
+  const isSeedMode = nid >= 100;
+  const prevId = isSeedMode ? undefined : nid > 1 ? nid - 1 : undefined;
+  const nextId = isSeedMode ? undefined : nid < 36 ? nid + 1 : undefined;
+  const seedNav = (() => {
+    if (!isSeedMode || !data) return null;
+    const b = (data.book as { slug?: string } | null);
+    const slug = b?.slug;
+    const sb = SEED_BOOKS.find((x) => x.slug === slug);
+    if (!sb) return null;
+    const pos = (data.unit as unknown as { position?: number }).position ?? 1;
+    return {
+      prev: pos > 1 ? sb.level * 100 + (pos - 1) : undefined,
+      next: pos < sb.units.length ? sb.level * 100 + (pos + 1) : undefined,
+      bookSlug: sb.slug,
+    };
+  })();
 
   const tabs = [["vocab", "🔤 واژگان"], ["story", "📖 داستان مصور"], ["grammar", "🧠 گرامر"], ["quiz", "📝 آزمون"], ["speak", "🎤 مکالمه"]] as const;
 
@@ -68,10 +106,16 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
           <h1 className="text-2xl md:text-3xl font-black mt-1">{u.titleFa} <span className="font-en text-base text-slate-400">{u.titleEn}</span></h1>
           <div className="text-xs font-bold text-slate-500 mt-1">🎯 موضوع: {u.themeFa} • {vocab.length} واژه • {questions.length} تست</div>
         </div>
-        <div className="flex gap-2 text-xs font-black">
+        <div className="flex gap-2 text-xs font-black flex-wrap">
           <button onClick={() => setShowFa(!showFa)} className="px-4 py-2 rounded-full bg-white border shadow">{showFa ? "🙈 مخفی کردن ترجمه" : "🐵 نمایش ترجمه"}</button>
-          <button onClick={() => speak(u.storyEn)} className="px-4 py-2 rounded-full btn-magic text-white">🔊 پخش کل داستان</button>
+          <button onClick={() => setSlow((s) => !s)} className="px-4 py-2 rounded-full bg-white border shadow">{slow ? "⚡ سرعت عادی" : "🐢 پخش شمرده"}</button>
+          <button onClick={() => slowSpeak(u.storyEn)} className="px-4 py-2 rounded-full btn-magic text-white">🔊 پخش کل داستان</button>
         </div>
+      </div>
+      <div className="mt-3 flex gap-2 text-xs font-black">
+        {(seedNav?.prev ?? prevId) && <Link href={`/learn/${seedNav?.prev ?? prevId}`} className="px-4 py-2 rounded-full bg-white border shadow">→ درس قبلی</Link>}
+        {(seedNav?.next ?? nextId) && <Link href={`/learn/${seedNav?.next ?? nextId}`} className="px-4 py-2 rounded-full bg-white border shadow">درس بعدی ←</Link>}
+        {book && <Link href={`/books/${book.slug}`} className="px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700">🗺️ نقشه کتاب</Link>}
       </div>
 
       <div className="mt-4 flex gap-2 overflow-x-auto scrollbar-cute pb-1">
@@ -237,7 +281,21 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
               <button onClick={() => speak(u.storyEn.split(".")[0] + ".")} className="px-4 py-2 rounded-2xl bg-indigo-100 text-indigo-700 text-sm font-black">🔊 گوش بده</button>
               <button onClick={startListen} className={`px-4 py-2 rounded-2xl text-sm font-black ${recording ? "bg-rose-500 text-white animate-pulse" : "bg-rose-100 text-rose-700"}`}>{recording ? "🎙️ در حال گوش دادن..." : "🎙️ ضبط صدای من"}</button>
             </div>
-            {heard && <div className="mt-3 text-sm bg-emerald-50 border border-emerald-200 rounded-2xl p-3">شنیدم: <b className="font-en" dir="ltr">{heard}</b><br /><span className="text-xs">آفرین! +۱۵ XP گرفتی 🎉 دوباره تلاش کن تا بهتر شود.</span></div>}
+            {heard && (
+              <div className="mt-3 text-sm bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                شنیدم: <b className="font-en" dir="ltr">{heard}</b>
+                {pron && (
+                  <div className="mt-2">
+                    <div className="flex items-center gap-2">
+                      <div className="font-en font-black text-2xl text-emerald-600">{pron.pct}٪</div>
+                      <div className="flex-1 h-2.5 bg-white rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-emerald-400 to-teal-500" style={{ width: `${pron.pct}%` }} /></div>
+                      <div className="text-lg">{pron.pct >= 90 ? "🌟" : pron.pct >= 70 ? "💪" : "👂"}</div>
+                    </div>
+                    <div className="text-xs mt-1">🎯 {pron.tip}</div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

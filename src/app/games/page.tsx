@@ -2,26 +2,67 @@
 import { useEffect, useMemo, useState } from "react";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { speak, addXP, shuffle } from "@/lib/client";
+import { seededPick, dailySeed, dailyDone, markDailyDone } from "@/lib/advanced";
 
 type W = { en: string; fa: string; emoji: string };
+type DQ = { qEn: string; qFa: string; options: string[]; answer: number; explainFa: string; bookFa: string };
 
 export default function Games() {
-  const [game, setGame] = useState<"scramble" | "memory" | "spelling" | "speed">("scramble");
+  const [game, setGame] = useState<"scramble" | "memory" | "spelling" | "speed" | "daily">("daily");
   const words: W[] = useMemo(() => {
     const a: W[] = [];
     SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => a.push({ en: v.en, fa: v.fa, emoji: v.emoji }))));
     return shuffle(a).slice(0, 12);
   }, []);
+  const doneToday = dailyDone();
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🎮 پارک بازی واژگان</h1>
-      <p className="text-center text-slate-500 text-sm mt-1">بازی کن، XP جمع کن، کلمات را برای همیشه حفظ شو!</p>
+      <p className="text-center text-slate-500 text-sm mt-1">بازی کن، XP جمع کن، کلمات را برای همیشه حفظ شو! {doneToday ? "✅ چالش امروز انجام شده" : "🔥 چالش امروز منتظرته!"}</p>
       <div className="mt-4 flex gap-2 justify-center flex-wrap text-sm font-black">
-        {[["scramble", "🧩 به‌هم‌ریخته"], ["memory", "🧠 حافظه"], ["spelling", "✍️ املا"], ["speed", "⚡ سرعتی"]].map(([k, l]) => (
+        {[["daily", `📅 چالش روزانه${doneToday ? " ✅" : " 🔥"}`], ["scramble", "🧩 به‌هم‌ریخته"], ["memory", "🧠 حافظه"], ["spelling", "✍️ املا"], ["speed", "⚡ سرعتی"]].map(([k, l]) => (
           <button key={k} onClick={() => setGame(k as typeof game)} className={`px-5 py-2.5 rounded-2xl border ${game === k ? "btn-magic text-white" : "bg-white"}`}>{l}</button>
         ))}
       </div>
-      <div className="mt-6">{game === "scramble" && <Scramble words={words} />}{game === "memory" && <Memory words={words.slice(0, 8)} />}{game === "spelling" && <Spelling words={words} />}{game === "speed" && <Speed words={words} />}</div>
+      <div className="mt-6">{game === "daily" && <DailyChallenge />}{game === "scramble" && <Scramble words={words} />}{game === "memory" && <Memory words={words.slice(0, 8)} />}{game === "spelling" && <Spelling words={words} />}{game === "speed" && <Speed words={words} />}</div>
+    </div>
+  );
+}
+
+function DailyChallenge() {
+  const qs: DQ[] = useMemo(() => {
+    const pool: DQ[] = [];
+    SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.questions.forEach((q) => pool.push({ ...q, bookFa: b.titleFa }))));
+    return seededPick(pool, 5, dailySeed());
+  }, []);
+  const [i, setI] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [fin, setFin] = useState(dailyDone());
+  const q = qs[i];
+  if (!q) return null;
+  if (fin) {
+    const s = Number(localStorage.getItem("lf_daily_score") || score);
+    return <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-10 text-center max-w-xl mx-auto anim-pop"><div className="text-6xl">🏅</div><div className="font-black text-2xl mt-2">چالش امروز تمام شد!</div><p className="text-sm text-slate-500 mt-1">نمره‌ات: {s} از ۵ • فردا یک چالش جدید می‌آید 🔥 استریکت را نگه دار!</p></div>;
+  }
+  return (
+    <div className="bg-white rounded-3xl p-6 md:p-8 border shadow max-w-xl mx-auto">
+      <div className="flex justify-between text-xs font-black"><span>📅 چالش {dailySeed()} • سوال {i + 1} از ۵</span><span>⭐ {score}</span></div>
+      <div className="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${((i + 1) / 5) * 100}%` }} /></div>
+      <div className="mt-3 text-[11px] font-black bg-amber-50 text-amber-800 inline-block px-3 py-1 rounded-full">{q.bookFa}</div>
+      <div className="mt-2 font-black">{q.qFa}</div>
+      <div className="font-en font-bold" dir="ltr" style={{ textAlign: "left" }}>{q.qEn}</div>
+      <div className="mt-3 grid gap-2">
+        {q.options.map((op, idx) => (
+          <button key={idx} onClick={() => { if (picked !== null) return; setPicked(idx); if (idx === q.answer) { setScore((s) => s + 1); addXP(10); } }}
+            className={`px-4 py-3 rounded-2xl border-2 text-sm font-bold text-right ${picked !== null && idx === q.answer ? "border-emerald-400 bg-emerald-50" : picked === idx ? "border-rose-400 bg-rose-50" : "border-slate-100 bg-slate-50/50"}`}>{op}</button>
+        ))}
+      </div>
+      {picked !== null && <div className="mt-2 text-[13px] bg-amber-50 border rounded-2xl p-3">💡 {q.explainFa}</div>}
+      <button disabled={picked === null} onClick={() => {
+        if (i + 1 >= 5) { try { localStorage.setItem("lf_daily_score", String(score)); } catch {} markDailyDone(); addXP(50); setFin(true); }
+        else { setI((x) => x + 1); setPicked(null); }
+      }} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{i + 1 >= 5 ? "🏁 پایان + ۵۰ XP جایزه" : "بعدی ←"}</button>
     </div>
   );
 }

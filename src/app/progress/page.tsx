@@ -1,17 +1,25 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { getProfile, getDone } from "@/lib/client";
+import { weeklySeries, dailySeed } from "@/lib/advanced";
+
+const EMOJIS = ["🦊", "🐼", "🦁", "�o", "🦄", "🐯", "🐬", "🦋", "🐸", "🐰", "🐨", "🦉"];
 
 export default function Progress() {
   const [profile, setProfile] = useState<{ name: string; emoji: string; xp: number; streak: number }>({ name: "زبان‌آموز", emoji: "🦊", xp: 0, streak: 0 });
   const [done, setDone] = useState<Record<string, { score: number; total: number }>>({});
   const [name, setName] = useState("");
+  const [week, setWeek] = useState<{ label: string; xp: number }[]>([]);
+  const [reminder, setReminder] = useState(false);
+  const [cert, setCert] = useState<string | null>(null);
 
   useEffect(() => {
     setProfile(getProfile());
     setDone(getDone());
+    setWeek(weeklySeries());
+    try { setReminder(localStorage.getItem("lf_reminder") === "1"); } catch {}
     fetch("/api/seed", { method: "POST" }).catch(() => {});
   }, []);
 
@@ -20,6 +28,12 @@ export default function Progress() {
   const pct = Math.round((doneCount / totalUnits) * 100);
   const xp = profile.xp || doneCount * 40;
   const level = xp > 2000 ? "🏆 قهرمان" : xp > 1000 ? "🌟 حرفه‌ای" : xp > 400 ? "🚀 فعال" : xp > 100 ? "🌱 در حال رشد" : "🐣 تازه‌کار";
+  const maxW = Math.max(10, ...week.map((w) => w.xp));
+
+  const completedBooks = useMemo(() => SEED_BOOKS.filter((b) => {
+    const ids = b.units.map((u) => b.level * 100 + u.position);
+    return ids.every((id) => done[String(id)]);
+  }), [done]);
 
   const saveName = () => {
     if (!name.trim()) return;
@@ -28,12 +42,25 @@ export default function Progress() {
     setProfile(p); setName("");
   };
 
+  const toggleReminder = async () => {
+    try {
+      if (!reminder) {
+        if ("Notification" in window) {
+          const perm = await Notification.requestPermission();
+          if (perm === "granted") { new Notification("🦊 لینگو فمیلی", { body: "یادآور فعال شد! هر روز همین موقع ۱۵ دقیقه انگلیسی بخوان 📚" }); }
+        }
+        localStorage.setItem("lf_reminder", "1");
+        setReminder(true);
+      } else { localStorage.setItem("lf_reminder", "0"); setReminder(false); }
+    } catch {}
+  };
+
   const badges = [
     { e: "🔥", t: "۷ روز پیاپی", ok: (profile.streak || 0) >= 1 },
     { e: "📖", t: "۵ درس", ok: doneCount >= 5 },
     { e: "🎯", t: "نمره کامل", ok: Object.values(done).some((d) => d.score === d.total && d.total > 0) },
-    { e: "🃏", t: "۱۰۰ XP", ok: xp >= 100 },
-    { e: "🏆", t: "اتمام یک کتاب", ok: doneCount >= 6 },
+    { e: "📅", t: "چالش روزانه", ok: (() => { try { return localStorage.getItem("lf_daily_done") === dailySeed(); } catch { return false; } })() },
+    { e: "🏆", t: "اتمام یک کتاب", ok: completedBooks.length > 0 },
     { e: "🌟", t: "۱۰۰۰ XP", ok: xp >= 1000 },
   ];
 
@@ -45,7 +72,12 @@ export default function Progress() {
           <div className="text-5xl">{profile.emoji}</div>
           <div className="font-black text-xl mt-1">{profile.name}</div>
           <div className="text-xs bg-white/20 inline-block px-3 py-1 rounded-full mt-1 font-black">{level}</div>
-          <div className="mt-3 flex gap-2 justify-center">
+          <div className="mt-2 flex gap-1 justify-center flex-wrap">
+            {EMOJIS.slice(0, 8).map((e) => (
+              <button key={e} onClick={() => { const p = { ...profile, emoji: e }; localStorage.setItem("lf_profile", JSON.stringify(p)); setProfile(p); }} className={`text-xl p-1 rounded-lg ${profile.emoji === e ? "bg-white/30" : ""}`}>{e}</button>
+            ))}
+          </div>
+          <div className="mt-2 flex gap-2 justify-center">
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="...اسمت" className="px-3 py-1.5 rounded-xl text-sm text-slate-900 w-28" />
             <button onClick={saveName} className="px-3 py-1.5 rounded-xl bg-white/25 text-xs font-black">ثبت ✏️</button>
           </div>
@@ -55,12 +87,20 @@ export default function Progress() {
           <div className="font-en font-black text-5xl text-indigo-600">{xp}</div>
           <div className="mt-2 h-3 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${Math.min(100, (xp / 2000) * 100)}%` }} /></div>
           <div className="text-[11px] font-bold text-slate-400 mt-1">تا قهرمان: {Math.max(0, 2000 - xp)} XP مانده</div>
+          <button onClick={toggleReminder} className={`mt-3 px-4 py-2 rounded-2xl text-xs font-black ${reminder ? "bg-emerald-100 text-emerald-700" : "bg-slate-100"}`}>{reminder ? "🔔 یادآور روزانه فعال است" : "🔕 فعال‌سازی یادآور مطالعه"}</button>
         </div>
         <div className="bg-white rounded-3xl p-6 border shadow text-center">
-          <div className="font-black text-sm text-slate-500">🔥 استریک و تکمیل</div>
-          <div className="text-4xl font-black">{profile.streak || 1} روز 🔥</div>
-          <div className="mt-2 text-sm font-black">{doneCount} از {totalUnits} درس ({pct}٪)</div>
-          <div className="mt-2 h-3 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-emerald-400 to-teal-500" style={{ width: `${pct}%` }} /></div>
+          <div className="font-black text-sm text-slate-500">📈 فعالیت ۷ روز اخیر</div>
+          <div className="mt-3 flex items-end justify-center gap-2 h-28">
+            {week.map((d, i) => (
+              <div key={i} className="flex flex-col items-center gap-1">
+                <div className="text-[10px] font-black text-indigo-600 font-en">{d.xp > 0 ? d.xp : ""}</div>
+                <div className="chart-bar w-8 rounded-t-xl bg-gradient-to-t from-indigo-500 to-fuchsia-400" style={{ height: `${Math.max(6, (d.xp / maxW) * 80)}px`, opacity: d.xp ? 1 : 0.25 }} />
+                <div className="text-[10px] font-bold text-slate-400">{d.label}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 text-sm font-black">{doneCount} از {totalUnits} درس ({pct}٪) • 🔥 {profile.streak || 1} روز</div>
         </div>
       </div>
 
@@ -80,32 +120,56 @@ export default function Progress() {
           const ids = b.units.map((u) => b.level * 100 + u.position);
           const d = ids.filter((id) => done[String(id)]).length;
           const p = Math.round((d / ids.length) * 100);
+          const complete = d === ids.length;
           return (
-            <Link key={b.slug} href={`/books/${b.slug}`} className="bg-white rounded-3xl p-4 border shadow flex gap-4 items-center card-hover">
+            <div key={b.slug} className="bg-white rounded-3xl p-4 border shadow flex gap-4 items-center">
               <img src={b.cover} className="w-20 h-20 rounded-2xl object-cover" alt={b.titleFa} />
               <div className="flex-1">
-                <div className="font-black text-sm">{b.titleFa}</div>
+                <div className="font-black text-sm">{b.titleFa} {complete && "🏆"}</div>
                 <div className="text-[11px] text-slate-500 font-bold">{d} از {ids.length} درس</div>
                 <div className="mt-1.5 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full" style={{ width: `${p}%`, background: b.color }} /></div>
+                <div className="mt-2 flex gap-2">
+                  <Link href={`/books/${b.slug}`} className="text-[11px] font-black text-indigo-600">ادامه 📚</Link>
+                  {complete && <button onClick={() => setCert(b.titleFa)} className="text-[11px] font-black text-amber-600">🎓 گرفتن گواهی</button>}
+                </div>
               </div>
               <div className="font-en font-black text-xl" style={{ color: b.color }}>{p}٪</div>
-            </Link>
+            </div>
           );
         })}
       </div>
 
-      <div className="mt-8 rounded-3xl bg-slate-900 text-white p-6">
+      <div className="mt-8 rounded-3xl bg-white border shadow p-6 flex items-center justify-between flex-wrap gap-3 no-print">
+        <div className="font-black">🖨️ کارنامه والدین</div>
+        <p className="text-xs text-slate-500 w-full">چاپ شامل نمرات هر درس، XP و مدال‌هاست — مناسب ارائه به معلم.</p>
+        <button onClick={() => window.print()} className="px-6 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-black">چاپ کارنامه 🖨️</button>
+        <Link href="/flashcards" className="px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 text-sm font-black">مرور فلش‌کارت 🃏</Link>
+      </div>
+
+      <div className="mt-4 rounded-3xl bg-slate-900 text-white p-6">
         <div className="font-black">🧠 تحلیل هوشمند + پیشنهاد بعدی</div>
         <p className="text-sm text-slate-300 mt-2 leading-7">
-          {doneCount === 0 ? "هنوز درسی را کامل نکرده‌ای! پیشنهاد: از استارتر درس ۱ شروع کن — فقط ۱۰ دقیقه طول می‌کشد. بعد از آزمون، XP می‌گیری و نمودارت بالا می‌رود." :
-            doneCount < 6 ? `عالی! ${doneCount} درس را تمام کرده‌ای. برای تثبیت، امروز فلش‌کارت‌های همان درس‌ها را مرور کن و بعد درس بعدی را شروع کن.` :
-              `فوق‌العاده! ${doneCount} درس کامل شده. حالا وقتش است یک کتاب را ۱۰۰٪ کنی تا مدال 🏆 را بگیری. روزی ۱۵ دقیقه کافی است!`}
+          {doneCount === 0 ? "هنوز درسی را کامل نکرده‌ای! پیشنهاد: از استارتر درس ۱ شروع کن — فقط ۱۰ دقیقه طول می‌کشد." :
+            doneCount < 6 ? `عالی! ${doneCount} درس تمام شده. امروز اول کارت‌های سررسیده لایتنر را مرور کن (⏳)، بعد درس بعدی.` :
+              `فوق‌العاده! ${doneCount} درس کامل شده و ${completedBooks.length} کتاب تمام کرده‌ای. برای قهرمان شدن روزی ۱۵ دقیقه + چالش روزانه کافی است!`}
         </p>
-        <div className="mt-3 flex gap-2 flex-wrap">
-          <Link href="/flashcards" className="px-5 py-2 rounded-2xl bg-amber-400 text-slate-900 text-sm font-black">مرور فلش‌کارت 🃏</Link>
-          <Link href="/books" className="px-5 py-2 rounded-2xl bg-white/10 text-sm font-black border border-white/20">ادامه درس 📚</Link>
-        </div>
       </div>
+
+      {cert && (
+        <div className="fixed inset-0 z-[70] bg-black/60 grid place-items-center p-4" onClick={() => setCert(null)}>
+          <div className="cert-frame rounded-[2rem] p-10 max-w-md w-full text-center text-slate-900 anim-pop" onClick={(e) => e.stopPropagation()}>
+            <div className="text-6xl">🎓</div>
+            <div className="font-black text-2xl mt-2">گواهی پایان کتاب</div>
+            <div className="mt-3 text-lg">این گواهی به <b>{profile.name} {profile.emoji}</b> تقدیم می‌شود</div>
+            <div className="mt-1 text-sm">برای اتمام کامل کتاب <b>{cert}</b> 🏆</div>
+            <div className="mt-3 font-en font-black text-indigo-700">LINGO FAMILY • Family and Friends</div>
+            <div className="mt-4 flex gap-2 justify-center no-print">
+              <button onClick={() => window.print()} className="px-5 py-2 rounded-2xl bg-amber-400 font-black text-sm">چاپ 🖨️</button>
+              <button onClick={() => setCert(null)} className="px-5 py-2 rounded-2xl bg-slate-100 font-black text-sm">بستن</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

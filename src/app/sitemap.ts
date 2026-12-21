@@ -1,0 +1,20 @@
+import type { MetadataRoute } from "next";
+import { SEED_BOOKS } from "@/lib/family-data";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = "https://legolasoriginall.github.io/lingo-family";
+  const urls: MetadataRoute.Sitemap = [
+    { url: base + "/", changeFrequency: "weekly", priority: 1 },
+    { url: base + "/books", changeFrequency: "weekly", priority: 0.9 },
+    { url: base + "/flashcards", changeFrequency: "monthly", priority: 0.7 },
+    { url: base + "/games", changeFrequency: "monthly", priority: 0.7 },
+    { url: base + "/dictionary", changeFrequency: "monthly", priority: 0.7 },
+    { url: base + "/placement", changeFrequency: "monthly", priority: 0.8 },
+    { url: base + "/progress", changeFrequency: "monthly", priority: 0.6 },
+  ];
+  SEED_BOOKS.forEach((b) => {
+    urls.push({ url: `${base}/books/${b.slug}`, changeFrequency: "monthly", priority: 0.85 });
+    b.units.forEach((u) => urls.push({ url: `${base}/learn/${b.level * 100 + u.position}`, changeFrequency: "monthly", priority: 0.75 }));
+  });
+  return urls;
+}

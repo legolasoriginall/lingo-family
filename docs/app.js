@@ -19,7 +19,7 @@
     } catch (e) {}
   }
   function getXP() { try { return parseInt(localStorage.getItem("lf_xp") || "0", 10) || 0; } catch (e) { return 0; } }
-  function addXP(n) { try { localStorage.setItem("lf_xp", String(getXP() + n)); var el = $("#xp-badge"); if (el) el.textContent = "⭐ " + (getXP()); } catch (e) {} }
+  function addXP(n) { try { localStorage.setItem("lf_xp", String(getXP() + n)); bumpDaily(n); var el = $("#xp-badge"); if (el) el.textContent = "⭐ " + (getXP()); } catch (e) {} }
   function getDone() { try { return JSON.parse(localStorage.getItem("lf_done") || "{}"); } catch (e) { return {}; } }
   function markDone(id, score, total) { try { var d = getDone(); var k = String(id); if (!d[k] || score >= d[k].score) d[k] = { score: score, total: total }; localStorage.setItem("lf_done", JSON.stringify(d)); } catch (e) {} }
   function uid(level, pos) { return level * 100 + pos; }
@@ -44,6 +44,22 @@
     return out;
   }
 
+  /* ----- advanced: theme, leitner, pron score, daily, search ----- */
+  var DAY = 86400000, GAPS = [0, 1, 3, 7, 14, 30];
+  function getLeit() { try { return JSON.parse(localStorage.getItem("lf_leitner") || "{}"); } catch (e) { return {}; } }
+  function leitReview(key, known) { try { var b = getLeit(); var cur = (b[key] && b[key].box) || 0; var nb = known ? Math.min(5, cur + 1) : 0; b[key] = { box: nb, next: Date.now() + GAPS[nb] * DAY }; localStorage.setItem("lf_leitner", JSON.stringify(b)); return nb; } catch (e) { return 0; } }
+  function leitDue(key) { try { var b = getLeit(); if (!b[key]) return true; return Date.now() >= b[key].next; } catch (e) { return true; } }
+  function leitBox(key) { try { return (getLeit()[key] && getLeit()[key].box) || 0; } catch (e) { return 0; } }
+  function normEn(s) { return String(s || "").toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim(); }
+  function lev(a, b) { var m = a.length, n = b.length; if (!m) return n; if (!n) return m; var d = []; for (var i = 0; i <= m; i++) { d[i] = [i]; for (var j = 1; j <= n; j++) d[i][j] = 0; } for (var j2 = 1; j2 <= n; j2++) d[0][j2] = j2; for (var i2 = 1; i2 <= m; i2++) for (var j3 = 1; j3 <= n; j3++) d[i2][j3] = Math.min(d[i2 - 1][j3] + 1, d[i2][j3 - 1] + 1, d[i2 - 1][j3 - 1] + (a[i2 - 1] === b[j3 - 1] ? 0 : 1)); return d[m][n]; }
+  function pronScore(target, heard) { var t = normEn(target), h = normEn(heard); if (!h) return { pct: 0, tip: "صدایی شنیده نشد؛ بلندتر بگو 🎤" }; var p = Math.max(0, Math.round((1 - lev(t, h) / Math.max(t.length, 1)) * 100)); return { pct: p, tip: p >= 90 ? "فوق‌العاده! 🌟" : p >= 70 ? "خیلی خوب! 💪" : "اول گوش بده بعد شمرده بگو 👂" }; }
+  function bumpDaily(n) { try { var d = JSON.parse(localStorage.getItem("lf_daily") || "{}"); var k = new Date().toISOString().slice(0, 10); d[k] = (d[k] || 0) + n; localStorage.setItem("lf_daily", JSON.stringify(d)); } catch (e) {} }
+  function weekSeries() { var d = {}; try { d = JSON.parse(localStorage.getItem("lf_daily") || "{}"); } catch (e) {} var out = []; for (var i = 6; i >= 0; i--) { var dt = new Date(Date.now() - i * DAY); var k = dt.toISOString().slice(0, 10); out.push({ label: dt.getDate(), xp: d[k] || 0 }); } return out; }
+  function dailySeed() { return new Date().toISOString().slice(0, 10); }
+  function seededPick(arr, n, seed) { var h = 2166136261; for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); } var a = arr.slice(); function rnd() { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; } for (var j = a.length - 1; j > 0; j--) { var k2 = Math.floor(rnd() * (j + 1)); var t = a[j]; a[j] = a[k2]; a[k2] = t; } return a.slice(0, n); }
+  function dailyDone() { try { return localStorage.getItem("lf_daily_done") === dailySeed(); } catch (e) { return false; } }
+  function isDark() { try { return localStorage.getItem("lf_theme") === "dark"; } catch (e) { return false; } }
+
   var app = null, landingEls = [];
 
   /* ---------- shell ---------- */
@@ -65,13 +81,17 @@
   function vHome() {
     var done = getDone();
     var doneCount = Object.keys(done).length;
-    var h = '<div class="a-welcome"><div><div class="a-badge">🦊 لینگو فمیلی • نسخه وب</div><h2 class="a-title">انگلیسی را مثل <span class="a-shine">بازی و قصه</span> یاد بگیر!</h2><p class="a-sub">کتابت را انتخاب کن و وارد درس شو — واژه، داستان مصور، گرامر، آزمون و بازی، همه همین‌جا کار می‌کند. ⭐ ' + getXP() + ' XP • 📖 ' + doneCount + ' درس تمام‌شده</p></div><div class="a-quick">'
+    var h = '<div class="a-welcome"><div><div class="a-badge">🦊 لینگو فمیلی • نسخه وب</div><h2 class="a-title">انگلیسی را مثل <span class="a-shine">بازی و قصه</span> یاد بگیر!</h2><p class="a-sub">کتابت را انتخاب کن و وارد درس شو — واژه، داستان مصور، گرامر، آزمون و بازی، همه همین‌جا کار می‌کند. ⭐ ' + getXP() + ' XP • 📖 ' + doneCount + ' درس تمام‌شده' + (dailyDone() ? ' • ✅ چالش امروز انجام شده' : ' • 🔥 <a href="#/daily">چالش امروز</a> منتظرته!') + '</p></div><div class="a-quick">'
       + '<a class="a-q" href="#/books"><span>📚</span>کتاب‌ها</a>'
       + '<a class="a-q" href="#/flashcards"><span>🃏</span>فلش‌کارت</a>'
       + '<a class="a-q" href="#/games"><span>🎮</span>بازی</a>'
+      + '<a class="a-q" href="#/daily"><span>📅</span>چالش روزانه</a>'
       + '<a class="a-q" href="#/dictionary"><span>📖</span>دیکشنری</a>'
+      + '<a class="a-q" href="#/search"><span>🔍</span>جست‌وجو</a>'
       + '<a class="a-q" href="#/placement"><span>🎯</span>تعیین سطح</a>'
-      + '</div></div>';
+      + '</div>';
+    var wk = weekSeries(); var mx = Math.max.apply(null, [10].concat(wk.map(function (w) { return w.xp; })));
+    h += '<div class="a-week">' + wk.map(function (w) { return '<div class="a-wd"><i style="height:' + Math.max(4, (w.xp / mx) * 44) + 'px;opacity:' + (w.xp ? 1 : 0.3) + '"></i><span>' + w.label + '</span></div>'; }).join("") + '</div><div class="a-sub2">📈 فعالیت ۷ روز اخیر (XP روزانه)</div></div>';
     h += '<div class="a-head" style="margin-top:18px"><div><h3 class="a-h3">📚 کتاب‌ها — یکی را انتخاب کن</h3></div><a class="a-btn ghost" href="#/placement">نمی‌دانی از کجا؟ 🎯</a></div>' + booksGrid();
     h += '<div class="a-feats">'
       + '<div class="a-feat">🔊<b>تلفظ دو لهجه</b><span>آمریکایی و بریتانیایی هر واژه</span></div>'
@@ -101,8 +121,11 @@
     var b = f.book, u = f.unit;
     var id = uid(b.level, u.position);
     var tabs = [["vocab", "🔤 واژگان"], ["story", "📖 داستان"], ["grammar", "🧠 گرامر"], ["quiz", "📝 آزمون"], ["speak", "🎤 مکالمه"]];
+    var prevL = u.position > 1 ? "#/learn/" + b.level + "_" + (u.position - 1) : null;
+    var nextL = u.position < b.units.length ? "#/learn/" + b.level + "_" + (u.position + 1) : null;
     var h = '<a class="a-back" href="#/book/' + b.slug + '">← ' + esc(b.titleFa) + "</a>";
-    h += '<div class="a-head"><div><h2 class="a-title">' + u.position + ". " + esc(u.titleFa) + ' <span class="a-en">' + esc(u.titleEn) + '</span></h2><p class="a-sub">🎯 ' + esc(u.themeFa) + " • " + u.vocab.length + " واژه • " + u.questions.length + " تست • ⭐ " + getXP() + " XP</p></div><div class='a-row'><button class='a-btn ghost' onclick='LF.toggleFa()'>" + (lessonState.showFa ? "🙈 مخفی ترجمه" : "🐵 نمایش ترجمه") + "</button><button class='a-btn' onclick='LF.speakStory()'>🔊 پخش داستان</button></div></div>";
+    h += '<div class="a-head"><div><h2 class="a-title">' + u.position + ". " + esc(u.titleFa) + ' <span class="a-en">' + esc(u.titleEn) + '</span></h2><p class="a-sub">🎯 ' + esc(u.themeFa) + " • " + u.vocab.length + " واژه • " + u.questions.length + " تست • ⭐ " + getXP() + " XP</p></div><div class='a-row'><button class='a-btn ghost' onclick='LF.toggleFa()'>" + (lessonState.showFa ? "🙈 مخفی ترجمه" : "🐵 نمایش ترجمه") + "</button><button class='a-btn ghost' onclick='LF.slowStory()'>🐢 شمرده</button><button class='a-btn' onclick='LF.speakStory()'>🔊 پخش داستان</button></div></div>";
+    h += '<div class="a-row">' + (prevL ? '<a class="a-mini" href="' + prevL + '">→ درس قبلی</a>' : '') + (nextL ? '<a class="a-mini" href="' + nextL + '">درس بعدی ←</a>' : '') + '<a class="a-mini" href="#/book/' + b.slug + '">🗺️ نقشه کتاب</a></div>';
     h += '<div class="a-tabs">' + tabs.map(function (t) { return "<button class='a-tab" + (lessonState.tab === t[0] ? " on" : "") + "' onclick='LF.tab(\"" + t[0] + "\")'>" + t[1] + "</button>"; }).join("") + "</div><div id='lesson-body'>";
     if (lessonState.tab === "vocab") {
       h += '<div class="a-grid4">' + u.vocab.map(function (v) {
@@ -126,23 +149,67 @@
       }
     } else {
       var v = u.vocab[lessonState.fi % u.vocab.length];
-      h += "<div class='a-speak2'><div class='a-flip" + (lessonState.flipped ? " on" : "") + "' onclick='LF.flip()'><div class='a-flip-in'><div class='a-face front'><div style='font-size:56px'>" + v.emoji + "</div><div class='a-en big'>" + esc(v.en) + "</div><div class='a-sub2'>بزن تا برگردد 👆</div></div><div class='a-face back'><div class='a-fa big'>" + esc(v.fa) + "</div><div class='a-en' dir='ltr'>“" + esc(v.exEn) + "”</div></div></div></div><div class='a-row'><button class='a-btn ok' onclick='LF.know(1)'>بلدم ✅</button><button class='a-btn ghost' onclick='LF.know(0)'>هنوز نه 🔁</button></div><div class='a-say'><b>🎤 جمله اول داستان را بلند بخوان:</b><div class='a-en' dir='ltr'>“" + esc(u.storyEn.split(".")[0]) + ".”</div><div class='a-row'><button class='a-btn ghost' onclick='LF.speakStory()'>🔊 گوش بده</button></div></div></div>";
+      h += "<div class='a-speak2'><div class='a-flip" + (lessonState.flipped ? " on" : "") + "' onclick='LF.flip()'><div class='a-flip-in'><div class='a-face front'><div style='font-size:56px'>" + v.emoji + "</div><div class='a-en big'>" + esc(v.en) + "</div><div class='a-sub2'>بزن تا برگردد 👆</div></div><div class='a-face back'><div class='a-fa big'>" + esc(v.fa) + "</div><div class='a-en' dir='ltr'>“" + esc(v.exEn) + "”</div></div></div></div><div class='a-row'><button class='a-btn ok' onclick='LF.know(1)'>بلدم ✅</button><button class='a-btn ghost' onclick='LF.know(0)'>هنوز نه 🔁</button></div><div class='a-say'><b>🎤 جمله اول داستان را بلند بخوان و نمره بگیر:</b><div class='a-en' dir='ltr'>“" + esc(u.storyEn.split(".")[0]) + ".”</div><div class='a-row'><button class='a-btn ghost' onclick='LF.speakStory()'>🔊 گوش بده</button><button class='a-btn bad' onclick='LF.record()'>🎙️ ضبط و نمره</button></div>" + (lessonState.heard ? "<div class='a-tip'>شنیدم: <b class='a-en' dir='ltr'>" + esc(lessonState.heard) + "</b><br/>🎯 نمره تلفظ: <b>" + pronScore(u.storyEn.split(".")[0] + ".", lessonState.heard).pct + "٪</b> " + esc(pronScore(u.storyEn.split(".")[0] + ".", lessonState.heard).tip) + "</div>" : "") + "</div></div>";
     }
     return h + "</div>";
   }
 
-  /* ----- flashcards ----- */
-  var fc = { list: [], i: 0, flipped: false, filter: "all", streak: 0 };
-  function fcBuild(filter) {
-    fc.filter = filter; fc.list = shuffle(allWords(filter === "all" ? null : filter)); fc.i = 0; fc.flipped = false;
+  /* ----- flashcards: real 5-box Leitner ----- */
+  var fc = { list: [], i: 0, flipped: false, filter: "all", mode: "due", streak: 0 };
+  var BOXN = ["🆕 جدید", "📦 ۱", "📦 ۲", "📦 ۳", "📦 ۴", "🏆 حفظ"];
+  function fcBuild(filter, mode) {
+    fc.filter = filter; fc.mode = mode || fc.mode || "due";
+    var all = allWords(filter === "all" ? null : filter).map(function (w) { return { w: w, key: (w.book + ":" + w.en), box: leitBox(w.book + ":" + w.en), due: leitDue(w.book + ":" + w.en) }; });
+    var f = fc.mode === "due" ? all.filter(function (x) { return x.due; }) : all;
+    f.sort(function (a, b) { return a.box - b.box; });
+    fc.list = shuffle(f.map(function (x) { return x.w; })); fc.i = 0; fc.flipped = false;
   }
+  function fcDueCount() { var n = 0; allWords().forEach(function (w) { if (leitDue(w.book + ":" + w.en)) n++; }); return n; }
   function vFlash() {
-    if (!fc.list.length) fcBuild("all");
-    var c = fc.list[fc.i % fc.list.length];
-    var h = '<h2 class="a-title center">🃏 فلش‌کارت هوشمند</h2><p class="a-sub center">بزن تا برگردد • بلدی ← امتیاز • سخته ← دوباره می‌بینی</p><div class="a-row center wrap">' + "<button class='a-mini" + (fc.filter === "all" ? " on" : "") + "' onclick='LF.fcFilter(\"all\")'>🌍 همه</button>" + BOOKS.map(function (b) { return "<button class='a-mini" + (fc.filter === b.slug ? " on" : "") + "' onclick='LF.fcFilter(\"" + b.slug + "\")'>" + esc(b.titleFa) + "</button>"; }).join("") + "</div>";
-    h += "<div class='a-fc-top'><span>کارت " + (fc.i + 1) + " از " + fc.list.length + "</span><span>🔥 " + fc.streak + "</span><span>⭐ " + getXP() + "</span></div>";
+    if (!fc.list.length && fc.mode !== "due") fcBuild(fc.filter, fc.mode);
+    if (!fc.list.length) fcBuild(fc.filter, "due");
+    var c = fc.list[fc.i % (fc.list.length || 1)];
+    var h = '<h2 class="a-title center">🃏 فلش‌کارت لایتنر</h2><p class="a-sub center">⏳ ' + fcDueCount() + ' کارت سررسیده امروز • بلدی → جعبه بعد • سخته → جعبه صفر</p><div class="a-row center wrap"><button class="a-mini' + (fc.mode === "due" ? " on" : "") + '" onclick=\'LF.fcMode("due")\'>⏳ سررسیده‌ها</button><button class="a-mini' + (fc.mode === "all" ? " on" : "") + '" onclick=\'LF.fcMode("all")\'>🌍 همه</button></div><div class="a-row center wrap">' + "<button class='a-mini" + (fc.filter === "all" ? " on" : "") + "' onclick='LF.fcFilter(\"all\")'>🌍 همه کتاب‌ها</button>" + BOOKS.map(function (b) { return "<button class='a-mini" + (fc.filter === b.slug ? " on" : "") + "' onclick='LF.fcFilter(\"" + b.slug + "\")'>" + esc(b.titleFa) + "</button>"; }).join("") + "</div>";
+    if (!fc.list.length) return h + "<div class='a-win'>🎉 هیچ کارت سررسیده‌ای نیست! فردا برگرد 🧠</div>";
+    h += "<div class='a-fc-top'><span>کارت " + (fc.i + 1) + " از " + fc.list.length + " • " + BOXN[leitBox(c.book + ":" + c.en)] + "</span><span>🔥 " + fc.streak + "</span><span>⭐ " + getXP() + "</span></div>";
     h += "<div class='a-flip big" + (fc.flipped ? " on" : "") + "' onclick='LF.fcFlip()'><div class='a-flip-in'><div class='a-face front'><div style='font-size:64px'>" + c.emoji + "</div><div class='a-en xl'>" + esc(c.en) + "</div><div class='a-sub2'>" + esc(c.ph || "") + " • " + esc(c.book) + "</div><button class='a-mini light' onclick='event.stopPropagation();LF.speak(\"" + esc(c.en).replace(/"/g, "&quot;") + "\",\"en-US\")'>🇺🇸 پخش</button></div><div class='a-face back'><div class='a-fa xl'>" + esc(c.fa) + "</div><div class='a-en' dir='ltr'>“" + esc(c.exEn) + "”</div></div></div></div>";
-    h += "<div class='a-row'><button class='a-btn bad' onclick='LF.fcMark(0)'>😅 سخته</button><button class='a-btn ok' onclick='LF.fcMark(1)'>😎 بلدم! (+۵)</button></div>";
+    h += "<div class='a-row'><button class='a-btn bad' onclick='LF.fcMark(0)'>😅 سخته → جعبه ۰</button><button class='a-btn ok' onclick='LF.fcMark(1)'>😎 بلدم! → بعد (+۵)</button></div>";
+    return h;
+  }
+
+  /* ----- daily challenge ----- */
+  var dl = { i: 0, picked: null, score: 0, qs: [] };
+  function dlQs() {
+    if (!dl.qs.length || dl._seed !== dailySeed()) {
+      var pool = [];
+      BOOKS.forEach(function (b) { b.units.forEach(function (u) { u.questions.forEach(function (q) { pool.push({ q: q, bookFa: b.titleFa }); }); }); });
+      dl.qs = seededPick(pool, 5, dailySeed()); dl._seed = dailySeed(); dl.i = 0; dl.picked = null; dl.score = 0;
+    }
+    return dl.qs;
+  }
+  function vDaily() {
+    if (dailyDone()) { var s = 0; try { s = parseInt(localStorage.getItem("lf_daily_score") || "0", 10) || 0; } catch (e) {} return "<div class='a-panel center'><div style='font-size:56px'>🏅</div><h3>چالش امروز تمام شد!</h3><p class='a-sub'>نمره: " + s + " از ۵ • فردا چالش جدید 🔥</p><a class='a-btn' href='#/games'>بازی بیشتر 🎮</a></div>"; }
+    var qs = dlQs(); var cur = qs[dl.i];
+    var h = "<div class='a-panel'><h3>📅 چالش روزانه " + dailySeed() + " (" + (dl.i + 1) + " از ۵)</h3><div class='a-bar'><i style='width:" + Math.round(((dl.i + 1) / 5) * 100) + "%'></i></div><div class='a-sub2'>" + esc(cur.bookFa) + "</div><b>" + esc(cur.q.qFa) + "</b><div class='a-en' dir='ltr'>" + esc(cur.q.qEn) + "</div><div class='a-opts'>" + cur.q.options.map(function (op, idx) { var cls = ""; if (dl.picked !== null) { if (idx === cur.q.answer) cls = " ok"; else if (idx === dl.picked) cls = " bad"; } return "<button class='a-opt" + cls + "' onclick='LF.dlPick(" + idx + ")'>" + esc(op) + "</button>"; }).join("") + "</div>";
+    if (dl.picked !== null) h += "<div class='a-tip'>💡 " + esc(cur.q.explainFa) + "</div><button class='a-btn wide' onclick='LF.dlNext()'>" + (dl.i + 1 >= 5 ? "🏁 پایان + ۵۰ XP" : "بعدی ←") + "</button>";
+    return h + "</div>";
+  }
+
+  /* ----- global search ----- */
+  var gQ = "";
+  function vSearch() {
+    var needle = gQ.trim().toLowerCase();
+    var h = '<h2 class="a-title center">🔍 جست‌وجوی سراسری</h2><p class="a-sub center">واژه، درس و گرامر (حداقل ۲ حرف)</p><input class="a-in wide" placeholder="مثل apple، سیب، سفر..." value="' + esc(gQ) + '" oninput=\'LF.gsearch(this.value)\'/>';
+    if (needle.length < 2) return h + "<p class='a-sub center'>👆 بنویس تا جست‌وجو شود</p>";
+    var words = [], units = [], grams = [];
+    BOOKS.forEach(function (b) { b.units.forEach(function (u) {
+      if (u.titleFa.indexOf(gQ.trim()) > -1 || u.titleEn.toLowerCase().indexOf(needle) > -1 || u.themeFa.indexOf(gQ.trim()) > -1) units.push({ b: b, u: u });
+      if (u.gFa.indexOf(gQ.trim()) > -1 || u.gEn.toLowerCase().indexOf(needle) > -1) grams.push({ b: b, u: u });
+      u.vocab.forEach(function (v) { if (v.en.toLowerCase().indexOf(needle) > -1 || v.fa.indexOf(gQ.trim()) > -1) words.push({ b: b, u: u, v: v }); });
+    }); });
+    h += "<h3 class='a-h3'>📖 درس‌ها (" + units.length + ")</h3><div class='a-units'>" + units.slice(0, 6).map(function (x) { return '<a class="a-unit" href="#/learn/' + x.b.level + "_" + x.u.position + '"><div class="a-unit-body"><b>' + esc(x.u.titleFa) + '</b><div class="a-sub2">' + esc(x.b.titleFa) + '</div></div></a>'; }).join("") + "</div>";
+    h += "<h3 class='a-h3'>🧠 گرامرها (" + grams.length + ")</h3>" + grams.slice(0, 6).map(function (x) { return '<a href="#/learn/' + x.b.level + "_" + x.u.position + '" style="display:block;background:#f5f3ff;border-radius:12px;padding:10px 14px;margin-top:6px">✏️ <b>' + esc(x.u.gFa) + '</b> <span class="a-sub2">' + esc(x.u.titleFa) + '</span></a>'; }).join("");
+    h += "<h3 class='a-h3'>🔤 واژه‌ها (" + words.length + ")</h3><div class='a-grid3'>" + words.slice(0, 18).map(function (x) { return "<div class='a-word sm'><div style='font-size:32px'>" + x.v.emoji + "</div><div class='a-en big' dir='ltr'>" + esc(x.v.en) + "</div><div class='a-fa'>" + esc(x.v.fa) + "</div><button class='a-mini' onclick='LF.speak(\"" + esc(x.v.en).replace(/"/g, "&quot;") + "\",\"en-US\")'>🔊</button></div>"; }).join("") + "</div>";
     return h;
   }
 
@@ -152,7 +219,7 @@
   function vGames() {
     gmWords();
     var tabs = [["scramble", "🧩 به‌هم‌ریخته"], ["memory", "🧠 حافظه"], ["spelling", "✍️ املا"], ["speed", "⚡ سرعتی"]];
-    var h = '<h2 class="a-title center">🎮 پارک بازی واژگان</h2><p class="a-sub center">بازی کن، XP جمع کن! ⭐ ' + getXP() + '</p><div class="a-tabs">' + tabs.map(function (t) { return "<button class='a-tab" + (gm.game === t[0] ? " on" : "") + "' onclick='LF.game(\"" + t[0] + "\")'>" + t[1] + "</button>"; }).join("") + "</div>";
+    var h = '<h2 class="a-title center">🎮 پارک بازی واژگان</h2><p class="a-sub center">بازی کن، XP جمع کن! ⭐ ' + getXP() + (dailyDone() ? ' • ✅ چالش امروز انجام شده' : ' • 🔥 <a href="#/daily">چالش روزانه امروز</a> +۵۰ XP!') + '</p><div class="a-tabs">' + tabs.map(function (t) { return "<button class='a-tab" + (gm.game === t[0] ? " on" : "") + "' onclick='LF.game(\"" + t[0] + "\")'>" + t[1] + "</button>"; }).join("") + '<a class="a-tab" href="#/daily">📅 چالش روزانه</a></div>';
     if (gm.game === "scramble") {
       var w = gm.words[gm.i % gm.words.length];
       var sc = shuffle(w.en.replace(/ /g, "").split("")).join(" • ");
@@ -229,6 +296,8 @@
     else if (name === "book") { html = vBookDetail(parts[1] || ""); }
     else if (name === "flashcards") { html = vFlash(); }
     else if (name === "games") { html = vGames(); }
+    else if (name === "daily") { html = vDaily(); }
+    else if (name === "search") { html = vSearch(); }
     else if (name === "dictionary") { html = vDict(); }
     else if (name === "placement") { html = vPlace(); }
     else { html = vHome(); }
@@ -255,6 +324,39 @@
   /* ---------- public API ---------- */
   window.LF = {
     speak: speak,
+    toggleTheme: function () {
+      try {
+        var dark = document.body.classList.toggle("dark");
+        localStorage.setItem("lf_theme", dark ? "dark" : "light");
+      } catch (e) {}
+    },
+    slowStory: function () {
+      var hsh = location.hash.replace(/^#\/?/, "").split("/");
+      if (hsh[0] !== "learn") return;
+      var lp = (hsh[1] || "0_1").split("_");
+      var f = findUnit(parseInt(lp[0], 10) || 0, parseInt(lp[1], 10) || 1);
+      if (f) { try { var s = window.speechSynthesis; s.cancel(); var u = new SpeechSynthesisUtterance(f.unit.storyEn); u.lang = "en-US"; u.rate = 0.55; s.speak(u); } catch (e) {} }
+    },
+    record: function () {
+      var SR = window.webkitSpeechRecognition || window.SpeechRecognition;
+      if (!SR) { alert("مرورگرت از ضبط صدا پشتیبانی نمی‌کند؛ از کروم استفاده کن 🎤"); return; }
+      var hsh = location.hash.replace(/^#\/?/, "").split("/");
+      var lp = (hsh[1] || "0_1").split("_");
+      var f = findUnit(parseInt(lp[0], 10) || 0, parseInt(lp[1], 10) || 1);
+      if (!f) return;
+      var target = f.unit.storyEn.split(".")[0] + ".";
+      try {
+        var rec = new SR(); rec.lang = "en-US";
+        rec.onresult = function (e) {
+          var txt = e.results[0][0].transcript;
+          lessonState.heard = txt;
+          var sc = pronScore(target, txt);
+          addXP(sc.pct >= 90 ? 25 : sc.pct >= 70 ? 15 : 5);
+          rerender();
+        };
+        rec.start();
+      } catch (e) {}
+    },
     speakStory: function () {
       var hsh = location.hash.replace(/^#\/?/, "").split("/");
       if (hsh[0] !== "learn") return;
@@ -289,9 +391,14 @@
     retryQ: function () { lessonState.qi = 0; lessonState.score = 0; lessonState.picked = null; lessonState.finished = false; rerender(); },
     flip: function () { lessonState.flipped = !lessonState.flipped; rerender(); },
     know: function (k) { if (k) addXP(5); lessonState.fi++; lessonState.flipped = false; rerender(); },
-    fcFilter: function (f) { fcBuild(f); rerender(); },
+    fcFilter: function (f) { fcBuild(f, fc.mode); rerender(); },
     fcFlip: function () { fc.flipped = !fc.flipped; rerender(); },
-    fcMark: function (ok) { if (ok) { addXP(5); fc.streak++; } else fc.streak = 0; fc.i++; fc.flipped = false; rerender(); },
+    fcMark: function (ok) {
+      var c = fc.list[fc.i % (fc.list.length || 1)];
+      if (c) { var nb = leitReview(c.book + ":" + c.en, !!ok); addXP(nb >= 5 ? 15 : ok ? 5 : 0); }
+      if (ok) fc.streak++; else fc.streak = 0;
+      fc.i++; fc.flipped = false; rerender();
+    },
     game: function (g) { gm.game = g; gm.i = 0; gm.guess = ""; gm.msg = ""; gm.memOpen = []; gm.memDone = []; gm.moves = 0; gm.score = 0; gm.time = 30; gm.opts = []; gm.deck = null; if (gm.timer) { clearInterval(gm.timer); gm.timer = null; } if (g === "speed") speedTick(); rerender(); },
     gmType: function (v) { gm.guess = v; },
     gmCheck: function () {
@@ -326,7 +433,23 @@
       gm.i++; rerender();
     },
     speedReset: function () { gm.score = 0; gm.i = 0; gm.time = 30; gm.opts = []; speedTick(); rerender(); },
-    dict: function (v) { dictQ = v; rerender(); var inp = $(".a-in.wide"); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } },
+    dict: function (v) { dictQ = v; rerender(); var inp = $(".a-in.wide"); if (inp) { try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} } },
+    fcMode: function (m) { fcBuild(fc.filter, m); rerender(); },
+    dlPick: function (idx) {
+      if (dl.picked !== null) return;
+      dl.picked = idx;
+      var qs = dlQs();
+      if (idx === qs[dl.i].q.answer) { dl.score++; addXP(10); }
+      rerender();
+    },
+    dlNext: function () {
+      if (dl.i + 1 >= 5) {
+        try { localStorage.setItem("lf_daily_score", String(dl.score)); localStorage.setItem("lf_daily_done", dailySeed()); } catch (e) {}
+        addXP(50);
+      } else { dl.i++; dl.picked = null; }
+      rerender();
+    },
+    gsearch: function (v) { gQ = v; rerender(); var inp = $(".a-in.wide"); if (inp) { try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} } },
     plPick: function (i) { pl.picked = i; rerender(); },
     plNext: function () {
       var qs = plQs();
@@ -348,11 +471,12 @@
 
   /* ---------- boot ---------- */
   document.addEventListener("DOMContentLoaded", function () {
+    try { if (localStorage.getItem("lf_theme") === "dark") document.body.classList.add("dark"); } catch (e) {}
     app = document.getElementById("app-view");
     landingEls = Array.prototype.slice.call(document.querySelectorAll(".landing-only"));
-    // XP badge in nav
     window.addEventListener("hashchange", route);
-    fcBuild("all");
+    try { var badge = document.getElementById("xp-badge"); if (badge) badge.textContent = "⭐ " + getXP(); } catch (e2) {}
+    fcBuild("all", "due");
     gm.words = shuffle(allWords()).slice(0, 12);
     route();
   });

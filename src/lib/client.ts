@@ -29,6 +29,12 @@ export function addXP(amount: number) {
     const today = new Date().toDateString();
     if (p.lastDay !== today) { p.streak = (p.streak || 0) + 1; p.lastDay = today; }
     localStorage.setItem("lf_profile", JSON.stringify(p));
+    try {
+      const d = JSON.parse(localStorage.getItem("lf_daily") || "{}");
+      const k = new Date().toISOString().slice(0, 10);
+      d[k] = (d[k] || 0) + amount;
+      localStorage.setItem("lf_daily", JSON.stringify(d));
+    } catch {}
     // sync server (fire & forget)
     fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity: "study", xp: amount }) }).catch(() => {});
     return p;

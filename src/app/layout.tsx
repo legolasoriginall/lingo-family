@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Viewport } from "next";
 import { PwaRegister, InstallPwa, PwaInstallButton } from "@/components/pwa";
+import { ThemeToggle, ThemeInit, GlobalKeys } from "@/components/theme";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -12,8 +13,16 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "لینگو فمیلی | آموزش حرفه‌ای زبان انگلیسی کودکان",
+  title: { default: "لینگو فمیلی | آموزش حرفه‌ای زبان انگلیسی کودکان", template: "%s | لینگو فمیلی" },
   description: "پلتفرم حرفه‌ای آموزش انگلیسی با کتاب‌های Family and Friends: داستان مصور، فلش‌کارت هوشمند، بازی، آزمون و تعیین سطح",
+  keywords: ["آموزش انگلیسی کودکان", "Family and Friends", "فمیلی فرندز", "فلش‌کارت انگلیسی", "داستان انگلیسی کودکان"],
+  openGraph: {
+    title: "لینگو فمیلی 🦊 — انگلیسی را مثل بازی یاد بگیر",
+    description: "۶ کتاب Family and Friends • ۳۶ داستان مصور • ۲۸۸ واژه • بازی و آزمون",
+    type: "website",
+    locale: "fa_IR",
+  },
+  twitter: { card: "summary_large_image", title: "لینگو فمیلی 🦊", description: "آموزش انگلیسی کودکان با Family and Friends" },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "لینگو فمیلی" },
   icons: {
@@ -44,8 +53,10 @@ function Nav() {
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/dictionary">📖 دیکشنری</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/placement">🎯 تعیین سطح</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/progress">📊 پیشرفت</Link>
+          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/search">🔍 جست‌وجو</Link>
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Link href="/leaderboard" className="hidden sm:inline-flex px-3 py-2 rounded-xl bg-amber-100 text-amber-800 text-sm font-black">🏆 رتبه</Link>
           <Link href="/books" className="px-4 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">شروع یادگیری ✨</Link>
         </div>
@@ -59,6 +70,7 @@ function Nav() {
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/dictionary">📖 دیکشنری</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/placement">🎯 تعیین سطح</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/progress">📊 پیشرفت</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/search">🔍 جست‌وجو</Link>
         </div>
       </div>
     </header>
@@ -71,10 +83,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
         <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+        <ThemeInit />
       </head>
       <body className="min-h-screen">
         <Nav />
         <PwaRegister />
+        <GlobalKeys />
         <main className="min-h-[70vh]">{children}</main>
         <InstallPwa />
         <footer className="mt-16 bg-slate-900 text-slate-200">
