@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>لینگو فمیلی | آموزش انگلیسی کودکان با Family and Friends</title>
+<meta name="description" content="پلتفرم آموزش زبان انگلیسی کودکان: ۶ کتاب Family and Friends، ۳۶ داستان مصور، فلش‌کارت هوشمند، بازی و آزمون" />
+<link rel="icon" type="image/png" href="assets/icon-192.png" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Vazirmatn", Tahoma, sans-serif; background: #f6f7ff; color: #0f172a; overflow-x: hidden; }
+  .en { font-family: "Segoe UI", sans-serif; direction: ltr; }
+  a { text-decoration: none; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  header { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.8); backdrop-filter: blur(14px); border-bottom: 1px solid #e0e7ff; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; color: #0f172a; }
+  .logo span.fox { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; background: linear-gradient(135deg,#4f46e5,#9333ea,#db2777); box-shadow: 0 8px 20px -6px rgba(147,51,234,.5); }
+  nav { display: flex; gap: 4px; font-size: 14px; font-weight: 700; }
+  nav a { color: #334155; padding: 8px 14px; border-radius: 12px; }
+  nav a:hover { background: #eef2ff; color: #4f46e5; }
+  .btn { display: inline-block; padding: 13px 28px; border-radius: 16px; font-weight: 900; font-size: 16px; transition: transform .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-main { background: linear-gradient(135deg,#4f46e5,#9333ea,#db2777); color: #fff; box-shadow: 0 12px 30px -8px rgba(147,51,234,.55); }
+  .btn-ghost { background: #fff; color: #4f46e5; border: 2px solid #c7d2fe; }
+  .hero { background: radial-gradient(700px 380px at 15% 10%, rgba(249,115,22,.18), transparent 60%), radial-gradient(700px 380px at 85% 15%, rgba(37,99,235,.2), transparent 60%), linear-gradient(180deg,#fff,#eef2ff); padding: 60px 0 50px; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .badge { display: inline-block; background: #fff; border: 1px solid #c7d2fe; color: #4f46e5; font-size: 12px; font-weight: 900; padding: 6px 16px; border-radius: 99px; box-shadow: 0 4px 14px -6px rgba(79,70,229,.3); }
+  h1 { font-size: clamp(30px, 5vw, 52px); font-weight: 900; line-height: 1.5; margin: 16px 0; }
+  h1 .shine { background: linear-gradient(90deg,#f97316,#db2777,#4f46e5,#06b6d4,#f97316); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.lead { color: #475569; line-height: 2; font-size: 16px; }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 26px; }
+  .stat { background: rgba(255,255,255,.85); border: 1px solid #fff; border-radius: 18px; padding: 14px; text-align: center; box-shadow: 0 8px 24px -12px rgba(79,70,229,.25); }
+  .stat b { display: block; font-size: 26px; color: #4f46e5; }
+  .stat span { font-size: 11px; color: #64748b; font-weight: 700; }
+  .hero img.main { width: 100%; border-radius: 28px; border: 8px solid #fff; box-shadow: 0 30px 60px -20px rgba(79,70,229,.4); transform: rotate(1deg); }
+  section { padding: 56px 0; }
+  h2 { font-size: clamp(22px,3.5vw,32px); font-weight: 900; text-align: center; }
+  .sub { text-align: center; color: #64748b; font-size: 14px; margin-top: 8px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; margin-top: 30px; }
+  .card { background: #fff; border-radius: 24px; padding: 24px; border: 1px solid #eef2ff; box-shadow: 0 12px 30px -18px rgba(79,70,229,.25); transition: transform .3s; }
+  .card:hover { transform: translateY(-6px); }
+  .card .e { font-size: 38px; }
+  .card h3 { margin: 10px 0 6px; font-size: 17px; }
+  .card p { font-size: 13px; color: #64748b; line-height: 1.9; }
+  .book { overflow: hidden; padding: 0; }
+  .book img { width: 100%; height: 170px; object-fit: cover; display: block; }
+  .book .body { padding: 18px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 99px; color: #fff; }
+  .pwa { background: linear-gradient(135deg,#4f46e5,#9333ea 50%,#db2777); border-radius: 32px; color: #fff; padding: 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+  .pwa ol { margin: 14px 20px 0 0; line-height: 2.2; font-size: 14px; color: rgba(255,255,255,.9); }
+  .pwa .phone { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 24px; padding: 24px; font-size: 14px; line-height: 2.1; }
+  .tech { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+  .tech span { background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 18px; border-radius: 99px; }
+  footer { background: #0f172a; color: #94a3b8; padding: 36px 0; text-align: center; font-size: 13px; line-height: 2; }
+  footer a { color: #fff; font-weight: 900; }
+  @media (max-width: 820px) {
+    .hero-grid, .pwa { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr 1fr; }
+    nav { display: none; }
+    .stats { grid-template-columns: repeat(2,1fr); }
+  }
+  @media (max-width: 520px) { .grid3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#"><span class="fox">🦊</span> لینگو فمیلی</a>
+    <nav>
+      <a href="#features">امکانات</a>
+      <a href="#books">کتاب‌ها</a>
+      <a href="#pwa">📲 نصب PWA</a>
+      <a href="https://github.com/legolasoriginall/lingo-family">⭐ گیت‌هاب</a>
+    </nav>
+    <a class="btn btn-main" style="padding:10px 22px;font-size:14px" href="https://vercel.com/new/clone?repository-url=https://github.com/legolasoriginall/lingo-family">🚀 استقرار آنلاین</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge">✨ کامل‌ترین مرجع Family and Friends به فارسی</span>
+      <h1>انگلیسی را مثل <span class="shine">بازی و قصه</span> یاد بگیر 🦊</h1>
+      <p class="lead">از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، ۲۸۸ واژه تصویری با تلفظ آمریکایی و بریتانیایی، گرامر ساده فارسی، ۱۸۰ آزمون، فلش‌کارت هوشمند و بازی‌های هیجانی.</p>
+      <div class="hero-cta">
+        <a class="btn btn-main" href="https://github.com/legolasoriginall/lingo-family">⭐ مشاهده سورس در گیت‌هاب</a>
+        <a class="btn btn-ghost" href="#pwa">📲 نصب نسخه PWA</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>۶</b><span>کتاب کامل</span></div>
+        <div class="stat"><b>۳۶</b><span>داستان مصور</span></div>
+        <div class="stat"><b>۲۸۸</b><span>واژه تصویری</span></div>
+        <div class="stat"><b>۱۸۰</b><span>سوال تعاملی</span></div>
+      </div>
+    </div>
+    <div><img class="main" src="assets/hero-kids.jpg" alt="کودکان در حال یادگیری انگلیسی" /></div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>⚡ چرا لینگو فمیلی؟</h2>
+    <p class="sub">۱۰ قابلیت حرفه‌ای در یک وب‌اپ پرسرعت</p>
+    <div class="grid3">
+      <div class="card"><div class="e">📖</div><h3>متن کامل کتاب‌ها با تصویر</h3><p>۳۶ درس با داستان مصور انگلیسی + ترجمه فارسی خط‌به‌خط.</p></div>
+      <div class="card"><div class="e">🔊</div><h3>تلفظ هوشمند دو لهجه</h3><p>تلفظ آمریکایی و بریتانیایی هر ۲۸۸ واژه با سرعت قابل تنظیم.</p></div>
+      <div class="card"><div class="e">🃏</div><h3>فلش‌کارت با تکرار هوشمند</h3><p>سیستم لایتنر؛ کلمات سخت خودکار بیشتر تکرار می‌شوند.</p></div>
+      <div class="card"><div class="e">🎮</div><h3>۴ بازی آموزشی</h3><p>به‌هم‌ریختگی کلمه، حافظه، املا شنیداری و مسابقه سرعتی.</p></div>
+      <div class="card"><div class="e">🎯</div><h3>تعیین سطح رایگان</h3><p>آزمون تطبیقی با نمره CEFR و پیشنهاد کتاب مناسب.</p></div>
+      <div class="card"><div class="e">📊</div><h3>داشبورد پیشرفت</h3><p>نمودار مطالعه، استریک روزانه، XP و مدال‌ها.</p></div>
+      <div class="card"><div class="e">🎤</div><h3>تمرین مکالمه</h3><p>ضبط صدا + تشخیص گفتار و تکنیک شدویینگ.</p></div>
+      <div class="card"><div class="e">📝</div><h3>آزمون هر درس</h3><p>۱۸۰ تست چهارگزینه‌ای با توضیح فارسی.</p></div>
+      <div class="card"><div class="e">📲</div><h3>نسخه PWA</h3><p>نصب بدون مارکت روی گوشی و کامپیوتر + کار آفلاین.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="books" style="background:#fff">
+  <div class="wrap">
+    <h2>📚 کتاب‌های Family and Friends</h2>
+    <p class="sub">از استارتر تا سطح ۵ — هر کتاب ۶ درس کامل</p>
+    <div class="grid3">
+      <div class="card book"><img src="assets/book-starter.jpg" alt="استارتر" /><div class="body"><span class="tag" style="background:#f97316">Pre-A1</span><h3>فمیلی فرندز استارتر</h3><p>شروع شیرین انگلیسی با بازی و شعر • ۴ تا ۶ سال</p></div></div>
+      <div class="card book"><img src="assets/book-1.jpg" alt="سطح ۱" /><div class="body"><span class="tag" style="background:#2563eb">A1</span><h3>فمیلی فرندز ۱</h3><p>مدرسه، خانه و غذاها • ۶ تا ۸ سال</p></div></div>
+      <div class="card book"><img src="assets/book-2.jpg" alt="سطح ۲" /><div class="body"><span class="tag" style="background:#16a34a">A1+</span><h3>فمیلی فرندز ۲</h3><p>پارک، شهر و مشاغل • ۷ تا ۹ سال</p></div></div>
+      <div class="card book"><img src="assets/book-3.jpg" alt="سطح ۳" /><div class="body"><span class="tag" style="background:#9333ea">A2</span><h3>فمیلی فرندز ۳</h3><p>سفر، طبیعت و گذشته ساده • ۸ تا ۱۰ سال</p></div></div>
+      <div class="card book"><img src="assets/book-4.jpg" alt="سطح ۴" /><div class="body"><span class="tag" style="background:#0d9488">A2+</span><h3>فمیلی فرندز ۴</h3><p>فضا، تاریخ و آینده • ۹ تا ۱۱ سال</p></div></div>
+      <div class="card book"><img src="assets/book-5.jpg" alt="سطح ۵" /><div class="body"><span class="tag" style="background:#db2777">B1</span><h3>فمیلی فرندز ۵</h3><p>انگلیسی واقعی برای دنیای واقعی • ۱۰ تا ۱۲ سال</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pwa">
+  <div class="wrap">
+    <div class="pwa">
+      <div>
+        <h2 style="text-align:right;color:#fff">📲 نصب نسخه PWA</h2>
+        <p style="margin-top:10px;color:rgba(255,255,255,.85);font-size:14px;line-height:2">بدون کافه‌بازار و گوگل‌پلی — مستقیم از داخل برنامه روی گوشی یا کامپیوتر نصب می‌شود و آفلاین هم کار می‌کند:</p>
+        <ol>
+          <li>🤖 <b>اندروید:</b> منوی ⋮ → نصب برنامه</li>
+          <li>🍎 <b>آیفون:</b> دکمه Share → افزودن به صفحه اصلی</li>
+          <li>💻 <b>کامپیوتر:</b> آیکون نصب کنار آدرس‌بار → Install</li>
+        </ol>
+      </div>
+      <div class="phone">🦊 <b>بعد از نصب:</b><br />✅ باز شدن مثل اپ واقعی، بدون آدرس‌بار<br />✅ داستان‌ها و فلش‌کارت‌ها بدون اینترنت<br />✅ سرعت بیشتر و فقط ۱ مگابایت حجم<br />✅ آپدیت خودکار با هر نسخه جدید</div>
+    </div>
+    <div class="tech">
+      <span>Next.js 16</span><span>TypeScript</span><span>PostgreSQL</span><span>Drizzle ORM</span><span>Tailwind CSS</span><span>PWA</span><span class="en">MIT License</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div style="font-size:22px">🦊</div>
+    <div><a href="https://github.com/legolasoriginall/lingo-family">لینگو فمیلی در گیت‌هاب</a> • ساخته شده با ❤️ برای کودکان ایران • لایسنس MIT</div>
+  </div>
+</footer>
+
+</body>
+</html>
