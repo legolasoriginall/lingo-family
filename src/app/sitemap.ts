@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SEED_BOOKS } from "@/lib/family-data";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://legolasoriginall.github.io/lingo-family";
   const urls: MetadataRoute.Sitemap = [

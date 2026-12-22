@@ -1,8 +1,21 @@
 "use client";
 import { useEffect, useState } from "react";
 import { speak } from "@/lib/client";
+import { SEED_BOOKS } from "@/lib/family-data";
 
 type R = { wordEn: string; fa: string; phonetic: string; exampleEn: string; exampleFa: string; emoji: string; pos: string; unitTitle?: string; bookTitle?: string };
+
+/** Local fallback so search also works on the static export / offline (no /api). */
+function searchLocal(qq: string): { results: R[]; total: number } {
+  const q = qq.trim().toLowerCase();
+  const flat: R[] = [];
+  for (const b of SEED_BOOKS)
+    for (const u of b.units)
+      for (const v of u.vocab)
+        flat.push({ wordEn: v.en, fa: v.fa, phonetic: v.ph, exampleEn: v.exEn, exampleFa: v.exFa, emoji: v.emoji, pos: v.pos, unitTitle: `${u.titleEn} • ${u.titleFa}`, bookTitle: b.titleFa });
+  const filtered = flat.filter((v) => !q || v.wordEn.toLowerCase().includes(q) || v.fa.includes(qq.trim()));
+  return { results: filtered.slice(0, 60), total: filtered.length };
+}
 
 export default function Dictionary() {
   const [q, setQ] = useState("");
@@ -12,7 +25,7 @@ export default function Dictionary() {
 
   const search = (qq: string) => {
     setLoading(true);
-    fetch(`/api/dictionary?q=${encodeURIComponent(qq)}`).then((r) => r.json()).then((d) => { setResults(d.results || []); setTotal(d.total || 0); setLoading(false); }).catch(() => setLoading(false));
+    fetch(`/api/dictionary?q=${encodeURIComponent(qq)}`).then((r) => r.json()).then((d) => { setResults(d.results || []); setTotal(d.total || 0); setLoading(false); }).catch(() => { const f = searchLocal(qq); setResults(f.results); setTotal(f.total); setLoading(false); });
   };
   useEffect(() => { search(""); }, []);
 

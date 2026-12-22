@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
+import { asset } from "@/lib/asset";
 import { InstallPwa } from "@/components/pwa";
 import { WordOfDay } from "@/components/extras";
 
@@ -62,7 +63,7 @@ export default function Home() {
           </div>
           <div className="relative">
             <div className="absolute -inset-4 bg-gradient-to-tr from-orange-300/40 via-fuchsia-300/40 to-indigo-300/40 blur-3xl rounded-full" />
-            <img src="/images/hero-kids.jpg" alt="کودکان در حال یادگیری انگلیسی" className="relative rounded-[2rem] shadow-2xl border-8 border-white rotate-1 w-full object-cover aspect-[4/3]" />
+            <img src={asset("/images/hero-kids.jpg")} alt="کودکان در حال یادگیری انگلیسی" className="relative rounded-[2rem] shadow-2xl border-8 border-white rotate-1 w-full object-cover aspect-[4/3]" />
             <div className="absolute -bottom-5 -right-2 bg-white rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3 anim-floaty border border-amber-100">
               <span className="text-3xl">🔥</span>
               <div><div className="font-black text-sm">استریک روزانه</div><div className="text-xs text-slate-500">هر روز ۱۵ دقیقه = جایزه!</div></div>
@@ -162,7 +163,7 @@ export default function Home() {
             </div>
           </div>
           <div className="relative min-h-[280px]">
-            <img src="/images/story-family.jpg" className="absolute inset-0 w-full h-full object-cover" alt="خانواده در حال مطالعه" />
+            <img src={asset("/images/story-family.jpg")} className="absolute inset-0 w-full h-full object-cover" alt="خانواده در حال مطالعه" />
             <div className="absolute inset-0 bg-gradient-to-l from-slate-900 via-slate-900/30 to-transparent" />
           </div>
         </div>

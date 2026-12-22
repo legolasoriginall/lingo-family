@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Viewport } from "next";
 import { PwaRegister, InstallPwa, PwaInstallButton } from "@/components/pwa";
 import { ThemeToggle, ThemeInit, GlobalKeys } from "@/components/theme";
+import { asset } from "@/lib/asset";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -27,10 +28,10 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "لینگو فمیلی" },
   icons: {
     icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: asset("/icons/icon-192.png"), sizes: "192x192", type: "image/png" },
+      { url: asset("/icons/icon-512.png"), sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    apple: [{ url: asset("/icons/apple-touch-icon.png"), sizes: "180x180" }],
   },
 };
 

@@ -1,6 +1,16 @@
 /* Lingo Family Service Worker v2 — offline-first PWA */
+// Base-aware: works both at site root (sandbox/Vercel) and under
+// /lingo-family (GitHub Pages static export).
+const BASE = (() => {
+  try {
+    const p = self.location.pathname;
+    return p.slice(0, p.lastIndexOf("/")) || "";
+  } catch {
+    return "";
+  }
+})();
 const CACHE = "lingo-family-v2";
-const CORE = ["/", "/offline", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const CORE = [BASE + "/", BASE + "/offline", BASE + "/manifest.webmanifest", BASE + "/icons/icon-192.png", BASE + "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -55,7 +65,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   // API: network-first with short cache fallback
-  if (url.pathname.startsWith("/api/")) {
+  if (url.pathname.startsWith(BASE + "/api/")) {
     event.respondWith(
       fetch(request)
         .then((res) => {

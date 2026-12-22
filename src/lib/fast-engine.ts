@@ -5,6 +5,8 @@
 // - Every helper returns null when the engine is unavailable, so callers
 //   seamlessly fall back to the built-in implementation.
 
+import { asset } from "./asset";
+
 declare global {
   interface Window {
     __lingoFast?: {
@@ -56,7 +58,7 @@ export function fastReady(): Promise<boolean> {
       const s = document.createElement("script");
       s.type = "module";
       s.textContent =
-        "import init,*as W from'/wasm/lingo_core.js';" +
+        "import init,*as W from'" + asset("/wasm/lingo_core.js") + "';" +
         "init().then(()=>{window.__lingoFast=W;" +
         "window.dispatchEvent(new Event('lingo-fast'));}).catch(()=>{});";
       document.head.appendChild(s);

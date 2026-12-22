@@ -11,12 +11,14 @@ export type SeedBook = {
   color: string; cover: string; descFa: string; age: string; tagline: string; units: SeedUnit[];
 };
 
-const IMG = { family: "/images/story-family.jpg", school: "/images/story-school.jpg", adv: "/images/story-adventure.jpg" };
+import { asset } from "./asset";
+
+const IMG = { family: asset("/images/story-family.jpg"), school: asset("/images/story-school.jpg"), adv: asset("/images/story-adventure.jpg") };
 
 export const SEED_BOOKS: SeedBook[] = [
   {
     slug: "starter", titleEn: "Family and Friends Starter", titleFa: "فمیلی فرندز استارتر", level: 0, cefr: "Pre-A1",
-    color: "#f97316", cover: "/images/book-starter.jpg", age: "۴ تا ۶ سال",
+    color: "#f97316", cover: asset("/images/book-starter.jpg"), age: "۴ تا ۶ سال",
     tagline: "شروع شیرین انگلیسی با بازی، شعر و رنگ",
     descFa: "کتاب استارتر برای نوآموزان کامل است: الفبا، اعداد، رنگ‌ها، خانواده و حیوانات با شعر و بازی. هر درس یک ماجرای تصویری کوتاه، ۸ واژه تصویری و آهنگ دارد.",
     units: [
@@ -429,7 +431,7 @@ export const SEED_BOOKS: SeedBook[] = [
   },
   {
     slug: "level-1", titleEn: "Family and Friends 1", titleFa: "فمیلی فرندز ۱", level: 1, cefr: "A1",
-    color: "#2563eb", cover: "/images/book-1.jpg", age: "۶ تا ۸ سال",
+    color: "#2563eb", cover: asset("/images/book-1.jpg"), age: "۶ تا ۸ سال",
     tagline: "اولین قدم جدی: مدرسه، خانه و غذاها",
     descFa: "سطح ۱ با داستان‌های رزی و تیم ادامه می‌یابد: ساعت کلاس، اتاق‌ها، غذاها و بدن. گرامر پایه have got و can به‌صورت تصویری آموزش داده می‌شود.",
     units: [
@@ -842,7 +844,7 @@ export const SEED_BOOKS: SeedBook[] = [
   },
   {
     slug: "level-2", titleEn: "Family and Friends 2", titleFa: "فمیلی فرندز ۲", level: 2, cefr: "A1+",
-    color: "#16a34a", cover: "/images/book-2.jpg", age: "۷ تا ۹ سال",
+    color: "#16a34a", cover: asset("/images/book-2.jpg"), age: "۷ تا ۹ سال",
     tagline: "ماجراجویی در پارک، شهر و مشاغل",
     descFa: "سطح ۲ دایره واژگان را دو برابر می‌کند: زمان حال ساده، مشاغل، لباس‌ها و آب‌وهوا. هر واحد داستان دنباله‌دار، آهنگ و پروژه عملی دارد.",
     units: [
@@ -1255,7 +1257,7 @@ export const SEED_BOOKS: SeedBook[] = [
   },
   {
     slug: "level-3", titleEn: "Family and Friends 3", titleFa: "فمیلی فرندز ۳", level: 3, cefr: "A2",
-    color: "#9333ea", cover: "/images/book-3.jpg", age: "۸ تا ۱۰ سال",
+    color: "#9333ea", cover: asset("/images/book-3.jpg"), age: "۸ تا ۱۰ سال",
     tagline: "داستان‌های بلندتر، گرامر واقعی",
     descFa: "سطح ۳ برای زبان‌آموزان جدی: گذشته ساده، برنامه روزانه، حیوانات وحشی و سفر. متن‌های خواندنی بلند با واژگان آکادمیک ساده.",
     units: [
@@ -1668,7 +1670,7 @@ export const SEED_BOOKS: SeedBook[] = [
   },
   {
     slug: "level-4", titleEn: "Family and Friends 4", titleFa: "فمیلی فرندز ۴", level: 4, cefr: "A2+",
-    color: "#0d9488", cover: "/images/book-4.jpg", age: "۹ تا ۱۱ سال",
+    color: "#0d9488", cover: asset("/images/book-4.jpg"), age: "۹ تا ۱۱ سال",
     tagline: "فضا، تاریخ و آینده",
     descFa: "سطح ۴ وارد دنیای واقعی می‌شود: گذشته استمراری، آینده will، فضا و محیط‌زیست با متن‌های علمی ساده و پروژه تحقیقاتی.",
     units: [
@@ -2081,7 +2083,7 @@ export const SEED_BOOKS: SeedBook[] = [
   },
   {
     slug: "level-5", titleEn: "Family and Friends 5", titleFa: "فمیلی فرندز ۵", level: 5, cefr: "B1",
-    color: "#db2777", cover: "/images/book-5.jpg", age: "۱۰ تا ۱۲ سال",
+    color: "#db2777", cover: asset("/images/book-5.jpg"), age: "۱۰ تا ۱۲ سال",
     tagline: "انگلیسی واقعی برای دنیای واقعی",
     descFa: "پیشرفته‌ترین سطح کودکان: شرطی‌ها، مجهول ساده، رسانه و مسائل جهانی. آماده ورود به دوره نوجوانان و آزمون‌های بین‌المللی.",
     units: [

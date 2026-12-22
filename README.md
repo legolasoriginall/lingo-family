@@ -92,7 +92,11 @@ src/
   db/
     schema.ts             اسکیمای Drizzle
 public/images/            جلد کتاب‌ها و تصاویر داستانی
+docs/                   خروجی استاتیک همین اپ برای GitHub Pages (تولید خودکار — دستی ویرایش نکنید)
+scripts/export-pages.sh اسکریپت انتشار Pages: بیلد استاتیک + همگام‌سازی docs/
 ```
+
+> **گیت‌هاب‌پیجز = همین پروژه:** پوشه `docs/` با دستور `./scripts/export-pages.sh` از روی همین کد Next.js ساخته می‌شود؛ پس سایت `legolasoriginall.github.io/lingo-family` دقیقاً همان چیزی است که اینجا می‌بینید. بعد از هر تغییر، اسکریپت را اجرا و پوش کنید.
 
 ## ⚡ موتور پرسرعت (WebAssembly)
 
