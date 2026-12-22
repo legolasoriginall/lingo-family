@@ -14,6 +14,11 @@ export default function Placement() {
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
   const savedRef = useRef(false);
+  const [history, setHistory] = useState<{ cefr: string; score: number; total: number; createdAt: string }[]>([]);
+
+  useEffect(() => {
+    fetch("/api/placement").then((r) => r.json()).then((d) => { if (d && Array.isArray(d.history)) setHistory(d.history); }).catch(() => {});
+  }, []);
 
   // Persist placement result server-side (medal + history). Fire-and-forget.
   useEffect(() => {
@@ -55,6 +60,16 @@ export default function Placement() {
             <button onClick={() => { setI(0); setScore(0); setPicked(null); setDone(false); }} className="px-6 py-3 rounded-2xl bg-slate-100 font-black">🔁 تلاش دوباره</button>
             <ShareButton text={`🎯 سطح زبان من ${cefr} شد! (نمره ${score} از ${allQ.length}) 🦊 تو هم تعیین سطح بده!`} />
           </div>
+          {history.length > 0 && (
+            <div className="mt-5 text-right">
+              <div className="font-black text-sm">🕒 سوابق تعیین سطح تو</div>
+              <div className="mt-2 flex gap-2 flex-wrap justify-center">
+                {history.map((h, idx) => (
+                  <span key={idx} className="text-[11px] font-black bg-slate-100 px-3 py-1.5 rounded-full">{h.cefr} • {h.score}/{h.total} • {String(h.createdAt || "").slice(0, 10)}</span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );

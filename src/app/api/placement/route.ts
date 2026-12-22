@@ -1,8 +1,20 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { profiles, placementResults } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { evaluateAchievements } from "@/lib/achievements";
+
+/** Last 5 placement attempts (newest first). */
+export async function GET() {
+  try {
+    const all = await db.select().from(profiles).limit(1);
+    if (all.length === 0) return NextResponse.json({ history: [] });
+    const rows = await db.select().from(placementResults).where(eq(placementResults.profileId, all[0].id)).orderBy(desc(placementResults.id)).limit(5);
+    return NextResponse.json({ history: rows });
+  } catch {
+    return NextResponse.json({ history: [] });
+  }
+}
 
 export async function POST(req: Request) {
   try {

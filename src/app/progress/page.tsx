@@ -16,6 +16,10 @@ export default function Progress() {
   const [cert, setCert] = useState<string | null>(null);
   const [medals, setMedals] = useState<{ key: string; emoji: string; title: string; desc: string; earned: boolean }[] | null>(null);
   const [placed, setPlaced] = useState<{ cefr: string; score: number; total: number } | null>(null);
+  const [feed, setFeed] = useState<{ activity: string; xp: number; createdAt: string }[]>([]);
+  const [cloudXp, setCloudXp] = useState<number | null>(null);
+
+  const ACT_LABEL: Record<string, string> = { study: "📚 مطالعه", quiz: "📝 آزمون", lesson: "📖 درس", game: "🎮 بازی", daily: "📅 چالش", tutor: "🦉 معلم", placement: "🎯 تعیین سطح", flashcards: "🃏 فلش‌کارت" };
 
   useEffect(() => {
     setProfile(getProfile());
@@ -27,7 +31,43 @@ export default function Progress() {
       if (d && Array.isArray(d.medals) && d.medals.length > 0) setMedals(d.medals);
       if (d && d.placed) setPlaced(d.placed);
     }).catch(() => {});
+    // Recent server activity + cloud XP (hidden offline).
+    fetch("/api/activity").then((r) => r.json()).then((d) => {
+      if (d && Array.isArray(d.logs)) setFeed(d.logs.slice(0, 10).map((l: { activity: string; xp: number; createdAt: string }) => ({ activity: l.activity, xp: l.xp, createdAt: l.createdAt })));
+      if (d && typeof d.totalXp === "number") setCloudXp(d.totalXp);
+    }).catch(() => {});
   }, []);
+
+  const downloadBackup = () => {
+    try {
+      const keys = ["lf_profile", "lf_done", "lf_daily", "lf_leitner", "lf_daily_done", "lf_daily_score", "lf_reminder", "lf_pwa_dismiss"];
+      const data: Record<string, unknown> = { app: "lingo-family", v: 1, at: new Date().toISOString(), store: {} };
+      for (const k of keys) { try { const v = localStorage.getItem(k); if (v !== null) (data.store as Record<string, unknown>)[k] = JSON.parse(v); } catch {} }
+      const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `lingo-family-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch {}
+  };
+
+  const restoreBackup = (f: File | undefined) => {
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const data = JSON.parse(String(rd.result));
+        if (!data || data.app !== "lingo-family" || typeof data.store !== "object") { alert("❌ فایل پشتیبان معتبر نیست"); return; }
+        for (const [k, v] of Object.entries(data.store as Record<string, unknown>)) {
+          try { if (k.startsWith("lf_")) localStorage.setItem(k, JSON.stringify(v)); } catch {}
+        }
+        setProfile(getProfile()); setDone(getDone()); setWeek(weeklySeries());
+        alert("✅ پشتیبان بازیابی شد!");
+      } catch { alert("❌ فایل پشتیبان معتبر نیست"); }
+    };
+    rd.readAsText(f);
+  };
 
   const totalUnits = SEED_BOOKS.reduce((s, b) => s + b.units.length, 0);
   const doneCount = Object.keys(done).length;
@@ -133,7 +173,19 @@ export default function Progress() {
       <div className="mt-4 flex gap-2 flex-wrap">
         <Link href="/games" className="px-5 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">📅 چالش روزانه امروز</Link>
         <Link href="/placement" className="px-5 py-2.5 rounded-2xl bg-white border text-sm font-black">🎯 تعیین سطح</Link>
+        {cloudXp !== null && <span className="px-5 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-black">☁️ سرور: {cloudXp} XP</span>}
       </div>
+
+      {feed.length > 0 && (
+        <div className="mt-6 bg-white rounded-3xl p-5 border shadow">
+          <div className="font-black text-sm">🕒 آخرین فعالیت‌ها (سرور)</div>
+          <div className="mt-2 flex gap-2 flex-wrap">
+            {feed.map((f, idx) => (
+              <span key={idx} className="text-[11px] font-black bg-slate-100 px-3 py-1.5 rounded-full">{ACT_LABEL[f.activity] || f.activity} • +{f.xp} • {String(f.createdAt || "").slice(5, 16).replace("T", " ")}</span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <h2 className="mt-8 font-black text-xl">📚 پیشرفت هر کتاب</h2>
       <div className="mt-3 grid md:grid-cols-2 gap-4">
@@ -165,6 +217,8 @@ export default function Progress() {
         <p className="text-xs text-slate-500 w-full">چاپ شامل نمرات هر درس، XP و مدال‌هاست — مناسب ارائه به معلم.</p>
         <button onClick={() => window.print()} className="px-6 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-black">چاپ کارنامه 🖨️</button>
         <Link href="/flashcards" className="px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 text-sm font-black">مرور فلش‌کارت 🃏</Link>
+        <button onClick={downloadBackup} className="px-6 py-2.5 rounded-2xl bg-emerald-100 text-emerald-700 text-sm font-black">💾 دانلود پشتیبان</button>
+        <label className="px-6 py-2.5 rounded-2xl bg-amber-100 text-amber-800 text-sm font-black cursor-pointer">📥 بازیابی<input type="file" accept="application/json" className="hidden" onChange={(e) => { restoreBackup(e.target.files?.[0]); e.target.value = ""; }} /></label>
       </div>
 
       <div className="mt-4 rounded-3xl bg-slate-900 text-white p-6">
