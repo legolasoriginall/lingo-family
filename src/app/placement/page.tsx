@@ -76,8 +76,8 @@ export default function Placement() {
           ))}
         </div>
         <button disabled={picked === null} onClick={() => {
-          if (picked === q.answer) { setScore((s) => s + 1); addXP(5); }
-          if (i + 1 >= allQ.length) { setDone(true); addXP(40); } else { setI((x) => x + 1); setPicked(null); }
+          if (picked === q.answer) { setScore((s) => s + 1); addXP(5, "placement"); }
+          if (i + 1 >= allQ.length) { setDone(true); addXP(40, "placement"); } else { setI((x) => x + 1); setPicked(null); }
         }} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">ثبت و بعدی ←</button>
       </div>
     </div>

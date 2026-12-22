@@ -102,7 +102,7 @@ function Scramble({ words }: { words: W[] }) {
   const w = words[i % words.length];
   const scrambled = useMemo(() => shuffle(w.en.replace(/ /g, "").split("")).join(" • "), [w]);
   const check = () => {
-    if (guess.trim().toLowerCase() === w.en.toLowerCase()) { setMsg("🎉 آفرین! +۲۰ XP"); addXP(20); setTimeout(() => { setI((x) => x + 1); setGuess(""); setMsg(""); }, 900); }
+    if (guess.trim().toLowerCase() === w.en.toLowerCase()) { setMsg("🎉 آفرین! +۲۰ XP"); addXP(20, "game"); setTimeout(() => { setI((x) => x + 1); setGuess(""); setMsg(""); }, 900); }
     else setMsg("😅 دوباره تلاش کن!");
   };
   return (
@@ -131,7 +131,7 @@ function Memory({ words }: { words: W[] }) {
     if (no.length === 2) {
       setMoves((m) => m + 1);
       if (deck[no[0]].k === deck[no[1]].k) {
-        setTimeout(() => { setDone((d) => [...d, ...no]); setOpen([]); addXP(10); if (done.length + 2 >= deck.length) addXP(50); }, 500);
+        setTimeout(() => { setDone((d) => [...d, ...no]); setOpen([]); addXP(10, "game"); if (done.length + 2 >= deck.length) addXP(50, "game"); }, 500);
       } else setTimeout(() => setOpen([]), 800);
     }
   };
@@ -160,7 +160,7 @@ function Spelling({ words }: { words: W[] }) {
   const w = words[i % words.length];
   useEffect(() => { speak(w.en); }, [i]);
   const check = () => {
-    if (v.trim().toLowerCase() === w.en.toLowerCase()) { setMsg("✅ عالی! +۲۰ XP"); addXP(20); setTimeout(() => { setI((x) => x + 1); setV(""); setMsg(""); }, 900); }
+    if (v.trim().toLowerCase() === w.en.toLowerCase()) { setMsg("✅ عالی! +۲۰ XP"); addXP(20, "game"); setTimeout(() => { setI((x) => x + 1); setV(""); setMsg(""); }, 900); }
     else setMsg(`❌ درستش: ${w.en}`);
   };
   return (
@@ -199,7 +199,7 @@ function Speed({ words }: { words: W[] }) {
       <div className="font-en font-black text-3xl mt-1">{w.en}</div>
       <div className="grid grid-cols-2 gap-2 mt-4">
         {opts.map((o) => (
-          <button key={o} onClick={() => { if (o === w.fa) { setScore((s) => s + 1); addXP(5); } setI((x) => x + 1); }} className="py-3 rounded-2xl bg-slate-50 border-2 hover:border-indigo-400 font-black text-sm">{o}</button>
+          <button key={o} onClick={() => { if (o === w.fa) { setScore((s) => s + 1); addXP(5, "game"); } setI((x) => x + 1); }} className="py-3 rounded-2xl bg-slate-50 border-2 hover:border-indigo-400 font-black text-sm">{o}</button>
         ))}
       </div>
     </div>
@@ -215,7 +215,7 @@ function SentenceGame({ sentences }: { sentences: { s: string; book: string; uni
   const words = useMemo(() => shuffle(cur.s.replace(/[.!?]/g, "").split(/\s+/)), [cur]);
   const check = () => {
     if (normSentence(guess) === normSentence(cur.s)) {
-      setMsg("🎉 جمله درست شد! +۲۵ XP"); addXP(25);
+      setMsg("🎉 جمله درست شد! +۲۵ XP"); addXP(25, "game");
       setTimeout(() => { setI((x) => x + 1); setGuess(""); setMsg(""); setHint(false); }, 1100);
     } else setMsg("😅 هنوز مرتب نیست — دوباره بچین!");
   };

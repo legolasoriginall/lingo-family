@@ -164,7 +164,7 @@ export default function TutorPage() {
     const answer = s.t === "wq" ? s.answer : (s.t === "sq" || s.t === "gq") ? s.q.answer : -1;
     if (answer < 0) return;
     const ok = idx === answer;
-    if (ok) { addXP(5); setLesson({ ...lesson, picked: idx, score: lesson.score + 1, checks: lesson.checks + 1 }); }
+    if (ok) { addXP(5, "tutor"); setLesson({ ...lesson, picked: idx, score: lesson.score + 1, checks: lesson.checks + 1 }); }
     else setLesson({ ...lesson, picked: idx });
   };
 
@@ -173,7 +173,7 @@ export default function TutorPage() {
     const s = lesson.steps[lesson.i];
     if ((s.t === "wq" || s.t === "sq" || s.t === "gq") && lesson.picked === null) return;
     if (lesson.i + 1 >= lesson.steps.length) {
-      addXP(40);
+      addXP(40, "tutor");
       const found = getUnitData(lesson.pick.level, lesson.pick.pos);
       push({ role: "tutor", text: `🎉 آفرین! تدریس «${lesson.pick.titleFa}» تمام شد!\nنمره تمرین‌ها: ${lesson.score} ✅\nحالا برو درس کامل را بخوان و آزمون بده تا تثبیت شود!`, link: found ? { href: `/learn/${lesson.pick.level * 100 + lesson.pick.pos}`, label: "رفتن به درس کامل 📖" } : undefined });
       setChips(["از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم", "یه داستان بگو 📖"]);
@@ -204,7 +204,7 @@ export default function TutorPage() {
     if (!quiz || quiz.picked !== null || quiz.fin) return;
     const q = quiz.list[quiz.i];
     const ok = idx === q.answer;
-    if (ok) { addXP(10); }
+    if (ok) { addXP(10, "tutor"); }
     setQuiz({ ...quiz, picked: idx, score: ok ? quiz.score + 1 : quiz.score });
   };
 
@@ -212,7 +212,7 @@ export default function TutorPage() {
     if (!quiz) return;
     if (quiz.i + 1 >= quiz.list.length) {
       setQuiz({ ...quiz, fin: true });
-      addXP(30);
+      addXP(30, "tutor");
       push({ role: "tutor", text: `🏁 آزمون تمام شد! نمره‌ات: ${quiz.score} از ${quiz.list.length}\n${quiz.score >= 4 ? "فوق‌العاده‌ای ستاره من! 🌟" : quiz.score >= 2 ? "خوب بود! یه کم مرور و دوباره! 💪" : "اشکالی ندارد! با هم مرور می‌کنیم 📚"}` });
       setChips(["دوباره آزمون بگیر 📝", "یه کلمه یادم بده 🎲", "یه داستان بگو 📖"]);
     } else setQuiz({ ...quiz, i: quiz.i + 1, picked: null });

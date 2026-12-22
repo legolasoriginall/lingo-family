@@ -55,7 +55,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
         if (nx.length >= TEACH_ORDER.length && localStorage.getItem(`lf_teachbonus_${unitId}`) !== "1") {
           localStorage.setItem(`lf_teachbonus_${unitId}`, "1");
           setTeachBonus(true);
-          addXP(20);
+          addXP(20, "lesson");
         }
       } catch {}
       return nx;
@@ -78,7 +78,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
     if (picked !== null) return;
     setPicked(idx);
     if (idx === questions[qi].answer) {
-      setScore((s) => s + 1); addXP(10);
+      setScore((s) => s + 1); addXP(10, "lesson");
       setMissed((prev) => {
         const nx = prev.filter((m) => m.qEn !== questions[qi].qEn);
         try { localStorage.setItem(`lf_miss_${unitId}`, JSON.stringify(nx)); } catch {}
@@ -108,7 +108,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
           if (seedId !== Number(unitId)) markUnitDone(seedId, sc, questions.length);
         }
       } catch {}
-      addXP(30);
+      addXP(30, "lesson");
       fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity: "quiz", xp: 30, unitId: Number(unitId), score: sc, total: questions.length }) }).catch(() => {});
     } else { setQi((i) => i + 1); setPicked(null); }
   };
@@ -139,7 +139,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
             };
         setPron(sc);
         addXP(sc.pct >= 90 ? 25 : sc.pct >= 70 ? 15 : 5);
-      } catch { addXP(10); }
+      } catch { addXP(10, "lesson"); }
     };
     rec.onend = () => setRecording(false);
     try { rec.start(); } catch {}
@@ -301,7 +301,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
           <div className="bg-slate-900 text-white rounded-3xl p-6">
             <div className="font-black">🧪 خودت بساز!</div>
             <p className="text-xs text-slate-400 mt-1">با الگوی درس ۳ جمله بساز و بلند بخوان؛ هر جمله ۵ XP!</p>
-            <ConstructBox onDone={() => addXP(15)} />
+            <ConstructBox onDone={() => addXP(15, "lesson")} />
           </div>
         </div>
       )}
@@ -357,7 +357,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
                       </div>
                     ))}
                   </div>
-                  <button onClick={() => { setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} setQi(0); setScore(0); setPicked(null); setFinished(false); addXP(5); }} className="mt-3 px-5 py-2 rounded-2xl bg-rose-500 text-white text-sm font-black">🧹 پاک و تلاش دوباره</button>
+                  <button onClick={() => { setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} setQi(0); setScore(0); setPicked(null); setFinished(false); addXP(5, "lesson"); }} className="mt-3 px-5 py-2 rounded-2xl bg-rose-500 text-white text-sm font-black">🧹 پاک و تلاش دوباره</button>
                 </div>
               )}
             </div>
@@ -384,7 +384,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
               </div>
             )}
             <div className="mt-3 flex gap-2">
-              <button onClick={() => { setKnown([...known, flashI]); setFlashI((i) => i + 1); setFlipped(false); addXP(5); }} className="flex-1 py-2.5 rounded-2xl bg-emerald-500 text-white font-black text-sm">بلدم ✅ (+۵)</button>
+              <button onClick={() => { setKnown([...known, flashI]); setFlashI((i) => i + 1); setFlipped(false); addXP(5, "lesson"); }} className="flex-1 py-2.5 rounded-2xl bg-emerald-500 text-white font-black text-sm">بلدم ✅ (+۵)</button>
               <button onClick={() => { setFlashI((i) => i + 1); setFlipped(false); }} className="flex-1 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">هنوز نه 🔁</button>
             </div>
             <div className="mt-2 text-xs font-bold text-slate-500">یاد گرفته‌ای: {known.length} از {vocab.length}</div>
@@ -433,7 +433,7 @@ function ExtraQuiz({ vocab, unitTitle }: { vocab: V[]; unitTitle: string }) {
       const n = ["1", "2", "3", "4"].indexOf(e.key);
       if (n >= 0 && picked === null) {
         setPicked(n);
-        if (n === qs[qi].answer) { setScore((s) => s + 1); addXP(5); }
+        if (n === qs[qi].answer) { setScore((s) => s + 1); addXP(5, "lesson"); }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -462,11 +462,11 @@ function ExtraQuiz({ vocab, unitTitle }: { vocab: V[]; unitTitle: string }) {
         {q.options.map((op, idx) => {
           const isAns = picked !== null && idx === q.answer;
           const isWrong = picked === idx && idx !== q.answer;
-          return <button key={idx} onClick={() => { if (picked !== null) return; setPicked(idx); if (idx === q.answer) { setScore((s) => s + 1); addXP(5); } }} className={`text-right px-4 py-3 rounded-2xl border-2 font-bold text-sm ${isAns ? "border-emerald-400 bg-emerald-50" : isWrong ? "border-rose-400 bg-rose-50" : "border-slate-100 hover:border-amber-300 bg-slate-50/50"}`}>{op} {isAns && "✅"} {isWrong && "❌"}</button>;
+          return <button key={idx} onClick={() => { if (picked !== null) return; setPicked(idx); if (idx === q.answer) { setScore((s) => s + 1); addXP(5, "lesson"); } }} className={`text-right px-4 py-3 rounded-2xl border-2 font-bold text-sm ${isAns ? "border-emerald-400 bg-emerald-50" : isWrong ? "border-rose-400 bg-rose-50" : "border-slate-100 hover:border-amber-300 bg-slate-50/50"}`}>{op} {isAns && "✅"} {isWrong && "❌"}</button>;
         })}
       </div>
       {picked !== null && <div className="mt-3 text-[13px] bg-amber-50 border border-amber-200 rounded-2xl p-3">💡 {q.explainFa}</div>}
-      <button disabled={picked === null} onClick={() => { if (qi + 1 >= qs.length) { setFin(true); addXP(20); } else { setQi((i) => i + 1); setPicked(null); } }} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{qi + 1 >= qs.length ? "🏁 پایان" : "بعدی ←"}</button>
+      <button disabled={picked === null} onClick={() => { if (qi + 1 >= qs.length) { setFin(true); addXP(20, "lesson"); } else { setQi((i) => i + 1); setPicked(null); } }} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{qi + 1 >= qs.length ? "🏁 پایان" : "بعدی ←"}</button>
     </div>
   );
 }

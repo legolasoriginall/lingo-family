@@ -46,6 +46,14 @@ export default function Progress() {
     const p = { ...profile, name: name.trim() };
     localStorage.setItem("lf_profile", JSON.stringify(p));
     setProfile(p); setName("");
+    fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: p.name }) }).catch(() => {});
+  };
+
+  const pickEmoji = (e: string) => {
+    const p = { ...profile, emoji: e };
+    localStorage.setItem("lf_profile", JSON.stringify(p));
+    setProfile(p);
+    fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ emoji: e }) }).catch(() => {});
   };
 
   const toggleReminder = async () => {
@@ -80,7 +88,7 @@ export default function Progress() {
           <div className="text-xs bg-white/20 inline-block px-3 py-1 rounded-full mt-1 font-black">{level}</div>
           <div className="mt-2 flex gap-1 justify-center flex-wrap">
             {EMOJIS.slice(0, 8).map((e) => (
-              <button key={e} onClick={() => { const p = { ...profile, emoji: e }; localStorage.setItem("lf_profile", JSON.stringify(p)); setProfile(p); }} className={`text-xl p-1 rounded-lg ${profile.emoji === e ? "bg-white/30" : ""}`}>{e}</button>
+              <button key={e} onClick={() => pickEmoji(e)} className={`text-xl p-1 rounded-lg ${profile.emoji === e ? "bg-white/30" : ""}`}>{e}</button>
             ))}
           </div>
           <div className="mt-2 flex gap-2 justify-center">

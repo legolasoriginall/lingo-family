@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, boolean, timestamp, date, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, boolean, timestamp, date, jsonb, index } from "drizzle-orm/pg-core";
 
 export const books = pgTable("books", {
   id: serial("id").primaryKey(),
@@ -31,7 +31,7 @@ export const units = pgTable("units", {
   storyFa: text("story_fa").notNull(),
   storyImage: text("story_image").notNull(),
   keyPhrases: jsonb("key_phrases").$type<{ en: string; fa: string }[]>().notNull(),
-});
+}, (t) => [index("units_book_idx").on(t.bookId)]);
 
 export const vocab = pgTable("vocab", {
   id: serial("id").primaryKey(),
@@ -43,7 +43,7 @@ export const vocab = pgTable("vocab", {
   exampleFa: text("example_fa").notNull(),
   emoji: text("emoji").notNull(),
   pos: text("pos").notNull(),
-});
+}, (t) => [index("vocab_unit_idx").on(t.unitId)]);
 
 export const questions = pgTable("questions", {
   id: serial("id").primaryKey(),
@@ -54,7 +54,7 @@ export const questions = pgTable("questions", {
   options: jsonb("options").$type<string[]>().notNull(),
   answer: integer("answer").notNull(),
   explainFa: text("explain_fa").notNull(),
-});
+}, (t) => [index("questions_unit_idx").on(t.unitId)]);
 
 export const profiles = pgTable("profiles", {
   id: serial("id").primaryKey(),
@@ -77,7 +77,7 @@ export const progress = pgTable("progress", {
   done: boolean("done").notNull().default(false),
   mastered: integer("mastered").notNull().default(0),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (t) => [index("progress_profile_idx").on(t.profileId)]);
 
 export const studyLogs = pgTable("study_logs", {
   id: serial("id").primaryKey(),
@@ -86,14 +86,14 @@ export const studyLogs = pgTable("study_logs", {
   xp: integer("xp").notNull().default(0),
   meta: jsonb("meta").$type<Record<string, unknown>>(),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (t) => [index("study_logs_profile_idx").on(t.profileId)]);
 
 export const profileAchievements = pgTable("profile_achievements", {
   id: serial("id").primaryKey(),
   profileId: integer("profile_id").notNull(),
   key: text("key").notNull(),
   earnedAt: timestamp("earned_at").defaultNow(),
-});
+}, (t) => [index("profile_achievements_profile_idx").on(t.profileId)]);
 
 export const placementResults = pgTable("placement_results", {
   id: serial("id").primaryKey(),
@@ -103,7 +103,7 @@ export const placementResults = pgTable("placement_results", {
   cefr: text("cefr").notNull().default(""),
   bookSlug: text("book_slug").notNull().default(""),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (t) => [index("placement_results_profile_idx").on(t.profileId)]);
 
 export const wordProgress = pgTable("word_progress", {
   id: serial("id").primaryKey(),
@@ -112,7 +112,7 @@ export const wordProgress = pgTable("word_progress", {
   box: integer("box").notNull().default(0),
   nextReview: timestamp("next_review"),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (t) => [index("word_progress_profile_idx").on(t.profileId)]);
 
 export type Book = typeof books.$inferSelect;
 export type Unit = typeof units.$inferSelect;
