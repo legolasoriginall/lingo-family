@@ -15,7 +15,8 @@
     "next": "16.4.6",
     "pg": "8.20.0",
     "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react-dom": "19.2.6",
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.17",

@@ -14,12 +14,19 @@ export default function Progress() {
   const [week, setWeek] = useState<{ label: string; xp: number }[]>([]);
   const [reminder, setReminder] = useState(false);
   const [cert, setCert] = useState<string | null>(null);
+  const [medals, setMedals] = useState<{ key: string; emoji: string; title: string; desc: string; earned: boolean }[] | null>(null);
+  const [placed, setPlaced] = useState<{ cefr: string; score: number; total: number } | null>(null);
 
   useEffect(() => {
     setProfile(getProfile());
     setDone(getDone());
     setWeek(weeklySeries());
     try { setReminder(localStorage.getItem("lf_reminder") === "1"); } catch {}
+    // Server medals (synced across devices when DB is configured); falls back to local badges offline.
+    fetch("/api/achievements").then((r) => r.json()).then((d) => {
+      if (d && Array.isArray(d.medals) && d.medals.length > 0) setMedals(d.medals);
+      if (d && d.placed) setPlaced(d.placed);
+    }).catch(() => {});
   }, []);
 
   const totalUnits = SEED_BOOKS.reduce((s, b) => s + b.units.length, 0);
@@ -103,14 +110,21 @@ export default function Progress() {
         </div>
       </div>
 
-      <h2 className="mt-8 font-black text-xl">🏅 مدال‌های من</h2>
+      <h2 className="mt-8 font-black text-xl">🏅 مدال‌های من {(medals ? medals.filter((m) => m.earned).length : badges.filter((b) => b.ok).length)} از {(medals ?? []).length || badges.length}</h2>
+      {placed && (
+        <div className="mt-2 inline-flex items-center gap-2 text-xs font-black bg-indigo-50 text-indigo-700 px-4 py-2 rounded-full">🎯 آخرین تعیین سطح: {placed.cefr} (نمره {placed.score} از {placed.total}) <Link href="/placement" className="underline">تلاش دوباره</Link></div>
+      )}
       <div className="mt-3 grid grid-cols-3 md:grid-cols-6 gap-3">
-        {badges.map((b) => (
-          <div key={b.t} className={`rounded-3xl p-4 text-center border ${b.ok ? "bg-amber-50 border-amber-300 shadow" : "bg-slate-50 opacity-50 grayscale"}`}>
-            <div className="text-4xl">{b.e}</div><div className="text-[11px] font-black mt-1">{b.t}</div>
-            <div className="text-[10px] font-bold">{b.ok ? "✅ گرفته شد" : "🔒 قفل"}</div>
+        {(medals ?? badges.map((b) => ({ key: b.t, emoji: b.e, title: b.t, desc: "", earned: b.ok }))).map((b) => (
+          <div key={b.key} title={b.desc} className={`rounded-3xl p-4 text-center border ${b.earned ? "bg-amber-50 border-amber-300 shadow" : "bg-slate-50 opacity-50 grayscale"}`}>
+            <div className="text-4xl">{b.emoji}</div><div className="text-[11px] font-black mt-1">{b.title}</div>
+            <div className="text-[10px] font-bold">{b.earned ? "✅ گرفته شد" : `🔒 ${b.desc || "قفل"}`}</div>
           </div>
         ))}
+      </div>
+      <div className="mt-4 flex gap-2 flex-wrap">
+        <Link href="/games" className="px-5 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">📅 چالش روزانه امروز</Link>
+        <Link href="/placement" className="px-5 py-2.5 rounded-2xl bg-white border text-sm font-black">🎯 تعیین سطح</Link>
       </div>
 
       <h2 className="mt-8 font-black text-xl">📚 پیشرفت هر کتاب</h2>

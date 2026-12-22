@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { profiles, studyLogs, progress } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { evaluateAchievements } from "@/lib/achievements";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { activity = "study", xp = 10, unitId, score, total, name } = body;
     let pid: number | null = null;
+    let newBadges: string[] = [];
     try {
       const all = await db.select().from(profiles).limit(1);
       if (all.length === 0) {
@@ -31,8 +33,9 @@ export async function POST(req: Request) {
         if (mine) await db.update(progress).set({ score: score ?? mine.score, total: total ?? mine.total, xp: (mine.xp || 0) + xp, done: true }).where(eq(progress.id, mine.id));
         else await db.insert(progress).values({ profileId: pid!, unitId: Number(unitId), score: score ?? 0, total: total ?? 0, xp, done: true });
       }
+      if (pid !== null) newBadges = await evaluateAchievements(pid);
     } catch {}
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, newBadges });
   } catch (e) {
     return NextResponse.json({ ok: false, error: String(e) }, { status: 500 });
   }

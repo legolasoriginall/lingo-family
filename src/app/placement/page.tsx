@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { addXP } from "@/lib/client";
@@ -13,6 +13,18 @@ export default function Placement() {
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
+  const savedRef = useRef(false);
+
+  // Persist placement result server-side (medal + history). Fire-and-forget.
+  useEffect(() => {
+    if (!done || savedRef.current) return;
+    savedRef.current = true;
+    const pct = score / allQ.length;
+    const cefr = pct >= 0.85 ? "B1" : pct >= 0.65 ? "A2+" : pct >= 0.5 ? "A2" : pct >= 0.35 ? "A1+" : pct >= 0.2 ? "A1" : "Pre-A1";
+    const rec = pct >= 0.85 ? SEED_BOOKS[5] : pct >= 0.65 ? SEED_BOOKS[4] : pct >= 0.5 ? SEED_BOOKS[3] : pct >= 0.35 ? SEED_BOOKS[2] : pct >= 0.2 ? SEED_BOOKS[1] : SEED_BOOKS[0];
+    fetch("/api/placement", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ score, total: allQ.length, cefr, bookSlug: rec.slug }) }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

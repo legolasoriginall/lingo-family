@@ -88,6 +88,32 @@ export const studyLogs = pgTable("study_logs", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const profileAchievements = pgTable("profile_achievements", {
+  id: serial("id").primaryKey(),
+  profileId: integer("profile_id").notNull(),
+  key: text("key").notNull(),
+  earnedAt: timestamp("earned_at").defaultNow(),
+});
+
+export const placementResults = pgTable("placement_results", {
+  id: serial("id").primaryKey(),
+  profileId: integer("profile_id"),
+  score: integer("score").notNull().default(0),
+  total: integer("total").notNull().default(0),
+  cefr: text("cefr").notNull().default(""),
+  bookSlug: text("book_slug").notNull().default(""),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const wordProgress = pgTable("word_progress", {
+  id: serial("id").primaryKey(),
+  profileId: integer("profile_id"),
+  wordEn: text("word_en").notNull(),
+  box: integer("box").notNull().default(0),
+  nextReview: timestamp("next_review"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export type Book = typeof books.$inferSelect;
 export type Unit = typeof units.$inferSelect;
 export type Vocab = typeof vocab.$inferSelect;
