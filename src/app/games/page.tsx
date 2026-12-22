@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { speak, addXP, shuffle } from "@/lib/client";
 import { seededPick, dailySeed, dailyDone, markDailyDone } from "@/lib/advanced";
+import { fastReady, wfPick } from "@/lib/fast-engine";
 import { ShareButton } from "@/components/extras";
 import { storySentences, normSentence } from "@/lib/auto-practice";
 
@@ -11,6 +12,8 @@ type DQ = { qEn: string; qFa: string; options: string[]; answer: number; explain
 
 export default function Games() {
   const [game, setGame] = useState<"scramble" | "memory" | "spelling" | "speed" | "daily" | "sentence">("daily");
+  const [fastTick, setFastTick] = useState(0);
+  useEffect(() => { fastReady().then((ok) => { if (ok) setFastTick(1); }); }, []);
   const sentences: { s: string; book: string; unit: string }[] = useMemo(() => {
     const a: { s: string; book: string; unit: string }[] = [];
     SEED_BOOKS.forEach((b) => b.units.forEach((u) => storySentences(u.storyEn).forEach((s) => a.push({ s, book: b.titleFa, unit: u.titleFa }))));
@@ -31,17 +34,21 @@ export default function Games() {
           <button key={k} onClick={() => setGame(k as typeof game)} className={`px-5 py-2.5 rounded-2xl border ${game === k ? "btn-magic text-white" : "bg-white"}`}>{l}</button>
         ))}
       </div>
-      <div className="mt-6">{game === "daily" && <DailyChallenge />}{game === "scramble" && <Scramble words={words} />}{game === "memory" && <Memory words={words.slice(0, 8)} />}{game === "spelling" && <Spelling words={words} />}{game === "speed" && <Speed words={words} />}{game === "sentence" && <SentenceGame sentences={sentences} />}</div>
+      <div className="mt-6">{game === "daily" && <DailyChallenge tick={fastTick} />}{game === "scramble" && <Scramble words={words} />}{game === "memory" && <Memory words={words.slice(0, 8)} />}{game === "spelling" && <Spelling words={words} />}{game === "speed" && <Speed words={words} />}{game === "sentence" && <SentenceGame sentences={sentences} />}</div>
     </div>
   );
 }
 
-function DailyChallenge() {
+function DailyChallenge({ tick }: { tick: number }) {
   const qs: DQ[] = useMemo(() => {
     const pool: DQ[] = [];
     SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.questions.forEach((q) => pool.push({ ...q, bookFa: b.titleFa }))));
+    void tick;
+    const idx = wfPick(pool.length, 5, dailySeed());
+    if (idx) return idx.map((i) => pool[i]).filter(Boolean).slice(0, 5);
     return seededPick(pool, 5, dailySeed());
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tick]);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);

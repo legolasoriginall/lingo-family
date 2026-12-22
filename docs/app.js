@@ -787,7 +787,15 @@
         rec.onresult = function (e) {
           var txt = e.results[0][0].transcript;
           lessonState.heard = txt;
-          var sc = pronScore(target, txt);
+          var sc = null;
+          try {
+            if (window.__lingoFast) {
+              var pct = window.__lingoFast.wf_score(target, txt);
+              var tip = pct >= 90 ? "🎉 فوقالعاده!" : pct >= 70 ? "خیلی خوب! 💪" : "اول گوش بده شمرده بگو";
+              sc = { pct: pct, tip: tip };
+            }
+          } catch (e2) {}
+          if (!sc) sc = pronScore(target, txt);
           addXP(sc.pct >= 90 ? 25 : sc.pct >= 70 ? 15 : 5);
           rerender();
         };
@@ -1064,6 +1072,15 @@
     app = document.getElementById("app-view");
     landingEls = Array.prototype.slice.call(document.querySelectorAll(".landing-only"));
     window.addEventListener("hashchange", route);
+    (function () {
+      try {
+        if (window.__lingoFast) return;
+        var s = document.createElement("script");
+        s.type = "module";
+        s.textContent = "import init,*as W from" + String.fromCharCode(39) + "./wasm/lingo_core.js" + String.fromCharCode(39) + ";init().then(()=>{window.__lingoFast=W;}).catch(()=>{});";
+        document.head.appendChild(s);
+      } catch (e) {}
+    })();
     document.addEventListener("keydown", function (e) {
       var t = e.target;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;

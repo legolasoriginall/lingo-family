@@ -59,6 +59,7 @@ export function usePwaState() {
 /* ---------- always-mounted: registers SW + captures the install prompt ---------- */
 export function PwaRegister() {
   useEffect(() => {
+    import("@/lib/fast-engine").then((m) => m.fastReady()).catch(() => {});
     if ("serviceWorker" in navigator) {
       const reg = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
       if (document.readyState === "complete") reg();

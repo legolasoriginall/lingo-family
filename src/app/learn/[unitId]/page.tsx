@@ -6,6 +6,7 @@ import { pronunciationScore } from "@/lib/advanced";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ShareButton } from "@/components/extras";
 import { buildVocabQuiz, type AutoQ } from "@/lib/auto-practice";
+import { fastReady, isFast, wfScore } from "@/lib/fast-engine";
 
 type V = { id: number; wordEn: string; fa: string; phonetic: string; exampleEn: string; exampleFa: string; emoji: string; pos: string };
 type Q = { id: number; kind: string; qEn: string; qFa: string; options: string[]; answer: number; explainFa: string };
@@ -28,6 +29,8 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
   const [heard, setHeard] = useState("");
   const [pron, setPron] = useState<{ pct: number; tip: string } | null>(null);
   const [slow, setSlow] = useState(false);
+  const [fast, setFast] = useState(false);
+  useEffect(() => { fastReady().then(() => setFast(isFast())); }, []);
 
   useEffect(() => { params.then((p) => setUnitId(p.unitId)); }, [params]);
   useEffect(() => {
@@ -103,7 +106,13 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
       setHeard(txt); setRecording(false);
       try {
         const target = (u.storyEn.split(".")[0] + ".").trim();
-        const sc = pronunciationScore(target, txt);
+        const w = wfScore(target, txt);
+        const sc = w == null
+          ? pronunciationScore(target, txt)
+          : {
+              pct: w,
+              tip: w >= 90 ? "فوق‌العاده! تلفظت مثل native شد 🌟" : w >= 70 ? "خیلی خوب! فقط کمی واضح‌تر بگو 💪" : "اشکالی ندارد! اول گوش بده، بعد شمرده بگو 👂",
+            };
         setPron(sc);
         addXP(sc.pct >= 90 ? 25 : sc.pct >= 70 ? 15 : 5);
       } catch { addXP(10); }
@@ -157,6 +166,7 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
           <button onClick={() => setSlow((s) => !s)} className="px-4 py-2 rounded-full bg-white border shadow">{slow ? "⚡ سرعت عادی" : "🐢 پخش شمرده"}</button>
           <button onClick={() => slowSpeak(u.storyEn)} className="px-4 py-2 rounded-full btn-magic text-white">🔊 پخش کل داستان</button>
           <button onClick={() => window.print()} className="px-4 py-2 rounded-full bg-white border shadow">🖨️ کاربرگ</button>
+          {fast && <span className="px-4 py-2 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">⚡ پرسرعت</span>}
         </div>
       </div>
       <div className="mt-3 flex gap-2 text-xs font-black">

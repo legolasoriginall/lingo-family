@@ -1,0 +1,12 @@
+[package]
+name = "lingo-core"
+version = "1.0.0"
+edition = "2021"
+description = "High-speed learning engine: pronunciation scoring, spaced-repetition scheduling, seeded shuffling"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "=0.2.130"
