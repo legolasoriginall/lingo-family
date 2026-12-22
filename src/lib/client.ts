@@ -45,7 +45,7 @@ export function getProfile() {
   } catch {}
   return { name: "زبان‌آموز", emoji: "🦊", xp: 0, streak: 1 };
 }
-export function addXP(amount: number) {
+export function addXP(amount: number, activity: string = "study") {
   try {
     const p = getProfile();
     p.xp = (p.xp || 0) + amount;
@@ -59,9 +59,16 @@ export function addXP(amount: number) {
       localStorage.setItem("lf_daily", JSON.stringify(d));
     } catch {}
     // sync server (fire & forget)
-    fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity: "study", xp: amount }) }).catch(() => {});
+    fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity, xp: amount }) }).catch(() => {});
     return p;
   } catch { return null; }
+}
+
+/** Sync one Leitner review to the server word bank (fire & forget, never blocks UI). */
+export function syncWord(wordEn: string, known: boolean) {
+  try {
+    fetch("/api/words", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wordEn, known }) }).catch(() => {});
+  } catch {}
 }
 export function markUnitDone(unitId: number, score: number, total: number) {
   try {

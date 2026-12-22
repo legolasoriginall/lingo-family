@@ -69,6 +69,15 @@ curl -X POST http://localhost:3000/api/seed
 - `vocab` — واژه‌ها (انگلیسی، فارسی، فونتیک، مثال، ایموجی)
 - `questions` — تست‌ها (۴ گزینه‌ای + توضیح فارسی)
 - `profiles` / `progress` / `study_logs` — کاربر، پیشرفت و امتیاز
+- `profile_achievements` — ۱۳ مدال با اعطای خودکار سرور (`src/lib/achievements.ts`)
+- `placement_results` — تاریخچه نتایج تعیین سطح (نمره، CEFR، کتاب پیشنهادی)
+- `word_progress` — جعبه لایتنر هر واژه برای همگام‌سازی ابری فلش‌کارت‌ها
+
+```bash
+npx drizzle-kit push        # ساخت/به‌روزرسانی جدول‌ها
+npx tsx scripts/seed-db.ts  # سید کامل: ۶ کتاب، ۹۰ درس، ۷۲۰ واژه، ۴۵۰ تست
+curl localhost:3000/api/health  # وضعیت زنده دیتابیس (تعداد هر جدول + seeded)
+```
 
 ## 📁 ساختار پروژه
 

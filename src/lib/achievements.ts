@@ -1,6 +1,6 @@
 import { db } from "@/db";
-import { profiles, progress, placementResults, profileAchievements } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { profiles, progress, placementResults, profileAchievements, studyLogs } from "@/db/schema";
+import { and, eq } from "drizzle-orm";
 
 export type Medal = { key: string; emoji: string; title: string; desc: string };
 
@@ -17,6 +17,7 @@ export const MEDALS: Medal[] = [
   { key: "xp-2000", emoji: "💎", title: "الماس", desc: "رسیدن به ۲۰۰۰ XP" },
   { key: "xp-5000", emoji: "🏆", title: "قهرمان", desc: "رسیدن به ۵۰۰۰ XP" },
   { key: "placed", emoji: "🎯", title: "تعیین سطح", desc: "انجام آزمون تعیین سطح" },
+  { key: "daily-hero", emoji: "📅", title: "قهرمان روزانه", desc: "کسب XP از چالش روزانه" },
 ];
 
 /** Checks all medal rules for a profile, stores newly earned ones, returns their keys. Never throws. */
@@ -27,6 +28,7 @@ export async function evaluateAchievements(profileId: number): Promise<string[]>
     const done = await db.select().from(progress).where(eq(progress.profileId, profileId));
     const doneCount = done.filter((d) => d.done).length;
     const placed = await db.select({ id: placementResults.id }).from(placementResults).where(eq(placementResults.profileId, profileId)).limit(1);
+    const daily = await db.select({ id: studyLogs.id }).from(studyLogs).where(and(eq(studyLogs.profileId, profileId), eq(studyLogs.activity, "daily"))).limit(1);
     const earned = await db.select().from(profileAchievements).where(eq(profileAchievements.profileId, profileId));
     const has = new Set(earned.map((e) => e.key));
 
@@ -43,6 +45,7 @@ export async function evaluateAchievements(profileId: number): Promise<string[]>
     if ((prof.xp || 0) >= 2000) want.push("xp-2000");
     if ((prof.xp || 0) >= 5000) want.push("xp-5000");
     if (placed.length > 0) want.push("placed");
+    if (daily.length > 0) want.push("daily-hero");
 
     const fresh = want.filter((k) => !has.has(k));
     for (const k of fresh) {

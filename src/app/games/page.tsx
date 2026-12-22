@@ -61,7 +61,7 @@ function DailyChallenge({ tick }: { tick: number }) {
       const n = ["1", "2", "3", "4"].indexOf(e.key);
       if (n >= 0 && picked === null) {
         setPicked(n);
-        if (n === qs[i].answer) { setScore((s) => s + 1); addXP(10); }
+        if (n === qs[i].answer) { setScore((s) => s + 1); addXP(10, "daily"); }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -82,13 +82,13 @@ function DailyChallenge({ tick }: { tick: number }) {
       <div className="font-en font-bold" dir="ltr" style={{ textAlign: "left" }}>{q.qEn}</div>
       <div className="mt-3 grid gap-2">
         {q.options.map((op, idx) => (
-          <button key={idx} onClick={() => { if (picked !== null) return; setPicked(idx); if (idx === q.answer) { setScore((s) => s + 1); addXP(10); } }}
+          <button key={idx} onClick={() => { if (picked !== null) return; setPicked(idx); if (idx === q.answer) { setScore((s) => s + 1); addXP(10, "daily"); } }}
             className={`px-4 py-3 rounded-2xl border-2 text-sm font-bold text-right ${picked !== null && idx === q.answer ? "border-emerald-400 bg-emerald-50" : picked === idx ? "border-rose-400 bg-rose-50" : "border-slate-100 bg-slate-50/50"}`}>{op}</button>
         ))}
       </div>
       {picked !== null && <div className="mt-2 text-[13px] bg-amber-50 border rounded-2xl p-3">💡 {q.explainFa}</div>}
       <button disabled={picked === null} onClick={() => {
-        if (i + 1 >= 5) { try { localStorage.setItem("lf_daily_score", String(score)); } catch {} markDailyDone(); addXP(50); setFin(true); }
+        if (i + 1 >= 5) { try { localStorage.setItem("lf_daily_score", String(score)); } catch {} markDailyDone(); addXP(50, "daily"); setFin(true); }
         else { setI((x) => x + 1); setPicked(null); }
       }} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{i + 1 >= 5 ? "🏁 پایان + ۵۰ XP جایزه" : "بعدی ←"}</button>
     </div>

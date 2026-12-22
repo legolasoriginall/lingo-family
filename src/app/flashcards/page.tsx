@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { SEED_BOOKS } from "@/lib/family-data";
-import { speak, addXP, shuffle } from "@/lib/client";
+import { speak, addXP, shuffle, syncWord } from "@/lib/client";
 import { getLeitner, leitnerReview, isDue, LEITNER_GAPS } from "@/lib/advanced";
 
 type Card = { key: string; en: string; fa: string; ph: string; exEn: string; emoji: string; book: string };
@@ -55,6 +55,7 @@ export default function Flashcards() {
   const mark = (ok: boolean) => {
     if (!c) return;
     const nb = leitnerReview(c.key, ok);
+    syncWord(c.en, ok);
     if (ok) { addXP(nb >= 5 ? 15 : 5); setStreak((s) => s + 1); } else setStreak(0);
     setFlipped(false);
     setTimeout(() => { setI((x) => x + 1); setVer((v) => v + 1); }, 150);
