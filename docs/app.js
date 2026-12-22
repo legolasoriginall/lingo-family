@@ -81,7 +81,7 @@
   function vHome() {
     var done = getDone();
     var doneCount = Object.keys(done).length;
-    var h = '<div class="a-welcome"><div><div class="a-badge">🦊 لینگو فمیلی • نسخه وب</div><h2 class="a-title">انگلیسی را مثل <span class="a-shine">بازی و قصه</span> یاد بگیر!</h2><p class="a-sub">کتابت را انتخاب کن و وارد درس شو — واژه، داستان مصور، گرامر، آزمون و بازی، همه همین‌جا کار می‌کند. ⭐ ' + getXP() + ' XP • 📖 ' + doneCount + ' درس تمام‌شده' + (dailyDone() ? ' • ✅ چالش امروز انجام شده' : ' • 🔥 <a href="#/daily">چالش امروز</a> منتظرته!') + '</p></div><div class="a-quick">'
+    var h = '<div class="a-welcome"><div><div class="a-badge">🦊 لینگو فمیلی • نسخه وب</div><h2 class="a-title">انگلیسی را مثل <span class="a-shine">بازی و قصه</span> یاد بگیر!</h2><p class="a-sub">کتابت را انتخاب کن و وارد درس شو — واژه، داستان مصور، گرامر، آزمون و بازی، همه همین‌جا کار می‌کند. ⭐ <span dir="ltr">' + getXP() + ' XP</span> • 📖 <span dir="ltr">' + doneCount + '</span> درس تمام‌شده' + (dailyDone() ? ' • ✅ چالش امروز انجام شده' : ' • 🔥 <a href="#/daily">چالش امروز</a> منتظرته!') + '</p></div><div class="a-quick">'
       + '<a class="a-q" href="#/books"><span>📚</span>کتاب‌ها</a>'
       + '<a class="a-q" href="#/flashcards"><span>🃏</span>فلش‌کارت</a>'
       + '<a class="a-q" href="#/games"><span>🎮</span>بازی</a>'
@@ -742,12 +742,14 @@
   }
 
   function showLanding() {
+    try { document.body.classList.remove("app-open"); } catch (e0) {}
     landingEls.forEach(function (el) { el.style.display = ""; });
     if (app) app.style.display = "none";
     var nav = $("#app-nav");
     if (nav) nav.style.display = "none";
   }
   function showApp(html) {
+    try { document.body.classList.add("app-open"); } catch (e0) {}
     landingEls.forEach(function (el) { el.style.display = "none"; });
     if (app) { app.style.display = ""; app.innerHTML = html; }
     var nav = $("#app-nav");
