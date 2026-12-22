@@ -4,12 +4,19 @@ import { books, units, vocab, questions } from "@/db/schema";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { sql } from "drizzle-orm";
 
-export async function POST() {
+export async function POST(req: Request) {
   try {
     if (!process.env.DATABASE_URL) {
       return NextResponse.json({ ok: false, error: "no database configured — app runs on built-in content" }, { status: 503 });
     }
-    // wipe
+    const url = new URL(req.url);
+    const force = url.searchParams.get("force") === "1";
+    const existing = await db.select({ id: books.id }).from(books).limit(1);
+    if (existing.length > 0 && !force) {
+      const counts = await db.select().from(units);
+      return NextResponse.json({ ok: true, seeded: false, note: "database already seeded; use ?force=1 to reseed", books: 6, units: counts.length });
+    }
+    // wipe (only on first seed or explicit force, so user progress stays valid)
     await db.execute(sql`DELETE FROM questions`);
     await db.execute(sql`DELETE FROM vocab`);
     await db.execute(sql`DELETE FROM units`);
@@ -44,4 +51,4 @@ export async function POST() {
     return NextResponse.json({ ok: false, error: String(e) }, { status: 500 });
   }
 }
-export async function GET() { return POST(); }
+export async function GET(req: Request) { return POST(req); }

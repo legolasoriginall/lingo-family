@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { vocab, units, books } from "@/db/schema";
-import { ilike, or } from "drizzle-orm";
 import { SEED_BOOKS } from "@/lib/family-data";
 
 export async function GET(req: Request) {

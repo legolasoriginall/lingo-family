@@ -1,17 +1,40 @@
 "use client";
+function pickVoice(s: SpeechSynthesis, lang: string): SpeechSynthesisVoice | null {
+  try {
+    const voices = s.getVoices();
+    if (!voices.length) return null;
+    return voices.find((x) => x.lang?.startsWith("en") && x.name.toLowerCase().includes("female"))
+      || voices.find((x) => x.lang?.startsWith("en"))
+      || null;
+  } catch { return null; }
+}
+
 export function speak(text: string, lang: string = "en-US") {
   try {
     const s = window.speechSynthesis;
+    if (!s) return;
     s.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     u.rate = 0.9;
     u.pitch = 1.05;
-    const voices = s.getVoices();
-    const v = voices.find((x) => x.lang?.startsWith("en") && x.name.toLowerCase().includes("female"))
-      || voices.find((x) => x.lang?.startsWith("en"));
-    if (v) u.voice = v;
-    s.speak(u);
+    const v = pickVoice(s, lang);
+    if (v) {
+      u.voice = v;
+      s.speak(u);
+    } else {
+      // voices load asynchronously on some browsers — retry once when ready
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; try { s.speak(u); } catch {} } }, 800);
+      s.onvoiceschanged = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        const vv = pickVoice(s, lang);
+        if (vv) u.voice = vv;
+        try { s.speak(u); } catch {}
+      };
+    }
   } catch {}
 }
 

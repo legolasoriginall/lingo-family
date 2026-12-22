@@ -41,6 +41,7 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
       setTeachBonus(localStorage.getItem(`lf_teachbonus_${unitId}`) === "1");
     } catch { setTaught([]); }
     setQi(0); setPicked(null); setScore(0); setFinished(false);
+    setFlashI(0); setFlipped(false); setKnown([]); setHeard(""); setPron(null); setRecording(false);
   }, [unitId]);
 
   const TEACH_ORDER = ["vocab", "story", "grammar", "extra", "quiz", "speak"] as const;
@@ -82,8 +83,17 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
   const nextQ = () => {
     if (qi + 1 >= questions.length) {
       setFinished(true);
-      const sc = score + (picked === questions[qi].answer ? 0 : 0);
+      const sc = score;
       markUnitDone(Number(unitId), sc, questions.length);
+      // also record under the stable seed id so progress + tutor see it in every mode
+      try {
+        const lv = (data.book as unknown as { level?: number } | null)?.level;
+        const ps = (data.unit as unknown as { position?: number }).position;
+        if (lv != null && ps != null) {
+          const seedId = lv * 100 + ps;
+          if (seedId !== Number(unitId)) markUnitDone(seedId, sc, questions.length);
+        }
+      } catch {}
       addXP(30);
       fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity: "quiz", xp: 30, unitId: Number(unitId), score: sc, total: questions.length }) }).catch(() => {});
     } else { setQi((i) => i + 1); setPicked(null); }
@@ -151,7 +161,7 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
     };
   })();
 
-  const tabs = [["vocab", "🔤 واژگان"], ["story", "📖 داستان مصور"], ["grammar", "🧠 گرامر"], ["quiz", "📝 آزمون"], ["speak", "🎤 مکالمه"]] as const;
+  const tabs = [["vocab", "🔤 واژگان"], ["story", "📖 داستان مصور"], ["grammar", "🧠 گرامر"], ["quiz", "📝 آزمون"], ["extra", "📝 تکمیلی"], ["speak", "🎤 مکالمه"]] as const;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6">
@@ -322,6 +332,8 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
           )}
         </div>
       )}
+
+      {tab === "extra" && (<div className="mt-5 max-w-3xl mx-auto"><ExtraQuiz key={unitId} vocab={vocab} unitTitle={u.titleFa} /></div>)}
 
       {tab === "speak" && (
         <div className="mt-5 grid md:grid-cols-2 gap-5">

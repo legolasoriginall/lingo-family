@@ -20,7 +20,6 @@ export default function Progress() {
     setDone(getDone());
     setWeek(weeklySeries());
     try { setReminder(localStorage.getItem("lf_reminder") === "1"); } catch {}
-    fetch("/api/seed", { method: "POST" }).catch(() => {});
   }, []);
 
   const totalUnits = SEED_BOOKS.reduce((s, b) => s + b.units.length, 0);
