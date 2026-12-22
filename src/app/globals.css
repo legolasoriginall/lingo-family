@@ -72,6 +72,16 @@ body {
 .scrollbar-cute::-webkit-scrollbar-thumb { background: linear-gradient(90deg,#818cf8,#e879f9); border-radius: 99px; }
 .scrollbar-cute::-webkit-scrollbar-track { background: #eef2ff; border-radius: 99px; }
 
+/* ---------- accessibility & polish ---------- */
+:focus-visible { outline: 3px solid #818cf8; outline-offset: 2px; border-radius: 10px; }
+::selection { background: #c7d2fe; color: #1e1b4b; }
+button, a { -webkit-tap-highlight-color: transparent; }
+img { user-select: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  html { scroll-behavior: auto; }
+}
+
 .heat { width: 14px; height: 14px; border-radius: 4px; }
 
 .prose-story p { margin-bottom: .7rem; line-height: 2.1; }

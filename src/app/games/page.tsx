@@ -139,12 +139,12 @@ function Memory({ words }: { words: W[] }) {
     <div className="bg-white rounded-3xl p-6 border shadow">
       <div className="flex justify-between text-sm font-black"><span>حرکت: {moves}</span><span>جفت‌شده: {done.length / 2} از {words.length}</span></div>
       {done.length >= deck.length && <div className="mt-2 text-center font-black text-emerald-600 text-lg anim-pop">🏆 بردی! +۵۰ XP جایزه!</div>}
-      <div className="mt-4 grid grid-cols-4 gap-2.5">
+      <div className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-2.5">
         {deck.map((c, idx) => {
           const vis = open.includes(idx) || done.includes(idx);
           return (
-            <button key={idx} onClick={() => flip(idx)} className={`aspect-square rounded-2xl font-black text-sm grid place-items-center border-2 transition ${vis ? "bg-indigo-50 border-indigo-300" : "bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white text-2xl"}`}>
-              {vis ? <span><span className="text-2xl block">{c.emoji}</span>{c.t}</span> : "❓"}
+            <button key={idx} onClick={() => flip(idx)} className={`aspect-square rounded-2xl font-black text-[11px] sm:text-sm grid place-items-center border-2 transition overflow-hidden px-0.5 ${vis ? "bg-indigo-50 border-indigo-300" : "bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white text-2xl"}`}>
+              {vis ? <span className="leading-tight break-words"><span className="text-xl sm:text-2xl block">{c.emoji}</span>{c.t}</span> : "❓"}
             </button>
           );
         })}

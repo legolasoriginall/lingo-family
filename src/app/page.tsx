@@ -47,7 +47,7 @@ export default function Home() {
               <Link href="/books" className="px-7 py-3.5 rounded-2xl btn-magic text-white font-black text-lg">📚 شروع رایگان</Link>
               <Link href="/placement" className="px-7 py-3.5 rounded-2xl bg-white font-black text-lg border-2 border-indigo-100 hover:border-indigo-400 shadow">🎯 تعیین سطح ۳ دقیقه‌ای</Link>
             </div>
-            <div className="mt-7 grid grid-cols-4 gap-3 max-w-md">
+            <div className="mt-7 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-md">
               {[["۶", "کتاب کامل"], [`${totalWords}`, "واژه تصویری"], [`${totalQ}`, "سوال تعاملی"], ["۹۰", "داستان مصور"]].map(([n, l]) => (
                 <div key={l} className="bg-white/80 rounded-2xl p-3 text-center border border-white shadow">
                   <div className="text-2xl font-black text-indigo-700 font-en">{n}</div>
