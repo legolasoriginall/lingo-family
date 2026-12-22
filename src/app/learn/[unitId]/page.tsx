@@ -379,7 +379,7 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
               <h3 className="mt-3 font-black text-2xl">نمره‌ات: {score} از {questions.length}</h3>
               <p className="text-sm text-slate-500 mt-1">{score >= questions.length * 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : score >= questions.length * 0.5 ? "خوب پیش می‌روی! یک بار دیگر داستان را بخوان 📖" : "اشکالی ندارد! اول فلش‌کارت‌ها را مرور کن 🃏"}</p>
               <div className="mt-4 flex justify-center gap-2 flex-wrap items-center">
-                <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFinished(false); }} className="px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 تلاش دوباره</button>
+                <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFinished(false); setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} }} className="px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 تلاش دوباره</button>
                 <button onClick={() => setTab("vocab")} className="px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-sm">مرور واژه‌ها 🔤</button>
                 {book && <Link href={`/books/${book.slug}`} className="px-6 py-2.5 rounded-2xl btn-magic text-white font-black text-sm">درس بعد ←</Link>}
                 <ShareButton text={`🦊 نمره من در «${u.titleFa}»: ${score} از ${questions.length} 🏆 تو هم بیا بازی کن!`} />

@@ -116,7 +116,7 @@
   }
 
   /* ----- lesson ----- */
-  var lessonState = { tab: "vocab", qi: 0, picked: null, score: 0, finished: false, fi: 0, flipped: false, showFa: true };
+  var lessonState = { tab: "vocab", qi: 0, picked: null, score: 0, finished: false, fi: 0, flipped: false, showFa: true, miss: [] };
   function lessonKey() { return lessonState.tab + location.hash; }
   function sheetHtml(b, u) {
     var h = "<div class='a-sheet'><h3>🦊 کاربرگ " + esc(u.titleFa) + "</h3>";
@@ -143,6 +143,19 @@
       h += "<button class='a-mini' onclick='LF.slowEx(\"" + esc(sn).replace(/"/g, "&quot;") + "\")'>🐢 شمرده</button>";
       h += "</div></div>";
     }
+    return h + "</div>";
+  }
+  function missHtml() {
+    var ms = lessonState.miss || [];
+    if (!ms.length) return "";
+    var h = "<div class='a-panel' style='margin-top:10px;text-align:right'><b>🎯 جعبه (" + ms.length + ") دوباره بخوان</b>";
+    h += ms.map(function (m) {
+      var r = "<div class='a-word sm' style='margin-top:8px;text-align:right'><div>" + esc(m.qFa) + "</div>";
+      r += "<div class='a-en' dir='ltr'>" + esc(m.qEn) + "</div>";
+      r += "<div style='color:#047857;font-weight:900'>✅ جواب درست: " + esc(m.options[m.answer]) + "</div>";
+      r += "<div class='a-sub2'>" + esc(m.explainFa) + "</div></div>";
+      return r;
+    }).join("");
     return h + "</div>";
   }
   function vLearn(level, pos) {
@@ -175,7 +188,7 @@
         }).join("") + "</div>" + (lessonState.picked !== null ? "<div class='a-tip'>💡 " + esc(q.explainFa) + "</div><button class='a-btn wide' onclick='LF.nextQ()'>" + (lessonState.qi + 1 >= u.questions.length ? "دیدن نتیجه 🏁" : "سوال بعد ←") + "</button>" : "") + "</div>";
       } else {
         var pct = lessonState.score / u.questions.length;
-        h += "<div class='a-quiz center'><div style='font-size:60px'>" + (pct >= 0.8 ? "🏆" : pct >= 0.5 ? "🎉" : "💪") + "</div><h3>نمره‌ات: " + lessonState.score + " از " + u.questions.length + "</h3><p class='a-sub'>" + (pct >= 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : pct >= 0.5 ? "خوب پیش می‌روی! داستان را یک بار دیگر بخوان 📖" : "اشکالی ندارد! فلش‌کارت‌ها را مرور کن 🃏") + "</p><div class='a-row center'><button class='a-btn ghost' onclick='LF.retryQ()'>🔁 تلاش دوباره</button><a class='a-btn' href='#/book/" + b.slug + "'>درس بعد ←</a><button class='a-btn' style='background:#0ea5e9' onclick='LF.shareQuiz()'>📤 اشتراک</button></div><div class='a-sub2'>کلیدهای ۱ تا ۴ هم جواب می‌دهند ⌨️</div></div>";
+        h += "<div class='a-quiz center'><div style='font-size:60px'>" + (pct >= 0.8 ? "🏆" : pct >= 0.5 ? "🎉" : "💪") + "</div><h3>نمره‌ات: " + lessonState.score + " از " + u.questions.length + "</h3><p class='a-sub'>" + (pct >= 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : pct >= 0.5 ? "خوب پیش می‌روی! داستان را یک بار دیگر بخوان 📖" : "اشکالی ندارد! فلش‌کارت‌ها را مرور کن 🃏") + "</p><div class='a-row center'><button class='a-btn ghost' onclick='LF.retryQ()'>🔁 تلاش دوباره</button>" + missHtml() + "<a class='a-btn' href='#/book/" + b.slug + "'>درس بعد ←</a><button class='a-btn' style='background:#0ea5e9' onclick='LF.shareQuiz()'>📤 اشتراک</button></div><div class='a-sub2'>کلیدهای ۱ تا ۴ هم جواب می‌دهند ⌨️</div></div>";
       }
     } else if (lessonState.tab === "extra") {
       h += vExtra(b, u);
@@ -701,6 +714,8 @@
   function route() {
     var hsh = location.hash || "#/";
     var parts = hsh.replace(/^#\/?/, "").split("/");
+    var rawH = location.hash || "";
+    if (rawH === "#pwa" || rawH === "#features" || rawH === "#books" || rawH === "#start") { showLanding(); return; }
     var name = parts[0] || "";
     if (!app) return;
     var html = "", title = "";
@@ -708,7 +723,7 @@
     if (name === "learn") {
       var lp = (parts[1] || "0_1").split("_");
       var lv = parseInt(lp[0], 10) || 0, ps = parseInt(lp[1], 10) || 1;
-      if (lessonState._k !== lv + "_" + ps) { lessonState = { tab: "vocab", qi: 0, picked: null, score: 0, finished: false, fi: 0, flipped: false, showFa: true, _k: lv + "_" + ps }; }
+      if (lessonState._k !== lv + "_" + ps) { lessonState = { tab: "vocab", qi: 0, picked: null, score: 0, finished: false, fi: 0, flipped: false, showFa: true, miss: [], _k: lv + "_" + ps }; }
       html = vLearn(lv, ps); title = "درس";
     }
     else if (name === "books") { html = vBooks(); }
@@ -834,7 +849,7 @@
       var hsh = location.hash.replace(/^#\/?/, "").split("/");
       var lp = (hsh[1] || "0_1").split("_");
       var f = findUnit(parseInt(lp[0], 10) || 0, parseInt(lp[1], 10) || 1);
-      if (f && idx === f.unit.questions[lessonState.qi].answer) { lessonState.score++; addXP(10); }
+      if (f && idx === f.unit.questions[lessonState.qi].answer) { lessonState.score++; addXP(10); var qq2 = f.unit.questions[lessonState.qi]; lessonState.miss = (lessonState.miss || []).filter(function (m) { return m.qEn !== qq2.qEn; }); } else if (f) { var bq = f.unit.questions[lessonState.qi]; var has = false; (lessonState.miss || []).forEach(function (m) { if (m.qEn === bq.qEn) has = true; }); if (!has) lessonState.miss = (lessonState.miss || []).concat([bq]); }
       rerender();
     },
     nextQ: function () {
@@ -849,7 +864,7 @@
       } else { lessonState.qi++; lessonState.picked = null; }
       rerender();
     },
-    retryQ: function () { lessonState.qi = 0; lessonState.score = 0; lessonState.picked = null; lessonState.finished = false; rerender(); },
+    retryQ: function () { lessonState.qi = 0; lessonState.score = 0; lessonState.picked = null; lessonState.finished = false; lessonState.miss = []; rerender(); },
     flip: function () { lessonState.flipped = !lessonState.flipped; rerender(); },
     know: function (k) { if (k) addXP(5); lessonState.fi++; lessonState.flipped = false; rerender(); },
     fcFilter: function (f) { fcBuild(f, fc.mode); rerender(); },
