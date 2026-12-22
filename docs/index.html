@@ -63,6 +63,25 @@
   .bottom-cta { background: #fff; border-top: 1px solid #e0e7ff; padding: 56px 0; text-align: center; }
   .bottom-cta .btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
   .bottom-cta .btn { min-width: 240px; }
+  .orb { position: absolute; border-radius: 99px; filter: blur(70px); pointer-events: none; animation: drift 12s ease-in-out infinite; }
+  @keyframes drift { 0%,100%{ transform: translate(0,0) scale(1);} 33%{ transform: translate(30px,-24px) scale(1.08);} 66%{ transform: translate(-24px,18px) scale(.94);} }
+  .hero { position: relative; overflow: hidden; }
+  .btn-main { position: relative; overflow: hidden; transition: transform .18s ease, filter .2s; }
+  .btn-main:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .btn-main:active { transform: translateY(1px) scale(.98); }
+  .btn { transition: transform .15s ease; }
+  .btn-ghost:hover { transform: translateY(-2px); }
+  .card { transition: transform .3s cubic-bezier(.2,.9,.3,1.2), box-shadow .3s; }
+  .card:hover { transform: translateY(-6px); box-shadow: 0 22px 50px -18px rgba(79,70,229,.35); }
+  .book img { transition: transform .5s ease; }
+  .book:hover img { transform: scale(1.06); }
+  .stat b { background: linear-gradient(135deg,#4f46e5,#db2777); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tag { box-shadow: 0 4px 10px -2px rgba(0,0,0,.3); }
+  header { box-shadow: 0 8px 30px -12px rgba(79,70,229,.25); }
+  :focus-visible { outline: 3px solid #818cf8; outline-offset: 2px; border-radius: 10px; }
+  ::selection { background: #c7d2fe; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   footer { background: #0f172a; color: #94a3b8; padding: 36px 0; text-align: center; font-size: 13px; line-height: 2; }
   footer a { color: #fff; font-weight: 900; }
   /* ---- interactive app ---- */
@@ -223,7 +242,10 @@
 
 <div id="app-view" style="display:none"></div>
 <div class="hero landing-only">
-  <div class="wrap hero-grid">
+  <div class="orb" style="width:420px;height:420px;background:rgba(249,115,22,.25);top:-120px;left:-120px"></div>
+  <div class="orb" style="width:360px;height:360px;background:rgba(99,102,241,.28);top:40px;right:-100px;animation-delay:2s"></div>
+  <div class="orb" style="width:280px;height:280px;background:rgba(217,70,239,.22);bottom:-100px;left:35%;animation-delay:4s"></div>
+  <div class="wrap hero-grid" style="position:relative">
     <div>
       <span class="badge">✨ کامل‌ترین مرجع Family and Friends به فارسی</span>
       <h1>انگلیسی را مثل <span class="shine">بازی و قصه</span> یاد بگیر 🦊</h1>

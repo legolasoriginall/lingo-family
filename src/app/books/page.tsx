@@ -14,7 +14,7 @@ export default function BooksPage() {
       </div>
       <div className="mt-8 grid md:grid-cols-2 gap-6">
         {SEED_BOOKS.map((b, i) => (
-          <div key={b.slug} className="bg-white rounded-[1.8rem] overflow-hidden border shadow-lg card-hover grid sm:grid-cols-[220px_1fr]">
+          <div key={b.slug} className="shine bg-white rounded-[1.8rem] overflow-hidden border shadow-lg card-hover grid sm:grid-cols-[220px_1fr]">
             <div className="relative">
               <img src={b.cover} alt={b.titleFa} loading="lazy" className="w-full h-full min-h-[200px] object-cover" />
               <span className="absolute top-3 right-3 text-xs font-black px-3 py-1 rounded-full text-white" style={{ background: b.color }}>سطح {i} • {b.cefr}</span>

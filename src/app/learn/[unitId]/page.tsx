@@ -240,7 +240,7 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
         {book && <Link href={`/books/${book.slug}`} className="px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700">🗺️ نقشه کتاب</Link>}
       </div>
 
-      <div className="mt-4 rounded-3xl bg-white border shadow p-3 no-print">
+      <div className="mt-4 rounded-3xl glass-strong p-3 no-print">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="font-black text-sm">🗺️ مسیر تدریس استاد هوهو {teachBonus || taught.length >= TEACH_ORDER.length ? "🏆 کامل شد! +۲۰ XP" : `(${taught.length} از ${TEACH_ORDER.length})`}</div>
           {(() => { const idx = TEACH_ORDER.indexOf(tab as (typeof TEACH_ORDER)[number]); const last = idx >= TEACH_ORDER.length - 1; return !last ? <button onClick={nextTeach} className="px-4 py-1.5 rounded-xl btn-magic text-white text-xs font-black">قدم بعد: {TEACH_LABEL[TEACH_ORDER[idx + 1]]} ←</button> : <span className="text-xs font-black text-emerald-600">🎉 رسیدی به آخر مسیر!</span>; })()}

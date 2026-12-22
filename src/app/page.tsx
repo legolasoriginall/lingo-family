@@ -30,7 +30,11 @@ export default function Home() {
     <div>
       {/* HERO */}
       <section className="hero-mesh relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 pt-12 pb-10 grid lg:grid-cols-2 gap-10 items-center">
+        <div className="hero-grid-bg absolute inset-0" />
+        <div className="orb w-[420px] h-[420px] bg-orange-300/50 -top-24 -left-24 anim-drift" />
+        <div className="orb w-[380px] h-[380px] bg-indigo-400/40 top-10 right-[-100px] anim-drift" style={{ animationDelay: "2s" }} />
+        <div className="orb w-[300px] h-[300px] bg-fuchsia-300/40 bottom-[-120px] left-1/3 anim-drift" style={{ animationDelay: "4s" }} />
+        <div className="max-w-7xl mx-auto px-4 pt-12 pb-10 grid lg:grid-cols-2 gap-10 items-center relative">
           <div>
             <div className="inline-flex items-center gap-2 bg-white rounded-full px-4 py-1.5 text-xs font-black text-indigo-700 shadow border border-indigo-100">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> ✨ کامل‌ترین مرجع Family and Friends به فارسی
@@ -48,9 +52,9 @@ export default function Home() {
               <Link href="/placement" className="px-7 py-3.5 rounded-2xl bg-white font-black text-lg border-2 border-indigo-100 hover:border-indigo-400 shadow">🎯 تعیین سطح ۳ دقیقه‌ای</Link>
             </div>
             <div className="mt-7 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-md">
-              {[["۶", "کتاب کامل"], [`${totalWords}`, "واژه تصویری"], [`${totalQ}`, "سوال تعاملی"], ["۹۰", "داستان مصور"]].map(([n, l]) => (
-                <div key={l} className="bg-white/80 rounded-2xl p-3 text-center border border-white shadow">
-                  <div className="text-2xl font-black text-indigo-700 font-en">{n}</div>
+              {[["۶", "کتاب کامل", "from-orange-400 to-pink-500"], [`${totalWords}`, "واژه تصویری", "from-blue-500 to-indigo-600"], [`${totalQ}`, "سوال تعاملی", "from-emerald-400 to-teal-600"], ["۹۰", "داستان مصور", "from-fuchsia-500 to-purple-600"]].map(([n, l, g]) => (
+                <div key={l} className="glass-strong rounded-2xl p-3 text-center card-hover">
+                  <div className={`text-2xl font-black font-en bg-gradient-to-l ${g} bg-clip-text text-transparent`}>{n}</div>
                   <div className="text-[11px] font-bold text-slate-500">{l}</div>
                 </div>
               ))}
@@ -68,10 +72,12 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-4 pb-8 flex gap-3 overflow-x-auto scrollbar-cute text-[13px] font-bold">
-          {["🎧 شنیداری", "🗣️ مکالمه", "✍️ املا", "📖 خواندن", "🧠 گرامر", "🎮 بازی", "🏆 مسابقه", "📊 پیشرفت"].map((x) => (
-            <span key={x} className="whitespace-nowrap bg-white/80 border border-white rounded-full px-4 py-2 shadow">{x}</span>
-          ))}
+        <div className="max-w-7xl mx-auto px-4 pb-8 overflow-hidden" dir="ltr">
+          <div className="flex gap-3 w-max animate-marquee text-[13px] font-bold" dir="rtl">
+            {["🎧 شنیداری", "🗣️ مکالمه", "✍️ املا", "📖 خواندن", "🧠 گرامر", "🎮 بازی", "🏆 مسابقه", "📊 پیشرفت", "🎧 شنیداری", "🗣️ مکالمه", "✍️ املا", "📖 خواندن", "🧠 گرامر", "🎮 بازی", "🏆 مسابقه", "📊 پیشرفت"].map((x, i) => (
+              <span key={i} className="whitespace-nowrap glass-strong rounded-full px-4 py-2">{x}</span>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -128,10 +134,10 @@ export default function Home() {
         <h2 className="text-2xl md:text-3xl font-black text-center">⚡ چرا لینگو فمیلی پیشرفته‌ترین است؟</h2>
         <p className="text-center text-slate-500 text-sm mt-2">۱۰ قابلیتی که همه پیشنهادها را یکجا اجرا می‌کند</p>
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {FEATURES.map((f) => (
-            <div key={f.t} className="bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover">
-              <div className="text-4xl">{f.e}</div>
-              <div className="mt-2 font-black">{f.t}</div>
+          {FEATURES.map((f, i) => (
+            <div key={f.t} className="shine bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover group">
+              <div className={`w-14 h-14 rounded-2xl grid place-items-center text-3xl shadow-lg bg-gradient-to-br ${["from-orange-400 to-pink-500", "from-blue-500 to-indigo-600", "from-emerald-400 to-teal-600", "from-fuchsia-500 to-purple-600", "from-amber-400 to-orange-500", "from-cyan-400 to-blue-600", "from-rose-400 to-pink-600", "from-violet-500 to-purple-700", "from-yellow-400 to-amber-600", "from-indigo-400 to-blue-600"][i % 10]} group-hover:scale-110 group-hover:-rotate-6 transition-transform`}>{f.e}</div>
+              <div className="mt-3 font-black">{f.t}</div>
               <div className="text-[13px] text-slate-500 leading-6 mt-1">{f.d}</div>
             </div>
           ))}

@@ -37,9 +37,10 @@ export const metadata: Metadata = {
 function Nav() {
   return (
     <header className="sticky top-0 z-50 glass border-b border-white/60 shadow-[0_8px_30px_-12px_rgba(79,70,229,.25)]">
+      <div className="h-1 bg-gradient-to-l from-orange-400 via-fuchsia-500 to-indigo-600" />
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="w-11 h-11 rounded-2xl btn-magic grid place-items-center text-2xl shadow-lg">🦊</span>
+        <Link href="/" className="flex items-center gap-3 group">
+          <span className="w-11 h-11 rounded-2xl btn-magic grid place-items-center text-2xl shadow-lg ring-2 ring-white/60 group-hover:scale-110 group-hover:rotate-6 transition-transform">🦊</span>
           <span className="leading-tight">
             <span className="block font-black text-lg">لینگو فمیلی</span>
             <span className="block text-[11px] text-indigo-600 font-bold font-en tracking-wide">LINGO FAMILY • Family and Friends</span>
@@ -95,8 +96,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <GlobalKeys />
         <main className="min-h-[70vh]">{children}</main>
         <InstallPwa />
-        <footer className="mt-16 bg-slate-900 text-slate-200">
-          <div className="max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-4 gap-8">
+        <footer className="mt-16 bg-slate-900 text-slate-200 relative overflow-hidden">
+          <div className="h-1.5 bg-gradient-to-l from-orange-400 via-fuchsia-500 to-indigo-600" />
+          <div className="orb w-96 h-96 bg-fuchsia-600/20 -top-20 -left-20 anim-drift" />
+          <div className="orb w-80 h-80 bg-indigo-600/25 bottom-0 right-1/4 anim-drift" style={{ animationDelay: "3s" }} />
+          <div className="max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-4 gap-8 relative">
             <div>
               <div className="flex items-center gap-2 text-xl font-black text-white"><span className="text-3xl">🦊</span> لینگو فمیلی</div>
               <p className="mt-3 text-sm leading-7 text-slate-400">مرجع حرفه‌ای آموزش انگلیسی کودکان با سری کامل Family and Friends — داستان مصور، تلفظ آمریکایی و بریتانیایی، بازی و آزمون هوشمند.</p>

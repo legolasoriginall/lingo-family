@@ -30,7 +30,7 @@ export default async function BookDetail({ params }: { params: Promise<{ slug: s
         {b.units.map((u) => {
           const sid = b.level * 100 + u.position;
           return (
-            <Link key={u.position} href={`/learn/${sid}`} className="bg-white rounded-3xl overflow-hidden border shadow card-hover group">
+            <Link key={u.position} href={`/learn/${sid}`} className="shine bg-white rounded-3xl overflow-hidden border shadow card-hover group">
               <div className="relative">
                 <img src={u.image} alt={u.titleFa} className="h-36 w-full object-cover group-hover:scale-105 transition duration-500" />
                 <span className="absolute top-3 right-3 w-9 h-9 rounded-2xl grid place-items-center text-white font-black shadow" style={{ background: b.color }}>{u.position}</span>
