@@ -18,6 +18,7 @@ export default function Progress() {
   const [placed, setPlaced] = useState<{ cefr: string; score: number; total: number } | null>(null);
   const [feed, setFeed] = useState<{ activity: string; xp: number; createdAt: string }[]>([]);
   const [cloudXp, setCloudXp] = useState<number | null>(null);
+  const [cloudLessons, setCloudLessons] = useState<number | null>(null);
 
   const ACT_LABEL: Record<string, string> = { study: "📚 مطالعه", quiz: "📝 آزمون", lesson: "📖 درس", game: "🎮 بازی", daily: "📅 چالش", tutor: "🦉 معلم", placement: "🎯 تعیین سطح", flashcards: "🃏 فلش‌کارت" };
 
@@ -30,6 +31,7 @@ export default function Progress() {
     fetch("/api/achievements").then((r) => r.json()).then((d) => {
       if (d && Array.isArray(d.medals) && d.medals.length > 0) setMedals(d.medals);
       if (d && d.placed) setPlaced(d.placed);
+      if (d && d.profile && typeof d.profile.lessons === "number") setCloudLessons(d.profile.lessons);
     }).catch(() => {});
     // Recent server activity + cloud XP (hidden offline).
     fetch("/api/activity").then((r) => r.json()).then((d) => {
@@ -174,6 +176,7 @@ export default function Progress() {
         <Link href="/games" className="px-5 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">📅 چالش روزانه امروز</Link>
         <Link href="/placement" className="px-5 py-2.5 rounded-2xl bg-white border text-sm font-black">🎯 تعیین سطح</Link>
         {cloudXp !== null && <span className="px-5 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-black">☁️ سرور: {cloudXp} XP</span>}
+        {cloudLessons !== null && <span className="px-5 py-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-700 text-sm font-black">☁️ درس‌های سرور: {cloudLessons}</span>}
       </div>
 
       {feed.length > 0 && (
