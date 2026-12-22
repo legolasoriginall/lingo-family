@@ -476,6 +476,7 @@
   /* ----- smart tutor ----- */
   var chatLog = [];
   var tq = { on: false, list: [], i: 0, picked: null, score: 0, fin: false };
+  var tl = { on: false };
   function tutorFindWord(q) {
     var ws = allWords(), i, t, h, best = null, bs = 0;
     var lats = (q.toLowerCase().match(/[a-z][a-z' -]*[a-z]/g) || []);
@@ -588,6 +589,62 @@
         + "<div class='a-row'>" + ex + "</div></div></div>";
     }).join("");
     h += "</div>";
+    if (tl.on) {
+      var st = tl.steps[tl.i];
+      var pct = Math.round(((tl.i + 1) / tl.steps.length) * 100);
+      h += "<div class='a-panel'>";
+      h += "<div class='a-row between'><span>T5 " + tl.title + "</span>";
+      h += "<span>T6" + tl.score + "</span></div>";
+      h += "<div class='a-bar'><i style='width:" + pct + "%'></i></div>";
+      if (st.k === "w") {
+        h += "<div class='center'><div style='font-size:52px'>" + st.v.emoji + "</div>";
+        h += "<div class='a-en xl'>" + esc(st.v.en) + "</div>";
+        h += "<div class='a-fa xl'>" + esc(st.v.fa) + "</div>";
+        h += "<div class='a-row center'>";
+        h += "<button class='a-mini' onclick='LF.tlSay()'>T7</button>";
+        h += "<button class='a-btn' onclick='LF.tlNext()'>T8</button></div></div>";
+      } else if (st.k === "c" || st.k === "q") {
+        var qq = st.k === "c" ? null : st.q;
+        var qfa = st.k === "c" ? "T9" : qq.qFa;
+        var qen = st.k === "c" ? st.v.en : qq.qEn;
+        var qopts = st.k === "c" ? st.opts : qq.options;
+        var qans = st.k === "c" ? st.ans : qq.answer;
+        var qex = st.k === "c" ? st.v.en + "=" + st.v.fa : qq.explainFa;
+        h += "<div><b>" + esc(qfa) + "</b></div>";
+        h += "<div class='a-en' dir='ltr'>" + esc(qen) + "</div>";
+        h += "<div class='a-opts'>" + qopts.map(function (op, idx) {
+          var cls = "";
+          if (tl.picked !== null) {
+            if (idx === qans) cls = " ok";
+            else if (idx === tl.picked) cls = " bad";
+          }
+          var b1 = "<button class='a-opt" + cls + "' onclick='LF.tlPick(" + idx + ")'>";
+          return b1 + esc(op) + "</button>";
+        }).join("") + "</div>";
+        if (tl.picked !== null) {
+          h += "<div class='a-tip'>" + esc(qex) + "</div>";
+          h += "<button class='a-btn wide' onclick='LF.tlNext()'>T8</button>";
+        }
+      } else if (st.k === "s") {
+        h += "<div class='a-en' dir='ltr'>" + esc(st.text) + "</div>";
+        h += "<div class='a-row center'>";
+        h += "<button class='a-mini' onclick='LF.tlSay()'>T7</button>";
+        h += "<button class='a-btn' onclick='LF.tlNext()'>T8</button></div>";
+      } else if (st.k === "g") {
+        h += "<div><b>" + esc(st.gfa) + "</b></div>";
+        h += "<div class='a-sub'>" + esc(st.gex) + "</div>";
+        h += "<div class='a-en' dir='ltr'>" + esc(st.ex1.en) + "</div>";
+        h += "<div class='a-row center'>";
+        h += "<button class='a-btn' onclick='LF.tlNext()'>T8</button></div>";
+      } else if (st.k === "d") {
+        h += "<div class='center'><div style='font-size:52px'>T0</div>";
+        h += "<div><b>U1" + tl.score + "</b></div>";
+        h += "<div class='a-row center'>";
+        h += "<a class='a-btn' href='#/learn/" + tl.level + "_" + tl.pos + "'>U2</a>";
+        h += "<button class='a-btn' onclick='LF.tlNext()'>U3</button></div></div>";
+      }
+      h += "</div>";
+    }
     if (tq.on && !tq.fin) {
       var q = tq.list[tq.i];
       h += "<div class='a-panel' style='margin-top:8px'><b>سوال " + (tq.i + 1) + " از ۵</b>";
@@ -870,6 +927,7 @@
     },
     plReset: function () { pl.i = 0; pl.picked = null; pl.score = 0; pl.done = false; rerender(); },
     tSendText: function (t) {
+      if (/\u062A\u062F\u0631(\u06CC|\u064A)\u0633|\u0642\u062F\u0645/.test(t)) { window.LF.tlStart(); return; }
       chatLog.push({ me: 1, t: t });
       if (/آزمون|تست|کوییز|امتحان/.test(t)) {
         tutorQuiz();
@@ -900,6 +958,82 @@
     tQuiz: function () {
       tutorQuiz();
       chatLog.push({ me: 0, t: "اشه ! ۵ سوال از همه کتاب ها می پرسم!" });
+      rerender();
+    },
+    tlStart: function () {
+      var done = {};
+      try { done = JSON.parse(localStorage.getItem("lf_done") || "{}"); } catch (e) {}
+      var bk = null, bu = null;
+      BOOKS.forEach(function (b) {
+        b.units.forEach(function (u) {
+          var id = String(b.level * 100 + u.position);
+          if (!bk && !done[id]) { bk = b; bu = u; }
+        });
+      });
+      if (!bk) { bk = BOOKS[0]; bu = BOOKS[0].units[0]; }
+      var steps = [];
+      var teach = bu.vocab.slice(0, 4);
+      teach.forEach(function (v) { steps.push({ k: "w", v: v }); });
+      var chks = shuffle(teach.slice()).slice(0, 2);
+      chks.forEach(function (v) {
+        var others = shuffle(bu.vocab.filter(function (x) {
+          return x.en !== v.en;
+        })).slice(0, 3).map(function (x) { return x.fa; });
+        var opts = shuffle([v.fa].concat(others));
+        steps.push({ k: "c", v: v, opts: opts, ans: opts.indexOf(v.fa) });
+      });
+      var sents = bu.storyEn.split(".").slice(0, 2).join(". ") + ".";
+      steps.push({ k: "s", text: sents });
+      var rq = null, gq = null;
+      bu.questions.forEach(function (q) {
+        if (!rq && q.kind === "reading") rq = q;
+        if (!gq && q.kind === "grammar") gq = q;
+      });
+      if (rq) steps.push({ k: "q", q: rq });
+      steps.push({ k: "g", gfa: bu.gFa, gen: bu.gEn, gex: bu.gExplain,
+        ex1: bu.gEx[0], ex2: bu.gEx[1] || bu.gEx[0] });
+      if (gq) steps.push({ k: "q", q: gq });
+      steps.push({ k: "d" });
+      tl = { on: true, title: bu.titleFa, book: bk.titleFa, slug: bk.slug,
+        level: bk.level, pos: bu.position, steps: steps,
+        i: 0, picked: null, score: 0 };
+      chatLog.push({ me: 0, t: "باشه! درس" + bu.titleFa + " را قدربهخدم می خوانی!" });
+      if (teach[0]) speak(teach[0].en);
+      rerender();
+    },
+    tlSay: function () {
+      if (!tl.on) return;
+      var st = tl.steps[tl.i];
+      if (!st) return;
+      if (st.k === "w") speak(st.v.en);
+      if (st.k === "s") speak(st.text);
+    },
+    tlPick: function (idx) {
+      if (!tl.on || tl.picked !== null) return;
+      var st = tl.steps[tl.i];
+      var ans = st.k === "c" ? st.ans : (st.k === "q" ? st.q.answer : -1);
+      if (ans < 0) return;
+      tl.picked = idx;
+      if (idx === ans) { tl.score++; addXP(5); }
+      rerender();
+    },
+    tlNext: function () {
+      if (!tl.on) return;
+      var st = tl.steps[tl.i];
+      if ((st.k === "c" || st.k === "q") && tl.picked === null) return;
+      if (tl.i + 1 >= tl.steps.length) {
+        addXP(40);
+        chatLog.push({ me: 0, t: "تدریس تمام شد! نمره تمرین: " + tl.score,
+          href: "#/learn/" + tl.level + "_" + tl.pos, hl: "درس کامل" });
+        tl.on = false;
+        rerender();
+        return;
+      }
+      tl.i++;
+      tl.picked = null;
+      var ns = tl.steps[tl.i];
+      if (ns.k === "w") speak(ns.v.en);
+      if (ns.k === "s") speak(ns.text);
       rerender();
     },
     tqPick: function (idx) {

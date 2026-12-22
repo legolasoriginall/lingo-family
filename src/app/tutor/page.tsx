@@ -1,20 +1,121 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { answerQuery, randomQuiz, TUTOR_CHIPS, type TutorQuizQ } from "@/lib/tutor";
-import { speak, addXP } from "@/lib/client";
+import { answerQuery, randomQuiz, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick } from "@/lib/tutor";
+import { speak, addXP, getDone, shuffle } from "@/lib/client";
 import { ShareButton } from "@/components/extras";
 
 type Msg = { role: "user" | "tutor"; text: string; speakEn?: string; link?: { href: string; label: string } };
 type Quiz = { list: TutorQuizQ[]; i: number; picked: number | null; score: number; fin: boolean };
+type LStep = { t: "word"; en: string; fa: string; ph: string; exEn: string; emoji: string }
+  | { t: "wq"; en: string; fa: string; options: string[]; answer: number }
+  | { t: "story"; text: string } | { t: "sq"; q: TutorQuizQ }
+  | { t: "gram" } | { t: "gq"; q: TutorQuizQ } | { t: "done" };
+type Lesson = { pick: LessonPick; steps: LStep[]; i: number; picked: number | null; score: number; checks: number };
 
 const FA_DIGITS = ["۱", "۲", "۳", "۴"];
+
+function LessonPanel({ lesson, onPick, onNext, onSpeak }: {
+  lesson: Lesson; onPick: (i: number) => void; onNext: () => void; onSpeak: (t: string) => void;
+}) {
+  const s = lesson.steps[lesson.i];
+  const total = lesson.steps.length;
+  const bar = Math.round(((lesson.i + 1) / total) * 100);
+  const q = (s.t === "sq" || s.t === "gq") ? s.q : s.t === "wq"
+    ? { qEn: `What does "${s.en}" mean?`, qFa: `«${s.en}» یعنی چی؟`, options: s.options, answer: s.answer, explainFa: `${s.en} یعنی ${s.fa}.`, bookFa: "", unitFa: "" } as TutorQuizQ
+    : null;
+  return (
+    <div className="bg-white border-2 border-amber-300 rounded-2xl p-4 shadow anim-pop">
+      <div className="flex justify-between text-[11px] font-black text-slate-500">
+        <span>📖 تدریس: {lesson.pick.titleFa} • قدم {lesson.i + 1} از {total}</span><span>⭐ {lesson.score}</span>
+      </div>
+      <div className="mt-1.5 h-2 bg-amber-50 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${bar}%` }} /></div>
+      {s.t === "word" && (
+        <div className="mt-2 text-center">
+          <div className="text-5xl">{s.emoji}</div>
+          <div className="font-en font-black text-2xl mt-1">{s.en}</div>
+          <div className="font-en text-[11px] text-slate-400">{s.ph}</div>
+          <div className="font-black text-lg mt-1">{s.fa}</div>
+          <div className="font-en text-xs text-slate-500 mt-1" dir="ltr">“{s.exEn}”</div>
+          <div className="mt-2 flex gap-2 justify-center">
+            <button onClick={() => onSpeak(s.en)} className="px-4 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-black">🔊 بشنو و تکرار کن</button>
+            <button onClick={onNext} className="px-4 py-1.5 rounded-xl btn-magic text-white text-xs font-black">فهمیدم ←</button>
+          </div>
+        </div>
+      )}
+      {s.t === "story" && (
+        <div className="mt-2">
+          <div className="font-black text-sm">📖 گوش بده استاد می‌خواند:</div>
+          <div className="font-en text-sm leading-7 mt-1 bg-slate-50 rounded-xl p-2" dir="ltr" style={{ textAlign: "left" }}>{s.text}</div>
+          <div className="mt-2 flex gap-2 justify-center">
+            <button onClick={() => onSpeak(s.text)} className="px-4 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-black">🔊 پخش</button>
+            <button onClick={onNext} className="px-4 py-1.5 rounded-xl btn-magic text-white text-xs font-black">فهمیدم ←</button>
+          </div>
+        </div>
+      )}
+      {s.t === "gram" && <GramStep pick={lesson.pick} onNext={onNext} onSpeak={onSpeak} />}
+      {q && (
+        <div className="mt-2">
+          <div className="font-black text-sm">❓ {s.t === "wq" ? "یعنی چی؟" : s.t === "sq" ? "سوال داستان:" : "سوال گرامر:"}</div>
+          <div className="font-en font-bold text-sm mt-0.5" dir="ltr" style={{ textAlign: "left" }}>{q.qEn}</div>
+          <div className="mt-2 grid gap-1.5">
+            {q.options.map((op, idx) => {
+              const done = lesson.picked !== null;
+              const isAns = done && idx === q.answer;
+              const isWrong = lesson.picked === idx && idx !== q.answer;
+              return (
+                <button key={idx} onClick={() => onPick(idx)} disabled={done}
+                  className={`text-right px-3 py-2 rounded-xl border-2 text-[13px] font-bold ${isAns ? "border-emerald-400 bg-emerald-50" : isWrong ? "border-rose-400 bg-rose-50" : "border-slate-100 bg-slate-50/60"}`}>
+                  <span className="font-en font-black text-[11px] ml-1.5">{FA_DIGITS[idx]}.</span> {op}
+                </button>
+              );
+            })}
+          </div>
+          {lesson.picked !== null && (
+            <div className="mt-2">
+              <div className="text-[12px] bg-amber-50 border border-amber-200 rounded-xl p-2">💡 {q.explainFa}</div>
+              <button onClick={onNext} className="mt-2 w-full py-2.5 rounded-2xl btn-magic text-white font-black text-sm">بعدی ←</button>
+            </div>
+          )}
+        </div>
+      )}
+      {s.t === "done" && (
+        <div className="mt-2 text-center">
+          <div className="text-5xl">🎉</div>
+          <div className="font-black mt-1">تدریس تمام شد! نمره تمرین‌ها: {lesson.score}</div>
+          <button onClick={onNext} className="mt-2 px-6 py-2.5 rounded-2xl btn-magic text-white font-black text-sm">🏁 پایان + ۴۰ XP</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GramStep({ pick, onNext, onSpeak }: { pick: LessonPick; onNext: () => void; onSpeak: (t: string) => void }) {
+  const found = getUnitData(pick.level, pick.pos);
+  if (!found) return null;
+  const u = found.u;
+  return (
+    <div className="mt-2">
+      <div className="font-black text-sm">🧠 گرامر: {u.gFa} <span className="font-en text-[11px] text-slate-400">{u.gEn}</span></div>
+      <p className="text-[13px] text-slate-600 leading-7 mt-1">{u.gExplain}</p>
+      <div className="mt-1 space-y-1">
+        {u.gEx.slice(0, 2).map((g, i) => (
+          <button key={i} onClick={() => onSpeak(g.en)} className="w-full text-right bg-violet-50 border border-violet-100 rounded-xl px-3 py-1.5 text-[12px]">
+            <span className="font-en font-bold" dir="ltr">{g.en}</span> <span className="text-slate-500">• {g.fa} 🔊</span>
+          </button>
+        ))}
+      </div>
+      <button onClick={onNext} className="mt-2 w-full py-2.5 rounded-2xl btn-magic text-white font-black text-sm">فهمیدم ←</button>
+    </div>
+  );
+}
 
 export default function TutorPage() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [chips, setChips] = useState<string[]>(TUTOR_CHIPS);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -23,7 +124,7 @@ export default function TutorPage() {
       text: "سلام عزیزم! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو که همه ۹۰ درس و ۷۲۰ واژه را بلدم!\nبپرس، می‌خواهی چه چیزی یاد بگیری؟",
     }]);
   }, []);
-  useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, quiz]);
+  useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, quiz, lesson]);
 
   const push = (m: Msg) => setMsgs((p) => [...p, m]);
 
@@ -33,11 +134,65 @@ export default function TutorPage() {
     push({ role: "tutor", text: "باشه! 🎯 ۵ سوال از همه کتاب‌ها می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده. بزن بریم!" });
   };
 
+  const startLesson = () => {
+    const pick = recommendLesson(getDone());
+    const found = getUnitData(pick.level, pick.pos);
+    if (!found) return;
+    const { b, u } = found;
+    const teach = u.vocab.slice(0, 4);
+    const steps: LStep[] = [];
+    teach.forEach((v) => steps.push({ t: "word", en: v.en, fa: v.fa, ph: v.ph, exEn: v.exEn, emoji: v.emoji }));
+    shuffle([...teach]).slice(0, 2).forEach((v) => {
+      const options = shuffle([v.fa, ...shuffle(u.vocab.filter((x) => x.en !== v.en)).slice(0, 3).map((x) => x.fa)]);
+      steps.push({ t: "wq", en: v.en, fa: v.fa, options, answer: options.indexOf(v.fa) });
+    });
+    steps.push({ t: "story", text: u.storyEn.split(".").slice(0, 2).join(". ").trim() + "." });
+    const rq = u.questions.find((x) => x.kind === "reading") ?? u.questions[0];
+    steps.push({ t: "sq", q: { ...rq, bookFa: b.titleFa, unitFa: u.titleFa, level: b.level, pos: u.position } });
+    steps.push({ t: "gram" });
+    const gq = u.questions.find((x) => x.kind === "grammar") ?? u.questions[1] ?? u.questions[0];
+    steps.push({ t: "gq", q: { ...gq, bookFa: b.titleFa, unitFa: u.titleFa, level: b.level, pos: u.position } });
+    steps.push({ t: "done" });
+    setLesson({ pick, steps, i: 0, picked: null, score: 0, checks: 0 });
+    push({ role: "tutor", text: `📖 باشه! قدم‌به‌قدم درس «${pick.titleFa}» (${pick.bookFa}) را با هم می‌خوانیم:${pick.review ? "\n(مرور دوباره برای قوی‌تر شدن! 💪)" : ""}\nقدم ۱ از ${steps.length}: واژه‌ها! خوب گوش بده و تکرار کن 🗣️`, speakEn: teach[0]?.en });
+    if (teach[0]) speak(teach[0].en);
+  };
+
+  const lessonPick = (idx: number) => {
+    if (!lesson || lesson.picked !== null) return;
+    const s = lesson.steps[lesson.i];
+    const answer = s.t === "wq" ? s.answer : (s.t === "sq" || s.t === "gq") ? s.q.answer : -1;
+    if (answer < 0) return;
+    const ok = idx === answer;
+    if (ok) { addXP(5); setLesson({ ...lesson, picked: idx, score: lesson.score + 1, checks: lesson.checks + 1 }); }
+    else setLesson({ ...lesson, picked: idx });
+  };
+
+  const lessonNext = () => {
+    if (!lesson) return;
+    const s = lesson.steps[lesson.i];
+    if ((s.t === "wq" || s.t === "sq" || s.t === "gq") && lesson.picked === null) return;
+    if (lesson.i + 1 >= lesson.steps.length) {
+      addXP(40);
+      const found = getUnitData(lesson.pick.level, lesson.pick.pos);
+      push({ role: "tutor", text: `🎉 آفرین! تدریس «${lesson.pick.titleFa}» تمام شد!\nنمره تمرین‌ها: ${lesson.score} ✅\nحالا برو درس کامل را بخوان و آزمون بده تا تثبیت شود!`, link: found ? { href: `/learn/${lesson.pick.level * 100 + lesson.pick.pos}`, label: "رفتن به درس کامل 📖" } : undefined });
+      setChips(["از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم", "یه داستان بگو 📖"]);
+      setLesson(null);
+      return;
+    }
+    const ni = lesson.i + 1;
+    setLesson({ ...lesson, i: ni, picked: null });
+    const ns = lesson.steps[ni];
+    if (ns.t === "word") speak(ns.en);
+    if (ns.t === "story") speak(ns.text);
+  };
+
   const send = (raw: string) => {
     const text = raw.trim();
     if (!text) return;
     push({ role: "user", text });
     setInput("");
+    if (/تدریس|قدم.?به.?قدم|درس بده/.test(text)) { startLesson(); return; }
     if (/آزمون|تست|کوییز|سوال بپرس|امتحان/.test(text)) { startQuiz(); return; }
     const r = answerQuery(text);
     push({ role: "tutor", text: r.text, speakEn: r.speakEn, link: r.link });
@@ -67,9 +222,14 @@ export default function TutorPage() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
-      if (!quiz || quiz.fin || quiz.picked !== null) return;
       const n = ["1", "2", "3", "4"].indexOf(e.key);
-      if (n >= 0 && n < quiz.list[quiz.i].options.length) pickQuiz(n);
+      if (n < 0) return;
+      if (quiz && !quiz.fin && quiz.picked === null && n < quiz.list[quiz.i].options.length) { pickQuiz(n); return; }
+      if (lesson && lesson.picked === null) {
+        const s = lesson.steps[lesson.i];
+        const len = s.t === "wq" ? s.options.length : (s.t === "sq" || s.t === "gq") ? s.q.options.length : 0;
+        if (n < len) lessonPick(n);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -132,6 +292,7 @@ export default function TutorPage() {
           {quiz?.fin && (
             <div className="flex justify-center"><ShareButton text={`🦉 استاد هوهو از من آزمون گرفت: ${quiz.score} از ${quiz.list.length} 🏆`} /></div>
           )}
+          {lesson && <LessonPanel lesson={lesson} onPick={lessonPick} onNext={lessonNext} onSpeak={speak} />}
           <div ref={bottom} />
         </div>
 

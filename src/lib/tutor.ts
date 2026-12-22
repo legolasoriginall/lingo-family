@@ -13,11 +13,40 @@ export type TutorReply = {
 };
 
 export const TUTOR_CHIPS = [
+  "📖 تدریس قدم‌به‌قدم",
   "یه کلمه یادم بده 🎲",
   "از من آزمون بگیر 📝",
   "یه داستان بگو 📖",
-  "گرامر حال ساده 🧠",
 ];
+
+export type LessonPick = {
+  slug: string; level: number; pos: number;
+  titleFa: string; titleEn: string; bookFa: string; review: boolean;
+};
+
+/** First incomplete unit in book order (or Starter U1 as review). */
+export function recommendLesson(done: Record<string, unknown>): LessonPick {
+  for (const b of SEED_BOOKS) {
+    for (const u of b.units) {
+      const id = b.level * 100 + u.position;
+      if (!done[String(id)]) {
+        return { slug: b.slug, level: b.level, pos: u.position, titleFa: u.titleFa, titleEn: u.titleEn, bookFa: b.titleFa, review: false };
+      }
+    }
+  }
+  const b = SEED_BOOKS[0];
+  const u = b.units[0];
+  return { slug: b.slug, level: b.level, pos: u.position, titleFa: u.titleFa, titleEn: u.titleEn, bookFa: b.titleFa, review: true };
+}
+
+export function getUnitData(level: number, pos: number) {
+  for (const b of SEED_BOOKS) {
+    if (b.level !== level) continue;
+    const u = b.units.find((x) => x.position === pos);
+    if (u) return { b, u };
+  }
+  return null;
+}
 
 type VW = {
   en: string; fa: string; ph: string; exEn: string; exFa: string;

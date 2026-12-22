@@ -19,6 +19,8 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
   const [showFa, setShowFa] = useState(true);
+  const [taught, setTaught] = useState<string[]>([]);
+  const [teachBonus, setTeachBonus] = useState(false);
   const [flashI, setFlashI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [known, setKnown] = useState<number[]>([]);
@@ -31,7 +33,37 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
   useEffect(() => {
     if (!unitId) return;
     fetch(`/api/unit/${unitId}`).then((r) => r.json()).then(setData).catch(() => {});
+    try {
+      setTaught(JSON.parse(localStorage.getItem(`lf_teach_${unitId}`) || "[]"));
+      setTeachBonus(localStorage.getItem(`lf_teachbonus_${unitId}`) === "1");
+    } catch { setTaught([]); }
+    setQi(0); setPicked(null); setScore(0); setFinished(false);
   }, [unitId]);
+
+  const TEACH_ORDER = ["vocab", "story", "grammar", "extra", "quiz", "speak"] as const;
+  const TEACH_LABEL: Record<string, string> = { vocab: "🔤 واژه", story: "📖 داستان", grammar: "🧠 گرامر", extra: "📝 تکمیلی", quiz: "📝 آزمون", speak: "🎤 مکالمه" };
+  const touchTaught = (t: string) => {
+    setTaught((prev) => {
+      if (prev.includes(t)) return prev;
+      const nx = [...prev, t];
+      try {
+        localStorage.setItem(`lf_teach_${unitId}`, JSON.stringify(nx));
+        if (nx.length >= TEACH_ORDER.length && localStorage.getItem(`lf_teachbonus_${unitId}`) !== "1") {
+          localStorage.setItem(`lf_teachbonus_${unitId}`, "1");
+          setTeachBonus(true);
+          addXP(20);
+        }
+      } catch {}
+      return nx;
+    });
+  };
+  useEffect(() => { if (tab) touchTaught(tab); }, [tab]);
+  const goTeach = (t: (typeof TEACH_ORDER)[number]) => { touchTaught(t); setTab(t); };
+  const nextTeach = () => {
+    const idx = TEACH_ORDER.indexOf(tab as (typeof TEACH_ORDER)[number]);
+    const nx = TEACH_ORDER[Math.min(idx + 1, TEACH_ORDER.length - 1)];
+    goTeach(nx);
+  };
 
   if (!data) return <div className="max-w-4xl mx-auto p-10 text-center"><div className="text-5xl anim-wiggle">🦊</div><div className="mt-3 font-black">در حال آماده‌سازی درس...</div></div>;
   const u = data.unit as { titleFa: string; titleEn: string; themeFa: string; storyTitleEn: string; storyTitleFa: string; storyEn: string; storyFa: string; storyImage: string; grammarTitleEn: string; grammarTitleFa: string; grammarExplainFa: string; grammarExamples: { en: string; fa: string }[]; keyPhrases: { en: string; fa: string }[] };
@@ -133,7 +165,20 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
         {book && <Link href={`/books/${book.slug}`} className="px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700">🗺️ نقشه کتاب</Link>}
       </div>
 
-      <div className="mt-4 flex gap-2 overflow-x-auto scrollbar-cute pb-1">
+      <div className="mt-4 rounded-3xl bg-white border shadow p-3 no-print">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div className="font-black text-sm">🗺️ مسیر تدریس استاد هوهو {teachBonus || taught.length >= TEACH_ORDER.length ? "🏆 کامل شد! +۲۰ XP" : `(${taught.length} از ${TEACH_ORDER.length})`}</div>
+          {(() => { const idx = TEACH_ORDER.indexOf(tab as (typeof TEACH_ORDER)[number]); const last = idx >= TEACH_ORDER.length - 1; return !last ? <button onClick={nextTeach} className="px-4 py-1.5 rounded-xl btn-magic text-white text-xs font-black">قدم بعد: {TEACH_LABEL[TEACH_ORDER[idx + 1]]} ←</button> : <span className="text-xs font-black text-emerald-600">🎉 رسیدی به آخر مسیر!</span>; })()}
+        </div>
+        <div className="mt-2 flex gap-1.5 overflow-x-auto scrollbar-cute">
+          {TEACH_ORDER.map((k) => (
+            <button key={k} onClick={() => goTeach(k)} className={`whitespace-nowrap px-3 py-1.5 rounded-xl text-[11px] font-black border ${taught.includes(k) ? "bg-emerald-100 border-emerald-300 text-emerald-800" : tab === k ? "bg-indigo-600 text-white border-transparent" : "bg-slate-50"}`}>
+              {taught.includes(k) ? "✅" : `${TEACH_ORDER.indexOf(k) + 1}.`} {TEACH_LABEL[k]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mt-3 flex gap-2 overflow-x-auto scrollbar-cute pb-1">
         {tabs.map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)} className={`whitespace-nowrap px-5 py-2.5 rounded-2xl font-black text-sm border ${tab === k ? "btn-magic text-white border-transparent" : "bg-white hover:bg-indigo-50"}`}>{label}</button>
         ))}
