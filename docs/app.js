@@ -89,8 +89,8 @@
       + '<a class="a-q" href="#/dictionary"><span>📖</span>دیکشنری</a>'
       + '<a class="a-q" href="#/search"><span>🔍</span>جست‌وجو</a>'
       + '<a class="a-q" href="#/placement"><span>🎯</span>تعیین سطح</a>'
+      + '<a class="a-q" href="#/tutor"><span>🦉</span>معلم هوشمند</a>'
       + '</div>';
-    h += "<a class='a-q' href='#/tutor'><span>🦉</span>معلم هوشمند</a>";
     var wod = seededPick(allWords(), 1, dailySeed() + "-word")[0];
     h += '<a href="#/dictionary" style="display:flex;gap:12px;align-items:center;background:#fffbeb;border:2px solid #fde68a;border-radius:20px;padding:14px 18px;margin-top:14px"><span style="font-size:44px">' + wod.emoji + '</span><span><span class="a-sub2">🌟 کلمه امروز</span><br/><b class="a-en" dir="ltr" style="font-size:22px">' + esc(wod.en) + '</b> <b>' + esc(wod.fa) + '</b><br/><span class="a-sub2">' + esc(wod.book) + '</span></span><span class="a-mini" style="margin-right:auto">📖 دیکشنری</span></a>';
     var wk = weekSeries(); var mx = Math.max.apply(null, [10].concat(wk.map(function (w) { return w.xp; })));
@@ -741,12 +741,32 @@
     try { if (window.scrollTo) { try { window.scrollTo({ top: 0 }); } catch (e2) { window.scrollTo(0, 0); } } } catch (e) {}
   }
 
+  /* Single-nav lock: enforced with inline styles so it holds even when
+     an older cached stylesheet is still on the device (no duplicate nav). */
+  function syncNav(appMode) {
+    try {
+      var hn = document.querySelector("header nav");
+      if (hn) hn.style.display = appMode ? "none" : "";
+      var wrap = document.querySelector("#app-nav .wrap");
+      if (wrap && appMode) {
+        wrap.style.display = "flex";
+        wrap.style.flexWrap = "nowrap";
+        wrap.style.overflowX = "auto";
+        wrap.style.whiteSpace = "nowrap";
+        for (var i = 0; i < wrap.children.length; i++) {
+          var c = wrap.children[i];
+          if (c && c.style) { c.style.flexShrink = "0"; c.style.whiteSpace = "nowrap"; }
+        }
+      }
+    } catch (eN) {}
+  }
   function showLanding() {
     try { document.body.classList.remove("app-open"); } catch (e0) {}
     landingEls.forEach(function (el) { el.style.display = ""; });
     if (app) app.style.display = "none";
     var nav = $("#app-nav");
     if (nav) nav.style.display = "none";
+    syncNav(false);
   }
   function showApp(html) {
     try { document.body.classList.add("app-open"); } catch (e0) {}
@@ -754,6 +774,7 @@
     if (app) { app.style.display = ""; app.innerHTML = html; }
     var nav = $("#app-nav");
     if (nav) nav.style.display = "";
+    syncNav(true);
     var gi = $("#gm-in");
     if (gi && gm.game === "spelling") { var w = gm.words[gm.i % gm.words.length]; setTimeout(function () { speak(w.en); }, 300); }
   }

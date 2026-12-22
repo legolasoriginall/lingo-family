@@ -90,8 +90,8 @@
   #app-nav a { background: #eef2ff; color: #3730a3; padding: 8px 14px; border-radius: 12px; flex-shrink: 0; }
   nav a { flex-shrink: 0; }
   body.app-open header nav { display: none; }
-  .a-welcome a { color: #c026d3; font-weight: 900; }
-  body.dark .a-welcome a { color: #f0abfc; }
+  .a-welcome p a, .a-welcome .a-sub a { color: #c026d3; font-weight: 900; }
+  body.dark .a-welcome p a, body.dark .a-welcome .a-sub a { color: #f0abfc; }
   .a-word, .a-book, .a-unit, .a-q { min-width: 0; }
   #app-view { max-width: 1100px; margin: 0 auto; padding: 26px 20px 40px; }
   .a-title { font-size: clamp(20px,3.4vw,30px); font-weight: 900; }
@@ -341,8 +341,8 @@
   </div>
 </footer>
 
-<script src="assets/data.js"></script>
-<script src="app.js"></script>
+<script src="assets/data.js?v=2"></script>
+<script src="app.js?v=2"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
