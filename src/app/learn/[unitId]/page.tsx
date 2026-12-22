@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { speak, addXP, markUnitDone } from "@/lib/client";
 import { pronunciationScore } from "@/lib/advanced";
@@ -14,6 +14,9 @@ type Q = { id: number; kind: string; qEn: string; qFa: string; options: string[]
 export default function LearnPage({ params }: { params: Promise<{ unitId: string }> }) {
   const [unitId, setUnitId] = useState("");
   const [data, setData] = useState<{ unit: Record<string, unknown>; book: Record<string, unknown> | null; vocab: V[]; questions: Q[] } | null>(null);
+  const [loadErr, setLoadErr] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [missed, setMissed] = useState<Q[]>([]);
   const [tab, setTab] = useState<"vocab" | "story" | "grammar" | "quiz" | "speak" | "extra">("vocab");
   const [qi, setQi] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -32,17 +35,35 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
   const [fast, setFast] = useState(false);
   useEffect(() => { fastReady().then(() => setFast(isFast())); }, []);
 
-  useEffect(() => { params.then((p) => setUnitId(p.unitId)); }, [params]);
+  useEffect(() => { params.then((p) => setUnitId(p.unitId)).catch(() => setLoadErr("retry")); }, [params]);
   useEffect(() => {
     if (!unitId) return;
-    fetch(`/api/unit/${unitId}`).then((r) => r.json()).then(setData).catch(() => {});
+    setLoadErr("");
+    setData(null);
+    let alive = true;
+    const timer = setTimeout(() => { if (alive && !loadErr) setLoadErr("timeout"); }, 12000);
+    fetch(`/api/unit/${unitId}`)
+      .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
+      .then(({ ok, j }) => {
+        if (!alive) return;
+        clearTimeout(timer);
+        if (!ok || !j || (j as { error?: string }).error || !(j as { unit?: unknown }).unit) {
+          setLoadErr("notfound");
+          return;
+        }
+        setData(j as { unit: Record<string, unknown>; book: Record<string, unknown> | null; vocab: V[]; questions: Q[] });
+      })
+      .catch(() => { if (alive) { clearTimeout(timer); setLoadErr("network"); } });
     try {
       setTaught(JSON.parse(localStorage.getItem(`lf_teach_${unitId}`) || "[]"));
       setTeachBonus(localStorage.getItem(`lf_teachbonus_${unitId}`) === "1");
-    } catch { setTaught([]); }
+      setMissed(JSON.parse(localStorage.getItem(`lf_miss_${unitId}`) || "[]"));
+    } catch { setTaught([]); setMissed([]); }
     setQi(0); setPicked(null); setScore(0); setFinished(false);
     setFlashI(0); setFlipped(false); setKnown([]); setHeard(""); setPron(null); setRecording(false);
-  }, [unitId]);
+    return () => { alive = false; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unitId, retry]);
 
   const TEACH_ORDER = ["vocab", "story", "grammar", "extra", "quiz", "speak"] as const;
   const TEACH_LABEL: Record<string, string> = { vocab: "🔤 واژه", story: "📖 داستان", grammar: "🧠 گرامر", extra: "📝 تکمیلی", quiz: "📝 آزمون", speak: "🎤 مکالمه" };
@@ -69,7 +90,26 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
     goTeach(nx);
   };
 
-  if (!data) return <div className="max-w-4xl mx-auto p-10 text-center"><div className="text-5xl anim-wiggle">🦊</div><div className="mt-3 font-black">در حال آماده‌سازی درس...</div></div>;
+  if (!data) {
+    if (loadErr) {
+      return (
+        <div className="max-w-md mx-auto p-10 text-center">
+          <div className="bg-white rounded-[2rem] p-8 border shadow anim-pop">
+            <div className="text-6xl">🦊💭</div>
+            <h1 className="mt-3 font-black text-xl">درس باز نشد!</h1>
+            <p className="mt-2 text-sm text-slate-500 leading-7">
+              {loadErr === "notfound" ? "این درس پیدا نشد. شاید لینک قدیمی است." : "اینترنتت را چک کن و دوباره تلاش کن. اگر درست نشد، برگرد به کتاب و دوباره وارد شو."}
+            </p>
+            <div className="mt-4 flex gap-2 justify-center flex-wrap">
+              <button onClick={() => { setLoadErr(""); setRetry((r) => r + 1); }} className="px-6 py-2.5 rounded-2xl btn-magic text-white font-black text-sm">🔁 تلاش دوباره</button>
+              <Link href="/books" className="px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">📚 کتابخانه</Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return <div className="max-w-4xl mx-auto p-10 text-center"><div className="text-5xl anim-wiggle">🦊</div><div className="mt-3 font-black">در حال آماده‌سازی درس...</div><div className="mt-2 text-xs text-slate-400 font-bold">واژه‌ها • داستان مصور • گرامر • آزمون</div></div>;
+  }
   const u = data.unit as { titleFa: string; titleEn: string; themeFa: string; storyTitleEn: string; storyTitleFa: string; storyEn: string; storyFa: string; storyImage: string; grammarTitleEn: string; grammarTitleFa: string; grammarExplainFa: string; grammarExamples: { en: string; fa: string }[]; keyPhrases: { en: string; fa: string }[] };
   const book = data.book as { titleFa: string; slug: string; color: string } | null;
   const vocab = data.vocab;
@@ -78,7 +118,22 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
   const answer = (idx: number) => {
     if (picked !== null) return;
     setPicked(idx);
-    if (idx === questions[qi].answer) { setScore((s) => s + 1); addXP(10); }
+    if (idx === questions[qi].answer) {
+      setScore((s) => s + 1); addXP(10);
+      setMissed((prev) => {
+        const nx = prev.filter((m) => m.qEn !== questions[qi].qEn);
+        try { localStorage.setItem(`lf_miss_${unitId}`, JSON.stringify(nx)); } catch {}
+        return nx;
+      });
+    } else {
+      const bad = questions[qi];
+      setMissed((prev) => {
+        if (prev.some((m) => m.qEn === bad.qEn)) return prev;
+        const nx = [...prev, bad];
+        try { localStorage.setItem(`lf_miss_${unitId}`, JSON.stringify(nx)); } catch {}
+        return nx;
+      });
+    }
   };
   const nextQ = () => {
     if (qi + 1 >= questions.length) {
@@ -267,6 +322,8 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
         </div>
       )}
 
+      {tab === "story" && <SentenceTrainer storyEn={u.storyEn} storyFa={u.storyFa} slow={slow} />}
+
       {tab === "grammar" && (
         <div className="mt-5 grid lg:grid-cols-[1fr_380px] gap-5">
           <div className="bg-white rounded-3xl p-6 md:p-8 border shadow">
@@ -328,6 +385,22 @@ export default function LearnPage({ params }: { params: Promise<{ unitId: string
                 <ShareButton text={`🦊 نمره من در «${u.titleFa}»: ${score} از ${questions.length} 🏆 تو هم بیا بازی کن!`} />
               </div>
               <p className="text-[11px] text-slate-400 font-bold mt-3">💡 با کلیدهای ۱ تا ۴ هم می‌توانی جواب بدهی ⌨️</p>
+              {missed.length > 0 && (
+                <div className="mt-5 text-right bg-rose-50/60 border border-rose-200 rounded-3xl p-5">
+                  <div className="font-black">🎯 جعبه اشتباه‌های من ({missed.length}) — این‌ها را یک بار دیگر بخوان:</div>
+                  <div className="mt-3 space-y-2">
+                    {missed.map((m, i) => (
+                      <div key={i} className="bg-white rounded-2xl p-3 border text-sm">
+                        <div className="font-bold">{m.qFa}</div>
+                        <div className="font-en text-[13px] text-slate-500" dir="ltr" style={{ textAlign: "left" }}>{m.qEn}</div>
+                        <div className="mt-1 text-emerald-700 font-black text-[13px]">✅ جواب درست: {m.options[m.answer]}</div>
+                        <div className="text-[12px] text-slate-500 mt-0.5">💡 {m.explainFa}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <button onClick={() => { setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} setQi(0); setScore(0); setPicked(null); setFinished(false); addXP(5); }} className="mt-3 px-5 py-2 rounded-2xl bg-rose-500 text-white text-sm font-black">🧹 پاک و تلاش دوباره</button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -435,6 +508,82 @@ function ExtraQuiz({ vocab, unitTitle }: { vocab: V[]; unitTitle: string }) {
       </div>
       {picked !== null && <div className="mt-3 text-[13px] bg-amber-50 border border-amber-200 rounded-2xl p-3">💡 {q.explainFa}</div>}
       <button disabled={picked === null} onClick={() => { if (qi + 1 >= qs.length) { setFin(true); addXP(20); } else { setQi((i) => i + 1); setPicked(null); } }} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{qi + 1 >= qs.length ? "🏁 پایان" : "بعدی ←"}</button>
+    </div>
+  );
+}
+
+function splitSentences(s: string): string[] {
+  const m = s.match(/[^.!?؟!]+[.!?؟!]+/g);
+  return ((m && m.length ? m : [s]) as string[]).map((x) => x.trim()).filter(Boolean);
+}
+
+function SentenceTrainer({ storyEn, storyFa, slow }: { storyEn: string; storyFa: string; slow: boolean }) {
+  const en = useMemo(() => splitSentences(storyEn), [storyEn]);
+  const fa = useMemo(() => splitSentences(storyFa), [storyFa]);
+  const [cur, setCur] = useState(-1);
+  const [auto, setAuto] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopRef = useRef(false);
+
+  const playOne = (i: number, slowRate: boolean) => {
+    try {
+      const s = window.speechSynthesis;
+      s.cancel();
+      const u = new SpeechSynthesisUtterance(en[i]);
+      u.lang = "en-US";
+      u.rate = slowRate ? 0.55 : 0.95;
+      s.speak(u);
+    } catch {}
+    setCur(i);
+  };
+  const stopAll = () => {
+    stopRef.current = true;
+    setAuto(false);
+    if (timer.current) clearTimeout(timer.current);
+    try { window.speechSynthesis.cancel(); } catch {}
+  };
+  useEffect(() => () => {
+    stopRef.current = true;
+    if (timer.current) clearTimeout(timer.current);
+    try { window.speechSynthesis.cancel(); } catch {}
+  }, []);
+  const playAll = () => {
+    stopRef.current = false;
+    setAuto(true);
+    let i = 0;
+    const step = () => {
+      if (stopRef.current || i >= en.length) { setAuto(false); return; }
+      playOne(i, slow);
+      const words = en[i].split(/\s+/).length;
+      timer.current = setTimeout(() => { i++; step(); }, words * 480 + 900);
+    };
+    step();
+  };
+
+  return (
+    <div className="mt-5 bg-white rounded-3xl p-6 border shadow">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="font-black">🎧 مربی جمله‌به‌جمله — گوش بده، تکرار کن، مسلط شو!</div>
+        {!auto
+          ? <button onClick={playAll} className="px-4 py-2 rounded-2xl btn-magic text-white text-xs font-black">▶ پخش پشت‌سرهم همه</button>
+          : <button onClick={stopAll} className="px-4 py-2 rounded-2xl bg-rose-500 text-white text-xs font-black">⏹ توقف</button>}
+      </div>
+      <div className="mt-3 space-y-2">
+        {en.map((s, i) => (
+          <div key={i} className={`rounded-2xl border-2 p-3 transition ${cur === i ? "border-indigo-400 bg-indigo-50" : "border-slate-100"}`}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-black text-slate-400">جمله {i + 1}</span>
+              <div className="flex gap-1.5">
+                <button onClick={() => playOne(i, false)} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">🔊 عادی</button>
+                <button onClick={() => playOne(i, true)} className="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-black">🐢 شمرده</button>
+              </div>
+            </div>
+            <div className="mt-1 font-en font-bold text-[15px]" dir="ltr" style={{ textAlign: "left" }}>{s}</div>
+            {fa[i] && <div className="text-xs text-slate-500 mt-0.5">{fa[i]}</div>}
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-[12px] text-slate-500 leading-6">💡 روش کامل: اول «پخش پشت‌سرهم» را گوش بده ← بعد هر جمله را جدا بشنو و ۳ بار بلند تکرار کن ← آخر در بخش مکالمه ضبط کن و نمره بگیر 🎤</p>
     </div>
   );
 }

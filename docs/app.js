@@ -130,12 +130,27 @@
     h += "<p>" + esc(u.storyFa) + "</p></div>";
     return h;
   }
+  function sentPanel(u) {
+    var en = (u.storyEn.match(/[^.!?]+[.!?]+/g) || [u.storyEn]);
+    var fa = (u.storyFa.match(/[^.!?؟!]+[.!?؟!]+/g) || [u.storyFa]);
+    var h = "<div class='a-panel'><b>🎧 جمله-به-جمله بخوان!</b><div class='a-sub2'>گوش بده و تکرار کن</div>";
+    for (var i = 0; i < en.length; i++) {
+      var sn = en[i].trim();
+      h += "<div class='a-gex'><div><div class='a-en' dir='ltr'>" + esc(sn) + "</div>";
+      if (fa[i]) h += "<div class='a-sub2'>" + esc(fa[i].trim()) + "</div>";
+      h += "</div><div class='a-row'>";
+      h += "<button class='a-mini' onclick='LF.speakStoryEx(\"" + esc(sn).replace(/"/g, "&quot;") + "\")'>🔊</button>";
+      h += "<button class='a-mini' onclick='LF.slowEx(\"" + esc(sn).replace(/"/g, "&quot;") + "\")'>🐢 شمرده</button>";
+      h += "</div></div>";
+    }
+    return h + "</div>";
+  }
   function vLearn(level, pos) {
     var f = findUnit(level, pos);
     if (!f) return '<p class="a-sub">درس پیدا نشد.</p>';
     var b = f.book, u = f.unit;
     var id = uid(b.level, u.position);
-    var tabs = [["vocab", "🔤 واژگان"], ["story", "📖 داستان"], ["grammar", "🧠 گرامر"], ["quiz", "📝 آزمون"], ["extra", "📝 تکمیلی"], ["speak", "🎤 مکالمه"]];
+    var tabs = [["vocab", "🔤 واژگان"], ["story", "📖 داستان"], ["grammar", "🧠 گرامر"], ["quiz", "📝 آزمون"], ["extra", "📝 تکمیلی"], ["sent", "🎧 جمله"], ["speak", "🎤 مکالمه"]];
     var prevL = u.position > 1 ? "#/learn/" + b.level + "_" + (u.position - 1) : null;
     var nextL = u.position < b.units.length ? "#/learn/" + b.level + "_" + (u.position + 1) : null;
     var h = '<a class="a-back" href="#/book/' + b.slug + '">← ' + esc(b.titleFa) + "</a>";
@@ -148,7 +163,7 @@
       }).join("") + "</div>";
     } else if (lessonState.tab === "story") {
       h += "<div class='a-story2'><img src='" + esc(u.image) + "' alt=''/><div class='a-paper'><h3>" + esc(u.sFaTitle) + " <span class='a-en'>• " + esc(u.sEnTitle) + "</span></h3><p class='a-en story' dir='ltr'>" + esc(u.storyEn) + "</p>" + (lessonState.showFa ? "<p class='a-fabody'>" + esc(u.storyFa) + "</p>" : "") + "<button class='a-btn' onclick='LF.speakStory()'>🔊 گوش بده و تکرار کن</button><h4>💬 عبارت‌های کلیدی</h4>" + u.phrases.map(function (p) { return "<div class='a-phrase'><div><div class='a-en' dir='ltr'>" + esc(p.en) + "</div>" + (lessonState.showFa ? "<div class='a-sub2'>" + esc(p.fa) + "</div>" : "") + "</div><button class='a-mini' onclick='LF.speakStoryEx(\"" + esc(p.en).replace(/"/g, "&quot;") + "\")'>🔊</button></div>"; }).join("") + "</div></div>";
-    } else if (lessonState.tab === "grammar") {
+    } else if (lessonState.tab === "sent") { h += sentPanel(u); } else if (lessonState.tab === "grammar") {
       h += "<div class='a-gram'><div class='a-tag'>✏️ گرامر این درس</div><h3>" + esc(u.gFa) + " <span class='a-en'>" + esc(u.gEn) + "</span></h3><p>" + esc(u.gExplain) + "</p>" + u.gEx.map(function (g) { return "<div class='a-gex'><div><div class='a-en' dir='ltr'>" + esc(g.en) + "</div><div class='a-sub2'>" + esc(g.fa) + "</div></div><button class='a-mini' onclick='LF.speakStoryEx(\"" + esc(g.en).replace(/"/g, "&quot;") + "\")'>🔊</button></div>"; }).join("") + "</div>";
     } else if (lessonState.tab === "quiz") {
       if (!lessonState.finished) {
@@ -810,6 +825,7 @@
       if (f) speak(f.unit.storyEn);
     },
     speakStoryEx: function (t) { speak(t); },
+    slowEx: function (t) { try { var x = window.speechSynthesis; x.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.55; x.speak(u); } catch (e) {} },
     toggleFa: function () { lessonState.showFa = !lessonState.showFa; rerender(); },
     tab: function (t) { lessonState.tab = t; lessonState.picked = null; rerender(); },
     answer: function (idx) {
