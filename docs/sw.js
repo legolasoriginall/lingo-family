@@ -1,5 +1,6 @@
-/* Lingo Family (GitHub Pages) Service Worker — relative paths so it works under /lingo-family/ */
-var CACHE = "lingo-family-pages-v1";
+/* Lingo Family (GitHub Pages) Service Worker — relative paths so it works under /lingo-family/.
+   Only HTTP 200 responses are cached; one missing file never blocks installation. */
+var CACHE = "lingo-family-pages-v2";
 var CORE = ["./", "index.html", "app.js", "assets/data.js", "manifest.webmanifest",
   "assets/icon-192.png", "assets/icon-512.png", "assets/maskable-512.png"];
 
