@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { asset } from "@/lib/asset";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -57,7 +57,25 @@ export function usePwaState() {
   return { deferred, installed: installed || standalone, isIos };
 }
 
-/* ---------- always-mounted: registers SW + captures the install prompt ---------- */
+/* ---------- capture the install prompt the moment the chunk loads ---------- */
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e: Event) => {
+    try { e.preventDefault(); } catch {}
+    deferredPrompt = e as BIPEvent;
+    emit();
+  });
+  window.addEventListener("appinstalled", () => {
+    installedFlag = true;
+    deferredPrompt = null;
+    try { localStorage.setItem("lf_pwa_done", "1"); } catch {}
+    emit();
+  });
+  try {
+    if (localStorage.getItem("lf_pwa_done") === "1") installedFlag = true;
+  } catch {}
+}
+
+/* ---------- always-mounted: registers SW + preloads the fast engine ---------- */
 export function PwaRegister() {
   useEffect(() => {
     import("@/lib/fast-engine").then((m) => m.fastReady()).catch(() => {});
@@ -66,22 +84,6 @@ export function PwaRegister() {
       if (document.readyState === "complete") reg();
       else window.addEventListener("load", reg, { once: true });
     }
-    const onBIP = (e: Event) => {
-      e.preventDefault();
-      deferredPrompt = e as BIPEvent;
-      emit();
-    };
-    const onInstalled = () => {
-      installedFlag = true;
-      deferredPrompt = null;
-      emit();
-    };
-    window.addEventListener("beforeinstallprompt", onBIP);
-    window.addEventListener("appinstalled", onInstalled);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", onBIP);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
   }, []);
   return null;
 }
@@ -91,6 +93,7 @@ export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }
   const { installed } = usePwaState();
   const [showHelp, setShowHelp] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const boxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     try {
@@ -99,10 +102,13 @@ export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }
   }, []);
 
   const dismiss = () => {
-    setDismissed(true);
     try {
       localStorage.setItem("lf_pwa_dismiss", "1");
     } catch {}
+    try {
+      boxRef.current?.remove();
+    } catch {}
+    setDismissed(true);
   };
 
   const install = async () => {
@@ -135,7 +141,7 @@ export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }
 
   return (
     <>
-      <div className="no-print fixed bottom-5 left-5 z-50 anim-pop">
+      <div ref={boxRef} className="no-print fixed bottom-5 left-5 z-50 anim-pop">
         <div className="glass border border-indigo-100 shadow-2xl rounded-2xl p-3 flex items-center gap-3 max-w-[290px]">
           <span className="w-11 h-11 rounded-xl btn-magic grid place-items-center text-2xl shrink-0">📲</span>
           <div className="flex-1">
@@ -184,19 +190,30 @@ export function PwaInstallButton() {
 
 /* ---------- manual-install guide (Android / iPhone / computer) ---------- */
 function InstallHelp({ onClose }: { onClose: () => void }) {
+  const [os, setOs] = useState<"ios" | "android" | "pc">("pc");
+  useEffect(() => {
+    try {
+      const ua = navigator.userAgent || "";
+      if (/iphone|ipad|ipod/i.test(ua)) setOs("ios");
+      else if (/android/i.test(ua)) setOs("android");
+    } catch {}
+  }, []);
+  const you = " — 👈 مال تو اینه";
+  const hl = " ring-4 ring-indigo-400 shadow-lg";
   return (
     <div className="fixed inset-0 z-[60] bg-black/50 grid place-items-center p-4" onClick={onClose}>
       <div className="bg-white rounded-3xl p-6 max-w-sm w-full anim-pop text-right" onClick={(e) => e.stopPropagation()}>
         <div className="font-black text-lg text-slate-900">📲 نصب لینگو فمیلی</div>
+        <div className="mt-1 text-[11px] font-bold text-slate-400">مرورگرت پنجره نصب خودکار نداد — با همین ۳ قدم دستی نصب کن (۳۰ ثانیه):</div>
         <div className="mt-3 space-y-3 text-[13px] leading-7 text-slate-600">
-          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-            <b>🤖 اندروید (Chrome):</b> منوی <b>⋮</b> بالای مرورگر → <b>Install app / نصب برنامه</b> (یا روی همین دکمه «نصب» بزن)
+          <div className={`bg-emerald-50 border border-emerald-200 rounded-2xl p-3${os === "android" ? hl : ""}`}>
+            <b>🤖 اندروید (Chrome){os === "android" ? you : ":"}</b> منوی <b>⋮</b> بالای مرورگر → <b>Install app / نصب برنامه</b>
           </div>
-          <div className="bg-sky-50 border border-sky-200 rounded-2xl p-3">
-            <b>🍎 آیفون (Safari):</b> دکمه <b>Share (⎙)</b> پایین صفحه → <b>Add to Home Screen</b> → <b>Add</b>
+          <div className={`bg-sky-50 border border-sky-200 rounded-2xl p-3${os === "ios" ? hl : ""}`}>
+            <b>🍎 آیفون (Safari){os === "ios" ? you : ":"}</b> دکمه <b>Share (⎙)</b> پایین صفحه → <b>Add to Home Screen</b> → <b>Add</b>
           </div>
-          <div className="bg-violet-50 border border-violet-200 rounded-2xl p-3">
-            <b>💻 کامپیوتر (Chrome/Edge):</b> آیکون <b>نصب (🖥️⬇)</b> سمت چپ آدرس‌بار → <b>Install</b> (یا منوی ⋮ → Save and share → Install)
+          <div className={`bg-violet-50 border border-violet-200 rounded-2xl p-3${os === "pc" ? hl : ""}`}>
+            <b>💻 کامپیوتر (Chrome/Edge){os === "pc" ? you : ":"}</b> آیکون <b>نصب (🖥️⬇)</b> کنار آدرس‌بار → <b>Install</b>
           </div>
         </div>
         <button onClick={onClose} className="mt-4 w-full py-2.5 rounded-2xl btn-magic text-white font-black text-sm">فهمیدم! ✅</button>
