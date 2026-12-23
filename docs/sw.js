@@ -5,8 +5,9 @@ var CORE = ["./", "index.html", "app.js", "assets/data.js", "manifest.webmanifes
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open(CACHE).then(function (cache) { return cache.addAll(CORE); })
-      .then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (cache) {
+      return Promise.all(CORE.map(function (u) { return cache.add(u).catch(function () {}); }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 

@@ -1,94 +1,109 @@
-/* Lingo Family Service Worker v2 — offline-first PWA */
-// Base-aware: works both at site root (sandbox/Vercel) and under
-// /lingo-family (GitHub Pages static export).
-const BASE = (() => {
+/* Lingo Family Service Worker v3 — offline-first PWA.
+   - Serves fully offline after first visit (or after "download for offline").
+   - Only successful (HTTP 200) responses are cached — errors never poison the cache.
+   - A failed precache file never blocks installation. */
+var BASE = (function () {
   try {
-    const p = self.location.pathname;
+    var p = self.location.pathname;
     return p.slice(0, p.lastIndexOf("/")) || "";
-  } catch {
+  } catch (e) {
     return "";
   }
 })();
-const CACHE = "lingo-family-v2";
-const CORE = [BASE + "/", BASE + "/offline", BASE + "/manifest.webmanifest", BASE + "/icons/icon-192.png", BASE + "/icons/icon-512.png"];
+var CACHE = "lingo-family-v3";
+var CORE = [
+  BASE + "/", BASE + "/offline", BASE + "/manifest.webmanifest",
+  BASE + "/icons/icon-192.png", BASE + "/icons/icon-512.png",
+  BASE + "/icons/maskable-512.png", BASE + "/icons/apple-touch-icon.png",
+];
 
-self.addEventListener("install", (event) => {
+function putOk(cacheName, request, res) {
+  if (!res || (res.status !== 200 && res.type !== "opaque")) return;
+  try {
+    var copy = res.clone();
+    caches.open(cacheName).then(function (c) { c.put(request, copy); }).catch(function () {});
+  } catch (e) {}
+}
+
+self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting())
+    caches.open(CACHE).then(function (cache) {
+      return Promise.all(CORE.map(function (u) {
+        return cache.add(u).catch(function () {});
+      }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
-self.addEventListener("activate", (event) => {
+self.addEventListener("activate", function (event) {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+        .map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
   );
 });
 
-self.addEventListener("fetch", (event) => {
-  const { request } = event;
+self.addEventListener("fetch", function (event) {
+  var request = event.request;
   if (request.method !== "GET") return;
-  const url = new URL(request.url);
+  var url;
+  try {
+    url = new URL(request.url);
+  } catch (e) {
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
-  // Navigations: network-first, fall back to cache, then offline page
+  /* Navigations: network-first, cache fallback, then offline page */
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(request, copy));
-          return res;
-        })
-        .catch(() =>
-          caches.match(request).then((hit) => hit || caches.match("/offline"))
-        )
+      fetch(request).then(function (res) {
+        putOk(CACHE, request, res);
+        return res;
+      }).catch(function () {
+        return caches.match(request).then(function (hit) {
+          return hit || caches.match(BASE + "/offline");
+        });
+      })
     );
     return;
   }
 
-  // Images & icons: cache-first
-  if (request.destination === "image") {
+  /* Images, fonts & wasm: cache-first */
+  if (request.destination === "image" || request.destination === "font" ||
+      /\.wasm(\?|$)/.test(url.pathname)) {
     event.respondWith(
-      caches.match(request).then(
-        (hit) =>
-          hit ||
-          fetch(request).then((res) => {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(request, copy));
-            return res;
-          })
-      )
-    );
-    return;
-  }
-
-  // API: network-first with short cache fallback
-  if (url.pathname.startsWith(BASE + "/api/")) {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(request, copy));
+      caches.match(request).then(function (hit) {
+        if (hit) return hit;
+        return fetch(request).then(function (res) {
+          putOk(CACHE, request, res);
           return res;
-        })
-        .catch(() => caches.match(request))
+        });
+      })
     );
     return;
   }
 
-  // Everything else: stale-while-revalidate
+  /* API: network-first, cache fallback */
+  if (url.pathname.indexOf(BASE + "/api/") === 0) {
+    event.respondWith(
+      fetch(request).then(function (res) {
+        putOk(CACHE, request, res);
+        return res;
+      }).catch(function () { return caches.match(request); })
+    );
+    return;
+  }
+
+  /* Everything else (JS/CSS/pages assets): stale-while-revalidate */
   event.respondWith(
-    caches.match(request).then((hit) => {
-      const net = fetch(request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(request, copy));
-          return res;
-        })
-        .catch(() => hit);
-      return hit || net;
+    caches.match(request).then(function (hit) {
+      var network = fetch(request).then(function (res) {
+        putOk(CACHE, request, res);
+        return res;
+      }).catch(function () { return hit; });
+      return hit || network;
     })
   );
 });

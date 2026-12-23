@@ -74,7 +74,7 @@
   }
 
   function vBooks() {
-    return '<div class="a-head"><div><h2 class="a-title">📚 کتابخانه Family and Friends</h2><p class="a-sub">۶ سطح کامل • ۹۰ درس تصویری • ۷۲۰ واژه • ۴۵۰ آزمون</p></div><a class="a-btn" href="#/placement">🎯 تعیین سطح</a></div>' + booksGrid();
+    return '<div class="a-head"><div><h2 class="a-title">📚 کتابخانه Family and Friends</h2><p class="a-sub">۶ سطح کامل • ۹۰ درس تصویری • ۷۲۰ واژه • ۴۵۰ آزمون</p></div><button class="a-mini" onclick="LF.warm(this)">📥 دانلود تصاویر</button><a class="a-btn" href="#/placement">🎯 تعیین سطح</a></div>' + booksGrid();
   }
 
   /* ----- instant app home: the project itself, visible on page open ----- */
@@ -95,7 +95,7 @@
     h += '<a href="#/dictionary" style="display:flex;gap:12px;align-items:center;background:#fffbeb;border:2px solid #fde68a;border-radius:20px;padding:14px 18px;margin-top:14px"><span style="font-size:44px">' + wod.emoji + '</span><span><span class="a-sub2">🌟 کلمه امروز</span><br/><b class="a-en" dir="ltr" style="font-size:22px">' + esc(wod.en) + '</b> <b>' + esc(wod.fa) + '</b><br/><span class="a-sub2">' + esc(wod.book) + '</span></span><span class="a-mini" style="margin-right:auto">📖 دیکشنری</span></a>';
     var wk = weekSeries(); var mx = Math.max.apply(null, [10].concat(wk.map(function (w) { return w.xp; })));
     h += '<div class="a-week">' + wk.map(function (w) { return '<div class="a-wd"><i style="height:' + Math.max(4, (w.xp / mx) * 44) + 'px;opacity:' + (w.xp ? 1 : 0.3) + '"></i><span>' + w.label + '</span></div>'; }).join("") + '</div><div class="a-sub2">📈 فعالیت ۷ روز اخیر (XP روزانه)</div></div>';
-    h += '<div class="a-head" style="margin-top:18px"><div><h3 class="a-h3">📚 کتاب‌ها — یکی را انتخاب کن</h3></div><a class="a-btn ghost" href="#/placement">نمی‌دانی از کجا؟ 🎯</a></div>' + booksGrid();
+    h += '<div class="a-head" style="margin-top:18px"><div><h3 class="a-h3">📚 کتاب‌ها — یکی را انتخاب کن</h3></div><button class="a-mini" onclick="LF.warm(this)">📥 دانلود تصاویر</button><a class="a-btn ghost" href="#/placement">نمی‌دانی از کجا؟ 🎯</a></div>' + booksGrid();
     h += '<div class="a-feats">'
       + '<div class="a-feat">🔊<b>تلفظ دو لهجه</b><span>آمریکایی و بریتانیایی هر واژه</span></div>'
       + '<div class="a-feat">📖<b>۳۶ داستان مصور</b><span>متن + ترجمه خط‌به‌خط</span></div>'
@@ -782,6 +782,30 @@
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + "\n" + url).then(done2, done2);
           else { var ta = document.createElement("textarea"); ta.value = text + "\n" + url; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) {} document.body.removeChild(ta); done2(); }
         } catch (e3) {}
+      }
+    },
+    warm: function (btn) {
+      try {
+        var el = btn || null;
+        var imgs = ["assets/hero-kids.jpg", "assets/book-starter.jpg",
+          "assets/book-1.jpg", "assets/book-2.jpg", "assets/book-3.jpg",
+          "assets/book-4.jpg", "assets/book-5.jpg", "assets/story-family.jpg",
+          "assets/story-school.jpg", "assets/story-adventure.jpg",
+          "assets/icon-192.png", "assets/icon-512.png"];
+        var n = 0;
+        if (el) { try { el.textContent = "⏳"; } catch (e0) {} }
+        imgs.forEach(function (u) {
+          fetch(u).then(function () { step(); }).catch(function () { step(); });
+        });
+        return;
+      } catch (e) {}
+      function step() {
+        n++;
+        if (el) { try { el.textContent = "W0 " + n + "/12"; } catch (e1) {} }
+        if (n >= 12) {
+          try { localStorage.setItem("lf_docs_warm", "1"); } catch (e2) {}
+          if (el) { try { el.textContent = "✅"; } catch (e3) {} }
+        }
       }
     },
     toggleTheme: function () {

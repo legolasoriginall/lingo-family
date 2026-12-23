@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Viewport } from "next";
 import { PwaRegister, InstallPwa, PwaInstallButton } from "@/components/pwa";
+import { OfflineBadge } from "@/components/offline";
 import { ThemeToggle, ThemeInit, GlobalKeys } from "@/components/theme";
 import { asset } from "@/lib/asset";
 import "./globals.css";

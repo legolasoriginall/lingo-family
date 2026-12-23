@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
+import { OfflineDownload } from "@/components/offline";
 
 export default function BooksPage() {
   return (
@@ -7,9 +8,10 @@ export default function BooksPage() {
       <div className="text-center">
         <h1 className="text-3xl md:text-4xl font-black">📚 کتابخانه Family and Friends</h1>
         <p className="text-slate-500 mt-2 text-sm md:text-base">۶ سطح کامل • ۹۰ درس تصویری • ۷۲۰ واژه • ۴۵۰ آزمون — سطحت را انتخاب کن و وارد ماجرا شو</p>
-        <div className="mt-4 inline-flex gap-2 text-xs font-black">
+        <div className="mt-4 inline-flex gap-2 text-xs font-black flex-wrap justify-center">
           <Link href="/placement" className="px-4 py-2 rounded-full bg-indigo-600 text-white">🎯 نمی‌دانی از کجا؟ تعیین سطح</Link>
           <Link href="/dictionary" className="px-4 py-2 rounded-full bg-white border">📖 جست‌وجو در واژه‌ها</Link>
+          <OfflineDownload />
         </div>
       </div>
       <div className="mt-8 grid md:grid-cols-2 gap-6">
