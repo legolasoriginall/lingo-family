@@ -18,6 +18,7 @@ export const TUTOR_CHIPS = [
   "یه کلمه یادم بده 🎲",
   "از من آزمون بگیر 📝",
   "یه داستان بگو 📖",
+  "📅 برنامه امروز",
 ];
 
 export type LessonPick = {
@@ -178,6 +179,20 @@ export function randomQuiz(n = 5): TutorQuizQ[] {
   return a.slice(0, n);
 }
 
+/** Fix common beginner English mistakes: I-capitalization, contractions, sentence case + period. */
+export function correctEnglish(s: string): { text: string; notes: string[]; changed: boolean } {
+  const notes: string[] = [];
+  const orig = s.replace(/\s+/g, " ").trim();
+  let t = orig;
+  if (/\bi\b/.test(t)) { t = t.replace(/\bi\b/g, "I"); notes.push("«i» تنها همیشه بزرگ نوشته می‌شود: I"); }
+  const before = t;
+  t = t.replace(/\bdont\b/gi, "don't").replace(/\bcant\b/gi, "can't").replace(/\bwont\b/gi, "won't").replace(/\bim\b/gi, "I'm");
+  if (t !== before) notes.push("مخفف‌ها آپاستروف می‌گیرند: don't / can't / I'm");
+  if (/^[a-z]/.test(t)) { t = t[0].toUpperCase() + t.slice(1); notes.push("اول جمله با حرف بزرگ شروع می‌شود"); }
+  if (!/[.?!]$/.test(t)) { t += "."; notes.push("آخر جمله نقطه (یا ؟ یا !) می‌گذاریم"); }
+  return { text: t, notes, changed: t !== orig };
+}
+
 export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   const q = raw.trim();
   const ctx = opts.ctx ?? null;
@@ -305,7 +320,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
       }
     }
   }
-  if (/از کجا شروع|درس بعدی|بعدی چی|ادامه بدم|چی بخونم|برنامه|قدم بعدی/.test(q)) {
+  if (/از کجا شروع|درس بعدی|بعدی چی|ادامه بدم|چی بخونم|قدم بعدی/.test(q)) {
     const pick = recommendLesson(opts.done ?? {});
     return withCtx({
       text: `🗺️ قدم بعدی پیشنهادی من:\n«${pick.titleFa}» از ${pick.bookFa}${pick.review ? "\n(همه را تمام کرده‌ای — مرور برای قوی ماندن! 💪)" : ""}\n\nفرمول طلایی روزی ۱۵ دقیقه: واژه ← داستان ← آزمون. همین راه ساده تو را به B1 می‌رساند!`,
@@ -332,8 +347,84 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     const t = randomTip();
     return withCtx({
       text: `${t.e} ${t.t}\n${t.d}`,
-      link: { href: "/tips", label: "همه ۴۰ نکته 💡" },
+      link: { href: "/tips", label: "همه ۶۰ نکته 💡" },
       chips: ["یه نکته دیگه 💡", "🗺️ نقشه راه", "یه کلمه یادم بده 🎲"],
+    }, ctx);
+  }
+  // ---- daily plan, motivation, small talk, direct pronunciation, phrases, sentence correction ----
+  if (/برنامه امروز|برنامه روزانه|امروز چی بخونم|امروز چیکار کنم|برنامه بده|برنامه میخوام|برنامه می‌خوام|^برنامه$/.test(q)) {
+    const pick = recommendLesson(opts.done ?? {});
+    const wod = wordOfDay();
+    return withCtx({
+      text: `📅 برنامه امروز تو (۱۵ دقیقه):
+۱) 🃏 ۵ دقیقه فلش‌کارت — اول کارت‌های سررسیده
+۲) 📖 ۵ دقیقه درس «${pick.titleFa}» (${pick.bookFa})
+۳) 🎮 ۵ دقیقه چالش روزانه در پارک بازی
+🌟 کلمه امروزت: ${wod.en} یعنی «${wod.fa}»
+بزن بریم! 💪`,
+      link: { href: `/learn/${pick.level * 100 + pick.pos}`, label: `شروع «${pick.titleFa}» 🚀` },
+      chips: ["📖 تدریس قدم‌به‌قدم", "🗣️ جمله‌های کاربردی", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/خسته|نمیتونم|نمی‌تونم|سخته|دلسرد|انگیزه ندارم|حوصله ندارم/.test(q)) {
+    const t = randomTip();
+    return withCtx({
+      text: `🤗 اشکالی ندارد عزیزم! همه قهرمان‌ها روز سخت دارند.
+رازش فقط ۵ دقیقه است: همین که شروع کنی، مغزت راه می‌افتد.
+💡 ${t.t}: ${t.d}
+یک قدم کوچک بردار 👇`,
+      link: { href: "/games", label: "یه بازی ۲ دقیقه‌ای 🎮" },
+      chips: ["📅 برنامه امروز", "💡 یه نکته بگو", "یه داستان بگو 📖"],
+    }, ctx);
+  }
+  if (/اسمت چیه|اسم تو چیه|چند سالته|کجایی|دوستت دارم|دوست دارم|عاشقتم/.test(q)) {
+    return withCtx({
+      text: `🦉 من «استاد هوهو» هستم؛ جغد دانای لینگو فمیلی! 🎓
+همه ۷۲۰ واژه و ۹۰ درس را حفظم و عاشق کمک به توام.
+بگو امروز چی یاد بگیریم؟`,
+      chips: ["📅 برنامه امروز", "یه کلمه یادم بده 🎲", "🗣️ جمله‌های کاربردی"],
+    }, ctx);
+  }
+  {
+    const pm = q.match(/^(?:تلفظ|تلفظ کن|بخوان|بخون)(?:ش)?\s+(.+)/);
+    if (pm) {
+      const pw = lookupWord(pm[1]);
+      if (pw) {
+        return withCtx({
+          text: `🔊 بگو: ${pw.en}
+تلفظ: ${pw.ph}
+مثال: ${pw.exEn}
+خوب گوش بده و ۳ بار بلند تکرار کن! 🗣️`,
+          speakEn: pw.en,
+          chips: ["املاش چیه؟ ✍️", "مثال بیشتر 📚", "کلمات مرتبط 🧩"],
+        }, { kind: "word", en: pw.en });
+      }
+    }
+  }
+  if (/جمله‌های کاربردی|عبارت‌های پرکاربرد|مکالمه روزمره/.test(q)) {
+    return withCtx({
+      text: `🗣️ کتابچه جمله‌های کاربردی اینجاست: ۶۰ جمله ضروری برای سلام، مدرسه، خانه، غذا و کمک — همه با تلفظ!`,
+      link: { href: "/phrases", label: "باز کردن کتابچه 🗣️" },
+      chips: ["📅 برنامه امروز", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/^[^\u0600-\u06FF]*[a-zA-Z][^\u0600-\u06FF]*$/.test(q) && /\s/.test(q.trim()) && q.trim().length >= 6) {
+    const fixed = correctEnglish(q.trim());
+    if (fixed.changed) {
+      return withCtx({
+        text: `✍️ جمله‌ات را تصحیح کردم:
+✅ ${fixed.text}
+${fixed.notes.map((n) => `• ${n}`).join("\n")}
+حالا خودت بلند بخوانش! 🗣️`,
+        speakEn: fixed.text,
+        chips: ["🗣️ جمله‌های کاربردی", "از من آزمون بگیر 📝"],
+      }, ctx);
+    }
+    return withCtx({
+      text: `🌟 جمله‌ات عالی است: «${q.trim()}»
+حالا ۳ بار بلند بخوان و یکی شبیهش درباره خودت بساز! 💪`,
+      speakEn: q.trim(),
+      chips: ["🗣️ جمله‌های کاربردی", "از من آزمون بگیر 📝"],
     }, ctx);
   }
   const w = lookupWord(q);
@@ -377,6 +468,6 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   }
   return withCtx({
     text: "هووم... دقیقاً متوجه نشدم 🤔 ولی نگران نباش! می‌توانی:\n• یه کلمه انگلیسی یا فارسی بنویسی تا معنیش را بگویم (مثل apple یا سیب)\n• اسم یه گرامر را بپرسی (مثل گذشته ساده یا آینده)\n• بگویی «یه داستان بگو»\n• یا بگویی «آزمون بگیر» تا ۵ سوال ازت بپرسم!",
-    chips: [...TUTOR_CHIPS, "🗺️ نقشه راه", "💡 یه نکته بگو"],
+    chips: [...TUTOR_CHIPS, "🗺️ نقشه راه", "💡 یه نکته بگو", "🗣️ جمله‌های کاربردی"],
   }, ctx);
 }

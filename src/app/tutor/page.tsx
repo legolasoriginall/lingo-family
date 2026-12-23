@@ -126,8 +126,20 @@ export default function TutorPage() {
       text: "سلام عزیزم! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو که همه ۹۰ درس و ۷۲۰ واژه را بلدم!\nبپرس، می‌خواهی چه چیزی یاد بگیری؟",
     }]);
     fetch("/api/achievements").then((r) => r.json()).then((d) => { if (d?.placed?.cefr) setCefr(d.placed.cefr); }).catch(() => {});
+    try {
+      const raw = localStorage.getItem("lf_tutor_chat");
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) setMsgs(arr.slice(-30));
+      }
+    } catch {}
   }, []);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, quiz, lesson]);
+
+  // Persist chat so the tutor remembers the conversation after reopening (same device).
+  useEffect(() => {
+    try { if (msgs.length > 0) localStorage.setItem("lf_tutor_chat", JSON.stringify(msgs.slice(-30))); } catch {}
+  }, [msgs]);
 
   const push = (m: Msg) => setMsgs((p) => [...p, m]);
 
@@ -248,7 +260,7 @@ export default function TutorPage() {
           <span className="text-4xl anim-wiggle inline-block">🦉</span>
           <div>
             <div className="font-black text-lg">استاد هوهو — معلم هوشمند تو</div>
-            <div className="text-[11px] text-white/75 font-bold">۷۲۰ واژه • گرامر ۹۰ درس • داستان • آزمون • تلفظ 🔊</div>
+            <div className="text-[11px] text-white/75 font-bold">۷۲۰ واژه • گرامر ۹۰ درس • داستان • آزمون • تلفظ • تصحیح جمله ✍️</div>
           </div>
           <span className="mr-auto text-[11px] font-black bg-white/20 px-3 py-1 rounded-full">● آنلاین</span>
         </div>

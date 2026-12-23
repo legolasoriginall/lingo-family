@@ -1,0 +1,78 @@
+"use client";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ESSENTIAL_PHRASES, PHRASE_CATS, phraseOfDay } from "@/lib/essential-phrases";
+import { speak } from "@/lib/client";
+
+function slowSay(t: string) {
+  try {
+    const s = window.speechSynthesis;
+    if (!s) return;
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "en-US";
+    u.rate = 0.55;
+    s.speak(u);
+  } catch {}
+}
+
+export default function PhrasesPage() {
+  const [cat, setCat] = useState<string>("همه");
+  const [q, setQ] = useState("");
+  const today = useMemo(() => phraseOfDay(), []);
+  const list = ESSENTIAL_PHRASES.filter(
+    (p) => (cat === "همه" || p.cat === cat) && (!q.trim() || p.en.toLowerCase().includes(q.trim().toLowerCase()) || p.fa.includes(q.trim()))
+  );
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-8">
+      <h1 className="text-3xl font-black text-center">🗣️ کتابچه جمله‌های کاربردی</h1>
+      <p className="text-center text-slate-500 text-sm mt-1">۶۰ جمله ضروری از صفر: سلام، مدرسه، خانه، غذا، بازی و کمک — با تلفظ 🔊</p>
+
+      <div className="mt-5 max-w-2xl mx-auto rounded-3xl btn-magic text-white p-5 flex gap-3 items-center">
+        <span className="text-4xl">{today.emoji}</span>
+        <div className="flex-1">
+          <div className="text-xs font-black opacity-80">🌟 جمله امروز • {today.cat}</div>
+          <div className="font-en font-black text-xl" dir="ltr" style={{ textAlign: "left" }}>{today.en}</div>
+          <div className="font-black">{today.fa}</div>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <button onClick={() => speak(today.en)} className="px-4 py-2 rounded-xl bg-white/20 text-xs font-black">🔊</button>
+          <button onClick={() => slowSay(today.en)} className="px-4 py-2 rounded-xl bg-white/20 text-xs font-black">🐢</button>
+        </div>
+      </div>
+
+      <div className="mt-5 max-w-2xl mx-auto flex gap-2">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جست‌وجو... مثل hello یا سلام" className="flex-1 px-5 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold shadow text-sm" />
+      </div>
+      <div className="mt-3 flex gap-2 justify-center flex-wrap text-sm font-black">
+        {["همه", ...PHRASE_CATS].map((c) => (
+          <button key={c} onClick={() => setCat(c)} className={`px-4 py-2 rounded-full border ${cat === c ? "btn-magic text-white" : "bg-white"}`}>{c}</button>
+        ))}
+      </div>
+
+      <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {list.map((p, i) => (
+          <div key={i} className="bg-white rounded-3xl p-4 border shadow card-hover flex gap-3 items-center">
+            <span className="text-3xl">{p.emoji}</span>
+            <div className="flex-1 min-w-0">
+              <div className="font-en font-black text-indigo-700" dir="ltr" style={{ textAlign: "left" }}>{p.en}</div>
+              <div className="text-sm font-black">{p.fa}</div>
+              <div className="text-[10px] font-bold text-slate-400">{p.cat}</div>
+            </div>
+            <div className="flex flex-col gap-1">
+              <button onClick={() => speak(p.en)} title="تلفظ" className="w-9 h-9 rounded-xl bg-blue-50 text-sm">🔊</button>
+              <button onClick={() => slowSay(p.en)} title="آهسته" className="w-9 h-9 rounded-xl bg-amber-50 text-sm">🐢</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {list.length === 0 && <p className="text-center text-slate-400 font-bold mt-8">جمله‌ای پیدا نشد 🔍</p>}
+
+      <div className="mt-8 text-center flex gap-2 justify-center flex-wrap">
+        <Link href="/tutor" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">تمرین با معلم 🦉</Link>
+        <Link href="/roadmap" className="px-6 py-3 rounded-2xl bg-white border font-black">🗺️ نقشه راه</Link>
+      </div>
+    </div>
+  );
+}

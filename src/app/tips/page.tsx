@@ -11,7 +11,7 @@ export default function TipsPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-black text-center">💡 ۴۰ نکته طلایی یادگیری زبان</h1>
+      <h1 className="text-3xl font-black text-center">💡 ۶۰ نکته طلایی یادگیری زبان</h1>
       <p className="text-center text-slate-500 text-sm mt-1">از صفر تا صد: مکالمه، شنیداری، واژه، گرامر، آزمون و عادت — روزی یکی را اجرا کن!</p>
 
       <div className="mt-5 max-w-2xl mx-auto rounded-3xl btn-magic text-white p-5 flex gap-3 items-center">
@@ -42,6 +42,7 @@ export default function TipsPage() {
       <div className="mt-8 text-center flex gap-2 justify-center flex-wrap">
         <Link href="/roadmap" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🗺️ نقشه راه صفر تا صد</Link>
         <Link href="/tutor" className="px-6 py-3 rounded-2xl bg-white border font-black">از معلم بپرس 🦉</Link>
+        <Link href="/phrases" className="px-6 py-3 rounded-2xl bg-white border font-black">🗣️ جمله‌های کاربردی</Link>
       </div>
     </div>
   );
