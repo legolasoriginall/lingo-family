@@ -78,6 +78,8 @@ function Nav() {
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/search">🔍 جست‌وجو</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/phonics">🔤 فونیکس</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/tutor">🦉 معلم هوشمند</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-emerald-50" href="/roadmap">🗺️ نقشه راه</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-amber-50" href="/tips">💡 نکته‌ها</Link>
         </div>
       </div>
     </header>
@@ -127,6 +129,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/placement">آزمون تعیین سطح رایگان</Link></li>
                 <li><Link href="/dictionary">دیکشنری تصویری ۷۲۰ واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
+                <li><Link href="/roadmap">نقشه راه صفر تا صد 🗺️</Link></li>
+                <li><Link href="/tips">۴۰ نکته یادگیری زبان 💡</Link></li>
                 <li><PwaInstallButton /></li>
               </ul>
             </div>

@@ -3,6 +3,17 @@ import { SEED_BOOKS } from "@/lib/family-data";
 import { asset } from "@/lib/asset";
 import { InstallPwa } from "@/components/pwa";
 import { WordOfDay } from "@/components/extras";
+import { tipOfDay } from "@/lib/study-tips";
+
+function TipOfDay() {
+  const t = tipOfDay();
+  return (
+    <Link href="/tips" className="rounded-[2rem] bg-white border shadow p-6 flex gap-4 items-center card-hover">
+      <span className="text-5xl">{t.e}</span>
+      <span><span className="block text-[11px] font-black text-indigo-600">💡 نکته امروز • {t.cat}</span><span className="block font-black">{t.t}</span><span className="block text-slate-500 text-[12px] mt-0.5 leading-5">{t.d.slice(0, 90)}...</span></span>
+    </Link>
+  );
+}
 
 const FEATURES = [
   { e: "📖", t: "متن کامل کتاب‌ها با تصویر", d: "۹۰ درس از ۶ کتاب Family and Friends با داستان مصور انگلیسی + ترجمه فارسی خط‌به‌خط." },
@@ -128,6 +139,15 @@ export default function Home() {
             </Link>
           ))}
         </div>
+      </section>
+
+      {/* ROADMAP + TIP OF DAY */}
+      <section className="max-w-7xl mx-auto px-4 mt-14 grid md:grid-cols-2 gap-4">
+        <Link href="/roadmap" className="rounded-[2rem] btn-magic text-white p-6 flex gap-4 items-center card-hover">
+          <span className="text-5xl">🗺️</span>
+          <span><span className="block font-black text-xl">نقشه راه صفر تا صد</span><span className="block text-white/80 text-[13px] mt-1 leading-6">۸ مرحله از الفبا تا مکالمه روان + ۱۰۰ واژه اول — پیشرفتت خودکار تیک می‌خورد!</span></span>
+        </Link>
+        <TipOfDay />
       </section>
 
       {/* FEATURES */}

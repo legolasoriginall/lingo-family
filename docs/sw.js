@@ -1,13 +1,36 @@
-/* Lingo Family (GitHub Pages) Service Worker — relative paths so it works under /lingo-family/.
-   Only HTTP 200 responses are cached; one missing file never blocks installation. */
-var CACHE = "lingo-family-pages-v2";
-var CORE = ["./", "index.html", "app.js", "assets/data.js", "manifest.webmanifest",
-  "assets/icon-192.png", "assets/icon-512.png", "assets/maskable-512.png"];
+/* Lingo Family Service Worker v3 — offline-first PWA.
+   - Serves fully offline after first visit (or after "download for offline").
+   - Only successful (HTTP 200) responses are cached — errors never poison the cache.
+   - A failed precache file never blocks installation. */
+var BASE = (function () {
+  try {
+    var p = self.location.pathname;
+    return p.slice(0, p.lastIndexOf("/")) || "";
+  } catch (e) {
+    return "";
+  }
+})();
+var CACHE = "lingo-family-v3";
+var CORE = [
+  BASE + "/", BASE + "/offline", BASE + "/manifest.webmanifest",
+  BASE + "/icons/icon-192.png", BASE + "/icons/icon-512.png",
+  BASE + "/icons/maskable-512.png", BASE + "/icons/apple-touch-icon.png",
+];
+
+function putOk(cacheName, request, res) {
+  if (!res || (res.status !== 200 && res.type !== "opaque")) return;
+  try {
+    var copy = res.clone();
+    caches.open(cacheName).then(function (c) { c.put(request, copy); }).catch(function () {});
+  } catch (e) {}
+}
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return Promise.all(CORE.map(function (u) { return cache.add(u).catch(function () {}); }));
+      return Promise.all(CORE.map(function (u) {
+        return cache.add(u).catch(function () {});
+      }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -24,30 +47,60 @@ self.addEventListener("activate", function (event) {
 self.addEventListener("fetch", function (event) {
   var request = event.request;
   if (request.method !== "GET") return;
-  var url = new URL(request.url);
+  var url;
+  try {
+    url = new URL(request.url);
+  } catch (e) {
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
+  /* Navigations: network-first, cache fallback, then offline page */
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(request, copy); });
+        putOk(CACHE, request, res);
         return res;
       }).catch(function () {
-        return caches.match(request).then(function (hit) { return hit || caches.match("index.html"); });
+        return caches.match(request).then(function (hit) {
+          return hit || caches.match(BASE + "/offline");
+        });
       })
     );
     return;
   }
 
-  /* static assets: stale-while-revalidate */
+  /* Images, fonts & wasm: cache-first */
+  if (request.destination === "image" || request.destination === "font" ||
+      /\.wasm(\?|$)/.test(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then(function (hit) {
+        if (hit) return hit;
+        return fetch(request).then(function (res) {
+          putOk(CACHE, request, res);
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
+  /* API: network-first, cache fallback */
+  if (url.pathname.indexOf(BASE + "/api/") === 0) {
+    event.respondWith(
+      fetch(request).then(function (res) {
+        putOk(CACHE, request, res);
+        return res;
+      }).catch(function () { return caches.match(request); })
+    );
+    return;
+  }
+
+  /* Everything else (JS/CSS/pages assets): stale-while-revalidate */
   event.respondWith(
     caches.match(request).then(function (hit) {
       var network = fetch(request).then(function (res) {
-        if (res && res.status === 200) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(request, copy); });
-        }
+        putOk(CACHE, request, res);
         return res;
       }).catch(function () { return hit; });
       return hit || network;
