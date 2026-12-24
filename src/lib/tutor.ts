@@ -38,6 +38,7 @@ export type TutorOpts = {
   cefr?: string;
   ctx?: TutorCtx;
   stats?: { done: number; streak: number };
+  name?: string;
 };
 
 export type TutorReplyFull = TutorReply & { ctx: TutorCtx };
@@ -237,6 +238,41 @@ export function correctEnglish(s: string): { text: string; notes: string[]; chan
   return { text: t, notes, changed: t !== orig };
 }
 
+/** Time-aware greeting in Persian. */
+export function timeGreeting(): string {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return "صبح بخیر";
+  if (h >= 12 && h < 17) return "ظهر بخیر";
+  if (h >= 17 && h < 20) return "عصر بخیر";
+  return "شب بخیر";
+}
+
+const RHYMES = [
+  { t: "Alphabet Song", en: "A B C D E F G, H I J K L M N O P!", fa: "آهنگ الفبا" },
+  { t: "One, Two", en: "One, two, buckle my shoe. Three, four, open the door!", fa: "شعر اعداد" },
+  { t: "Rain, Rain", en: "Rain, rain, go away. Come again another day!", fa: "شعر باران" },
+  { t: "Twinkle Star", en: "Twinkle, twinkle, little star. How I wonder what you are!", fa: "چشمک ستاره" },
+];
+
+/** Words the learner struggles with (Leitner box 0, tried before), topped up with fresh words. */
+export function hardestWords(n = 5): { en: string; fa: string }[] {
+  const out: { en: string; fa: string }[] = [];
+  try {
+    const l = getLeitner();
+    SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => {
+      if (out.length >= n) return;
+      const e = l[`${b.slug}:${v.en}`];
+      if (e && (e.box ?? 0) === 0) out.push({ en: v.en, fa: v.fa });
+    })));
+    SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => {
+      if (out.length >= n) return;
+      const key = `${b.slug}:${v.en}`;
+      if (!l[key] && !out.some((x) => x.en === v.en)) out.push({ en: v.en, fa: v.fa });
+    })));
+  } catch {}
+  return out.slice(0, n);
+}
+
 export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   const q = raw.trim();
   const ctx = opts.ctx ?? null;
@@ -406,7 +442,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     const t = randomTip();
     return withCtx({
       text: `${t.e} ${t.t}\n${t.d}`,
-      link: { href: "/tips", label: "همه ۸۰ نکته 💡" },
+      link: { href: "/tips", label: "همه ۹۰ نکته 💡" },
       chips: ["یه نکته دیگه 💡", "🗺️ نقشه راه", "یه کلمه یادم بده 🎲"],
     }, ctx);
   }
@@ -427,8 +463,9 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   }
   if (/خسته|نمیتونم|نمی‌تونم|سخته|دلسرد|انگیزه ندارم|حوصله ندارم/.test(q)) {
     const t = randomTip();
+    const who = opts.name && opts.name !== "زبان‌آموز" ? opts.name : "عزیزم";
     return withCtx({
-      text: `🤗 اشکالی ندارد عزیزم! همه قهرمان‌ها روز سخت دارند.
+      text: `🤗 اشکالی ندارد ${who}! همه قهرمان‌ها روز سخت دارند.
 رازش فقط ۵ دقیقه است: همین که شروع کنی، مغزت راه می‌افتد.
 💡 ${t.t}: ${t.d}
 یک قدم کوچک بردار 👇`,
@@ -581,6 +618,68 @@ ${fa}
       chips: ["یه داستان بگو 📖", "📅 برنامه امروز"],
     }, ctx);
   }
+  if (/کلمات سخت|کلمه‌های سخت|کدوم رو بلد نیستم|ضعیفم|نقطه ضعف/.test(q)) {
+    const hw = hardestWords(5);
+    if (hw.length === 0) {
+      return withCtx({
+        text: `🌟 هنوز چیزی ثبت نشده! چند فلش‌کارت بزن تا نقطه‌ضعف‌هایت را پیدا کنم.`,
+        link: { href: "/flashcards", label: "شروع فلش‌کارت 🃏" },
+        chips: ["📅 برنامه امروز"],
+      }, ctx);
+    }
+    return withCtx({
+      text: `🧠 این کلمات بیشتر اذیتت می‌کنند:\n${hw.map((w) => `• ${w.en} یعنی «${w.fa}»`).join("\n")}\n\nهمین حالا مرورش کن! 👇`,
+      link: { href: "/flashcards", label: "مرور فلش‌کارت 🃏" },
+      chips: ["📅 برنامه امروز", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/امروز چه روزی|چه روزیه|تاریخ امروز|امروز چندمه|روز هفته/.test(q)) {
+    const dt = new Date();
+    const faD = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"][dt.getDay()];
+    const enD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][dt.getDay()];
+    return withCtx({
+      text: `📅 امروز ${faD} است!\nبه انگلیسی: ${enD}\nحالا بلند بگو: Today is ${enD}! 🗣️`,
+      speakEn: `Today is ${enD}!`,
+      chips: ["🔢 اعداد و رنگ‌ها", "🗣️ جمله‌های کاربردی"],
+    }, ctx);
+  }
+  if (/شعر بخون|یه شعر|آهنگ بخون|ترانه|rhyme|شعر کودک/.test(q)) {
+    const r = RHYMES[Math.floor(Math.random() * RHYMES.length)];
+    return withCtx({
+      text: `🎵 ${r.t}:\n${r.en}\n(${r.fa})\n\nبا من بلند بخوان! 🎤`,
+      speakEn: r.en,
+      chips: ["یه شعر دیگه 🎵", "🔤 فونیکس", "یه داستان بگو 📖"],
+    }, ctx);
+  }
+  if (/بشمار|شمارش|شمردن|اعداد انگلیسی/.test(q)) {
+    return withCtx({
+      text: `🔢 بشماریم: One, Two, Three, Four, Five!\nیک، دو، سه، چهار، پنج!\nدنیای کامل اعداد تا ۱۰۰ اینجاست 👇`,
+      speakEn: "One, two, three, four, five!",
+      link: { href: "/numbers", label: "دنیای اعداد 🔢" },
+      chips: ["🗣️ جمله‌های کاربردی", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/زمان‌ها|زمانهای انگلیسی|tenses/.test(q)) {
+    return withCtx({
+      text: `🕰️ صفحه زمان‌ها اینجاست: حال ساده، گذشته ساده، آینده و حال استمراری — با فرمول، مثال و لینک درس!`,
+      link: { href: "/tenses", label: "یادگیری زمان‌ها 🕰️" },
+      chips: ["🧠 فهرست گرامر", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/مکالمه کوتاه|دیالوگ|گفتگو|گفت‌وگو|مکالمه تمرین/.test(q)) {
+    return withCtx({
+      text: `💬 صفحه مکالمه‌های کوتاه اینجاست: ۸ گفتگوی واقعی مدرسه، خانه و پارک — با تلفظ خط‌به‌خط!`,
+      link: { href: "/dialogues", label: "تمرین مکالمه 💬" },
+      chips: ["🗣️ جمله‌های کاربردی", "📅 برنامه امروز"],
+    }, ctx);
+  }
+  if (/فونیکس|صداها|حروف الفبا|الفبای انگلیسی/.test(q)) {
+    return withCtx({
+      text: `🔤 صفحه فونیکس اینجاست: صدای حرف‌ها، شعر الفبا و تمرین شنیدن! اول صداها، بعد کلمات.`,
+      link: { href: "/phonics", label: "رفتن به فونیکس 🔤" },
+      chips: ["یه شعر بخون 🎵", "یه کلمه یادم بده 🎲"],
+    }, ctx);
+  }
   const w = lookupWord(q);
   if (w) {
     return withCtx({
@@ -622,6 +721,6 @@ ${fa}
   }
   return withCtx({
     text: "هووم... دقیقاً متوجه نشدم 🤔 ولی نگران نباش! می‌توانی:\n• یه کلمه انگلیسی یا فارسی بنویسی تا معنیش را بگویم (مثل apple یا سیب)\n• اسم یه گرامر را بپرسی (مثل گذشته ساده یا آینده)\n• بگویی «یه داستان بگو»\n• یا بگویی «آزمون بگیر» تا ۵ سوال ازت بپرسم!",
-    chips: [...TUTOR_CHIPS, "🗺️ نقشه راه", "💡 یه نکته بگو", "🗣️ جمله‌های کاربردی"],
+    chips: [...TUTOR_CHIPS, "🗺️ نقشه راه", "💡 یه نکته بگو", "کلمات سخت من 🧠"],
   }, ctx);
 }

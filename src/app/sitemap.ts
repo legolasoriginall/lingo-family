@@ -25,6 +25,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + "/parents", changeFrequency: "monthly", priority: 0.7 },
     { url: base + "/numbers", changeFrequency: "monthly", priority: 0.8 },
     { url: base + "/stories", changeFrequency: "weekly", priority: 0.85 },
+    { url: base + "/tenses", changeFrequency: "monthly", priority: 0.8 },
+    { url: base + "/dialogues", changeFrequency: "monthly", priority: 0.8 },
   ];
   SEED_BOOKS.forEach((b) => {
     urls.push({ url: `${base}/books/${b.slug}`, changeFrequency: "monthly", priority: 0.85 });

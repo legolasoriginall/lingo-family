@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { answerQuery, randomQuiz, quizForLevel, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
+import { answerQuery, randomQuiz, quizForLevel, timeGreeting, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
 import { speak, addXP, getDone, getProfile, shuffle } from "@/lib/client";
 import { ShareButton } from "@/components/extras";
 
@@ -121,9 +121,11 @@ export default function TutorPage() {
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let nm = "";
+    try { const pf = getProfile(); if (pf.name && pf.name !== "زبان‌آموز") nm = ` ${pf.name}`; } catch {}
     setMsgs([{
       role: "tutor",
-      text: "سلام عزیزم! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو که همه ۹۰ درس و ۷۲۰ واژه را بلدم!\nبپرس، می‌خواهی چه چیزی یاد بگیری؟",
+      text: `${timeGreeting()}${nm}! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو که همه ۹۰ درس و ۷۲۰ واژه را بلدم!\nبپرس، می‌خواهی چه چیزی یاد بگیری؟`,
     }]);
     fetch("/api/achievements").then((r) => r.json()).then((d) => { if (d?.placed?.cefr) setCefr(d.placed.cefr); }).catch(() => {});
     try {
@@ -214,7 +216,8 @@ export default function TutorPage() {
       startQuiz(); return;
     }
     const dn = getDone();
-    const r = answerQuery(text, { done: dn, cefr, ctx: tctx, stats: { done: Object.keys(dn).length, streak: getProfile().streak || 0 } });
+    const me = getProfile();
+    const r = answerQuery(text, { done: dn, cefr, ctx: tctx, name: me.name, stats: { done: Object.keys(dn).length, streak: me.streak || 0 } });
     setTctx(r.ctx);
     push({ role: "tutor", text: r.text, speakEn: r.speakEn, link: r.link });
     setChips(r.chips);
