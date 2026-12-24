@@ -65,8 +65,14 @@ export function relatedWords(en: string, n = 4): { en: string; fa: string }[] {
   return [];
 }
 
-/** First incomplete unit in book order (or Starter U1 as review). */
-export function recommendLesson(done: Record<string, unknown>): LessonPick {
+/** First incomplete unit; brand-new learners with a known CEFR start at their own book. */
+export function recommendLesson(done: Record<string, unknown>, cefr?: string): LessonPick {
+  if (Object.keys(done).length === 0 && cefr) {
+    const lv = cefr === "B1" ? 5 : cefr === "A2+" ? 4 : cefr === "A2" ? 3 : cefr === "A1+" ? 2 : cefr === "A1" ? 1 : 0;
+    const sb = SEED_BOOKS.find((x) => x.level === lv) ?? SEED_BOOKS[0];
+    const su = sb.units[0];
+    return { slug: sb.slug, level: sb.level, pos: su.position, titleFa: su.titleFa, titleEn: su.titleEn, bookFa: sb.titleFa, review: false };
+  }
   for (const b of SEED_BOOKS) {
     for (const u of b.units) {
       const id = b.level * 100 + u.position;
@@ -133,9 +139,14 @@ export function lookupGrammar(q: string) {
   const toks = [...faTokens(q), ...(q.toLowerCase().match(/[a-z']+/g) || [])];
   let bestScore = -1, bestB = 0, bestU = 0;
   SEED_BOOKS.forEach((b, bi) => b.units.forEach((u, ui) => {
-    const hay = `${u.gFa} ${u.gEn} ${u.titleFa} ${u.themeFa} ${u.gExplain}`.toLowerCase();
     let sc = 0;
-    for (const t of toks) { if (t.length > 2 && hay.includes(t.toLowerCase())) sc += t.length; }
+    for (const t of toks) {
+      const tl = t.toLowerCase();
+      if (t.length <= 2) continue;
+      if (u.gFa.toLowerCase().includes(tl) || u.gEn.toLowerCase().includes(tl)) sc += t.length * 4;
+      else if (u.titleFa.includes(t)) sc += t.length * 2;
+      else if ((u.themeFa + " " + u.gExplain).toLowerCase().includes(tl)) sc += t.length;
+    }
     if (sc > bestScore) { bestScore = sc; bestB = bi; bestU = ui; }
   }));
   if (bestScore < 3) return null;
@@ -164,6 +175,25 @@ export function wordOfDay() {
 export function randomWord() {
   const w = allWords();
   return w[Math.floor(Math.random() * w.length)];
+}
+
+/** Level-filtered quiz pool: easy (Starter-1), mid (2-3), hard (4-5). */
+export function quizForLevel(q: string, n = 5): { list: TutorQuizQ[]; label: string } | null {
+  const lvls: { re: RegExp; levels: number[]; label: string }[] = [
+    { re: /سخت|پیشرفته|سطح (۴|4|۵|5)|B1|A2\+/, levels: [4, 5], label: "سخت (سطح ۴ و ۵)" },
+    { re: /متوسط|سطح (۲|2|۳|3)|A1|A2/, levels: [2, 3], label: "متوسط (سطح ۲ و ۳)" },
+    { re: /آسان|راحت|استارتر|سطح (۱|1)|Pre-A1/, levels: [0, 1], label: "آسان (استارتر و سطح ۱)" },
+  ];
+  const hit = lvls.find((l) => l.re.test(q));
+  if (!hit) return null;
+  const pool: TutorQuizQ[] = [];
+  SEED_BOOKS.forEach((b) => {
+    if (!hit.levels.includes(b.level)) return;
+    b.units.forEach((u) => u.questions.forEach((qq) => pool.push({ ...qq, bookFa: b.titleFa, unitFa: u.titleFa, level: b.level, pos: u.position })));
+  });
+  const a = [...pool];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return { list: a.slice(0, n), label: hit.label };
 }
 
 export function randomQuiz(n = 5): TutorQuizQ[] {
@@ -230,6 +260,21 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
         text: `🧩 کلمات هم‌درس «${w.en}»:\n${rel || "—"}\n\nهمه را با هم در درس «${w.unitFa}» یاد بگیر 👇`,
         link: { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` },
         chips: ["از من آزمون بگیر 📝", "یه کلمه دیگه 🎲", "یه داستان بگو 📖"],
+      }, ctx);
+    }
+  }
+  if (ctx?.kind === "grammar" && /ساده‌تر|ساده تر|کودکانه|مثل بچه|خلاصه بگو/.test(q)) {
+    const found = getUnitData(ctx.level, ctx.pos);
+    if (found) {
+      const { b, u } = found;
+      const first = u.gExplain.split(".")[0] + ".";
+      return withCtx({
+        text: `🧠 خیلی ساده: ${first}
+مثال: ${u.gEx[0]?.en} یعنی «${u.gEx[0]?.fa}»
+همین یکی را ۵ بار بلند بگو، کافی است! 💪`,
+        speakEn: u.gEx[0]?.en,
+        link: { href: `/learn/${b.level * 100 + u.position}`, label: `تمرین در درس «${u.titleFa}» 📖` },
+        chips: ["توضیح بیشتر 🧠", "از من آزمون بگیر 📝"],
       }, ctx);
     }
   }
@@ -321,7 +366,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     }
   }
   if (/از کجا شروع|درس بعدی|بعدی چی|ادامه بدم|چی بخونم|قدم بعدی/.test(q)) {
-    const pick = recommendLesson(opts.done ?? {});
+    const pick = recommendLesson(opts.done ?? {}, opts.cefr);
     return withCtx({
       text: `🗺️ قدم بعدی پیشنهادی من:\n«${pick.titleFa}» از ${pick.bookFa}${pick.review ? "\n(همه را تمام کرده‌ای — مرور برای قوی ماندن! 💪)" : ""}\n\nفرمول طلایی روزی ۱۵ دقیقه: واژه ← داستان ← آزمون. همین راه ساده تو را به B1 می‌رساند!`,
       link: { href: `/learn/${pick.level * 100 + pick.pos}`, label: `شروع «${pick.titleFa}» 🚀` },
@@ -347,13 +392,13 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     const t = randomTip();
     return withCtx({
       text: `${t.e} ${t.t}\n${t.d}`,
-      link: { href: "/tips", label: "همه ۶۰ نکته 💡" },
+      link: { href: "/tips", label: "همه ۷۰ نکته 💡" },
       chips: ["یه نکته دیگه 💡", "🗺️ نقشه راه", "یه کلمه یادم بده 🎲"],
     }, ctx);
   }
   // ---- daily plan, motivation, small talk, direct pronunciation, phrases, sentence correction ----
   if (/برنامه امروز|برنامه روزانه|امروز چی بخونم|امروز چیکار کنم|برنامه بده|برنامه میخوام|برنامه می‌خوام|^برنامه$/.test(q)) {
-    const pick = recommendLesson(opts.done ?? {});
+    const pick = recommendLesson(opts.done ?? {}, opts.cefr);
     const wod = wordOfDay();
     return withCtx({
       text: `📅 برنامه امروز تو (۱۵ دقیقه):
@@ -408,7 +453,8 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
       chips: ["📅 برنامه امروز", "از من آزمون بگیر 📝"],
     }, ctx);
   }
-  if (/^[^\u0600-\u06FF]*[a-zA-Z][^\u0600-\u06FF]*$/.test(q) && /\s/.test(q.trim()) && q.trim().length >= 6) {
+  const grammarish = /گرامر|grammar|گذشته|آینده|مجهول|شرطی|مقایسه|تفضیلی|جمع|سوال|منفی|فعل|صفت|حرف اضافه|some|any|must|will|going to|can|could|should|have to|was|were|there is/i.test(q);
+  if (!grammarish && /^[^\u0600-\u06FF]*[a-zA-Z][^\u0600-\u06FF]*$/.test(q) && /\s/.test(q.trim()) && q.trim().length >= 6) {
     const fixed = correctEnglish(q.trim());
     if (fixed.changed) {
       return withCtx({
@@ -426,6 +472,47 @@ ${fixed.notes.map((n) => `• ${n}`).join("\n")}
       speakEn: q.trim(),
       chips: ["🗣️ جمله‌های کاربردی", "از من آزمون بگیر 📝"],
     }, ctx);
+  }
+  if (/اشتباه‌های رایج|اشتباههای رایج|اشتباه رایج|غلط‌های رایج/.test(q)) {
+    return withCtx({
+      text: `🚫 ۲۰ اشتباه رایج ما ایرانی‌ها اینجاست: از «I am agree» تا «more better» — با شکل درست و توضیح فارسی!`,
+      link: { href: "/mistakes", label: "دیدن اشتباه‌های رایج 🚫" },
+      chips: ["از من آزمون بگیر 📝", "🗣️ جمله‌های کاربردی"],
+    }, ctx);
+  }
+  if (/راهنمای والدین|برای والدین|پدر و مادر/.test(q)) {
+    return withCtx({
+      text: `👪 راهنمای والدین اینجاست: برنامه هفتگی ۱۵ دقیقه‌ای، روش تشویق درست و جواب سوال‌های پرتکرار!`,
+      link: { href: "/parents", label: "راهنمای والدین 👪" },
+      chips: ["🗺️ نقشه راه", "💡 یه نکته بگو"],
+    }, ctx);
+  }
+  if (/فهرست گرامر|لیست گرامر|همه گرامر|گرامرها|نقشه گرامر/.test(q)) {
+    return withCtx({
+      text: `🧠 فهرست کامل گرامر ۹۰ درس اینجاست: از حال ساده تا شرطی — با لینک مستقیم هر درس!`,
+      link: { href: "/grammar", label: "فهرست گرامر 🧠" },
+      chips: ["از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم"],
+    }, ctx);
+  }
+  // Explicit grammar questions win over word matches («گذشته ساده» is grammar, not the word «last»).
+  if (/گرامر|grammar|گذشته|آینده|مجهول|شرطی|مقایسه|تفضیلی|جمع|سوال|منفی|فعل|صفت|حرف اضافه|some|any|must|will|going to|can|could|should|have to|was|were|there is/i.test(q)) {
+    const ge = lookupGrammar(q);
+    if (ge) {
+      const gex = ge.u.gEx.slice(0, 2).map((e: { en: string; fa: string }) => `• ${e.en}
+  ${e.fa}`).join("\n");
+      return withCtx({
+        text: `🧠 ${ge.u.gFa} (${ge.u.gEn})
+${ge.u.gExplain}
+
+مثال‌ها:
+${gex}
+
+📚 از درس «${ge.u.titleFa}»`,
+        speakEn: ge.u.gEx[0]?.en,
+        link: { href: `/learn/${ge.b.level * 100 + ge.u.position}`, label: `رفتن به درس «${ge.u.titleFa}» 📖` },
+        chips: ["ساده‌تر بگو 🧠", "توضیح بیشتر 🧠", "از من آزمون بگیر 📝"],
+      }, { kind: "grammar", level: ge.b.level, pos: ge.u.position });
+    }
   }
   const w = lookupWord(q);
   if (w) {

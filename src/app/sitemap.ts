@@ -20,6 +20,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + "/roadmap", changeFrequency: "weekly", priority: 0.9 },
     { url: base + "/tips", changeFrequency: "weekly", priority: 0.8 },
     { url: base + "/phrases", changeFrequency: "monthly", priority: 0.8 },
+    { url: base + "/grammar", changeFrequency: "monthly", priority: 0.8 },
+    { url: base + "/mistakes", changeFrequency: "monthly", priority: 0.7 },
+    { url: base + "/parents", changeFrequency: "monthly", priority: 0.7 },
   ];
   SEED_BOOKS.forEach((b) => {
     urls.push({ url: `${base}/books/${b.slug}`, changeFrequency: "monthly", priority: 0.85 });

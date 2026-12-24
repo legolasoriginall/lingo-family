@@ -1,4 +1,4 @@
-:HL["/lingo-family/_next/static/chunks/2hlr6wcpmc--x.css","style"]
+:HL["/lingo-family/_next/static/chunks/0kytzkz_ra3_q.css","style"]
 :HL["https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap","style"]
 :HL["/lingo-family/images/hero-kids.jpg","image"]
@@ -10,4 +10,4 @@
 :HL["/lingo-family/images/book-4.jpg","image"]
 :HL["/lingo-family/images/book-5.jpg","image"]
 1:[["children",{"s":"__PAGE__","h":128}]]
-0:{"b":"FGVifNXeRs8-r6pmZNNHA","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"Yazr3gnXup2zTl0Dt1Zp6","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

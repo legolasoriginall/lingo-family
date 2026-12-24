@@ -89,6 +89,16 @@ export default function Roadmap() {
         })}
       </div>
 
+      <h2 className="mt-10 font-black text-xl text-center">📚 کتابخانه یادگیری</h2>
+      <p className="text-center text-slate-500 text-xs mt-1">جعبه‌ابزار صفر تا صد — هر کدام یک دنیاست!</p>
+      <div className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-2">
+        {[["/tips", "💡", "۷۰ نکته طلایی"], ["/phrases", "🗣️", "۶۰ جمله کاربردی"], ["/grammar", "🧠", "گرامر ۹۰ درس"], ["/mistakes", "🚫", "۲۰ اشتباه رایج"], ["/parents", "👪", "راهنمای والدین"]].map(([href, e, t]) => (
+          <Link key={href} href={href} className="bg-white rounded-2xl border p-3 text-center card-hover">
+            <div className="text-3xl">{e}</div><div className="text-xs font-black mt-1">{t}</div>
+          </Link>
+        ))}
+      </div>
+
       <h2 className="mt-10 font-black text-xl text-center">🔤 ۱۰۰ واژه اول تو (مرحله ۲)</h2>
       <p className="text-center text-slate-500 text-xs mt-1">پرکاربردترین واژه‌ها به ترتیب کتاب — روی بلندگو بزن و تکرار کن 🗣️</p>
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">

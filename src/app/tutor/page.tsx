@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { answerQuery, randomQuiz, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
+import { answerQuery, randomQuiz, quizForLevel, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
 import { speak, addXP, getDone, shuffle } from "@/lib/client";
 import { ShareButton } from "@/components/extras";
 
@@ -143,14 +143,14 @@ export default function TutorPage() {
 
   const push = (m: Msg) => setMsgs((p) => [...p, m]);
 
-  const startQuiz = () => {
-    const list = randomQuiz(5);
+  const startQuiz = (pool?: TutorQuizQ[], intro?: string) => {
+    const list = pool ?? randomQuiz(5);
     setQuiz({ list, i: 0, picked: null, score: 0, fin: false });
-    push({ role: "tutor", text: "باشه! 🎯 ۵ سوال از همه کتاب‌ها می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده. بزن بریم!" });
+    push({ role: "tutor", text: intro ?? "باشه! 🎯 ۵ سوال از همه کتاب‌ها می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده. بزن بریم!" });
   };
 
   const startLesson = () => {
-    const pick = recommendLesson(getDone());
+    const pick = recommendLesson(getDone(), cefr);
     const found = getUnitData(pick.level, pick.pos);
     if (!found) return;
     const { b, u } = found;
@@ -208,7 +208,11 @@ export default function TutorPage() {
     push({ role: "user", text });
     setInput("");
     if (/تدریس|قدم.?به.?قدم|درس بده/.test(text)) { startLesson(); return; }
-    if (/آزمون|تست|کوییز|سوال بپرس|امتحان/.test(text)) { startQuiz(); return; }
+    if (/آزمون|تست|کوییز|سوال بپرس|امتحان/.test(text)) {
+      const lv = quizForLevel(text);
+      if (lv) { startQuiz(lv.list, `باشه! 🎯 ۵ سوال ${lv.label} می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده. بزن بریم!`); return; }
+      startQuiz(); return;
+    }
     const r = answerQuery(text, { done: getDone(), cefr, ctx: tctx });
     setTctx(r.ctx);
     push({ role: "tutor", text: r.text, speakEn: r.speakEn, link: r.link });
