@@ -1,5 +1,5 @@
 import { SEED_BOOKS } from "./family-data";
-import { seededPick, dailySeed } from "./advanced";
+import { seededPick, dailySeed, getLeitner } from "./advanced";
 import { randomTip } from "./study-tips";
 
 export type TutorQuizQ = {
@@ -37,6 +37,7 @@ export type TutorOpts = {
   done?: Record<string, unknown>;
   cefr?: string;
   ctx?: TutorCtx;
+  stats?: { done: number; streak: number };
 };
 
 export type TutorReplyFull = TutorReply & { ctx: TutorCtx };
@@ -194,6 +195,19 @@ export function quizForLevel(q: string, n = 5): { list: TutorQuizQ[]; label: str
   const a = [...pool];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return { list: a.slice(0, n), label: hit.label };
+}
+
+function reviewStatus(): { due: number; total: number } {
+  let due = 0, total = 0;
+  try {
+    const l = getLeitner();
+    SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => {
+      total++;
+      const e = l[`${b.slug}:${v.en}`];
+      if (!e || Date.now() >= e.next) due++;
+    })));
+  } catch { total = 720; due = 720; }
+  return { due, total };
 }
 
 export function randomQuiz(n = 5): TutorQuizQ[] {
@@ -392,7 +406,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     const t = randomTip();
     return withCtx({
       text: `${t.e} ${t.t}\n${t.d}`,
-      link: { href: "/tips", label: "همه ۷۰ نکته 💡" },
+      link: { href: "/tips", label: "همه ۸۰ نکته 💡" },
       chips: ["یه نکته دیگه 💡", "🗺️ نقشه راه", "یه کلمه یادم بده 🎲"],
     }, ctx);
   }
@@ -513,6 +527,59 @@ ${gex}
         chips: ["ساده‌تر بگو 🧠", "توضیح بیشتر 🧠", "از من آزمون بگیر 📝"],
       }, { kind: "grammar", level: ge.b.level, pos: ge.u.position });
     }
+  }
+  if (/مرور امروز|امروز مرور|مرورم|چی رو مرور/.test(q)) {
+    const rv = reviewStatus();
+    const pick = recommendLesson(opts.done ?? {}, opts.cefr);
+    return withCtx({
+      text: `⏳ مرور امروزت: ${rv.due} کارت از ${rv.total} سررسیده!
+۱) اول فلش‌کارت‌های سررسیده را بزن (۱۰ دقیقه)
+۲) بعد ادامه درس «${pick.titleFa}» (${pick.bookFa})
+مرور، مادر مهارت‌هاست! 🧠`,
+      link: { href: "/flashcards", label: "شروع مرور 🃏" },
+      chips: ["📅 برنامه امروز", "🗣️ جمله‌های کاربردی"],
+    }, ctx);
+  }
+  if (/پیشرفتم|وضعیتم|آمارم|عملکردم|چقدر یاد گرفتم/.test(q)) {
+    const st = opts.stats ?? { done: Object.keys(opts.done ?? {}).length, streak: 0 };
+    const pick = recommendLesson(opts.done ?? {}, opts.cefr);
+    return withCtx({
+      text: `📊 وضعیت تو: ${st.done} از ۹۰ درس (${Math.round((st.done / 90) * 100)}٪) • 🔥 استریک ${st.streak} روزه
+قدم بعدی: «${pick.titleFa}» از ${pick.bookFa} 👇
+ادامه بده قهرمان! 💪`,
+      link: { href: `/learn/${pick.level * 100 + pick.pos}`, label: `ادامه «${pick.titleFa}» 🚀` },
+      chips: ["📅 برنامه امروز", "🗺️ نقشه راه"],
+    }, ctx);
+  }
+  if (/قصه شب|لالایی|قصه خواب|داستان شب/.test(q)) {
+    const b = SEED_BOOKS[Math.floor(Math.random() * 2)];
+    const u = b.units[Math.floor(Math.random() * b.units.length)];
+    const en = u.storyEn.split(/(?<=[.!?])\s+/).slice(0, 3).join(" ");
+    const fa = u.storyFa.split(/(?<=[.!?؟])\s+/).slice(0, 2).join(" ");
+    return withCtx({
+      text: `🌙 قصه شب: «${u.sFaTitle}»
+${en}
+${fa}
+
+شب بخیر ستاره من! ⭐ فردا ادامه‌اش را با هم می‌خوانیم.`,
+      speakEn: en,
+      link: { href: `/learn/${b.level * 100 + u.position}`, label: "خواندن کامل فردا 📖" },
+      chips: ["یه داستان دیگه 📖", "📅 برنامه امروز"],
+    }, { kind: "story", level: b.level, pos: u.position });
+  }
+  if (/اعداد|عددها|شماره‌ها|رنگ‌ها|روزهای هفته|ماه‌های سال|فصل‌ها/.test(q)) {
+    return withCtx({
+      text: `🔢 دنیای اعداد و رنگ‌ها اینجاست: ۱ تا ۱۰۰، ۱۲ رنگ، روزهای هفته، ماه‌ها و فصل‌ها — همه با تلفظ!`,
+      link: { href: "/numbers", label: "باز کردن اعداد و رنگ‌ها 🔢" },
+      chips: ["🗣️ جمله‌های کاربردی", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/فهرست داستان|همه داستان|لیست داستان|داستان‌ها|نقشه داستان/.test(q)) {
+    return withCtx({
+      text: `📚 فهرست هر ۹۰ داستان اینجاست: با تصویر، جست‌وجو و لینک مستقیم هر درس — بخوان و گوش بده!`,
+      link: { href: "/stories", label: "فهرست داستان‌ها 📚" },
+      chips: ["یه داستان بگو 📖", "📅 برنامه امروز"],
+    }, ctx);
   }
   const w = lookupWord(q);
   if (w) {

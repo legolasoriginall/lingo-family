@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { answerQuery, randomQuiz, quizForLevel, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
-import { speak, addXP, getDone, shuffle } from "@/lib/client";
+import { speak, addXP, getDone, getProfile, shuffle } from "@/lib/client";
 import { ShareButton } from "@/components/extras";
 
 type Msg = { role: "user" | "tutor"; text: string; speakEn?: string; link?: { href: string; label: string } };
@@ -213,7 +213,8 @@ export default function TutorPage() {
       if (lv) { startQuiz(lv.list, `باشه! 🎯 ۵ سوال ${lv.label} می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده. بزن بریم!`); return; }
       startQuiz(); return;
     }
-    const r = answerQuery(text, { done: getDone(), cefr, ctx: tctx });
+    const dn = getDone();
+    const r = answerQuery(text, { done: dn, cefr, ctx: tctx, stats: { done: Object.keys(dn).length, streak: getProfile().streak || 0 } });
     setTctx(r.ctx);
     push({ role: "tutor", text: r.text, speakEn: r.speakEn, link: r.link });
     setChips(r.chips);

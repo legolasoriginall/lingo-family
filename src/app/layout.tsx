@@ -134,11 +134,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/dictionary">دیکشنری تصویری ۷۲۰ واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
                 <li><Link href="/roadmap">نقشه راه صفر تا صد 🗺️</Link></li>
-                <li><Link href="/tips">۷۰ نکته یادگیری زبان 💡</Link></li>
+                <li><Link href="/tips">۸۰ نکته یادگیری زبان 💡</Link></li>
                 <li><Link href="/phrases">کتابچه جمله‌های کاربردی 🗣️</Link></li>
                 <li><Link href="/grammar">فهرست گرامر ۹۰ درس 🧠</Link></li>
                 <li><Link href="/mistakes">۲۰ اشتباه رایج 🚫</Link></li>
                 <li><Link href="/parents">راهنمای والدین 👪</Link></li>
+                <li><Link href="/numbers">اعداد و رنگ‌ها 🔢</Link></li>
+                <li><Link href="/stories">فهرست ۹۰ داستان 📚</Link></li>
                 <li><PwaInstallButton /></li>
               </ul>
             </div>
