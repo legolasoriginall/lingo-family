@@ -222,6 +222,7 @@ export default function TutorPage() {
     push({ role: "tutor", text: r.text, speakEn: r.speakEn, link: r.link });
     setChips(r.chips);
     if (r.speakEn) speak(r.speakEn);
+    if (r.startQuiz && r.startQuiz.length) startQuiz(r.startQuiz);
   };
 
   const pickQuiz = (idx: number) => {
