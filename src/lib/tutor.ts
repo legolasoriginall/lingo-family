@@ -19,6 +19,7 @@ export const TUTOR_CHIPS = [
   "از من آزمون بگیر 📝",
   "یه داستان بگو 📖",
   "📅 برنامه امروز",
+  "دیکته بگیر 🎧",
 ];
 
 export type LessonPick = {
@@ -442,7 +443,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     const t = randomTip();
     return withCtx({
       text: `${t.e} ${t.t}\n${t.d}`,
-      link: { href: "/tips", label: "همه ۹۰ نکته 💡" },
+      link: { href: "/tips", label: "همه ۱۰۰ نکته 💡" },
       chips: ["یه نکته دیگه 💡", "🗺️ نقشه راه", "یه کلمه یادم بده 🎲"],
     }, ctx);
   }
@@ -678,6 +679,13 @@ ${fa}
       text: `🔤 صفحه فونیکس اینجاست: صدای حرف‌ها، شعر الفبا و تمرین شنیدن! اول صداها، بعد کلمات.`,
       link: { href: "/phonics", label: "رفتن به فونیکس 🔤" },
       chips: ["یه شعر بخون 🎵", "یه کلمه یادم بده 🎲"],
+    }, ctx);
+  }
+  if (/افعال بی‌قاعده|بی‌قاعده|افعال نامنظم|جدول افعال/.test(q)) {
+    return withCtx({
+      text: `📕 ۴۰ فعل بی‌قاعده پرکاربرد اینجاست: go-went-gone با معنی و تلفظ — مهم‌ترین‌ها برای گذشته!`,
+      link: { href: "/irregular", label: "جدول افعال 📕" },
+      chips: ["از من آزمون بگیر 📝", "🕰️ زمان‌ها"],
     }, ctx);
   }
   const w = lookupWord(q);
