@@ -26,6 +26,15 @@ const DIGRAPHS: { t: string; ex: [string, string][]; fa: string }[] = [
   { t: "or", fa: "صدای «اُر»", ex: [["horse", "🐴"], ["short", "📐"], ["corn", "🌽"]] },
 ];
 
+const SILENT: { t: string; fa: string; ex: [string, string][] }[] = [
+  { t: "kn", fa: "«k» خوانده نمی‌شود", ex: [["know", "🧠"], ["knife", "🔪"], ["knock", "🚪"]] },
+  { t: "wr", fa: "«w» خوانده نمی‌شود", ex: [["write", "✍️"], ["wrong", "❌"], ["wrist", "🤚"]] },
+  { t: "mb", fa: "«b» خوانده نمی‌شود", ex: [["lamb", "🐑"], ["thumb", "👍"], ["climb", "🧗"]] },
+  { t: "gh", fa: "«gh» خوانده نمی‌شود", ex: [["night", "🌙"], ["light", "💡"], ["high", "⬆️"]] },
+  { t: "lk", fa: "«l» خوانده نمی‌شود", ex: [["walk", "🚶"], ["talk", "🗣️"], ["chalk", "🖍️"]] },
+  { t: "gn", fa: "«g» خوانده نمی‌شود", ex: [["sign", "🪧"], ["foreign", "🌍"], ["design", "🎨"]] },
+];
+
 const CHANTS: { book: string; color: string; lines: string[]; fa: string }[] = [
   { book: "استارتر", color: "#f97316", fa: "سلام و رنگ‌ها", lines: ["Hello, hello, clap your hands!", "Red and yellow, touch your toes!", "One little monkey, two little cats!", "Colours are fun for girls and boys!"] },
   { book: "سطح ۱", color: "#2563eb", fa: "مدرسه و غذا", lines: ["Pen and pencil, book and bag!", "Apples, pizza in my lunchbox!", "Run and jump and swim and play!", "School is fun, hip hip hooray!"] },
@@ -60,6 +69,27 @@ export default function Phonics() {
             <div className="flex items-center justify-between">
               <span className="font-en font-black text-3xl text-fuchsia-600" dir="ltr">{d.t}</span>
               <button onClick={() => speak(d.t)} className="px-3 py-1.5 rounded-xl bg-fuchsia-50 text-xs font-black">🔊 صدا</button>
+            </div>
+            <div className="text-[11px] font-bold text-slate-500 mt-1">{d.fa}</div>
+            <div className="mt-2 flex gap-2">
+              {d.ex.map(([w, e]) => (
+                <button key={w} onClick={() => speak(w)} className="flex-1 bg-slate-50 border rounded-2xl py-2 text-center hover:border-indigo-300">
+                  <span className="text-2xl block">{e}</span><span className="font-en font-bold text-sm" dir="ltr">{w}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="mt-10 font-black text-xl">🤫 حروف ساکت (نوشته می‌شوند، خوانده نه!)</h2>
+      <p className="text-xs text-slate-500 mt-1">حرف رنگی را نخوان! مثلاً know را «نو» بگو نه «کِنو».</p>
+      <div className="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {SILENT.map((d) => (
+          <div key={d.t} className="bg-white rounded-3xl p-5 border shadow">
+            <div className="flex items-center justify-between">
+              <span className="font-en font-black text-3xl text-slate-400 line-through" dir="ltr">{d.t}</span>
+              <button onClick={() => speak(d.ex[0][0])} className="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-black">🔊 مثال</button>
             </div>
             <div className="text-[11px] font-bold text-slate-500 mt-1">{d.fa}</div>
             <div className="mt-2 flex gap-2">

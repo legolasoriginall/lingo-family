@@ -274,6 +274,25 @@ export function hardestWords(n = 5): { en: string; fa: string }[] {
   return out.slice(0, n);
 }
 
+const PAIRS = [
+  ["big", "بزرگ", "small", "کوچک"], ["hot", "داغ", "cold", "سرد"],
+  ["fast", "سریع", "slow", "آهسته"], ["happy", "خوشحال", "sad", "ناراحت"],
+  ["up", "بالا", "down", "پایین"], ["open", "باز", "close", "بسته"],
+  ["day", "روز", "night", "شب"], ["good", "خوب", "bad", "بد"],
+  ["new", "نو", "old", "قدیمی"], ["tall", "بلند", "short", "کوتاه"],
+  ["clean", "تمیز", "dirty", "کثیف"], ["loud", "بلند", "quiet", "آرام"],
+  ["hungry", "گرسنه", "full", "سیر"], ["wet", "خیس", "dry", "خشک"],
+  ["first", "اول", "last", "آخر"], ["light", "روشن", "dark", "تاریک"],
+];
+
+function findPair(w: string): string[] | null {
+  const t = w.toLowerCase().trim();
+  for (const p of PAIRS) {
+    if (p[0] === t || p[2] === t || p[1].includes(w.trim()) || p[3].includes(w.trim())) return p;
+  }
+  return null;
+}
+
 export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   const q = raw.trim();
   const ctx = opts.ctx ?? null;
@@ -443,7 +462,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     const t = randomTip();
     return withCtx({
       text: `${t.e} ${t.t}\n${t.d}`,
-      link: { href: "/tips", label: "همه ۱۰۰ نکته 💡" },
+      link: { href: "/tips", label: "همه ۱۱۰ نکته 💡" },
       chips: ["یه نکته دیگه 💡", "🗺️ نقشه راه", "یه کلمه یادم بده 🎲"],
     }, ctx);
   }
@@ -686,6 +705,40 @@ ${fa}
       text: `📕 ۴۰ فعل بی‌قاعده پرکاربرد اینجاست: go-went-gone با معنی و تلفظ — مهم‌ترین‌ها برای گذشته!`,
       link: { href: "/irregular", label: "جدول افعال 📕" },
       chips: ["از من آزمون بگیر 📝", "🕰️ زمان‌ها"],
+    }, ctx);
+  }
+  {
+    const m = q.match(/(?:مترادف|هم‌معنی|هم معنی|متضاد|مخالف)\s+(.+)/);
+    if (m) {
+      const target = m[1].replace(/[؟?!.]+$/, "").trim();
+      const pr = findPair(target);
+      if (pr) {
+        return withCtx({
+          text: `🔗 «${target}»:\n• ${pr[0]} یعنی «${pr[1]}» 🤝\n• ${pr[2]} یعنی «${pr[3]}» ⚡\n\nمتضادها را جفتی حفظ کن، دو برابر می‌ماند! 🧠`,
+          speakEn: `${pr[0]}. ${pr[2]}.`,
+          chips: ["از من آزمون بگیر 📝", "یه کلمه دیگه 🎲"],
+        }, ctx);
+      }
+      const rp = PAIRS[Math.floor(Math.random() * PAIRS.length)];
+      return withCtx({
+        text: `🤔 برای «${target}» جفت آماده ندارم، ولی این جفت معروف را ببین:\n• ${rp[0]} یعنی «${rp[1]}» 🤝\n• ${rp[2]} یعنی «${rp[3]}» ⚡`,
+        speakEn: `${rp[0]}. ${rp[2]}.`,
+        chips: ["از من آزمون بگیر 📝", "یه کلمه دیگه 🎲"],
+      }, ctx);
+    }
+  }
+  if (/کلمات پرسشی|\bwh\b|who what|کلمه سوال|سوالات wh/.test(q)) {
+    return withCtx({
+      text: `❓ صفحه کلمات پرسشی اینجاست: who, what, where, when, why, how — با مثال و تلفظ! سوال پرسیدن یعنی مکالمه واقعی.`,
+      link: { href: "/wh-questions", label: "یادگیری کلمات پرسشی ❓" },
+      chips: ["از من آزمون بگیر 📝", "💬 مکالمه کوتاه"],
+    }, ctx);
+  }
+  if (/حروف ساکت|حرف ساکت|silent|صداهای سخت/.test(q)) {
+    return withCtx({
+      text: `🤫 حروف ساکت یعنی حرفی که نوشته می‌شود ولی خوانده نمی‌شود! مثل k در know. همه‌شان را با مثال اینجاست 👇`,
+      link: { href: "/phonics", label: "حروف ساکت در فونیکس 🔤" },
+      chips: ["یه شعر بخون 🎵", "از من آزمون بگیر 📝"],
     }, ctx);
   }
   const w = lookupWord(q);
