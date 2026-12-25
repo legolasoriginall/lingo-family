@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { answerQuery, randomQuiz, quizForLevel, timeGreeting, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
+import { SEED_BOOKS } from "@/lib/family-data";
 import { speak, addXP, getDone, getProfile, shuffle } from "@/lib/client";
 import { ShareButton } from "@/components/extras";
 
@@ -14,6 +15,8 @@ type LStep = { t: "word"; en: string; fa: string; ph: string; exEn: string; emoj
 type Lesson = { pick: LessonPick; steps: LStep[]; i: number; picked: number | null; score: number; checks: number };
 
 const FA_DIGITS = ["۱", "۲", "۳", "۴"];
+
+const normDict = (s: string) => s.toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
 
 function LessonPanel({ lesson, onPick, onNext, onSpeak }: {
   lesson: Lesson; onPick: (i: number) => void; onNext: () => void; onSpeak: (t: string) => void;
@@ -116,6 +119,9 @@ export default function TutorPage() {
   const [chips, setChips] = useState<string[]>(TUTOR_CHIPS);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [dict, setDict] = useState<{ en: string; src: string } | null>(null);
+  const [dictIn, setDictIn] = useState("");
+  const [dictRes, setDictRes] = useState<boolean | null>(null);
   const [tctx, setTctx] = useState<TutorCtx>(null);
   const [cefr, setCefr] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
@@ -204,11 +210,28 @@ export default function TutorPage() {
     if (ns.t === "story") speak(ns.text);
   };
 
+  const startDict = () => {
+    const b = SEED_BOOKS[Math.floor(Math.random() * SEED_BOOKS.length)];
+    const u = b.units[Math.floor(Math.random() * b.units.length)];
+    const sents = u.storyEn.split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter((x) => x.length >= 12 && x.length <= 110);
+    const en = sents[0] ?? u.storyEn.split(".")[0] + ".";
+    setDict({ en, src: `${b.titleFa} • ${u.titleFa}` });
+    setDictIn(""); setDictRes(null);
+    push({ role: "tutor", text: `🎧 دیکته! خوب گوش بده و جمله را بنویس:`, speakEn: en });
+    speak(en);
+  };
+  const checkDict = () => {
+    if (!dict || !dictIn.trim()) return;
+    const ok = normDict(dictIn) === normDict(dict.en);
+    setDictRes(ok);
+    if (ok) addXP(20, "tutor");
+  };
   const send = (raw: string) => {
     const text = raw.trim();
     if (!text) return;
     push({ role: "user", text });
     setInput("");
+    if (/دیکته|املا بگیر|گوش بده و بنویس/.test(text)) { startDict(); return; }
     if (/تدریس|قدم.?به.?قدم|درس بده/.test(text)) { startLesson(); return; }
     if (/آزمون|تست|کوییز|سوال بپرس|امتحان/.test(text)) {
       const lv = quizForLevel(text);
@@ -318,6 +341,24 @@ export default function TutorPage() {
             <div className="flex justify-center"><ShareButton text={`🦉 استاد هوهو از من آزمون گرفت: ${quiz.score} از ${quiz.list.length} 🏆`} /></div>
           )}
           {lesson && <LessonPanel lesson={lesson} onPick={lessonPick} onNext={lessonNext} onSpeak={speak} />}
+          {dict && (
+            <div className="bg-white border-2 border-teal-300 rounded-2xl p-4 shadow anim-pop">
+              <div className="text-[11px] font-black text-slate-500">🎧 دیکته • {dict.src}</div>
+              <div className="mt-2 flex gap-2">
+                <button onClick={() => speak(dict.en)} className="flex-1 py-2.5 rounded-2xl bg-teal-500 text-white font-black text-sm">🔊 گوش بده</button>
+                <button onClick={startDict} className="px-4 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔀 جمله جدید</button>
+              </div>
+              <div className="mt-2 flex gap-2">
+                <input value={dictIn} onChange={(e) => setDictIn(e.target.value)} onKeyDown={(e) => e.key === "Enter" && checkDict()} placeholder="...هرچه شنیدی بنویس" dir="ltr" style={{ textAlign: "left" }} className="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold text-sm font-en" />
+                <button onClick={checkDict} className="px-5 py-2.5 rounded-2xl btn-magic text-white font-black text-sm">✓</button>
+              </div>
+              {dictRes !== null && (
+                <div className={`mt-2 text-[13px] rounded-xl p-2.5 font-bold ${dictRes ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-600"}`}>
+                  {dictRes ? "🌟 دقیق بود! +۲۰ XP" : (<><span>💪 درستش: </span><span className="font-en" dir="ltr">{dict.en}</span></>)}
+                </div>
+              )}
+            </div>
+          )}
           <div ref={bottom} />
         </div>
 

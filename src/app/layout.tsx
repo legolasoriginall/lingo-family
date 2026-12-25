@@ -100,6 +100,8 @@ function Nav() {
           <Link className="px-3 py-1.5 rounded-lg bg-rose-50" href="/mistakes">🚫 اشتباه‌ها</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/parents">👪 والدین</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-orange-50" href="/tenses">🕰️ زمان‌ها</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-cyan-50" href="/wh-questions">❓ پرسشی</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-red-50" href="/irregular">📕 افعال</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-lime-50" href="/dialogues">💬 مکالمه</Link>
         </div>
       </div>
@@ -151,7 +153,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/dictionary">دیکشنری تصویری ۷۲۰ واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
                 <li><Link href="/roadmap">نقشه راه صفر تا صد 🗺️</Link></li>
-                <li><Link href="/tips">۹۰ نکته یادگیری زبان 💡</Link></li>
+                <li><Link href="/tips">۱۱۰ نکته یادگیری زبان 💡</Link></li>
                 <li><Link href="/phrases">کتابچه جمله‌های کاربردی 🗣️</Link></li>
                 <li><Link href="/grammar">فهرست گرامر ۹۰ درس 🧠</Link></li>
                 <li><Link href="/mistakes">۲۰ اشتباه رایج 🚫</Link></li>
@@ -159,6 +161,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/numbers">اعداد و رنگ‌ها 🔢</Link></li>
                 <li><Link href="/stories">فهرست ۹۰ داستان 📚</Link></li>
                 <li><Link href="/tenses">زمان‌های انگلیسی 🕰️</Link></li>
+                <li><Link href="/irregular">افعال بی‌قاعده 📕</Link></li>
+                <li><Link href="/wh-questions">کلمات پرسشی ❓</Link></li>
                 <li><Link href="/dialogues">مکالمه‌های کوتاه 💬</Link></li>
                 <li><PwaInstallButton /></li>
               </ul>
