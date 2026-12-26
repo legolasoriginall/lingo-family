@@ -8,6 +8,7 @@ import { idiomOfDay } from "@/lib/idioms";
 import { ALL_PACK_WORDS, WORD_PACKS } from "@/lib/word-packs";
 import { SITUATIONS, situationOfDay } from "@/lib/situations";
 import { WRITING_PROMPTS } from "@/lib/writing";
+import { STATS, faNum } from "@/lib/stats";
 
 function TipOfDay() {
   const t = tipOfDay();
@@ -60,7 +61,12 @@ const FEATURES = [
   { e: "📝", t: "آزمون هر درس", d: "۴۵۰ سوال چهارگزینه‌ای واژگان، گرامر و درک مطلب با توضیح فارسی." },
   { e: "🏆", t: "گیمیفیکیشن کامل", d: "امتیاز XP، مدال‌ها، جدول رتبه و چالش روزانه برای انگیزه کودک." },
   { e: "🌙", t: "حالت شب + برنامه ۱۵ دقیقه‌ای", d: "تم تیره ذخیره‌شونده، جست‌وجوی سراسری با کلید /، نمره تلفظ و کارنامه چاپی والدین." },
-  { e: "🧩", t: "۷۲ اصطلاح و فعل عبارتی", d: "معنی فارسی، ترجمه کلمه‌به‌کلمه، مثال صوتی و فیلتر سطح — از پایه تا پیشرفته." },
+  { e: "🧩", t: `${faNum(STATS.idioms)} اصطلاح + ${faNum(STATS.phrasalVerbs)} فعل عبارتی`, d: "معنی فارسی، ترجمه کلمه‌به‌کلمه، مثال صوتی و فیلتر سطح — از پایه تا پیشرفته." },
+  { e: "🕰️", t: `${faNum(STATS.tenses)} زمان انگلیسی`, d: "فرمول مثبت/منفی/سؤال، کاربرد، مثال با تلفظ و اشتباه رایج هر ۱۲ زمان." },
+  { e: "🔀", t: `${faNum(STATS.confusingPairs)} جفت کلمهٔ گیج‌کننده`, d: "affect/effect، hear/listen، do/make و… با مثال و نکتهٔ حفظی." },
+  { e: "🚫", t: `${faNum(STATS.mistakes)} اشتباه رایج`, d: "از «I am agree» تا حرف اضافه‌ها و املا؛ غلط را ببین، درست را یاد بگیر." },
+  { e: "🦉", t: "معلم هوشمند آفلاین", d: "معنی واژه، فعل عبارتی، ۱۲ زمان، تصحیح جمله، نقش‌بازی و آزمون — همه در یک چت." },
+  { e: "🧭", t: "مسیر صفر تا صد A1 تا C2", d: "شش ایستگاه با ساعت مطالعه، گرامر، جملهٔ نمونه و چالش ۳۰ روزه." },
   { e: "📝", t: "آزمون جامع هوشمند", d: "آزمون ترکیبی از همه ۹۰ درس با انتخاب کتاب و تعداد سوال، ذخیره رکورد و XP." },
   { e: "🗂️", t: `${ALL_PACK_WORDS.length} واژهٔ موضوعی تازه`, d: `واژه‌نامهٔ موضوعی در ${WORD_PACKS.length} بسته: حیوانات، آشپزخانه، سفر، فضا و… با تلفظ و مثال.` },
   { e: "🗣️", t: "جمله‌های موقعیتی", d: `${SITUATIONS.length} موقعیت واقعی (رستوران، فرودگاه، دکتر، خرید…) با جمله‌های انگلیسی + فارسی و پخش صدا.` },
@@ -202,6 +208,10 @@ export default function Home() {
             { e: "🗣️", t: "جمله‌های موقعیتی", d: `${SITUATIONS.length} موقعیت روزمره`, href: "/situations", c: "from-teal-400 to-cyan-600" },
             { e: "✍️", t: "تمرین نوشتن", d: `${WRITING_PROMPTS.length} موضوع + تصحیح فوری`, href: "/writing", c: "from-amber-400 to-orange-600" },
             { e: "🎧", t: "تمرین شنیداری", d: "گوش کن و واژه را پیدا کن", href: "/listening", c: "from-indigo-400 to-blue-700" },
+            { e: "🧩", t: "فعل‌های عبارتی", d: `${STATS.phrasalVerbs} فعل + مثال`, href: "/phrasal-verbs", c: "from-fuchsia-400 to-purple-600" },
+            { e: "🔀", t: "کلمات گیج‌کننده", d: `${STATS.confusingPairs} جفت کلمه`, href: "/confusing-words", c: "from-rose-400 to-pink-600" },
+            { e: "🕰️", t: "۱۲ زمان انگلیسی", d: "فرمول + مثال + اشتباه", href: "/tenses", c: "from-orange-400 to-red-600" },
+            { e: "🚫", t: "اشتباه‌های رایج", d: `${STATS.mistakes} غلط پرتکرار`, href: "/mistakes", c: "from-slate-500 to-slate-700" },
           ].map((x) => (
             <Link key={x.t} href={x.href} className="bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover">
               <div className={`w-14 h-14 rounded-2xl grid place-items-center text-3xl text-white shadow-lg bg-gradient-to-br ${x.c}`}>{x.e}</div>

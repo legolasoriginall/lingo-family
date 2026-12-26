@@ -13,7 +13,7 @@ export default function TipsPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">💡 {ALL_TIPS.length} نکته طلایی یادگیری زبان</h1>
-      <p className="text-center text-slate-500 text-sm mt-1">از صفر تا صد، بدون تکرار: مکالمه، شنیداری، واژه، خواندن، نوشتن، گرامر، تلفظ، آزمون، فرهنگ، انگلیسی کاری و کودکان — روزی یکی را اجرا کن!</p>
+      <p className="text-center text-slate-500 text-sm mt-1">از صفر تا صد، بدون تکرار: مکالمه، شنیداری، واژه، خواندن، نوشتن، گرامر، تلفظ، آزمون، فرهنگ، انگلیسی کاری، کودکان، فعل عبارتی، حافظه و غوطه‌وری — روزی یکی را اجرا کن!</p>
 
       <div className="mt-5 max-w-2xl mx-auto rounded-3xl btn-magic text-white p-5 flex gap-3 items-center">
         <span className="text-4xl">{today.e}</span>

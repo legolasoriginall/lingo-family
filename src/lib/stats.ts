@@ -1,0 +1,55 @@
+import { SEED_BOOKS } from "./family-data";
+import { ALL_PACK_WORDS } from "./word-packs";
+import { ALL_TIPS, ALL_TIP_CATS } from "./study-tips-all";
+import { IDIOMS } from "./idioms";
+import { PHRASAL_VERBS } from "./phrasal-verbs";
+import { CONFUSING_PAIRS } from "./confusing-words";
+import { TENSES12 } from "./tenses12";
+import { IRREGULAR_VERBS } from "./irregular-verbs";
+import { MISTAKES } from "./mistakes";
+import { GRAMMAR_CARDS } from "./grammar-plus";
+import { SITUATIONS } from "./situations";
+import { ESSENTIAL_PHRASES } from "./essential-phrases";
+import { MORE_PHRASES } from "./essential-phrases-more";
+import { WRITING_PROMPTS } from "./writing";
+
+function compute() {
+  let bookWords = 0;
+  let lessons = 0;
+  let questions = 0;
+  SEED_BOOKS.forEach((b) => b.units.forEach((u) => {
+    bookWords += u.vocab.length;
+    lessons += 1;
+    questions += u.questions.length;
+  }));
+  return {
+    books: SEED_BOOKS.length,
+    lessons,
+    stories: lessons,
+    bookWords,
+    packWords: ALL_PACK_WORDS.length,
+    words: bookWords + ALL_PACK_WORDS.length,
+    questions,
+    tips: ALL_TIPS.length,
+    tipCats: ALL_TIP_CATS.length,
+    idioms: IDIOMS.length,
+    idiomsPhrasal: IDIOMS.filter((i) => i.kind === "فعل عبارتی").length,
+    phrasalVerbs: PHRASAL_VERBS.length,
+    phrasalAll: PHRASAL_VERBS.length + IDIOMS.filter((i) => i.kind === "فعل عبارتی").length,
+    confusingPairs: CONFUSING_PAIRS.length,
+    tenses: TENSES12.length,
+    irregular: IRREGULAR_VERBS.length,
+    mistakes: MISTAKES.length,
+    grammarCards: GRAMMAR_CARDS.length,
+    situations: SITUATIONS.length,
+    situationLines: SITUATIONS.reduce((n, s) => n + s.lines.length, 0),
+    phrases: ESSENTIAL_PHRASES.length + MORE_PHRASES.length,
+    writing: WRITING_PROMPTS.length,
+  };
+}
+
+/** آمار پویای همهٔ بخش‌های اپ — یک منبع واحد تا هیچ عددی در متن‌ها قدیمی نشود. */
+export const STATS = compute();
+
+/** تبدیل عدد انگلیسی به ارقام فارسی. */
+export const faNum = (n: number): string => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);

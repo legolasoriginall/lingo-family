@@ -6,7 +6,7 @@ import { PwaRegister, InstallPwa, PwaInstallButton } from "@/components/pwa";
 import { OfflineBadge } from "@/components/offline";
 import { ThemeToggle, ThemeInit, GlobalKeys } from "@/components/theme";
 import { asset } from "@/lib/asset";
-import { STUDY_TIPS } from "@/lib/study-tips";
+import { STATS, faNum } from "@/lib/stats";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -17,11 +17,11 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: { default: "لینگو فمیلی | آموزش حرفه‌ای زبان انگلیسی کودکان", template: "%s | لینگو فمیلی" },
-  description: "پلتفرم حرفه‌ای آموزش انگلیسی با کتاب‌های Family and Friends: داستان مصور، فلش‌کارت هوشمند، بازی، آزمون و تعیین سطح",
+  description: `آموزش انگلیسی از صفر تا صد: ${faNum(STATS.lessons)} درس Family and Friends، ${faNum(STATS.words)} واژه، ${faNum(STATS.tenses)} زمان، ${faNum(STATS.phrasalAll)} فعل عبارتی، ${faNum(STATS.tips)} نکته، معلم هوشمند و آزمون تعیین سطح`,
   keywords: ["آموزش انگلیسی کودکان", "Family and Friends", "فمیلی فرندز", "فلش‌کارت انگلیسی", "داستان انگلیسی کودکان"],
   openGraph: {
     title: "لینگو فمیلی 🦊 — انگلیسی را مثل بازی یاد بگیر",
-    description: "۶ کتاب Family and Friends • ۹۰ داستان • ۹۴۰ واژه • ۱۸۰ نکته • جمله‌های موقعیتی، تمرین نوشتن و شنیداری",
+    description: `${faNum(STATS.books)} کتاب Family and Friends • ${faNum(STATS.stories)} داستان • ${faNum(STATS.words)} واژه • ${faNum(STATS.tips)} نکته • ${faNum(STATS.phrasalAll)} فعل عبارتی • معلم هوشمند`,
     type: "website",
     locale: "fa_IR",
   },
@@ -60,18 +60,25 @@ function Nav() {
           <div className="relative group">
             <button className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700">✨ بیشتر ▾</button>
             <div className="absolute left-0 top-full pt-2 hidden group-hover:block group-focus-within:block z-50">
-              <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-48 text-right">
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/roadmap">🗺️ نقشه راه صفر تا صد</Link>
+              <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-[27rem] text-right grid grid-cols-2 gap-0.5">
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/journey">🧭 مسیر A1 تا C2</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/beginner">🚀 راهنمای صفر تا صد</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/roadmap">🗺️ نقشه راه</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/tenses">🕰️ {faNum(STATS.tenses)} زمان انگلیسی</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/irregular">📕 افعال بی‌قاعده</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phrasal-verbs">🧩 فعل‌های عبارتی</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/confusing-words">🔀 کلمات گیج‌کننده</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/mistakes">🚫 اشتباه‌های رایج</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phrases">💬 عبارت‌های کاربردی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/idioms">🧩 اصطلاح‌ها</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/review">📝 آزمون جامع</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/grammar">🧠 مرجع گرامر</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/tips">💡 نکته‌های طلایی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/vocabulary">🗂️ واژه‌نامهٔ موضوعی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/situations">🗣️ جمله‌های موقعیتی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/writing">✍️ تمرین نوشتن</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/listening">🎧 تمرین شنیداری</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/grammar">🧠 مرجع گرامر</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/tips">💡 نکته‌های طلایی</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/review">📝 آزمون جامع</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/parents">👪 راهنمای والدین</Link>
               </div>
             </div>
           </div>
@@ -101,6 +108,8 @@ function Nav() {
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/grammar">🧠 گرامر</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/tips">💡 نکته‌ها</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-fuchsia-50" href="/idioms">🧩 اصطلاح‌ها</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-fuchsia-50" href="/phrasal-verbs">🧩 فعل عبارتی</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-sky-50" href="/confusing-words">🔀 کلمات گیج‌کننده</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-slate-100" href="/review">📝 آزمون جامع</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-lime-50" href="/vocabulary">🗂️ واژه‌نامه</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/situations">🗣️ موقعیت‌ها</Link>
@@ -164,24 +173,27 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/flashcards">فلش‌کارت با تکرار هوشمند</Link></li>
                 <li><Link href="/games">بازی واژگان و املا</Link></li>
                 <li><Link href="/placement">آزمون تعیین سطح رایگان</Link></li>
-                <li><Link href="/dictionary">دیکشنری تصویری ۷۲۰ واژه</Link></li>
+                <li><Link href="/dictionary">دیکشنری تصویری {faNum(STATS.words)} واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
                 <li><Link href="/roadmap">نقشه راه صفر تا صد 🗺️</Link></li>
-                <li><Link href="/tips">{STUDY_TIPS.length} نکته یادگیری زبان 💡</Link></li>
+                <li><Link href="/journey">مسیر کامل A1 تا C2 🧭</Link></li>
+                <li><Link href="/tips">{faNum(STATS.tips)} نکته یادگیری زبان 💡</Link></li>
                 <li><Link href="/phrases">کتابچه جمله‌های کاربردی 🗣️</Link></li>
                 <li><Link href="/idioms">اصطلاح‌ها و فعل‌های عبارتی 🧩</Link></li>
+                <li><Link href="/phrasal-verbs">فعل‌های عبارتی ({faNum(STATS.phrasalAll)}) 🧩</Link></li>
+                <li><Link href="/confusing-words">کلمات گیج‌کننده 🔀</Link></li>
                 <li><Link href="/review">آزمون جامع و مرور 📝</Link></li>
-                <li><Link href="/vocabulary">واژه‌نامهٔ موضوعی ۹۴۰ واژه 🗂️</Link></li>
+                <li><Link href="/vocabulary">واژه‌نامهٔ موضوعی {faNum(STATS.packWords)} واژه 🗂️</Link></li>
                 <li><Link href="/situations">جمله‌های موقعیتی روزمره 🗣️</Link></li>
                 <li><Link href="/writing">تمرین نوشتن با تصحیح فوری ✍️</Link></li>
                 <li><Link href="/listening">تمرین شنیداری 🎧</Link></li>
-                <li><Link href="/grammar">فهرست گرامر ۹۰ درس 🧠</Link></li>
-                <li><Link href="/mistakes">۲۰ اشتباه رایج 🚫</Link></li>
+                <li><Link href="/grammar">فهرست گرامر {faNum(STATS.lessons)} درس 🧠</Link></li>
+                <li><Link href="/mistakes">{faNum(STATS.mistakes)} اشتباه رایج 🚫</Link></li>
                 <li><Link href="/parents">راهنمای والدین 👪</Link></li>
                 <li><Link href="/numbers">اعداد و رنگ‌ها 🔢</Link></li>
-                <li><Link href="/stories">فهرست ۹۰ داستان 📚</Link></li>
-                <li><Link href="/tenses">زمان‌های انگلیسی 🕰️</Link></li>
-                <li><Link href="/irregular">افعال بی‌قاعده 📕</Link></li>
+                <li><Link href="/stories">فهرست {faNum(STATS.stories)} داستان 📚</Link></li>
+                <li><Link href="/tenses">{faNum(STATS.tenses)} زمان انگلیسی 🕰️</Link></li>
+                <li><Link href="/irregular">{faNum(STATS.irregular)} فعل بی‌قاعده 📕</Link></li>
                 <li><Link href="/wh-questions">کلمات پرسشی ❓</Link></li>
                 <li><Link href="/adjectives">صفت‌های پرکاربرد 🌈</Link></li>
                 <li><Link href="/dialogues">مکالمه‌های کوتاه 💬</Link></li>

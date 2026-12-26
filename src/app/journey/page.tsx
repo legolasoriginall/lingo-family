@@ -163,6 +163,8 @@ export default function JourneyPage() {
 
       <div className="mt-8 text-center flex gap-2 justify-center flex-wrap">
         <Link href="/beginner" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🚀 راهنمای صفر تا صد</Link>
+        <Link href="/tenses" className="px-6 py-3 rounded-2xl bg-white border font-black">🕰️ ۱۲ زمان انگلیسی</Link>
+        <Link href="/phrasal-verbs" className="px-6 py-3 rounded-2xl bg-white border font-black">🧩 فعل‌های عبارتی</Link>
         <Link href="/tips" className="px-6 py-3 rounded-2xl bg-white border font-black">💡 نکته‌های طلایی</Link>
         <Link href="/placement" className="px-6 py-3 rounded-2xl bg-white border font-black">🎯 تعیین سطح</Link>
         <Link href="/tutor" className="px-6 py-3 rounded-2xl bg-white border font-black">از معلم بپرس 🦉</Link>

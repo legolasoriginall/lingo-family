@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { STATS, faNum } from "@/lib/stats";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
 import { getDone, getProfile, speak } from "@/lib/client";
@@ -160,7 +161,7 @@ export default function BeginnerPage() {
         ))}
       </div>
       <div className="mt-3 text-center">
-        <Link href="/mistakes" className="px-6 py-3 rounded-2xl bg-white border font-black">۲۰ اشتباه رایج 🚫</Link>
+        <Link href="/mistakes" className="px-6 py-3 rounded-2xl bg-white border font-black">{faNum(STATS.mistakes)} اشتباه رایج 🚫</Link>
       </div>
 
       {/* Links */}

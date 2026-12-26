@@ -1,5 +1,5 @@
 import { lookupWord, recommendLesson, type TutorOpts, type TutorReplyFull, type TutorReply } from "./tutor";
-import { ALL_TIPS, randomTipAll } from "./study-tips-all";
+import { ALL_TIPS, ALL_TIP_CATS, randomTipAll } from "./study-tips-all";
 import { GRAMMAR_CARDS, findGrammarCard } from "./grammar-plus";
 import { JOURNEY_STAGES, THIRTY_DAYS } from "./journey";
 import { SEED_BOOKS } from "./family-data";
@@ -9,6 +9,12 @@ import { ESSENTIAL_PHRASES, PHRASE_CATS } from "./essential-phrases";
 import { MORE_PHRASES, MORE_PHRASE_CATS } from "./essential-phrases-more";
 import { IDIOMS } from "./idioms";
 import { WRITING_PROMPTS } from "./writing";
+import { PHRASAL_VERBS, findPhrasalVerb, findPhrasalByBase } from "./phrasal-verbs";
+import { findConfusingPair } from "./confusing-words";
+import { TENSES12, findTense, findTenses, type Tense12 } from "./tenses12";
+import { IRREGULAR_VERBS, findIrregular, type IrregularVerb } from "./irregular-verbs";
+import { MISTAKES } from "./mistakes";
+import { STATS } from "./stats";
 
 const withCtx = (r: TutorReply, ctx: TutorOpts["ctx"]): TutorReplyFull => ({ ...r, ctx: ctx ?? null });
 
@@ -35,6 +41,76 @@ function glossSentence(sentence: string): { lines: string[]; known: number; tota
     else lines.push(`• ${w} = ❓ (در واژه‌نامه نبود)`);
   }
   return { lines, known, total: words.length };
+}
+
+function pickN<T>(arr: T[], n: number): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, n);
+}
+
+type PvView = { en: string; fa: string; meaning?: string; literal?: string; exEn: string; exFa: string; level?: string };
+
+function findAllPhrasal(q: string): PvView[] {
+  const latin = q.toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+  if (!latin) return [];
+  const out: PvView[] = [];
+  for (const p of PHRASAL_VERBS) if (new RegExp(`(^| )${p.en}( |$)`).test(latin)) out.push(p);
+  for (const i of IDIOMS) {
+    if (i.kind === "فعل عبارتی" && new RegExp(`(^| )${i.en.toLowerCase()}( |$)`).test(latin)) {
+      out.push({ en: i.en, fa: i.fa, exEn: i.exEn, exFa: i.exFa, level: i.level });
+    }
+  }
+  return out;
+}
+
+function findIdiomPhrasal(q: string): PvView | undefined {
+  const latin = q.toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+  if (!latin) return undefined;
+  const hit = IDIOMS.find((i) => i.kind === "فعل عبارتی" && latin.includes(i.en.toLowerCase()));
+  return hit ? { en: hit.en, fa: hit.fa, literal: hit.literal, exEn: hit.exEn, exFa: hit.exFa, level: hit.level } : undefined;
+}
+
+function phrasalDetail(pv: PvView, ctx: TutorOpts["ctx"]): TutorReplyFull {
+  return withCtx({
+    text: `🧩 ${pv.en} = ${pv.fa}${pv.meaning ? `\n${pv.meaning}` : ""}\n\nمثال: ${pv.exEn}\n${pv.exFa}${pv.level ? `\n\nسطح: ${pv.level}` : ""}`,
+    speakEn: pv.en,
+    link: { href: "/phrasal-verbs", label: "همهٔ فعل‌های عبارتی 🧩" },
+    chips: ["🧩 فعل عبارتی", "از من آزمون بگیر 📝", "یه نکته بگو 💡"],
+  }, ctx);
+}
+
+function tenseDetail(t: Tense12, ctx: TutorOpts["ctx"]): TutorReplyFull {
+  const ex = t.examples.map((e) => `• ${e.en}\n  ${e.fa}`).join("\n");
+  return withCtx({
+    text: `${t.emoji} ${t.fa} (${t.en}) — سطح ${t.level}
+✅ مثبت: ${t.formula.pos}
+❌ منفی: ${t.formula.neg}
+❓ سؤال: ${t.formula.q}
+
+🎯 کاربرد:
+${t.use.map((u) => `• ${u}`).join("\n")}
+
+🔑 کلیدواژه‌ها: ${t.keys.join(" • ")}
+
+مثال‌ها:
+${ex}
+
+🚫 اشتباه رایج: ${t.mistake}
+💡 ${t.tip}`,
+    speakEn: t.examples[0]?.en,
+    link: { href: "/tenses", label: "همهٔ ۱۲ زمان 🕰️" },
+    chips: ["🕰️ ۱۲ زمان", "از من آزمون بگیر 📝", "یه نکته بگو 💡"],
+  }, ctx);
+}
+
+function irregularDetail(v: IrregularVerb, ctx: TutorOpts["ctx"]): TutorReplyFull {
+  return withCtx({
+    text: `📕 ${v.b} – ${v.p} – ${v.pp}\nمعنی: ${v.fa}\nالگو: ${v.pattern}\n\nشکل دوم برای گذشتهٔ ساده (I ${v.p}…) و شکل سوم برای حال کامل و مجهول (I have ${v.pp}…) به کار می‌رود.`,
+    speakEn: `${v.b}. ${v.p}. ${v.pp}.`,
+    link: { href: "/irregular", label: "همهٔ افعال بی‌قاعده 📕" },
+    chips: ["📕 افعال بی‌قاعده", "از من آزمون بگیر 📝", "🕰️ ۱۲ زمان"],
+  }, ctx);
 }
 
 /**
@@ -82,16 +158,193 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
 
 📖 معنی، تلفظ و مثال هر واژه (${totalWords()} واژه)
 📚 ${totalLessons()} درس و داستان • ${qCount} تست
-🧠 گرامر: ۹۰ درس کتاب + ${GRAMMAR_CARDS.length} برگهٔ تکمیلی (a/an، much/many، نقل قول، موصولی…)
+🧠 گرامر: ${totalLessons()} درس کتاب + ${GRAMMAR_CARDS.length} برگهٔ تکمیلی + ${TENSES12.length} زمان با فرمول و مثال
+🧩 ${PHRASAL_VERBS.length} فعل عبارتی + ${IDIOMS.length} اصطلاح • 🔀 ${STATS.confusingPairs} جفت کلمهٔ گیج‌کننده
+🚫 ${MISTAKES.length} اشتباه رایج • 📕 ${IRREGULAR_VERBS.length} فعل بی‌قاعده
 🗣️ ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length} جملهٔ کاربردی • ${sitLines} جملهٔ موقعیتی در ${SITUATIONS.length} موقعیت
-🧩 ${IDIOMS.length} اصطلاح • ✍️ ${WRITING_PROMPTS.length} موضوع نوشتن • 💡 ${ALL_TIPS.length} نکتهٔ یکتای یادگیری
+✍️ ${WRITING_PROMPTS.length} موضوع نوشتن • 💡 ${ALL_TIPS.length} نکتهٔ یکتای یادگیری در ${ALL_TIP_CATS.length} دسته
 🧭 مسیر صفر تا صد A1 تا C2 + چالش ۳۰ روزه
 
-📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی
+📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه
 
-فقط بپرس! مثلاً: «مسیر صفر تا صد»، «برنامه ۳۰ روزه»، «فرق a و an»، «نقل قول چیه؟»`,
+فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «فرق a و an»`,
       link: { href: "/journey", label: "مسیر کامل صفر تا صد 🧭" },
-      chips: ["🧭 مسیر صفر تا صد", "📅 چالش ۳۰ روزه", "💡 یه نکته بگو", "📖 تدریس قدم‌به‌قدم"],
+      chips: ["🧩 فعل عبارتی", "🔀 فرق کلمات", "🕰️ ۱۲ زمان", "💡 یه نکته بگو"],
+    }, ctx);
+  }
+
+  // ---- مقایسهٔ دو چیز: کلمات گیج‌کننده، دو زمان، دو فعل عبارتی، دو شکل فعل ----
+  const isCompare = /فرق|تفاوت|difference/i.test(q);
+  const cp = findConfusingPair(q);
+  if (cp) {
+    return withCtx({
+      text: `🔀 ${cp.a.w} یا ${cp.b.w}؟
+
+• ${cp.a.w} = ${cp.a.fa}
+  ${cp.a.exEn}
+  ${cp.a.exFa}
+• ${cp.b.w} = ${cp.b.fa}
+  ${cp.b.exEn}
+  ${cp.b.exFa}
+
+💡 ${cp.tip}`,
+      speakEn: cp.a.exEn,
+      link: { href: "/confusing-words", label: "همهٔ کلمات گیج‌کننده 🔀" },
+      chips: ["🔀 فرق کلمات", "از من آزمون بگیر 📝", "🚫 اشتباه رایج"],
+    }, ctx);
+  }
+  if (isCompare) {
+    const mts = findTenses(q);
+    if (mts.length >= 2) {
+      const rows = mts.map((t) => `${t.emoji} ${t.fa} (${t.en}):\n  فرمول: ${t.formula.pos}\n  کاربرد: ${t.use[0]}\n  کلیدواژه: ${t.keys.slice(0, 3).join(" • ")}\n  مثال: ${t.examples[0].en}`).join("\n");
+      return withCtx({
+        text: `⚖️ فرق این دو زمان:\n${rows}\n\n💡 ساده‌ترین راه تشخیص: به کلیدواژه‌ها و «نتیجه یا مدت» نگاه کن.`,
+        speakEn: mts[0].examples[0].en,
+        link: { href: "/tenses", label: "همهٔ ۱۲ زمان 🕰️" },
+        chips: ["🕰️ ۱۲ زمان", "از من آزمون بگیر 📝", "یه نکته بگو 💡"],
+      }, ctx);
+    }
+    const iv = findIrregular(q);
+    if (iv) {
+      const forms = [...new Set([iv.b, ...iv.p.split("/"), ...iv.pp.split("/")])];
+      const low = q.toLowerCase();
+      const hits = forms.filter((f) => new RegExp(`(^|[^a-z])${f}([^a-z]|$)`).test(low));
+      if (hits.length >= 2) {
+        return withCtx({
+          text: `📕 ${iv.b} – ${iv.p} – ${iv.pp} (${iv.fa})\n\n• شکل اول (${iv.b}) برای حال ساده: I ${iv.b}…\n• شکل دوم (${iv.p}) برای گذشتهٔ ساده: I ${iv.p}…\n• شکل سوم (${iv.pp}) برای حال کامل و مجهول: I have ${iv.pp}…`,
+          speakEn: `${iv.b}. ${iv.p}. ${iv.pp}.`,
+          link: { href: "/irregular", label: "همهٔ افعال بی‌قاعده 📕" },
+          chips: ["📕 افعال بی‌قاعده", "از من آزمون بگیر 📝", "🕰️ ۱۲ زمان"],
+        }, ctx);
+      }
+    }
+    const latinWords = (q.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) => w.length > 1);
+    if (latinWords.length >= 2) {
+      const hasWord = (text: string, w: string) => new RegExp(`(^|[^a-z])${w}([^a-z]|$)`).test(text.toLowerCase());
+      const related = MISTAKES.filter((m) => {
+        const all = `${m.wrong} ${m.right} ${m.fa} ${m.tip}`;
+        return latinWords.every((w) => hasWord(all, w));
+      }).slice(0, 2);
+      if (related.length) {
+        return withCtx({
+          text: `⚖️ ${related.map((m) => `❌ ${m.wrong}\n✅ ${m.right}\nچرا؟ ${m.fa}\n💡 ${m.tip}`).join("\n\n")}`,
+          link: { href: "/mistakes", label: "اشتباه‌های رایج 🚫" },
+          chips: ["🚫 اشتباه رایج", "🔀 فرق کلمات", "از من آزمون بگیر 📝"],
+        }, ctx);
+      }
+    }
+    const pvHits = findAllPhrasal(q);
+    if (pvHits.length >= 2) {
+      const rows = pvHits.slice(0, 3).map((p) => `• ${p.en} = ${p.fa}\n  ${p.exEn}\n  ${p.exFa}`).join("\n");
+      return withCtx({
+        text: `⚖️ فرق این فعل‌های عبارتی:\n${rows}`,
+        speakEn: pvHits[0].exEn,
+        link: { href: "/phrasal-verbs", label: "همهٔ فعل‌های عبارتی 🧩" },
+        chips: ["🧩 فعل عبارتی", "از من آزمون بگیر 📝", "یه نکته بگو 💡"],
+      }, ctx);
+    }
+    if (pvHits.length === 1) return phrasalDetail(pvHits[0], ctx);
+  } else {
+    // ---- فعل‌های عبارتی ----
+    const pvExact = findPhrasalVerb(q);
+    if (pvExact) return phrasalDetail(pvExact, ctx);
+    if (/فعل.?های? عبارتی|افعال عبارتی|phrasal|فعل عبارتی/i.test(q)) {
+      const byBase = findPhrasalByBase(q);
+      if (byBase) {
+        const same = PHRASAL_VERBS.filter((p) => p.base === byBase.base);
+        const list = same.slice(0, 8);
+        return withCtx({
+          text: `🧩 فعل‌های عبارتی با «${byBase.base}» (${same.length} مورد):\n${list.map((p) => `• ${p.en} = ${p.fa} — ${p.exEn}`).join("\n")}\n\nدر کل ${STATS.phrasalAll} فعل عبارتی داری (شامل ${STATS.idiomsPhrasal} مورد در صفحهٔ اصطلاح‌ها).`,
+          link: { href: "/phrasal-verbs", label: "همهٔ فعل‌های عبارتی 🧩" },
+          chips: ["🧩 فعل عبارتی", "از من آزمون بگیر 📝", "🔀 فرق کلمات"],
+        }, ctx);
+      }
+      const picks = pickN(PHRASAL_VERBS, 5);
+      return withCtx({
+        text: `🧩 ${PHRASAL_VERBS.length} فعل عبارتی پرکاربرد (به‌علاوهٔ ${STATS.idiomsPhrasal} مورد در صفحهٔ اصطلاح‌ها) — چند نمونه:\n${picks.map((p) => `• ${p.en} = ${p.fa}`).join("\n")}\n\nمثلاً بپرس: «معنی get over چیه؟» یا «فعل‌های عبارتی با take».`,
+        link: { href: "/phrasal-verbs", label: "باز کردن فعل‌های عبارتی 🧩" },
+        chips: ["🧩 فعل عبارتی", "از من آزمون بگیر 📝", "یه نکته بگو 💡"],
+      }, ctx);
+    }
+    if (/معنی|یعنی|چیه|چیست|ترجمه|what does|mean/i.test(q)) {
+      const idiomPv = findIdiomPhrasal(q);
+      if (idiomPv) {
+        return withCtx({
+          text: `🧩 ${idiomPv.en} = ${idiomPv.fa}${idiomPv.literal ? `\n${idiomPv.literal}` : ""}\n\nمثال: ${idiomPv.exEn}\n${idiomPv.exFa}`,
+          speakEn: idiomPv.en,
+          link: { href: "/idioms", label: "اصطلاح‌ها و فعل‌های عبارتی 🧩" },
+          chips: ["🧩 فعل عبارتی", "از من آزمون بگیر 📝", "یه نکته بگو 💡"],
+        }, ctx);
+      }
+    }
+
+    // ---- ۱۲ زمان انگلیسی ----
+    if (/۱۲ زمان|12 زمان|زمان.?های? انگلیسی|چند زمان|tenses|زمان.?ها را/.test(q)) {
+      const rows = TENSES12.map((t) => `${t.emoji} ${t.fa} (${t.level}) — ${t.formula.pos}`).join("\n");
+      return withCtx({
+        text: `🕰️ ${TENSES12.length} زمان انگلیسی با فرمول، مثال و اشتباه رایج:\n${rows}\n\nبا ۴ زمان اول ۸۰٪ مکالمهٔ روزمره را می‌زنی؛ بقیه را کم‌کم اضافه کن.`,
+        link: { href: "/tenses", label: "دیدن ۱۲ زمان 🕰️" },
+        chips: ["🕰️ ۱۲ زمان", "از من آزمون بگیر 📝", "📕 افعال بی‌قاعده"],
+      }, ctx);
+    }
+    const tense = findTense(q);
+    if (tense) return tenseDetail(tense, ctx);
+
+    // ---- افعال بی‌قاعده ----
+    const asksVerbForm = /(?:گذشتهٔ?|شکل (?:دوم|سوم)|قسمت (?:دوم|سوم)|صرف|past|v2|v3|بی.?قاعده|irregular)/i.test(q);
+    if (asksVerbForm) {
+      const v = findIrregular(q);
+      if (v) return irregularDetail(v, ctx);
+      if (/بی.?قاعده|irregular/i.test(q)) {
+        const sample = pickN(IRREGULAR_VERBS, 4).map((x) => `• ${x.b} – ${x.p} – ${x.pp} (${x.fa})`).join("\n");
+        return withCtx({
+          text: `📕 ${IRREGULAR_VERBS.length} فعل بی‌قاعده در ۴ الگو: AAA (هر سه یکی)، ABB (دوم و سوم یکی)، ABC (هر سه متفاوت) و ABA (اول و سوم یکی).\n${sample}\n\nبپرس: «گذشتهٔ go چیه؟» یا «شکل سوم eat».`,
+          link: { href: "/irregular", label: "همهٔ افعال بی‌قاعده 📕" },
+          chips: ["📕 افعال بی‌قاعده", "از من آزمون بگیر 📝", "🕰️ ۱۲ زمان"],
+        }, ctx);
+      }
+    }
+  }
+
+  // ---- اشتباه‌های رایج ----
+  if (/اشتباه|غلط/.test(q) && /رایج|ایرانی|شایع|متداول|ما/.test(q)) {
+    const picks = pickN(MISTAKES, 3);
+    return withCtx({
+      text: `🚫 ${MISTAKES.length} اشتباه رایج فارسی‌زبان‌ها — سه نمونه:
+${picks.map((m) => `❌ ${m.wrong}\n✅ ${m.right}\nچرا؟ ${m.fa}`).join("\n\n")}`,
+      link: { href: "/mistakes", label: `همهٔ ${MISTAKES.length} اشتباه 🚫` },
+      chips: ["🚫 اشتباه رایج", "از من آزمون بگیر 📝", "🔀 فرق کلمات"],
+    }, ctx);
+  }
+
+  // ---- نقش‌بازی / تمرین مکالمه ----
+  if (/نقش.?بازی|role.?play|مکالمه کن|با من مکالمه|تمرین مکالمه|مکالمهٔ? واقعی/i.test(q)) {
+    const s = pickN(SITUATIONS, 1)[0];
+    if (s) {
+      const lines = s.lines.slice(0, 4).map((l) => `• ${l.en}\n  ${l.fa}`).join("\n");
+      return withCtx({
+        text: `🎭 نقش‌بازی — موقعیت «${s.titleFa}»\nفرض کن من طرف مقابل هستم و تو باید انگلیسی جواب بدهی. با یکی از این جمله‌ها شروع کن:\n${lines}\n\nجمله‌ات را انگلیسی بنویس تا تصحیح کنم ✍️`,
+        speakEn: s.lines[0]?.en,
+        link: { href: `/situations#${s.id}`, label: `همهٔ جمله‌های «${s.titleFa}» 🗣️` },
+        chips: ["🎭 نقش‌بازی", "✍️ تصحیح جمله", "🗣️ جمله‌های کاربردی"],
+      }, ctx);
+    }
+  }
+
+  // ---- کارنامهٔ شخصی ----
+  if (/وضعیت من|کارنامه|چقدر یاد گرفتم|پیشرفتم چطور|خلاصهٔ پیشرفت/.test(q)) {
+    const done = opts.stats?.done ?? 0;
+    const streak = opts.stats?.streak ?? 0;
+    const who = opts.name && opts.name !== "زبان‌آموز" ? opts.name : "دوست من";
+    const pct = STATS.lessons ? Math.round((done / STATS.lessons) * 100) : 0;
+    return withCtx({
+      text: `📊 کارنامهٔ ${who}:
+✅ درس‌های تمام‌شده: ${done} از ${STATS.lessons} (${pct}٪)
+🔥 استریک: ${streak} روز
+🎯 سطح: ${opts.cefr || "هنوز تعیین سطح نکرده‌ای"}
+💡 پیشنهاد بعدی: ${done < STATS.lessons ? "یک درس تازه را با «تدریس قدم‌به‌قدم» شروع کن." : "وقتش است یک آزمون جامع بدهی و مرور کنی."}`,
+      link: { href: "/progress", label: "داشبورد پیشرفت 📊" },
+      chips: ["📅 برنامه امروز", "از من آزمون بگیر 📝", "🧭 مسیر صفر تا صد"],
     }, ctx);
   }
 
@@ -99,7 +352,7 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   if (/نکته/.test(q) && !/تلفظ|امروز.*تلفظ|تلفظ امروز/.test(q) && !/نکته.*آزمون|نکته.*گرامر/.test(q)) {
     const t = randomTipAll();
     return withCtx({
-      text: `${t.e} ${t.t}\n${t.d}\n\n📂 دسته: ${t.cat} • ${ALL_TIPS.length} نکتهٔ یکتا در ۱۵ دسته`,
+      text: `${t.e} ${t.t}\n${t.d}\n\n📂 دسته: ${t.cat} • ${ALL_TIPS.length} نکتهٔ یکتا در ${ALL_TIP_CATS.length} دسته`,
       link: { href: "/tips", label: `همهٔ ${ALL_TIPS.length} نکته 💡` },
       chips: ["یه نکته دیگه 💡", "🧭 مسیر صفر تا صد", "یه کلمه یادم بده 🎲"],
     }, ctx);
