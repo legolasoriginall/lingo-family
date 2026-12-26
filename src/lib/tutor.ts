@@ -11,7 +11,96 @@ export type TutorQuizQ = {
 export type TutorLink = { href: string; label: string };
 export type TutorReply = {
   text: string; speakEn?: string; link?: TutorLink; chips: string[];
+  startQuiz?: TutorQuizQ[];
 };
+
+const FA_DIGITS2: Record<string, string> = {
+  "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
+  "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9",
+};
+
+/** Persian + Arabic-Indic digits → ASCII. */
+export function faToEnDigits(s: string): string {
+  return s
+    .replace(/[۰-۹]/g, (d) => FA_DIGITS2[d] ?? d)
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
+/** Understands "درس ۵ کتاب ۲", "سطح ۲ درس ۵", "استارتر درس ۳", "level 2 unit 5". */
+export function parseLessonRef(raw: string): { level: number; pos: number } | null {
+  const q = faToEnDigits(raw);
+  let level: number | null = null;
+  const mLv = q.match(/(?:سطح|کتاب|level|book)\s*(\d{1,2})/i);
+  if (mLv) level = Math.min(5, Math.max(0, parseInt(mLv[1], 10)));
+  else if (/استارتر|starter/i.test(q)) level = 0;
+  if (level === null) return null;
+  const mU = q.match(/(?:درس|unit|lesson|u)\s*(\d{1,2})/i);
+  if (!mU) return null;
+  return { level, pos: Math.min(15, Math.max(1, parseInt(mU[1], 10))) };
+}
+
+/** Typo-tolerant English lookup (aple -> apple). */
+export function fuzzyWord(q: string) {
+  const latin = (q.toLowerCase().match(/[a-z][a-z' -]*[a-z]/g) || [])
+    .map((s) => s.trim()).filter(Boolean);
+  if (!latin.length) return null;
+  const words = allWords();
+  let best: { w: (typeof words)[number]; d: number } | null = null;
+  for (const t of latin) {
+    if (t.length < 3) continue;
+    for (const w of words) {
+      const en = w.en.toLowerCase();
+      if (Math.abs(en.length - t.length) > 2) continue;
+      const d = levenshtein(t, en);
+      const lim = en.length > 5 ? 2 : 1;
+      if (d > 0 && d <= lim && (!best || d < best.d)) best = { w, d };
+    }
+  }
+  return best ? best.w : null;
+}
+
+export function unitQuiz(level: number, pos: number, n = 5): TutorQuizQ[] {
+  const found = getUnitData(level, pos);
+  if (!found) return [];
+  const list = found.u.questions.map((q) => ({
+    ...q, bookFa: found.b.titleFa, unitFa: found.u.titleFa, level: found.b.level, pos: found.u.position,
+  }));
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.slice(0, n);
+}
+
+/** Quiz built from the learner's own saved mistakes (localStorage lf_miss_*). */
+export function getMissedQuiz(n = 5): TutorQuizQ[] {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return [];
+    const wanted = new Set<string>();
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i) || "";
+      if (!k.startsWith("lf_miss_")) continue;
+      try {
+        const arr = JSON.parse(window.localStorage.getItem(k) || "[]") as { qEn?: string }[];
+        arr.forEach((x) => { if (x && x.qEn) wanted.add(x.qEn); });
+      } catch { /* ignore one bad entry */ }
+    }
+    if (!wanted.size) return [];
+    const pool: TutorQuizQ[] = [];
+    SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.questions.forEach((q) => {
+      if (wanted.has(q.qEn)) pool.push({ ...q, bookFa: b.titleFa, unitFa: u.titleFa, level: b.level, pos: u.position });
+    })));
+    const a = [...pool];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a.slice(0, n);
+  } catch {
+    return [];
+  }
+}
 
 export const TUTOR_CHIPS = [
   "📖 تدریس قدم‌به‌قدم",
@@ -840,6 +929,56 @@ ${fa}
       speakEn: first, link: { href: `/learn/${b.level * 100 + u.position}`, label: `خواندن کامل داستان 📖` },
       chips: ["یه داستان دیگه 📖", "از من آزمون بگیر 📝"],
     }, { kind: "story", level: b.level, pos: u.position });
+  }
+  const ref = parseLessonRef(q);
+  if (ref) {
+    const found = getUnitData(ref.level, ref.pos);
+    if (found) {
+      const lid = found.b.level * 100 + found.u.position;
+      const isQuiz = /آزمون|تست|کوییز|امتحان|سوال/.test(q);
+      if (isQuiz) {
+        const uq = unitQuiz(found.b.level, found.u.position, 5);
+        if (uq.length) {
+          return {
+            ...withCtx({
+              text: `🎯 باشه! ۵ سوال از درس «${found.u.titleFa}» (${found.b.titleFa}) می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده!`,
+              chips: ["📖 تدریس قدم‌به‌قدم", "از من آزمون بگیر 📝"],
+            }, ctx),
+            startQuiz: uq,
+          };
+        }
+      }
+      return withCtx({
+        text: `📖 درس «${found.u.titleFa}» (${found.u.titleEn}) از کتاب ${found.b.titleFa}\n🎯 موضوع: ${found.u.themeFa}\n🔤 ${found.u.vocab.length} واژه • 📝 ${found.u.questions.length} تست\n📚 داستان: «${found.u.sFaTitle}»\n🧠 گرامر: ${found.u.gFa}\n\nمی‌خواهی قدم‌به‌قدم تدریسش کنم یا آزمونش را بگیری؟`,
+        link: { href: `/learn/${lid}`, label: `رفتن به درس «${found.u.titleFa}» 📖` },
+        chips: ["📖 تدریس قدم‌به‌قدم", `آزمون درس ${found.u.position} کتاب ${found.b.level} 📝`, "یه کلمه یادم بده 🎲"],
+      }, ctx);
+    }
+  }
+  if (/اشتباه|غلط/.test(q) && !/املا|هجی|اسپل/.test(q)) {
+    const mq = getMissedQuiz(5);
+    if (!mq.length) {
+      return withCtx({
+        text: "هنوز هیچ اشتباهی ثبت نشده! 🎉 اول برو یک آزمون بده؛ هر سوالی را غلط بزنی، من این‌جا نگهش می‌دارم و بعد ازت می‌پرسم. 🤝",
+        link: { href: "/books", label: "رفتن به کتاب‌ها 📚" },
+        chips: ["از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم", "یه کلمه یادم بده 🎲"],
+      }, ctx);
+    }
+    return {
+      ...withCtx({
+        text: `🎯 پیداشون کردم! ${mq.length} سوالی که قبلاً غلط زدی را دوباره می‌پرسم. این بار بترکون! 💪`,
+        chips: ["📖 تدریس قدم‌به‌قدم", "از من آزمون بگیر 📝"],
+      }, ctx),
+      startQuiz: mq,
+    };
+  }
+  const fw = fuzzyWord(q);
+  if (fw) {
+    return withCtx({
+      text: `🔍 منظورت «${fw.en}» بود؟\nمعنی: «${fw.fa}»\nتلفظ: ${fw.ph}\nمثال: ${fw.exEn}\n(${fw.exFa})\n📚 از درس «${fw.unitFa}» کتاب ${fw.bookFa}`,
+      speakEn: fw.en, link: { href: `/learn/${fw.level * 100 + fw.pos}`, label: `رفتن به درس «${fw.unitFa}» 📖` },
+      chips: ["یه کلمه دیگه 🎲", "از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم"],
+    }, { kind: "word", en: fw.en });
   }
   return withCtx({
     text: "هووم... دقیقاً متوجه نشدم 🤔 ولی نگران نباش! می‌توانی:\n• یه کلمه انگلیسی یا فارسی بنویسی تا معنیش را بگویم (مثل apple یا سیب)\n• اسم یه گرامر را بپرسی (مثل گذشته ساده یا آینده)\n• بگویی «یه داستان بگو»\n• یا بگویی «آزمون بگیر» تا ۵ سوال ازت بپرسم!",

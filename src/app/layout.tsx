@@ -56,6 +56,17 @@ function Nav() {
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/dictionary">📖 دیکشنری</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/placement">🎯 تعیین سطح</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/progress">📊 پیشرفت</Link>
+          <div className="relative group">
+            <button className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700">✨ بیشتر ▾</button>
+            <div className="absolute left-0 top-full pt-2 hidden group-hover:block group-focus-within:block z-50">
+              <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-48 text-right">
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/roadmap">🗺️ نقشه راه صفر تا صد</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phrases">💬 عبارت‌های کاربردی</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/grammar">🧠 مرجع گرامر</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/tips">💡 نکته‌های طلایی</Link>
+              </div>
+            </div>
+          </div>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/search">🔍 جست‌وجو</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phonics">🔤 فونیکس</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-gradient-to-l hover:from-amber-100 hover:to-orange-100 hover:text-orange-700" href="/tutor">🦉 معلم هوشمند</Link>
@@ -75,6 +86,10 @@ function Nav() {
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/dictionary">📖 دیکشنری</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/placement">🎯 تعیین سطح</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/progress">📊 پیشرفت</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/roadmap">🗺️ نقشه راه</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/phrases">💬 عبارت‌ها</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/grammar">🧠 گرامر</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/tips">💡 نکته‌ها</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/search">🔍 جست‌وجو</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/phonics">🔤 فونیکس</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/tutor">🦉 معلم هوشمند</Link>
