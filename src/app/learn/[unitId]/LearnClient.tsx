@@ -61,8 +61,8 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
       return nx;
     });
   };
-  useEffect(() => { if (tab) touchTaught(tab); }, [tab]);
-  const goTeach = (t: (typeof TEACH_ORDER)[number]) => { touchTaught(t); setTab(t); };
+  const selectTab = (t: typeof tab) => { touchTaught(t); setTab(t); };
+  const goTeach = (t: (typeof TEACH_ORDER)[number]) => { selectTab(t); };
   const nextTeach = () => {
     const idx = TEACH_ORDER.indexOf(tab as (typeof TEACH_ORDER)[number]);
     const nx = TEACH_ORDER[Math.min(idx + 1, TEACH_ORDER.length - 1)];
@@ -214,7 +214,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
       </div>
       <div className="mt-3 flex gap-2 overflow-x-auto scrollbar-cute pb-1">
         {tabs.map(([k, label]) => (
-          <button key={k} onClick={() => setTab(k)} className={`whitespace-nowrap px-5 py-2.5 rounded-2xl font-black text-sm border ${tab === k ? "btn-magic text-white border-transparent" : "bg-white hover:bg-indigo-50"}`}>{label}</button>
+          <button key={k} onClick={() => selectTab(k)} className={`whitespace-nowrap px-5 py-2.5 rounded-2xl font-black text-sm border ${tab === k ? "btn-magic text-white border-transparent" : "bg-white hover:bg-indigo-50"}`}>{label}</button>
         ))}
       </div>
 
@@ -239,7 +239,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
           ))}
           <div className="sm:col-span-2 lg:col-span-4 rounded-3xl bg-gradient-to-l from-indigo-600 to-fuchsia-600 text-white p-5 flex items-center justify-between flex-wrap gap-3">
             <div className="font-black">همه را حفظ شدی؟ برو سراغ داستان! 👇</div>
-            <button onClick={() => setTab("story")} className="px-6 py-2.5 rounded-2xl bg-white text-indigo-700 font-black">خواندن داستان 📖</button>
+            <button onClick={() => selectTab("story")} className="px-6 py-2.5 rounded-2xl bg-white text-indigo-700 font-black">خواندن داستان 📖</button>
           </div>
         </div>
       )}
@@ -275,7 +275,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
                 <li>سعی کن با همان آهنگ و سرعت بخوانی 🎵</li>
                 <li>در بخش «مکالمه» صدایت را ضبط و مقایسه کن 🎤</li>
               </ol>
-              <button onClick={() => setTab("speak")} className="mt-3 px-5 py-2 rounded-2xl bg-emerald-500 text-white text-sm font-black">رفتن به تمرین مکالمه 🎤</button>
+              <button onClick={() => selectTab("speak")} className="mt-3 px-5 py-2 rounded-2xl bg-emerald-500 text-white text-sm font-black">رفتن به تمرین مکالمه 🎤</button>
             </div>
           </div>
         </div>
@@ -339,7 +339,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
               <p className="text-sm text-slate-500 mt-1">{score >= questions.length * 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : score >= questions.length * 0.5 ? "خوب پیش می‌روی! یک بار دیگر داستان را بخوان 📖" : "اشکالی ندارد! اول فلش‌کارت‌ها را مرور کن 🃏"}</p>
               <div className="mt-4 flex justify-center gap-2 flex-wrap items-center">
                 <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFinished(false); setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} }} className="px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 تلاش دوباره</button>
-                <button onClick={() => setTab("vocab")} className="px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-sm">مرور واژه‌ها 🔤</button>
+                <button onClick={() => selectTab("vocab")} className="px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-sm">مرور واژه‌ها 🔤</button>
                 {book && <Link href={`/books/${book.slug}`} className="px-6 py-2.5 rounded-2xl btn-magic text-white font-black text-sm">درس بعد ←</Link>}
                 <ShareButton text={`🦊 نمره من در «${u.titleFa}»: ${score} از ${questions.length} 🏆 تو هم بیا بازی کن!`} />
               </div>

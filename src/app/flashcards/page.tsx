@@ -33,16 +33,7 @@ export default function Flashcards() {
     setI(0); setFlipped(false);
   };
 
-  useEffect(() => { build(level, mode); }, [ver]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === " ") { e.preventDefault(); setFlipped((f) => !f); }
-      if (e.key === "ArrowLeft") mark(false);
-      if (e.key === "ArrowRight") mark(true);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  useEffect(() => { build(level, mode); }, [ver, level, mode]);
 
   const c = cards[i % (cards.length || 1)];
   const leit = useMemo(() => getLeitner(), [ver, i]);
@@ -61,6 +52,16 @@ export default function Flashcards() {
     setTimeout(() => { setI((x) => x + 1); setVer((v) => v + 1); }, 150);
   };
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === " ") { e.preventDefault(); setFlipped((f) => !f); }
+      if (e.key === "ArrowLeft") mark(false);
+      if (e.key === "ArrowRight") mark(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const boxCounts = useMemo(() => {
     const counts = [0, 0, 0, 0, 0, 0];
     const l = getLeitner();
@@ -76,8 +77,8 @@ export default function Flashcards() {
       <h1 className="text-3xl font-black text-center">🃏 فلش‌کارت هوشمند لایتنر</h1>
       <p className="text-center text-slate-500 text-sm mt-1">۵ جعبه واقعی با فاصله‌گذاری هوشمند • ⏳ {dueCount} کارت سررسیده امروز • کلید Space برای چرخش، ← → برای نمره</p>
       <div className="mt-4 flex gap-2 justify-center">
-        <button onClick={() => { setMode("due"); setVer((v) => v + 1); setTimeout(() => build(level, "due"), 0); }} className={`px-5 py-2 rounded-full text-xs font-black border ${mode === "due" ? "btn-magic text-white" : "bg-white"}`}>⏳ فقط سررسیده‌ها</button>
-        <button onClick={() => { setMode("all"); setTimeout(() => build(level, "all"), 0); }} className={`px-5 py-2 rounded-full text-xs font-black border ${mode === "all" ? "btn-magic text-white" : "bg-white"}`}>🌍 همه کارت‌ها</button>
+        <button onClick={() => { setMode("due"); setVer((v) => v + 1); }} className={`px-5 py-2 rounded-full text-xs font-black border ${mode === "due" ? "btn-magic text-white" : "bg-white"}`}>⏳ فقط سررسیده‌ها</button>
+        <button onClick={() => setMode("all")} className={`px-5 py-2 rounded-full text-xs font-black border ${mode === "all" ? "btn-magic text-white" : "bg-white"}`}>🌍 همه کارت‌ها</button>
       </div>
       <div className="mt-2 flex gap-2 justify-center">
         <button onClick={() => setDir("en2fa")} className={`px-5 py-2 rounded-full text-xs font-black border ${dir === "en2fa" ? "bg-indigo-600 text-white" : "bg-white"}`}>🔤 انگلیسی → فارسی</button>
@@ -104,9 +105,9 @@ export default function Flashcards() {
         </div>
       </div>
       <div className="mt-3 flex gap-2 justify-center flex-wrap text-xs font-black">
-        <button onClick={() => { setLevel("all"); setTimeout(() => build("all", mode), 0); }} className={`px-4 py-2 rounded-full border ${level === "all" ? "btn-magic text-white" : "bg-white"}`}>🌍 همه</button>
+        <button onClick={() => setLevel("all")} className={`px-4 py-2 rounded-full border ${level === "all" ? "btn-magic text-white" : "bg-white"}`}>🌍 همه</button>
         {SEED_BOOKS.map((b) => (
-          <button key={b.slug} onClick={() => { setLevel(b.slug); setTimeout(() => build(b.slug, mode), 0); }} className={`px-4 py-2 rounded-full border ${level === b.slug ? "btn-magic text-white" : "bg-white"}`}>{b.titleFa}</button>
+          <button key={b.slug} onClick={() => setLevel(b.slug)} className={`px-4 py-2 rounded-full border ${level === b.slug ? "btn-magic text-white" : "bg-white"}`}>{b.titleFa}</button>
         ))}
       </div>
       {!cards.length ? (
