@@ -1,6 +1,11 @@
 import { SEED_BOOKS } from "./family-data";
 import { seededPick, dailySeed, getLeitner, levenshtein } from "./advanced";
-import { randomTip } from "./study-tips";
+import { randomTip, STUDY_TIPS } from "./study-tips";
+import { ESSENTIAL_PHRASES } from "./essential-phrases";
+import { IDIOMS } from "./idioms";
+import { ALL_PACK_WORDS, WORD_PACKS } from "./word-packs";
+import { SITUATIONS, findSituation, situationOfDay } from "./situations";
+import { WRITING_PROMPTS } from "./writing";
 
 export type TutorQuizQ = {
   qEn: string; qFa: string; options: string[];
@@ -106,8 +111,10 @@ export const TUTOR_CHIPS = [
   "📖 تدریس قدم‌به‌قدم",
   "یه کلمه یادم بده 🎲",
   "از من آزمون بگیر 📝",
-  "یه داستان بگو 📖",
+  "🗣️ تو رستوران چی بگم؟",
+  "🗂️ واژه‌های موضوعی",
   "📅 برنامه امروز",
+  "📅 برنامه هفتگی",
   "دیکته بگیر 🎧",
 ];
 
@@ -192,12 +199,32 @@ type VW = {
   bookFa: string; unitFa: string; slug: string; level: number; pos: number;
 };
 
+const PACK_LEVEL_NUM: Record<string, number> = { "پایه": 0, "متوسط": 3, "پیشرفته": 5 };
+
 function allWords(): VW[] {
   const out: VW[] = [];
   SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) =>
     out.push({ ...v, bookFa: b.titleFa, unitFa: u.titleFa, slug: b.slug, level: b.level, pos: u.position })
   )));
+  ALL_PACK_WORDS.forEach((w) => out.push({
+    en: w.en, fa: w.fa, ph: w.ph, exEn: w.exEn, exFa: w.exFa, emoji: w.emoji,
+    bookFa: "واژه‌نامهٔ موضوعی", unitFa: w.packFa, slug: `pack-${w.pack}`,
+    level: PACK_LEVEL_NUM[w.level] ?? 2, pos: 0,
+  }));
   return out;
+}
+
+function wordLink(w: VW): TutorLink {
+  if (w.slug.startsWith("pack-")) {
+    return { href: `/vocabulary`, label: `دیدن بستهٔ «${w.unitFa}» 🗂️` };
+  }
+  return { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` };
+}
+
+function wordSource(w: VW): string {
+  return w.slug.startsWith("pack-")
+    ? `📚 از واژه‌نامهٔ موضوعی «${w.unitFa}»`
+    : `📚 از درس «${w.unitFa}» کتاب ${w.bookFa}`;
 }
 
 function faTokens(s: string): string[] {
@@ -423,7 +450,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
       const rel = relatedWords(w.en, 3).map((r) => `• ${r.en} یعنی «${r.fa}»`).join("\n");
       return withCtx({
         text: `📚 مثال اصلی: ${w.exEn}\n(${w.exFa})\n\nکلمات هم‌درس «${w.en}» که با هم یادشان بگیری عالی می‌شود:\n${rel || "—"}`,
-        speakEn: w.exEn, link: { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` },
+        speakEn: w.exEn, link: wordLink(w),
         chips: ["تلفظش 🔊", "کلمات مرتبط 🧩", "از من آزمون بگیر 📝"],
       }, ctx);
     }
@@ -445,7 +472,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
       const rel = relatedWords(w.en, 5).map((r) => `• ${r.en} یعنی «${r.fa}»`).join("\n");
       return withCtx({
         text: `🧩 کلمات هم‌درس «${w.en}»:\n${rel || "—"}\n\nهمه را با هم در درس «${w.unitFa}» یاد بگیر 👇`,
-        link: { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` },
+        link: wordLink(w),
         chips: ["از من آزمون بگیر 📝", "یه کلمه دیگه 🎲", "یه داستان بگو 📖"],
       }, ctx);
     }
@@ -480,15 +507,110 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   }
   if (/^(سلام|hi|hello|درود|hey)/i.test(q)) {
     return withCtx({
-      text: "سلام عزیزم! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو!\nمی‌تونم معنی و تلفظ هر کلمه‌ای را بگویم، گرامر را ساده توضیح دهم، داستان تعریف کنم یا ازت آزمون بگیرم. چی دوست داری؟",
+      text: "سلام عزیزم! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو!\nمی‌توانم معنی و تلفظ هر واژه را بگویم، گرامر را ساده توضیح دهم، جمله‌های واقعی هر موقعیت (رستوران، فرودگاه، دکتر…) را یاد بدهم، داستان بگویم یا آزمون بگیرم. چی دوست داری؟",
       chips: TUTOR_CHIPS,
+    }, ctx);
+  }
+  // ---- Persian → English translation ----
+  const tr = q.match(/(?:ترجمه(?:ی| کن)?|چطور بگم|چجوری بگم|انگلیسیش چیه|به انگلیسی چی(?:ه| میشه)?)\s*[:：]?\s*(.+)/);
+  if (tr) {
+    const target = tr[1].replace(/[؟?!.]+$/, "").trim();
+    const w = lookupWord(target);
+    if (w) {
+      return withCtx({
+        text: `🌐 به انگلیسی: ${w.en}\nمعنی: «${w.fa}»\nتلفظ: ${w.ph}\nمثال: ${w.exEn}\n(${w.exFa})\n${wordSource(w)}`,
+        speakEn: w.exEn, link: wordLink(w),
+        chips: ["تلفظش 🔊", "مثال بیشتر 📚", "جمله بساز باهاش ✍️"],
+      }, { kind: "word", en: w.en });
+    }
+    const sit = findSituation(target);
+    if (sit) {
+      const first = sit.lines.slice(0, 3).map((l) => `• ${l.en}\n  ${l.fa}`).join("\n");
+      return withCtx({
+        text: `🗣️ برای «${target}» این جمله‌ها را استفاده کن:\n${first}\n\nهمهٔ جمله‌های «${sit.titleFa}» 👇`,
+        speakEn: sit.lines[0]?.en,
+        link: { href: `/situations#${sit.id}`, label: `دیدن «${sit.titleFa}» 🗣️` },
+        chips: ["🗂️ واژه‌های موضوعی", "✍️ تمرین نوشتن", "از من آزمون بگیر 📝"],
+      }, ctx);
+    }
+    return withCtx({
+      text: `🤔 برای «${target}» معادل دقیقی در واژه‌نامه پیدا نکردم. ولی می‌توانی در واژه‌نامهٔ موضوعی بگردی یا کلمهٔ انگلیسی‌اش را بنویسی تا معنیش را بگویم.`,
+      link: { href: "/vocabulary", label: "جست‌وجو در واژه‌نامه 🗂️" },
+      chips: ["🗂️ واژه‌های موضوعی", "یه کلمه یادم بده 🎲"],
+    }, ctx);
+  }
+  // ---- thematic word packs ----
+  if (/واژه.?نامه|واژه.?های? موضوعی|لغات موضوعی|بسته.?های? واژه|دیکشنری موضوعی|واژه.?های? تازه/.test(q)) {
+    const top = WORD_PACKS.slice(0, 6).map((p) => `${p.emoji} ${p.titleFa}`).join(" • ");
+    return withCtx({
+      text: `🗂️ واژه‌نامهٔ موضوعی: ${ALL_PACK_WORDS.length} واژهٔ تازه در ${WORD_PACKS.length} بستهٔ موضوعی — جدا از ۷۲۰ واژهٔ کتاب‌ها!\nمثل: ${top} …\n\nهمه با تلفظ، معنی و مثال. برو ببین!`,
+      link: { href: "/vocabulary", label: "باز کردن واژه‌نامهٔ موضوعی 🗂️" },
+      chips: ["🗣️ جمله‌های موقعیتی", "🎧 تمرین شنیداری", "یه کلمه یادم بده 🎲"],
+    }, ctx);
+  }
+  // ---- real-life situations ----
+  if (/(رستوران|فرودگاه|هتل|تاکسی|دکتر|پزشک|بیمارستان|کتابخانه|سوپرمارکت|خرید|تولد|تلفن|پلیس|گم شدم|اضطراری|موقعیت|جمله.?های? موقعیت|چی بگم|چه بگم)/.test(q)) {
+    const s = findSituation(q) ?? situationOfDay();
+    const lines = s.lines.slice(0, 4).map((l) => `• ${l.en}\n  ${l.fa}`).join("\n");
+    return withCtx({
+      text: `🗣️ موقعیت «${s.titleFa}» — ۴ جملهٔ کلیدی:\n${lines}\n\n${s.lines.length} جملهٔ کامل با تلفظ در صفحهٔ جمله‌های موقعیتی 👇`,
+      speakEn: s.lines[0]?.en,
+      link: { href: `/situations#${s.id}`, label: `دیدن «${s.titleFa}» 🗣️` },
+      chips: ["🗂️ واژه‌های موضوعی", "✍️ تمرین نوشتن", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  // ---- writing & listening practice ----
+  if (/تمرین نوشتن|writing|بنویسم|انشا|نامه بنویسم/.test(q)) {
+    return withCtx({
+      text: `✍️ تمرین نوشتن: ${WRITING_PROMPTS.length} موضوع از پایه تا پیشرفته — می‌نویسی، همان لحظه غلط‌ها و امتیاز را می‌گیری!\nمثلاً: «${WRITING_PROMPTS[0].titleFa}» و «${WRITING_PROMPTS[WRITING_PROMPTS.length - 1].titleFa}»`,
+      link: { href: "/writing", label: "شروع تمرین نوشتن ✍️" },
+      chips: ["🎧 تمرین شنیداری", "🗣️ جمله‌های موقعیتی", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/شنیداری|listening|گوش کنم|بشنوم|تمرین گوش/.test(q)) {
+    return withCtx({
+      text: `🎧 تمرین شنیداری: جمله را می‌شنوی و واژهٔ درست را انتخاب می‌کنی. سه سرعت (کند/معمولی/سریع) و سه سطح داری — با صدای بلند تکرار کن!`,
+      link: { href: "/listening", label: "شروع تمرین شنیداری 🎧" },
+      chips: ["🗂️ واژه‌های موضوعی", "🗣️ جمله‌های موقعیتی", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/برنامه هفتگی|برنامهٔ هفتگی|برنامه ۷|هفت روز|هفته چطور/.test(q)) {
+    return withCtx({
+      text: `📅 برنامهٔ هفتگی ۷ روزه (روزی ۱۵ دقیقه):
+شنبه: 🗂️ یک بستهٔ واژه + فلش‌کارت
+یکشنبه: 🧠 یک گرامر از فهرست گرامر
+دوشنبه: 🎧 ۶ جملهٔ شنیداری
+سه‌شنبه: 🗣️ یک موقعیت واقعی (رستوران، فرودگاه…)
+چهارشنبه: ✍️ یک تمرین نوشتن
+پنجشنبه: 📝 آزمون جامع
+جمعه: 🔁 مرور کارت‌های سررسیده + 🎮 بازی
+همین چرخه تو را از صفر به مکالمه می‌رساند! 💪`,
+      link: { href: "/roadmap", label: "دیدن نقشه راه 🗺️" },
+      chips: ["📅 برنامه امروز", "🗂️ واژه‌های موضوعی", "🎧 تمرین شنیداری"],
+    }, ctx);
+  }
+  if (/(چند (?:تا )?(?:کلمه|واژه|درس|داستان|نکته)|چقدر محتوا|چه چیزهایی? داری|همه چیز داری)/.test(q)) {
+    let seedWords = 0, totalLessons = 0, totalQs = 0;
+    SEED_BOOKS.forEach((b) => b.units.forEach((u) => {
+      seedWords += u.vocab.length; totalLessons += 1; totalQs += u.questions.length;
+    }));
+    const situationLines = SITUATIONS.reduce((n, s) => n + s.lines.length, 0);
+    return withCtx({
+      text: `📊 محتوای لینگو فمیلی:
+• 🗂️ ${seedWords + ALL_PACK_WORDS.length} واژه (${seedWords} کتاب + ${ALL_PACK_WORDS.length} موضوعی)
+• 📖 ${totalLessons} درس و داستان
+• 📝 ${totalQs} تست درس + آزمون جامع و آزمون معلم
+• 🗣️ ${ESSENTIAL_PHRASES.length} جملهٔ کاربردی + ${situationLines} جملهٔ موقعیتی در ${SITUATIONS.length} موقعیت
+• 🧩 ${IDIOMS.length} اصطلاح • 💡 ${STUDY_TIPS.length} نکته • ✍️ ${WRITING_PROMPTS.length} موضوع نوشتن`,
+      link: { href: "/vocabulary", label: "دیدن واژه‌نامه 🗂️" },
+      chips: ["🗺️ نقشه راه", "📅 برنامه هفتگی", "از من آزمون بگیر 📝"],
     }, ctx);
   }
   if (q.includes("کلمه روز") || q.includes("کلمه امروز")) {
     const w = wordOfDay();
     return withCtx({
       text: `🌟 کلمه امروز: ${w.en} یعنی «${w.fa}»\nتلفظ: ${w.ph}\nمثال: ${w.exEn}\n(${w.exFa})`,
-      speakEn: w.en, link: { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` },
+      speakEn: w.en, link: wordLink(w),
       chips: ["تلفظش 🔊", "مثال بیشتر 📚", "از من آزمون بگیر 📝"],
     }, { kind: "word", en: w.en });
   }
@@ -496,7 +618,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     const w = randomWord();
     return withCtx({
       text: `🎲 کلمه شانسی: ${w.en} یعنی «${w.fa}»\nتلفظ: ${w.ph}\nمثال: ${w.exEn}\n(${w.exFa})`,
-      speakEn: w.en, link: { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` },
+      speakEn: w.en, link: wordLink(w),
       chips: ["تلفظش 🔊", "مثال بیشتر 📚", "یه داستان بگو 📖"],
     }, { kind: "word", en: w.en });
   }
@@ -613,7 +735,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   if (/اسمت چیه|اسم تو چیه|چند سالته|کجایی|دوستت دارم|دوست دارم|عاشقتم/.test(q)) {
     return withCtx({
       text: `🦉 من «استاد هوهو» هستم؛ جغد دانای لینگو فمیلی! 🎓
-همه ۷۲۰ واژه و ۹۰ درس را حفظم و عاشق کمک به توام.
+همهٔ ۹۴۰ واژه (کتاب‌ها + واژه‌نامهٔ موضوعی) و ۹۰ درس را حفظم و عاشق کمک به توام.
 بگو امروز چی یاد بگیریم؟`,
       chips: ["📅 برنامه امروز", "یه کلمه یادم بده 🎲", "🗣️ جمله‌های کاربردی"],
     }, ctx);
@@ -894,8 +1016,8 @@ ${fa}
   const w = lookupWord(q);
   if (w) {
     return withCtx({
-      text: `📖 ${w.en}\nمعنی: «${w.fa}»\nتلفظ: ${w.ph}\nمثال: ${w.exEn}\n(${w.exFa})\n📚 از درس «${w.unitFa}» کتاب ${w.bookFa}`,
-      speakEn: w.en, link: { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` },
+      text: `📖 ${w.en}\nمعنی: «${w.fa}»\nتلفظ: ${w.ph}\nمثال: ${w.exEn}\n(${w.exFa})\n${wordSource(w)}`,
+      speakEn: w.en, link: wordLink(w),
       chips: ["تلفظش 🔊", "مثال بیشتر 📚", "املاش چیه؟ ✍️"],
     }, { kind: "word", en: w.en });
   }
@@ -975,13 +1097,13 @@ ${fa}
   const fw = fuzzyWord(q);
   if (fw) {
     return withCtx({
-      text: `🔍 منظورت «${fw.en}» بود؟\nمعنی: «${fw.fa}»\nتلفظ: ${fw.ph}\nمثال: ${fw.exEn}\n(${fw.exFa})\n📚 از درس «${fw.unitFa}» کتاب ${fw.bookFa}`,
-      speakEn: fw.en, link: { href: `/learn/${fw.level * 100 + fw.pos}`, label: `رفتن به درس «${fw.unitFa}» 📖` },
+      text: `🔍 منظورت «${fw.en}» بود؟\nمعنی: «${fw.fa}»\nتلفظ: ${fw.ph}\nمثال: ${fw.exEn}\n(${fw.exFa})\n${wordSource(fw)}`,
+      speakEn: fw.en, link: wordLink(fw),
       chips: ["یه کلمه دیگه 🎲", "از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم"],
     }, { kind: "word", en: fw.en });
   }
   return withCtx({
-    text: "هووم... دقیقاً متوجه نشدم 🤔 ولی نگران نباش! می‌توانی:\n• یه کلمه انگلیسی یا فارسی بنویسی تا معنیش را بگویم (مثل apple یا سیب)\n• اسم یه گرامر را بپرسی (مثل گذشته ساده یا آینده)\n• بگویی «یه داستان بگو»\n• یا بگویی «آزمون بگیر» تا ۵ سوال ازت بپرسم!",
-    chips: [...TUTOR_CHIPS, "🗺️ نقشه راه", "💡 یه نکته بگو", "کلمات سخت من 🧠"],
+    text: "هووم... دقیقاً متوجه نشدم 🤔 ولی نگران نباش! می‌توانی:\n• یه کلمه انگلیسی یا فارسی بنویسی تا معنیش را بگویم (مثل apple یا سیب)\n• بپرسی «به انگلیسی چی میشه ...» یا «تو رستوران چی بگم؟»\n• «برنامه هفتگی» یا «واژه‌های موضوعی» را بخواهی\n• یا بگویی «آزمون بگیر» تا ۵ سوال ازت بپرسم!",
+    chips: [...TUTOR_CHIPS, "🗺️ نقشه راه", "✍️ تمرین نوشتن", "🎧 تمرین شنیداری"],
   }, ctx);
 }

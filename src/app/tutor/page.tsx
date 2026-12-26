@@ -133,7 +133,7 @@ export default function TutorPage() {
     try { const pf = getProfile(); if (pf.name && pf.name !== "زبان‌آموز") nm = ` ${pf.name}`; } catch {}
     setMsgs([{
       role: "tutor",
-      text: `${timeGreeting()}${nm}! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو که همه ۹۰ درس و ۷۲۰ واژه را بلدم!\nبپرس، می‌خواهی چه چیزی یاد بگیری؟`,
+      text: `${timeGreeting()}${nm}! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو که ۹۰ درس، ۹۴۰ واژه، جمله‌های موقعیتی و گرامر را بلدم!\nبپرس، می‌خواهی چه چیزی یاد بگیری؟`,
     }]);
     fetch("/api/achievements").then((r) => r.json()).then((d) => { if (d?.placed?.cefr) setCefr(d.placed.cefr); }).catch(() => {});
     try {
@@ -295,7 +295,7 @@ export default function TutorPage() {
           <span className="text-4xl anim-wiggle inline-block">🦉</span>
           <div>
             <div className="font-black text-lg">استاد هوهو — معلم هوشمند تو</div>
-            <div className="text-[11px] text-white/75 font-bold">۷۲۰ واژه • گرامر ۹۰ درس • داستان • آزمون • تلفظ • تصحیح جمله ✍️</div>
+            <div className="text-[11px] text-white/75 font-bold">۹۴۰ واژه • ۹۰ درس • موقعیت‌ها • نوشتن • شنیداری • تصحیح جمله ✍️</div>
           </div>
           <span className="mr-auto text-[11px] font-black bg-white/20 px-3 py-1 rounded-full">● آنلاین</span>
         </div>

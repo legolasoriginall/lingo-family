@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   keywords: ["آموزش انگلیسی کودکان", "Family and Friends", "فمیلی فرندز", "فلش‌کارت انگلیسی", "داستان انگلیسی کودکان"],
   openGraph: {
     title: "لینگو فمیلی 🦊 — انگلیسی را مثل بازی یاد بگیر",
-    description: "۶ کتاب Family and Friends • ۹۰ داستان • ۷۲۰ واژه • ۱۸۰ نکته • اصطلاح‌ها و آزمون جامع",
+    description: "۶ کتاب Family and Friends • ۹۰ داستان • ۹۴۰ واژه • ۱۸۰ نکته • جمله‌های موقعیتی، تمرین نوشتن و شنیداری",
     type: "website",
     locale: "fa_IR",
   },
@@ -64,6 +64,10 @@ function Nav() {
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phrases">💬 عبارت‌های کاربردی</Link>
                   <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/idioms">🧩 اصطلاح‌ها</Link>
                   <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/review">📝 آزمون جامع</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/vocabulary">🗂️ واژه‌نامهٔ موضوعی</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/situations">🗣️ جمله‌های موقعیتی</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/writing">✍️ تمرین نوشتن</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/listening">🎧 تمرین شنیداری</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/grammar">🧠 مرجع گرامر</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/tips">💡 نکته‌های طلایی</Link>
               </div>
@@ -94,6 +98,10 @@ function Nav() {
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/tips">💡 نکته‌ها</Link>
             <Link className="px-3 py-1.5 rounded-lg bg-fuchsia-50" href="/idioms">🧩 اصطلاح‌ها</Link>
             <Link className="px-3 py-1.5 rounded-lg bg-slate-100" href="/review">📝 آزمون جامع</Link>
+            <Link className="px-3 py-1.5 rounded-lg bg-lime-50" href="/vocabulary">🗂️ واژه‌نامه</Link>
+            <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/situations">🗣️ موقعیت‌ها</Link>
+            <Link className="px-3 py-1.5 rounded-lg bg-yellow-50" href="/writing">✍️ نوشتن</Link>
+            <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/listening">🎧 شنیداری</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/search">🔍 جست‌وجو</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/phonics">🔤 فونیکس</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/tutor">🦉 معلم هوشمند</Link>
@@ -162,6 +170,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/phrases">کتابچه جمله‌های کاربردی 🗣️</Link></li>
                 <li><Link href="/idioms">اصطلاح‌ها و فعل‌های عبارتی 🧩</Link></li>
                 <li><Link href="/review">آزمون جامع و مرور 📝</Link></li>
+                <li><Link href="/vocabulary">واژه‌نامهٔ موضوعی ۹۴۰ واژه 🗂️</Link></li>
+                <li><Link href="/situations">جمله‌های موقعیتی روزمره 🗣️</Link></li>
+                <li><Link href="/writing">تمرین نوشتن با تصحیح فوری ✍️</Link></li>
+                <li><Link href="/listening">تمرین شنیداری 🎧</Link></li>
                 <li><Link href="/grammar">فهرست گرامر ۹۰ درس 🧠</Link></li>
                 <li><Link href="/mistakes">۲۰ اشتباه رایج 🚫</Link></li>
                 <li><Link href="/parents">راهنمای والدین 👪</Link></li>

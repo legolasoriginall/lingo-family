@@ -5,6 +5,9 @@ import { InstallPwa } from "@/components/pwa";
 import { WordOfDay } from "@/components/extras";
 import { tipOfDay } from "@/lib/study-tips";
 import { idiomOfDay } from "@/lib/idioms";
+import { ALL_PACK_WORDS, WORD_PACKS } from "@/lib/word-packs";
+import { SITUATIONS, situationOfDay } from "@/lib/situations";
+import { WRITING_PROMPTS } from "@/lib/writing";
 
 function TipOfDay() {
   const t = tipOfDay();
@@ -31,6 +34,21 @@ function IdiomOfDay() {
   );
 }
 
+function SituationOfDay() {
+  const x = situationOfDay();
+  return (
+    <Link href={`/situations#${x.id}`} className="rounded-[2rem] bg-white border shadow p-6 flex gap-4 items-center card-hover">
+      <span className="text-5xl">{x.emoji}</span>
+      <span>
+        <span className="block text-[11px] font-black text-teal-600">🗣️ موقعیت امروز • {x.level}</span>
+        <span className="block font-black">{x.titleFa}</span>
+        <span className="block font-en text-[12px] text-slate-600" dir="ltr" style={{ textAlign: "left" }}>{x.lines[0].en}</span>
+        <span className="block text-slate-500 text-[12px] mt-0.5">{x.lines[0].fa}</span>
+      </span>
+    </Link>
+  );
+}
+
 const FEATURES = [
   { e: "📖", t: "متن کامل کتاب‌ها با تصویر", d: "۹۰ درس از ۶ کتاب Family and Friends با داستان مصور انگلیسی + ترجمه فارسی خط‌به‌خط." },
   { e: "🔊", t: "تلفظ هوشمند دو لهجه", d: "تلفظ آمریکایی و بریتانیایی همه ۷۲۰ واژه با سرعت قابل تنظیم و تکرار." },
@@ -44,6 +62,10 @@ const FEATURES = [
   { e: "🌙", t: "حالت شب + برنامه ۱۵ دقیقه‌ای", d: "تم تیره ذخیره‌شونده، جست‌وجوی سراسری با کلید /، نمره تلفظ و کارنامه چاپی والدین." },
   { e: "🧩", t: "۷۲ اصطلاح و فعل عبارتی", d: "معنی فارسی، ترجمه کلمه‌به‌کلمه، مثال صوتی و فیلتر سطح — از پایه تا پیشرفته." },
   { e: "📝", t: "آزمون جامع هوشمند", d: "آزمون ترکیبی از همه ۹۰ درس با انتخاب کتاب و تعداد سوال، ذخیره رکورد و XP." },
+  { e: "🗂️", t: `${ALL_PACK_WORDS.length} واژهٔ موضوعی تازه`, d: `واژه‌نامهٔ موضوعی در ${WORD_PACKS.length} بسته: حیوانات، آشپزخانه، سفر، فضا و… با تلفظ و مثال.` },
+  { e: "🗣️", t: "جمله‌های موقعیتی", d: `${SITUATIONS.length} موقعیت واقعی (رستوران، فرودگاه، دکتر، خرید…) با جمله‌های انگلیسی + فارسی و پخش صدا.` },
+  { e: "✍️", t: "تمرین نوشتن با تصحیح فوری", d: `${WRITING_PROMPTS.length} موضوع از پایه تا پیشرفته؛ اشتباه‌هایت را همان لحظه می‌بینی و امتیاز می‌گیری.` },
+  { e: "🎧", t: "تمرین شنیداری", d: "جمله را می‌شنوی و واژهٔ درست را انتخاب می‌کنی؛ سه سطح و سه سرعت پخش." },
 ];
 
 const STEPS = [
@@ -75,7 +97,7 @@ export default function Home() {
               یاد بگیر 🦊
             </h1>
             <p className="mt-5 text-slate-600 leading-8 text-[15px] md:text-lg">
-              از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، ۷۲۰ واژه تصویری با تلفظ، گرامر ساده فارسی، ۴۵۰ آزمون، فلش‌کارت هوشمند و ۵ بازی هیجانی — همه در یک وب‌اپ پرسرعت.
+              از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، {totalWords + ALL_PACK_WORDS.length} واژهٔ تصویری با تلفظ، گرامر ساده فارسی، {totalQ} آزمون، فلش‌کارت هوشمند، تمرین نوشتن و شنیداری — همه در یک وب‌اپ پرسرعت.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/books" className="px-7 py-3.5 rounded-2xl btn-magic text-white font-black text-lg">📚 شروع رایگان</Link>
@@ -160,19 +182,40 @@ export default function Home() {
       </section>
 
       {/* ROADMAP + TIP OF DAY */}
-      <section className="max-w-7xl mx-auto px-4 mt-14 grid md:grid-cols-3 gap-4">
+      <section className="max-w-7xl mx-auto px-4 mt-14 grid md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link href="/roadmap" className="rounded-[2rem] btn-magic text-white p-6 flex gap-4 items-center card-hover">
           <span className="text-5xl">🗺️</span>
           <span><span className="block font-black text-xl">نقشه راه صفر تا صد</span><span className="block text-white/80 text-[13px] mt-1 leading-6">۸ مرحله از الفبا تا مکالمه روان + ۱۰۰ واژه اول — پیشرفتت خودکار تیک می‌خورد!</span></span>
         </Link>
         <TipOfDay />
         <IdiomOfDay />
+        <SituationOfDay />
+      </section>
+
+      {/* LEARNING TOOLS */}
+      <section className="max-w-7xl mx-auto px-4 mt-14">
+        <h2 className="text-2xl md:text-3xl font-black text-center">🧰 جعبه‌ابزار یادگیری</h2>
+        <p className="text-center text-slate-500 text-sm mt-2">برای هر مهارت یک تمرین جدا: واژه، موقعیت، نوشتن، شنیدن</p>
+        <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { e: "🗂️", t: "واژه‌نامهٔ موضوعی", d: `${ALL_PACK_WORDS.length} واژه در ${WORD_PACKS.length} بسته`, href: "/vocabulary", c: "from-lime-400 to-emerald-600" },
+            { e: "🗣️", t: "جمله‌های موقعیتی", d: `${SITUATIONS.length} موقعیت روزمره`, href: "/situations", c: "from-teal-400 to-cyan-600" },
+            { e: "✍️", t: "تمرین نوشتن", d: `${WRITING_PROMPTS.length} موضوع + تصحیح فوری`, href: "/writing", c: "from-amber-400 to-orange-600" },
+            { e: "🎧", t: "تمرین شنیداری", d: "گوش کن و واژه را پیدا کن", href: "/listening", c: "from-indigo-400 to-blue-700" },
+          ].map((x) => (
+            <Link key={x.t} href={x.href} className="bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover">
+              <div className={`w-14 h-14 rounded-2xl grid place-items-center text-3xl text-white shadow-lg bg-gradient-to-br ${x.c}`}>{x.e}</div>
+              <div className="mt-3 font-black">{x.t}</div>
+              <div className="text-[13px] text-slate-500 leading-6 mt-1">{x.d}</div>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* FEATURES */}
       <section className="max-w-7xl mx-auto px-4 mt-14">
         <h2 className="text-2xl md:text-3xl font-black text-center">⚡ چرا لینگو فمیلی پیشرفته‌ترین است؟</h2>
-        <p className="text-center text-slate-500 text-sm mt-2">۱۲ قابلیتی که همه پیشنهادها را یکجا اجرا می‌کند</p>
+        <p className="text-center text-slate-500 text-sm mt-2">{FEATURES.length} قابلیت که همه پیشنهادها را یکجا اجرا می‌کند</p>
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {FEATURES.map((f, i) => (
             <div key={f.t} className="shine bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover group">
