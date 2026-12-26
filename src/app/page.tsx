@@ -4,6 +4,7 @@ import { asset } from "@/lib/asset";
 import { InstallPwa } from "@/components/pwa";
 import { WordOfDay } from "@/components/extras";
 import { tipOfDay } from "@/lib/study-tips";
+import { idiomOfDay } from "@/lib/idioms";
 
 function TipOfDay() {
   const t = tipOfDay();
@@ -11,6 +12,21 @@ function TipOfDay() {
     <Link href="/tips" className="rounded-[2rem] bg-white border shadow p-6 flex gap-4 items-center card-hover">
       <span className="text-5xl">{t.e}</span>
       <span><span className="block text-[11px] font-black text-indigo-600">💡 نکته امروز • {t.cat}</span><span className="block font-black">{t.t}</span><span className="block text-slate-500 text-[12px] mt-0.5 leading-5">{t.d.slice(0, 90)}...</span></span>
+    </Link>
+  );
+}
+
+function IdiomOfDay() {
+  const x = idiomOfDay();
+  return (
+    <Link href="/idioms" className="rounded-[2rem] bg-white border shadow p-6 flex gap-4 items-center card-hover">
+      <span className="text-5xl">{x.emoji}</span>
+      <span>
+        <span className="block text-[11px] font-black text-fuchsia-600">🧩 اصطلاح امروز • {x.level}</span>
+        <span className="block font-en font-black" dir="ltr" style={{ textAlign: "left" }}>{x.en}</span>
+        <span className="block font-black text-sm">{x.fa}</span>
+        <span className="block text-slate-500 text-[12px] mt-0.5 leading-5">{x.exFa.slice(0, 60)}...</span>
+      </span>
     </Link>
   );
 }
@@ -26,6 +42,8 @@ const FEATURES = [
   { e: "📝", t: "آزمون هر درس", d: "۴۵۰ سوال چهارگزینه‌ای واژگان، گرامر و درک مطلب با توضیح فارسی." },
   { e: "🏆", t: "گیمیفیکیشن کامل", d: "امتیاز XP، مدال‌ها، جدول رتبه و چالش روزانه برای انگیزه کودک." },
   { e: "🌙", t: "حالت شب + برنامه ۱۵ دقیقه‌ای", d: "تم تیره ذخیره‌شونده، جست‌وجوی سراسری با کلید /، نمره تلفظ و کارنامه چاپی والدین." },
+  { e: "🧩", t: "۷۲ اصطلاح و فعل عبارتی", d: "معنی فارسی، ترجمه کلمه‌به‌کلمه، مثال صوتی و فیلتر سطح — از پایه تا پیشرفته." },
+  { e: "📝", t: "آزمون جامع هوشمند", d: "آزمون ترکیبی از همه ۹۰ درس با انتخاب کتاب و تعداد سوال، ذخیره رکورد و XP." },
 ];
 
 const STEPS = [
@@ -142,18 +160,19 @@ export default function Home() {
       </section>
 
       {/* ROADMAP + TIP OF DAY */}
-      <section className="max-w-7xl mx-auto px-4 mt-14 grid md:grid-cols-2 gap-4">
+      <section className="max-w-7xl mx-auto px-4 mt-14 grid md:grid-cols-3 gap-4">
         <Link href="/roadmap" className="rounded-[2rem] btn-magic text-white p-6 flex gap-4 items-center card-hover">
           <span className="text-5xl">🗺️</span>
           <span><span className="block font-black text-xl">نقشه راه صفر تا صد</span><span className="block text-white/80 text-[13px] mt-1 leading-6">۸ مرحله از الفبا تا مکالمه روان + ۱۰۰ واژه اول — پیشرفتت خودکار تیک می‌خورد!</span></span>
         </Link>
         <TipOfDay />
+        <IdiomOfDay />
       </section>
 
       {/* FEATURES */}
       <section className="max-w-7xl mx-auto px-4 mt-14">
         <h2 className="text-2xl md:text-3xl font-black text-center">⚡ چرا لینگو فمیلی پیشرفته‌ترین است؟</h2>
-        <p className="text-center text-slate-500 text-sm mt-2">۱۰ قابلیتی که همه پیشنهادها را یکجا اجرا می‌کند</p>
+        <p className="text-center text-slate-500 text-sm mt-2">۱۲ قابلیتی که همه پیشنهادها را یکجا اجرا می‌کند</p>
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {FEATURES.map((f, i) => (
             <div key={f.t} className="shine bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover group">
