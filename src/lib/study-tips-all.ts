@@ -1,0 +1,109 @@
+import { STUDY_TIPS, TIP_CATS, type StudyTip } from "./study-tips";
+import { TIPS_READING_WRITING } from "./tips-reading-writing";
+import { TIPS_CULTURE_EXAM_WORK } from "./tips-culture-exam-work";
+import { TIPS_KIDS_GOALS_CORE } from "./tips-kids-goals-core";
+import { dailySeed, seededPick } from "./advanced";
+
+/** دسته‌های تازه‌ای که به هشت دستهٔ اصلی اضافه شده‌اند. */
+export const EXTRA_TIP_CATS = [
+  "📚 خواندن",
+  "✍️ نوشتن",
+  "🌍 فرهنگ و اصطلاح",
+  "🎓 آزمون بین‌المللی",
+  "💼 انگلیسی کاری",
+  "👶 کودکان",
+  "🎯 هدف‌گذاری و سطح",
+] as const;
+
+export const ALL_TIP_CATS = [...TIP_CATS, ...EXTRA_TIP_CATS];
+
+/** تیترهای تکراری/نزدیک‌به‌تکراری قدیمی که فقط یک نسخهٔ بهترشان نگه داشته می‌شود. */
+const DROP_TITLES = new Set([
+  "آهسته ولی کامل",
+  "مرور فاصله‌دار",
+  "وصل به چیزهای خودت",
+  "صدایت را ضبط کن",
+  "کلمه ناآشنا",
+  "تشویق خودت",
+  "والدین شریک",
+  "با عروسک بگو",
+  "پیشرفتت را جشن بگیر",
+  "جشن پیشرفت",
+  "شکار در داستان",
+  "جایزه کوچک",
+  "کارتون با زیرنویس انگلیسی",
+  "ساعت ثابت",
+  "همان ساعت هر روز",
+  "قبل از گزینه‌ها",
+  "آزمون ۵ دقیقه‌ای",
+  "روزانه ۱۵ دقیقه",
+  "خط زمان",
+  "منفی‌سازی",
+  "۳ جمله بنویس",
+  "آزمون کوتاه هفتگی",
+  "جمله پله‌ای",
+  "استریک بساز",
+  "جایزه هفتگی",
+  "همراه مطالعه",
+  "گروه یادگیری",
+  "آهنگ و کلمات",
+  "آهنگ و کودک",
+  "کارتون کودکانه",
+  "یادگیری با بازی",
+  "خانواده با هم",
+]);
+
+/** یکسان‌سازی تیتر برای تشخیص تکراری‌ها (حذف نیم‌فاصله، اعراب و تفاوت ی/ک). */
+export function normalizeTipTitle(s: string): string {
+  return s
+    .replace(/[\u200c\u200e\u200f]/g, "")
+    .replace(/[\u064B-\u0655\u0670]/g, "")
+    .replace(/[يى]/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/(ه)ی(?=\s|$)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function uniqueTips(list: StudyTip[]): StudyTip[] {
+  const seenTitle = new Set<string>();
+  const seenDesc = new Set<string>();
+  const out: StudyTip[] = [];
+  for (const t of list) {
+    const nt = normalizeTipTitle(t.t);
+    const nd = normalizeTipTitle(t.d).slice(0, 70);
+    if (DROP_TITLES.has(t.t) || DROP_TITLES.has(nt)) continue;
+    if (seenTitle.has(nt) || seenDesc.has(nd)) continue;
+    seenTitle.add(nt);
+    seenDesc.add(nd);
+    out.push(t);
+  }
+  return out;
+}
+
+/** همهٔ نکته‌های یکتا: قدیمی (بدون تکرار) + تازه‌ها. */
+export const ALL_TIPS: StudyTip[] = uniqueTips([
+  ...STUDY_TIPS,
+  ...TIPS_KIDS_GOALS_CORE,
+  ...TIPS_READING_WRITING,
+  ...TIPS_CULTURE_EXAM_WORK,
+]);
+
+export function tipCountByCat(): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const c of ALL_TIP_CATS) out[c] = ALL_TIPS.filter((t) => t.cat === c).length;
+  return out;
+}
+
+export function tipsByCatAll(cat: string): StudyTip[] {
+  return ALL_TIPS.filter((t) => t.cat === cat);
+}
+
+export function tipOfDayAll(): StudyTip {
+  const list = seededPick(ALL_TIPS, 1, dailySeed() + "-tip-all");
+  return list[0] ?? ALL_TIPS[0];
+}
+
+export function randomTipAll(): StudyTip {
+  return ALL_TIPS[Math.floor(Math.random() * ALL_TIPS.length)];
+}

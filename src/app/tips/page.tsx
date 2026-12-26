@@ -1,18 +1,19 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { STUDY_TIPS, TIP_CATS, tipOfDay } from "@/lib/study-tips";
+import { ALL_TIPS, ALL_TIP_CATS, tipOfDayAll } from "@/lib/study-tips-all";
 
 export default function TipsPage() {
   const [cat, setCat] = useState<string>("همه");
   const [q, setQ] = useState("");
-  const today = useMemo(() => tipOfDay(), []);
-  const list = STUDY_TIPS.filter((t) => (cat === "همه" || t.cat === cat) && (!q.trim() || (t.t + t.d).includes(q.trim())));
+  const today = useMemo(() => tipOfDayAll(), []);
+  const list = ALL_TIPS.filter((t) => (cat === "همه" || t.cat === cat) && (!q.trim() || (t.t + t.d + t.cat).includes(q.trim())));
+  const countOf = (c: string) => ALL_TIPS.filter((t) => t.cat === c).length;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-black text-center">💡 {STUDY_TIPS.length} نکته طلایی یادگیری زبان</h1>
-      <p className="text-center text-slate-500 text-sm mt-1">از صفر تا صد: مکالمه، شنیداری، واژه، گرامر، آزمون و عادت — روزی یکی را اجرا کن!</p>
+      <h1 className="text-3xl font-black text-center">💡 {ALL_TIPS.length} نکته طلایی یادگیری زبان</h1>
+      <p className="text-center text-slate-500 text-sm mt-1">از صفر تا صد، بدون تکرار: مکالمه، شنیداری، واژه، خواندن، نوشتن، گرامر، تلفظ، آزمون، فرهنگ، انگلیسی کاری و کودکان — روزی یکی را اجرا کن!</p>
 
       <div className="mt-5 max-w-2xl mx-auto rounded-3xl btn-magic text-white p-5 flex gap-3 items-center">
         <span className="text-4xl">{today.e}</span>
@@ -23,8 +24,9 @@ export default function TipsPage() {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جست‌وجو در نکته‌ها... مثل تلفظ یا لایتنر" className="flex-1 px-5 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold shadow text-sm" />
       </div>
       <div className="mt-3 flex gap-2 justify-center flex-wrap text-sm font-black">
-        {["همه", ...TIP_CATS].map((c) => (
-          <button key={c} onClick={() => setCat(c)} className={`px-4 py-2 rounded-full border ${cat === c ? "btn-magic text-white" : "bg-white"}`}>{c}</button>
+        <button onClick={() => setCat("همه")} className={`px-4 py-2 rounded-full border ${cat === "همه" ? "btn-magic text-white" : "bg-white"}`}>همه ({ALL_TIPS.length})</button>
+        {ALL_TIP_CATS.map((c) => (
+          <button key={c} onClick={() => setCat(c)} className={`px-4 py-2 rounded-full border ${cat === c ? "btn-magic text-white" : "bg-white"}`}>{c} ({countOf(c)})</button>
         ))}
       </div>
 
@@ -40,9 +42,9 @@ export default function TipsPage() {
       {list.length === 0 && <p className="text-center text-slate-400 font-bold mt-8">نکته‌ای پیدا نشد 🔍</p>}
 
       <div className="mt-8 text-center flex gap-2 justify-center flex-wrap">
-        <Link href="/roadmap" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🗺️ نقشه راه صفر تا صد</Link>
+        <Link href="/journey" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🧭 مسیر کامل صفر تا صد (A1 تا C2)</Link>
+        <Link href="/roadmap" className="px-6 py-3 rounded-2xl bg-white border font-black">🗺️ نقشه راه</Link>
         <Link href="/tutor" className="px-6 py-3 rounded-2xl bg-white border font-black">از معلم بپرس 🦉</Link>
-        <Link href="/phrases" className="px-6 py-3 rounded-2xl bg-white border font-black">🗣️ جمله‌های کاربردی</Link>
         <Link href="/pronunciation" className="px-6 py-3 rounded-2xl bg-white border font-black">🔊 تلفظ کامل</Link>
       </div>
     </div>

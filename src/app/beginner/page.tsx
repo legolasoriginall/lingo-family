@@ -88,6 +88,16 @@ export default function BeginnerPage() {
         ))}
       </div>
 
+      {/* Full journey CTA */}
+      <div className="mt-6 rounded-3xl bg-gradient-to-l from-indigo-500 to-violet-600 text-white p-5 flex gap-4 items-center flex-wrap">
+        <span className="text-4xl">🧭</span>
+        <div className="flex-1 min-w-[200px]">
+          <div className="font-black text-lg">بعد از این ۷ قدم کجا بروم؟</div>
+          <div className="text-[13px] opacity-90 leading-6 mt-0.5">مسیر کامل صفر تا صد: شش ایستگاه از A1 تا C2 + چالش ۳۰ روزهٔ شروع با تیک ذخیره‌شدنی.</div>
+        </div>
+        <Link href="/journey" className="px-5 py-2.5 rounded-2xl bg-white text-indigo-700 font-black text-sm whitespace-nowrap">دیدن مسیر کامل 🧭</Link>
+      </div>
+
       {/* First 20 words */}
       <h2 className="mt-10 font-black text-xl text-center">🔤 ۲۰ کلمه اول تو</h2>
       <p className="text-center text-slate-500 text-xs mt-1">پرکاربردترین واژه‌ها از کتاب استارتر — روی بلندگو بزن و تکرار کن 🗣️</p>
@@ -155,7 +165,8 @@ export default function BeginnerPage() {
 
       {/* Links */}
       <div className="mt-10 text-center flex gap-2 justify-center flex-wrap">
-        <Link href="/roadmap" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🗺️ نقشه راه صفر تا صد</Link>
+        <Link href="/journey" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🧭 مسیر کامل A1 تا C2</Link>
+        <Link href="/roadmap" className="px-6 py-3 rounded-2xl bg-white border font-black">🗺️ نقشه راه صفر تا صد</Link>
         <Link href="/tutor" className="px-6 py-3 rounded-2xl bg-white border font-black">از معلم بپرس 🦉</Link>
         <Link href="/tips" className="px-6 py-3 rounded-2xl bg-white border font-black">💡 نکته‌های طلایی</Link>
       </div>

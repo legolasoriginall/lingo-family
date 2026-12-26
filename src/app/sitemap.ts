@@ -18,6 +18,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + "/search", changeFrequency: "monthly", priority: 0.5 },
     { url: base + "/tutor", changeFrequency: "weekly", priority: 0.9 },
     { url: base + "/roadmap", changeFrequency: "weekly", priority: 0.9 },
+    { url: base + "/journey", changeFrequency: "weekly", priority: 0.9 },
+    { url: base + "/beginner", changeFrequency: "weekly", priority: 0.8 },
     { url: base + "/phrases", changeFrequency: "monthly", priority: 0.8 },
     { url: base + "/idioms", changeFrequency: "monthly", priority: 0.8 },
     { url: base + "/review", changeFrequency: "weekly", priority: 0.8 },

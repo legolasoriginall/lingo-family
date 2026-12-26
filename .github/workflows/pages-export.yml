@@ -1,0 +1,51 @@
+name: Refresh GitHub Pages export
+
+# GitHub Pages serves /docs, so every change under src/ (or public/ or build
+# config) must be re-exported into docs/ and committed. This workflow runs the
+# same scripts/export-pages.sh the maintainer runs locally, then commits the
+# refreshed docs/ with the built-in GITHUB_TOKEN (contents: write).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "next.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/export-pages.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    if: ${{ !contains(github.event.head_commit.message || '', '[skip-docs]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build static export into docs/
+        run: bash scripts/export-pages.sh
+      - name: Commit refreshed docs/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          if git diff --cached --quiet; then
+            echo "docs/ is already up to date"
+            exit 0
+          fi
+          git commit -m "chore: refresh docs/ static export [skip-docs]"
+          git pull --rebase origin main
+          git push origin HEAD:main

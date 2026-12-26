@@ -61,6 +61,16 @@
 <priority>0.9</priority>
 </url>
 <url>
+<loc>https://legolasoriginall.github.io/lingo-family/journey</loc>
+<changefreq>weekly</changefreq>
+<priority>0.9</priority>
+</url>
+<url>
+<loc>https://legolasoriginall.github.io/lingo-family/beginner</loc>
+<changefreq>weekly</changefreq>
+<priority>0.8</priority>
+</url>
+<url>
 <loc>https://legolasoriginall.github.io/lingo-family/phrases</loc>
 <changefreq>monthly</changefreq>
 <priority>0.8</priority>
