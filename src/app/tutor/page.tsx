@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { answerQuery, randomQuiz, quizForLevel, timeGreeting, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
+import { answerQuery, randomQuiz, quizForLevel, antonymQuiz, timeGreeting, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { speak, addXP, getDone, getProfile, shuffle } from "@/lib/client";
 import { ShareButton } from "@/components/extras";
@@ -233,6 +233,7 @@ export default function TutorPage() {
     setInput("");
     if (/دیکته|املا بگیر|گوش بده و بنویس/.test(text)) { startDict(); return; }
     if (/تدریس|قدم.?به.?قدم|درس بده/.test(text)) { startLesson(); return; }
+    if (/آزمون متضاد|تست متضاد|کوییز متضاد|متضاد.*آزمون/.test(text)) { startQuiz(antonymQuiz(5), "باشه! 🎯 ۵ سوال متضاد می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده!"); return; }
     if (/آزمون|تست|کوییز|سوال بپرس|امتحان/.test(text)) {
       const lv = quizForLevel(text);
       if (lv) { startQuiz(lv.list, `باشه! 🎯 ۵ سوال ${lv.label} می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده. بزن بریم!`); return; }

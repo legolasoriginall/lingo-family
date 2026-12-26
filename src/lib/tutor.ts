@@ -1,5 +1,5 @@
 import { SEED_BOOKS } from "./family-data";
-import { seededPick, dailySeed, getLeitner } from "./advanced";
+import { seededPick, dailySeed, getLeitner, levenshtein } from "./advanced";
 import { randomTip } from "./study-tips";
 
 export type TutorQuizQ = {
@@ -113,6 +113,34 @@ function allWords(): VW[] {
 
 function faTokens(s: string): string[] {
   return s.split(/[\s؟?!.,،:؛()«»"'-]+/).filter((w) => w.length > 1);
+}
+
+function wordExact(en: string) {
+  const t = en.toLowerCase().trim();
+  return allWords().find((w) => w.en.toLowerCase() === t) ?? null;
+}
+
+function closestWord(en: string, max = 2) {
+  const t = en.toLowerCase().trim();
+  let best: ReturnType<typeof wordExact> = null, bd = 99;
+  for (const w of allWords()) {
+    const d = levenshtein(t, w.en.toLowerCase());
+    if (d < bd) { bd = d; best = w; }
+  }
+  return bd <= max ? best : null;
+}
+
+/** 5-question opposite quiz from PAIRS, fits the tutor quiz UI. */
+export function antonymQuiz(n = 5): TutorQuizQ[] {
+  const pool = [...PAIRS];
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n).map((pr) => {
+    const others = PAIRS.filter((x) => x[3] !== pr[3]).map((x) => x[3]);
+    for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
+    const options = [pr[3], ...others.slice(0, 3)];
+    for (let i = options.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [options[i], options[j]] = [options[j], options[i]]; }
+    return { qEn: `What is the opposite of "${pr[0]}"?`, qFa: `متضاد «${pr[0]}» چیست؟`, options, answer: options.indexOf(pr[3]), explainFa: `${pr[0]} یعنی ${pr[1]} و متضادش ${pr[2]} یعنی ${pr[3]}.`, bookFa: "معلم هوشمند", unitFa: "متضادها", level: 0, pos: 0 };
+  });
 }
 
 export function lookupWord(q: string) {
@@ -424,7 +452,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   }
   {
     const spM = q.match(/(?:املا|املای|هجی|اسپلینگ)(?:ی)?\s+(.+)/);
-    if (spM && !ctx) {
+    if (spM && !ctx && !/(درسته|درست|صحیح|غلطه|غلط)\s*[؟?]?\s*$/.test(q)) {
       const w = lookupWord(spM[1]);
       if (w) {
         return withCtx({
@@ -462,7 +490,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     const t = randomTip();
     return withCtx({
       text: `${t.e} ${t.t}\n${t.d}`,
-      link: { href: "/tips", label: "همه ۱۱۰ نکته 💡" },
+      link: { href: "/tips", label: "همه ۱۲۰ نکته 💡" },
       chips: ["یه نکته دیگه 💡", "🗺️ نقشه راه", "یه کلمه یادم بده 🎲"],
     }, ctx);
   }
@@ -563,6 +591,13 @@ ${fixed.notes.map((n) => `• ${n}`).join("\n")}
       text: `🧠 فهرست کامل گرامر ۹۰ درس اینجاست: از حال ساده تا شرطی — با لینک مستقیم هر درس!`,
       link: { href: "/grammar", label: "فهرست گرامر 🧠" },
       chips: ["از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم"],
+    }, ctx);
+  }
+  if (/صفت‌ها|adjectives|دنیای صفت/.test(q) || (/صفت/.test(q) && !/تفضیلی|عالی|مقایسه|برترین/.test(q))) {
+    return withCtx({
+      text: `🌈 دنیای صفت‌ها اینجاست: ۳۰ صفت پرکاربرد با متضاد و تلفظ — توصیف کردن یعنی زنده حرف زدن!`,
+      link: { href: "/adjectives", label: "یادگیری صفت‌ها 🌈" },
+      chips: ["از من آزمون بگیر 📝", "🔗 متضادها"],
     }, ctx);
   }
   // Explicit grammar questions win over word matches («گذشته ساده» is grammar, not the word «last»).
@@ -740,6 +775,32 @@ ${fa}
       link: { href: "/phonics", label: "حروف ساکت در فونیکس 🔤" },
       chips: ["یه شعر بخون 🎵", "از من آزمون بگیر 📝"],
     }, ctx);
+  }
+  {
+    const m = q.match(/(?:آیا\s+)?(?:املا|املای|هجی)\s+(.+?)\s+(?:درسته|درست|صحیحه|صحیح|غلطه|غلط)(?:\s*[؟?])?$/);
+    if (m) {
+      const cand = m[1].trim();
+      const ex = wordExact(cand);
+      if (ex) {
+        return withCtx({
+          text: `✅ آفرین! املای «${ex.en}» کاملاً درست است!\nیعنی «${ex.fa}» ${ex.emoji}\nمثال: ${ex.exEn}`,
+          speakEn: ex.en,
+          chips: ["از من آزمون بگیر 📝", "یه کلمه دیگه 🎲"],
+        }, { kind: "word", en: ex.en });
+      }
+      const cw = closestWord(cand);
+      if (cw) {
+        return withCtx({
+          text: `🔍 نزدیک بود! «${cand}» غلط است.\n✅ درستش: ${cw.en} یعنی «${cw.fa}»\nمثال: ${cw.exEn}`,
+          speakEn: cw.en,
+          chips: ["املاش چیه؟ ✍️", "از من آزمون بگیر 📝"],
+        }, { kind: "word", en: cw.en });
+      }
+      return withCtx({
+        text: `🤔 «${cand}» را در ۷۲۰ واژه پیدا نکردم. حروفش را یکی‌یکی چک کن!`,
+        chips: ["یه کلمه یادم بده 🎲", "🗣️ جمله‌های کاربردی"],
+      }, ctx);
+    }
   }
   const w = lookupWord(q);
   if (w) {
