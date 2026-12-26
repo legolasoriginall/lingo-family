@@ -64,6 +64,15 @@ export default function Roadmap() {
     <div className="max-w-4xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🗺️ نقشه راه صفر تا صد انگلیسی</h1>
       <p className="text-center text-slate-500 text-sm mt-1">از الفبا تا مکالمه روان در ۸ مرحله • پیشرفتت خودکار تیک می‌خورد ✅</p>
+
+      <div className="mt-4 rounded-3xl bg-gradient-to-l from-emerald-500 to-teal-600 text-white p-5 flex gap-4 items-center card-hover">
+        <span className="text-4xl">🚀</span>
+        <div className="flex-1">
+          <div className="font-black text-lg">تازه شروع کرده‌ای؟</div>
+          <div className="text-[13px] opacity-90 leading-6 mt-0.5">راهنمای صفر تا صد: ۷ قدم ساده، برنامه ۱۵ دقیقه‌ای، ۲۰ کلمه اول، ۱۲ جمله اول، تلفظ پایه و ۵ اشتباه رایج مبتدی.</div>
+        </div>
+        <Link href="/beginner" className="px-5 py-2.5 rounded-2xl bg-white text-teal-700 font-black text-sm whitespace-nowrap">شروع از صفر 🚀</Link>
+      </div>
       <div className="mt-4 h-3 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-emerald-400 to-teal-500 transition-all" style={{ width: `${(doneStages / STAGES.length) * 100}%` }} /></div>
       <div className="text-center text-xs font-black text-slate-500 mt-1">{doneStages} از {STAGES.length} مرحله کامل شده 🎉</div>
 
@@ -92,7 +101,7 @@ export default function Roadmap() {
       <h2 className="mt-10 font-black text-xl text-center">📚 کتابخانه یادگیری</h2>
       <p className="text-center text-slate-500 text-xs mt-1">جعبه‌ابزار صفر تا صد — هر کدام یک دنیاست!</p>
       <div className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-2">
-        {[["/tips", "💡", "۱۸۰ نکته طلایی"], ["/phrases", "🗣️", "۱۰۲ جمله کاربردی"], ["/grammar", "🧠", "گرامر ۹۰ درس"], ["/mistakes", "🚫", "۲۰ اشتباه رایج"], ["/parents", "👪", "راهنمای والدین"], ["/numbers", "🔢", "اعداد و رنگ‌ها"], ["/stories", "📚", "۹۰ داستان"], ["/tenses", "🕰️", "۴ زمان اصلی"], ["/dialogues", "💬", "۸ مکالمه کوتاه"], ["/irregular", "📕", "۴۰ فعل بی‌قاعده"], ["/wh-questions", "❓", "۸ کلمه پرسشی"], ["/adjectives", "🌈", "۳۰ صفت"], ["/idioms", "🧩", "۷۲ اصطلاح"], ["/review", "📝", "آزمون جامع"], ["/vocabulary", "🗂️", "۲۲۰ واژه موضوعی"], ["/situations", "🗣️", "۱۶۰ جمله موقعیتی"], ["/writing", "✍️", "۲۴ تمرین نوشتن"], ["/listening", "🎧", "تمرین شنیداری"]].map(([href, e, t]) => (
+        {[["/tips", "💡", "نکته‌های طلایی"], ["/pronunciation", "🔊", "تلفظ کامل"], ["/phrases", "🗣️", "۱۰۲ جمله کاربردی"], ["/grammar", "🧠", "گرامر ۹۰ درس"], ["/mistakes", "🚫", "۲۰ اشتباه رایج"], ["/parents", "👪", "راهنمای والدین"], ["/numbers", "🔢", "اعداد و رنگ‌ها"], ["/stories", "📚", "۹۰ داستان"], ["/tenses", "🕰️", "۴ زمان اصلی"], ["/dialogues", "💬", "۸ مکالمه کوتاه"], ["/irregular", "📕", "۴۰ فعل بی‌قاعده"], ["/wh-questions", "❓", "۸ کلمه پرسشی"], ["/adjectives", "🌈", "۳۰ صفت"], ["/idioms", "🧩", "۷۲ اصطلاح"], ["/review", "📝", "آزمون جامع"], ["/vocabulary", "🗂️", "۲۲۰ واژه موضوعی"], ["/situations", "🗣️", "۱۶۰ جمله موقعیتی"], ["/writing", "✍️", "۲۴ تمرین نوشتن"], ["/listening", "🎧", "تمرین شنیداری"]].map(([href, e, t]) => (
           <Link key={href} href={href} className="bg-white rounded-2xl border p-3 text-center card-hover">
             <div className="text-3xl">{e}</div><div className="text-xs font-black mt-1">{t}</div>
           </Link>

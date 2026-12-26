@@ -1,0 +1,164 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { SEED_BOOKS } from "@/lib/family-data";
+import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
+import { getDone, getProfile, speak } from "@/lib/client";
+
+const FIRST_WORDS = (() => {
+  const out: { en: string; fa: string; emoji: string }[] = [];
+  for (const b of SEED_BOOKS) {
+    for (const u of b.units) {
+      for (const v of u.vocab) {
+        if (out.length >= 20) break;
+        if (!out.some((x) => x.en === v.en)) out.push({ en: v.en, fa: v.fa, emoji: v.emoji });
+      }
+      if (out.length >= 20) break;
+    }
+    if (out.length >= 20) break;
+  }
+  return out;
+})();
+
+const FIRST_PHRASES = ESSENTIAL_PHRASES.slice(0, 12);
+
+const STEPS = [
+  { e: "🔤", t: "۱. صداها (فونیکس)", d: "قبل از کلمات، صدای حروف را بشناس. صداها را بلند بگو و تکرار کن. آهنگ الفبا را هر روز یک بار بخوان.", link: "/phonics", linkT: "فونیکس 🔤" },
+  { e: "🔢", t: "۲. اعداد ۱-۱۰ و رنگ‌ها", d: "اعداد و ۵ رنگ اصلی را انگلیسی بگو. روی وسایل خانه برچسب بزن: red, blue, green.", link: "/numbers", linkT: "اعداد و رنگ‌ها 🔢" },
+  { e: "👋", t: "۳. سلام و معرفی خود", d: "Hello, Hi, Goodbye, My name is… را یاد بگیر و هر روز استفاده کن. معرفی خود، اولین مکالمه واقعی است.", link: "/phrases", linkT: "جمله‌های کاربردی 🗣️" },
+  { e: "🃏", t: "۴. روزی ۵ فلش‌کارت", d: "با روش لایتنر: کارت‌های سررسیده را روزی ۱۰ دقیقه مرور کن. کم ولی هر روز.", link: "/flashcards", linkT: "فلش‌کارت 🃏" },
+  { e: "📖", t: "۵. هر روز یک داستان کوتاه", d: "یک داستان ۴-۵ جمله‌ای بخوان و گوش بده. شدویینگ: همزمان تکرار کن.", link: "/stories", linkT: "داستان‌ها 📚" },
+  { e: "🎧", t: "۶. روزی ۵ دقیقه گوش دادن", d: "یک فایل ساده گوش بده. لازم نیست همه را بفهمی؛ اول معنی کلی را بگیر.", link: "/listening", linkT: "تمرین شنیداری 🎧" },
+  { e: "📝", t: "۷. هفته‌ای یک آزمون کوتاه", d: "هر جمعه ۵ سوال از هفته. نمره را ثبت کن و با هفته قبل مقایسه کن.", link: "/review", linkT: "آزمون جامع 📝" },
+];
+
+const MISTAKES = [
+  { wrong: "I am agree.", right: "I agree.", why: "agree خودش فعل است؛ am نمی‌خواهد." },
+  { wrong: "She don't like apples.", right: "She doesn't like apples.", why: "برای سوم شخص مفرد از doesn't استفاده کن." },
+  { wrong: "I have 10 years.", right: "I am 10 years old.", why: "سن با am گفته می‌شود، نه have." },
+  { wrong: "He go to school.", right: "He goes to school.", why: "سوم شخص مفرد s می‌گیرد." },
+  { wrong: "I am student.", right: "I am a student.", why: "قبل از شغل/سمت، a/an بگذار." },
+];
+
+export default function BeginnerPage() {
+  const [done, setDone] = useState(0);
+  const [name, setName] = useState("");
+  useEffect(() => {
+    try { setDone(Object.keys(getDone()).length); } catch {}
+    try { const p = getProfile(); if (p.name && p.name !== "زبان‌آموز") setName(p.name); } catch {}
+  }, []);
+
+  const progress = Math.min(100, Math.round((done / 90) * 100));
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8">
+      <h1 className="text-3xl font-black text-center">🚀 راهنمای صفر تا صد انگلیسی</h1>
+      <p className="text-center text-slate-500 text-sm mt-1">
+        برای کسی که تازه شروع کرده — روزی ۱۵ دقیقه، ۷ قدم ساده، از الفبا تا مکالمه!{name ? ` سلام ${name}!` : ""}
+      </p>
+
+      <div className="mt-4 h-3 bg-slate-100 rounded-full overflow-hidden">
+        <div className="h-full bg-gradient-to-l from-emerald-400 to-teal-500 transition-all" style={{ width: `${progress}%` }} />
+      </div>
+      <div className="text-center text-xs font-black text-slate-500 mt-1">{done} از ۹۰ درس • {progress}٪</div>
+
+      {/* 15-min plan */}
+      <div className="mt-6 rounded-3xl btn-magic text-white p-5">
+        <div className="font-black text-lg">📅 برنامه روزانه ۱۵ دقیقه‌ای</div>
+        <ul className="mt-2 space-y-1 text-sm leading-7">
+          <li>🃏 ۵ دقیقه: فلش‌کارت — اول کارت‌های سررسیده (لایتنر)</li>
+          <li>📖 ۵ دقیقه: یک درس یا داستان کوتاه + تکرار بلند</li>
+          <li>🎮 ۵ دقیقه: چالش روزانه یا یک بازی سرعتی</li>
+        </ul>
+        <div className="mt-2 text-[12px] opacity-90">🌟 کلید موفقیت: کم ولی هر روز. قطره‌قطره. 💧</div>
+      </div>
+
+      {/* 7 steps */}
+      <h2 className="mt-8 font-black text-xl text-center">🪜 ۷ قدم شروع</h2>
+      <div className="mt-4 space-y-3">
+        {STEPS.map((s, i) => (
+          <div key={i} className="bg-white rounded-3xl p-5 border shadow flex gap-4 items-start">
+            <div className="text-4xl">{s.e}</div>
+            <div className="flex-1">
+              <div className="font-black">{s.t}</div>
+              <div className="text-[13px] text-slate-500 leading-6 mt-0.5">{s.d}</div>
+              <Link href={s.link} className="mt-2 inline-block text-[12px] font-black text-indigo-600">{s.linkT} ←</Link>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* First 20 words */}
+      <h2 className="mt-10 font-black text-xl text-center">🔤 ۲۰ کلمه اول تو</h2>
+      <p className="text-center text-slate-500 text-xs mt-1">پرکاربردترین واژه‌ها از کتاب استارتر — روی بلندگو بزن و تکرار کن 🗣️</p>
+      <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {FIRST_WORDS.map((w, i) => (
+          <div key={i} className="bg-white rounded-2xl border p-3 text-center card-hover">
+            <div className="text-[10px] font-black text-slate-300 font-en">{i + 1}</div>
+            <div className="text-2xl">{w.emoji}</div>
+            <div className="font-en font-black text-indigo-700" dir="ltr">{w.en}</div>
+            <div className="text-xs font-black">{w.fa}</div>
+            <button onClick={() => speak(w.en)} className="mt-1 text-[11px] font-black bg-blue-50 px-3 py-1 rounded-full">🔊</button>
+          </div>
+        ))}
+      </div>
+
+      {/* First phrases */}
+      <h2 className="mt-10 font-black text-xl text-center">🗣️ ۱۲ جمله اول</h2>
+      <p className="text-center text-slate-500 text-xs mt-1">با هر کدام، یک مکالمه کوتاه بساز و بلند بگو!</p>
+      <div className="mt-4 grid sm:grid-cols-2 gap-2">
+        {FIRST_PHRASES.map((p, i) => (
+          <div key={i} className="bg-white rounded-2xl border p-3 flex items-center gap-3">
+            <span className="text-2xl">{p.emoji}</span>
+            <div className="flex-1">
+              <div className="font-en font-bold text-indigo-700" dir="ltr">{p.en}</div>
+              <div className="text-xs font-black">{p.fa}</div>
+            </div>
+            <button onClick={() => speak(p.en)} className="text-[11px] font-black bg-blue-50 px-3 py-1 rounded-full">🔊</button>
+          </div>
+        ))}
+      </div>
+
+      {/* Pronunciation basics */}
+      <h2 className="mt-10 font-black text-xl text-center">🔤 تلفظ پایه</h2>
+      <div className="mt-4 grid sm:grid-cols-2 gap-3">
+        {[
+          { t: "th (this/that)", d: "نوک زبان را بین دندان‌های بالا و پایین بگذار." },
+          { t: "w (water/watch)", d: "لب‌ها را گرد و جلو بیاور." },
+          { t: "p/t/k", d: "هوا بیرون می‌آید؛ دست را جلوی دهان بگذار." },
+          { t: "sh/ch", d: "sh مثل «ش»، ch مثل «چ»." },
+        ].map((x, i) => (
+          <div key={i} className="bg-white rounded-2xl border p-4">
+            <div className="font-black text-indigo-700 font-en" dir="ltr">{x.t}</div>
+            <div className="text-[13px] text-slate-500 mt-1">{x.d}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 text-center">
+        <Link href="/pronunciation" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🔊 تلفظ کامل</Link>
+      </div>
+
+      {/* Common beginner mistakes */}
+      <h2 className="mt-10 font-black text-xl text-center">🚫 ۵ اشتباه رایج مبتدی</h2>
+      <div className="mt-4 space-y-2">
+        {MISTAKES.map((m, i) => (
+          <div key={i} className="bg-white rounded-2xl border p-4">
+            <div className="text-rose-600 font-en font-bold line-through" dir="ltr">{m.wrong}</div>
+            <div className="text-emerald-700 font-en font-bold mt-1" dir="ltr">✅ {m.right}</div>
+            <div className="text-[12px] text-slate-500 mt-1">{m.why}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 text-center">
+        <Link href="/mistakes" className="px-6 py-3 rounded-2xl bg-white border font-black">۲۰ اشتباه رایج 🚫</Link>
+      </div>
+
+      {/* Links */}
+      <div className="mt-10 text-center flex gap-2 justify-center flex-wrap">
+        <Link href="/roadmap" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🗺️ نقشه راه صفر تا صد</Link>
+        <Link href="/tutor" className="px-6 py-3 rounded-2xl bg-white border font-black">از معلم بپرس 🦉</Link>
+        <Link href="/tips" className="px-6 py-3 rounded-2xl bg-white border font-black">💡 نکته‌های طلایی</Link>
+      </div>
+    </div>
+  );
+}

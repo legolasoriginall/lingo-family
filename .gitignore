@@ -49,3 +49,10 @@ next-env.d.ts
 
 # rust
 rust-core/target/
+
+# project backup
+.base/
+
+# polydev system
+.polydev/backups/
+.polydev/history/

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { answerQuery, randomQuiz, quizForLevel, antonymQuiz, timeGreeting, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
+import { STUDY_TIPS } from "@/lib/study-tips";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { speak, addXP, getDone, getProfile, shuffle } from "@/lib/client";
 import { ShareButton } from "@/components/extras";
@@ -133,7 +134,7 @@ export default function TutorPage() {
     try { const pf = getProfile(); if (pf.name && pf.name !== "زبان‌آموز") nm = ` ${pf.name}`; } catch {}
     setMsgs([{
       role: "tutor",
-      text: `${timeGreeting()}${nm}! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو که ۹۰ درس، ۹۴۰ واژه، جمله‌های موقعیتی و گرامر را بلدم!\nبپرس، می‌خواهی چه چیزی یاد بگیری؟`,
+      text: `${timeGreeting()}${nm}! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو که ۹۰ درس، ۹۴۰ واژه، ${STUDY_TIPS.length} نکته طلایی، جمله‌های موقعیتی و گرامر را بلدم!\nمی‌توانم از صفر شروع کنم، تلفظ را یاد بدهم، خودت را معرفی کنی، یا آزمون بگیرم. بپرس، می‌خواهی چه چیزی یاد بگیری؟`,
     }]);
     fetch("/api/achievements").then((r) => r.json()).then((d) => { if (d?.placed?.cefr) setCefr(d.placed.cefr); }).catch(() => {});
     try {

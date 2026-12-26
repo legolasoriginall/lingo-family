@@ -6,6 +6,7 @@ import { PwaRegister, InstallPwa, PwaInstallButton } from "@/components/pwa";
 import { OfflineBadge } from "@/components/offline";
 import { ThemeToggle, ThemeInit, GlobalKeys } from "@/components/theme";
 import { asset } from "@/lib/asset";
+import { STUDY_TIPS } from "@/lib/study-tips";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -61,9 +62,10 @@ function Nav() {
             <div className="absolute left-0 top-full pt-2 hidden group-hover:block group-focus-within:block z-50">
               <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-48 text-right">
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/roadmap">🗺️ نقشه راه صفر تا صد</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/beginner">🚀 راهنمای صفر تا صد</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phrases">💬 عبارت‌های کاربردی</Link>
-                  <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/idioms">🧩 اصطلاح‌ها</Link>
-                  <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/review">📝 آزمون جامع</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/idioms">🧩 اصطلاح‌ها</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/review">📝 آزمون جامع</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/vocabulary">🗂️ واژه‌نامهٔ موضوعی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/situations">🗣️ جمله‌های موقعیتی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/writing">✍️ تمرین نوشتن</Link>
@@ -75,6 +77,7 @@ function Nav() {
           </div>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/search">🔍 جست‌وجو</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phonics">🔤 فونیکس</Link>
+          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/pronunciation">🔊 تلفظ</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-gradient-to-l hover:from-amber-100 hover:to-orange-100 hover:text-orange-700" href="/tutor">🦉 معلم هوشمند</Link>
         </nav>
         <div className="flex items-center gap-2">
@@ -93,22 +96,20 @@ function Nav() {
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/placement">🎯 تعیین سطح</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/progress">📊 پیشرفت</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/roadmap">🗺️ نقشه راه</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-emerald-100" href="/beginner">🚀 صفر تا صد</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/phrases">💬 عبارت‌ها</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/grammar">🧠 گرامر</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/tips">💡 نکته‌ها</Link>
-            <Link className="px-3 py-1.5 rounded-lg bg-fuchsia-50" href="/idioms">🧩 اصطلاح‌ها</Link>
-            <Link className="px-3 py-1.5 rounded-lg bg-slate-100" href="/review">📝 آزمون جامع</Link>
-            <Link className="px-3 py-1.5 rounded-lg bg-lime-50" href="/vocabulary">🗂️ واژه‌نامه</Link>
-            <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/situations">🗣️ موقعیت‌ها</Link>
-            <Link className="px-3 py-1.5 rounded-lg bg-yellow-50" href="/writing">✍️ نوشتن</Link>
-            <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/listening">🎧 شنیداری</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-fuchsia-50" href="/idioms">🧩 اصطلاح‌ها</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-slate-100" href="/review">📝 آزمون جامع</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-lime-50" href="/vocabulary">🗂️ واژه‌نامه</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/situations">🗣️ موقعیت‌ها</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-yellow-50" href="/writing">✍️ نوشتن</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/listening">🎧 شنیداری</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/search">🔍 جست‌وجو</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/phonics">🔤 فونیکس</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-cyan-50" href="/pronunciation">🔊 تلفظ</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/tutor">🦉 معلم هوشمند</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-emerald-50" href="/roadmap">🗺️ نقشه راه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-amber-50" href="/tips">💡 نکته‌ها</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-sky-50" href="/phrases">🗣️ جمله‌ها</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-violet-50" href="/grammar">🧠 گرامر</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-rose-50" href="/mistakes">🚫 اشتباه‌ها</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/parents">👪 والدین</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-orange-50" href="/tenses">🕰️ زمان‌ها</Link>
@@ -166,7 +167,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/dictionary">دیکشنری تصویری ۷۲۰ واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
                 <li><Link href="/roadmap">نقشه راه صفر تا صد 🗺️</Link></li>
-                <li><Link href="/tips">۱۸۰ نکته یادگیری زبان 💡</Link></li>
+                <li><Link href="/tips">{STUDY_TIPS.length} نکته یادگیری زبان 💡</Link></li>
                 <li><Link href="/phrases">کتابچه جمله‌های کاربردی 🗣️</Link></li>
                 <li><Link href="/idioms">اصطلاح‌ها و فعل‌های عبارتی 🧩</Link></li>
                 <li><Link href="/review">آزمون جامع و مرور 📝</Link></li>
@@ -184,6 +185,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/wh-questions">کلمات پرسشی ❓</Link></li>
                 <li><Link href="/adjectives">صفت‌های پرکاربرد 🌈</Link></li>
                 <li><Link href="/dialogues">مکالمه‌های کوتاه 💬</Link></li>
+                <li><Link href="/phonics">فونیکس و آهنگ‌ها 🔤</Link></li>
+                <li><Link href="/pronunciation">تلفظ کامل 🔊</Link></li>
                 <li><PwaInstallButton /></li>
               </ul>
             </div>

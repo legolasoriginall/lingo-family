@@ -43,6 +43,7 @@ export default function TipsPage() {
         <Link href="/roadmap" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🗺️ نقشه راه صفر تا صد</Link>
         <Link href="/tutor" className="px-6 py-3 rounded-2xl bg-white border font-black">از معلم بپرس 🦉</Link>
         <Link href="/phrases" className="px-6 py-3 rounded-2xl bg-white border font-black">🗣️ جمله‌های کاربردی</Link>
+        <Link href="/pronunciation" className="px-6 py-3 rounded-2xl bg-white border font-black">🔊 تلفظ کامل</Link>
       </div>
     </div>
   );

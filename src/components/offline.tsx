@@ -26,7 +26,7 @@ export function OfflineDownload() {
     setPct(0);
     const urls: string[] = [
       "/", "/offline", "/books", "/flashcards", "/games",
-      "/dictionary", "/placement", "/phonics", "/tutor", "/progress",
+      "/dictionary", "/placement", "/phonics", "/pronunciation", "/tutor", "/progress",
       "/manifest.webmanifest",
     ];
     SEED_BOOKS.forEach((b) => {
