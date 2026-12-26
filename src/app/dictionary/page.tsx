@@ -21,10 +21,9 @@ export default function Dictionary() {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<R[]>([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const search = (qq: string) => {
-    setLoading(true);
     fetch(`/api/dictionary?q=${encodeURIComponent(qq)}`).then((r) => r.json()).then((d) => { setResults(d.results || []); setTotal(d.total || 0); setLoading(false); }).catch(() => { const f = searchLocal(qq); setResults(f.results); setTotal(f.total); setLoading(false); });
   };
   useEffect(() => { search(""); }, []);
@@ -34,8 +33,8 @@ export default function Dictionary() {
       <h1 className="text-3xl font-black text-center">📖 دیکشنری تصویری فمیلی</h1>
       <p className="text-center text-slate-500 text-sm mt-1">۷۲۰ واژه هر ۶ کتاب با تلفظ، مثال و ترجمه — فارسی یا انگلیسی جست‌وجو کن</p>
       <div className="mt-5 max-w-2xl mx-auto flex gap-2">
-        <input value={q} onChange={(e) => { setQ(e.target.value); search(e.target.value); }} placeholder="...مثل apple یا سیب جست‌وجو کن" className="flex-1 px-5 py-3.5 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold shadow" />
-        <button onClick={() => search(q)} className="px-6 py-3.5 rounded-2xl btn-magic text-white font-black">🔍</button>
+        <input value={q} onChange={(e) => { setQ(e.target.value); setLoading(true); search(e.target.value); }} placeholder="...مثل apple یا سیب جست‌وجو کن" className="flex-1 px-5 py-3.5 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold shadow" />
+        <button onClick={() => { setLoading(true); search(q); }} className="px-6 py-3.5 rounded-2xl btn-magic text-white font-black">🔍</button>
       </div>
       <div className="text-center text-xs font-bold text-slate-400 mt-2">{loading ? "در حال جست‌وجو..." : `${total} واژه پیدا شد`}</div>
       <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

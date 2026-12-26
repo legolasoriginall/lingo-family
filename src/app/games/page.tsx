@@ -47,7 +47,6 @@ function DailyChallenge({ tick }: { tick: number }) {
     const idx = wfPick(pool.length, 5, dailySeed());
     if (idx) return idx.map((i) => pool[i]).filter(Boolean).slice(0, 5);
     return seededPick(pool, 5, dailySeed());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick]);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -158,7 +157,7 @@ function Spelling({ words }: { words: W[] }) {
   const [v, setV] = useState("");
   const [msg, setMsg] = useState("");
   const w = words[i % words.length];
-  useEffect(() => { speak(w.en); }, [i]);
+  useEffect(() => { speak(w.en); }, [i, w.en]);
   const check = () => {
     if (v.trim().toLowerCase() === w.en.toLowerCase()) { setMsg("✅ عالی! +۲۰ XP"); addXP(20, "game"); setTimeout(() => { setI((x) => x + 1); setV(""); setMsg(""); }, 900); }
     else setMsg(`❌ درستش: ${w.en}`);
@@ -185,7 +184,7 @@ function Speed({ words }: { words: W[] }) {
   useEffect(() => {
     const others = shuffle(words.filter((x) => x.en !== w.en)).slice(0, 3).map((x) => x.fa);
     setOpts(shuffle([w.fa, ...others]));
-  }, [i]);
+  }, [i, words, w.en, w.fa]);
   useEffect(() => {
     if (time <= 0) return;
     const t = setTimeout(() => setTime((x) => x - 1), 1000);

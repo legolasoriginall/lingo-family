@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { asset } from "@/lib/asset";
+import { useClientValue, useMedia, useStoredValue, writeStored } from "@/lib/browser";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -42,18 +43,8 @@ export async function requestPwaInstall(): Promise<boolean> {
 export function usePwaState() {
   const deferred = useSyncExternalStore(subscribe, () => deferredPrompt, () => null);
   const installed = useSyncExternalStore(subscribe, () => installedFlag, () => false);
-  const [isIos, setIsIos] = useState(false);
-  const [standalone, setStandalone] = useState(false);
-  useEffect(() => {
-    setIsIos(isIosDevice());
-    try {
-      if (window.matchMedia("(display-mode: standalone)").matches) {
-        installedFlag = true;
-        emit();
-        setStandalone(true);
-      }
-    } catch {}
-  }, []);
+  const standalone = useMedia("(display-mode: standalone)");
+  const isIos = useClientValue(isIosDevice, false);
   return { deferred, installed: installed || standalone, isIos };
 }
 
@@ -92,23 +83,17 @@ export function PwaRegister() {
 export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }) {
   const { installed } = usePwaState();
   const [showHelp, setShowHelp] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissedNow, setDismissedNow] = useState(false);
+  const storedDismissed = useStoredValue("lf_pwa_dismiss") === "1";
+  const dismissed = dismissedNow || storedDismissed;
   const boxRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("lf_pwa_dismiss") === "1") setDismissed(true);
-    } catch {}
-  }, []);
-
   const dismiss = () => {
-    try {
-      localStorage.setItem("lf_pwa_dismiss", "1");
-    } catch {}
+    setDismissedNow(true);
     try {
       boxRef.current?.remove();
     } catch {}
-    setDismissed(true);
+    writeStored("lf_pwa_dismiss", "1");
   };
 
   const install = async () => {
@@ -189,15 +174,17 @@ export function PwaInstallButton() {
 }
 
 /* ---------- manual-install guide (Android / iPhone / computer) ---------- */
+function detectOs(): "ios" | "android" | "pc" {
+  try {
+    const ua = navigator.userAgent || "";
+    if (/iphone|ipad|ipod/i.test(ua)) return "ios";
+    if (/android/i.test(ua)) return "android";
+  } catch {}
+  return "pc";
+}
+
 function InstallHelp({ onClose }: { onClose: () => void }) {
-  const [os, setOs] = useState<"ios" | "android" | "pc">("pc");
-  useEffect(() => {
-    try {
-      const ua = navigator.userAgent || "";
-      if (/iphone|ipad|ipod/i.test(ua)) setOs("ios");
-      else if (/android/i.test(ua)) setOs("android");
-    } catch {}
-  }, []);
+  const os = useClientValue(detectOs, "pc");
   const you = " — 👈 مال تو اینه";
   const hl = " ring-4 ring-indigo-400 shadow-lg";
   return (

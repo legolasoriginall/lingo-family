@@ -1,22 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { SEED_BOOKS } from "@/lib/family-data";
+import { useOnline, useStoredValue, writeStored } from "@/lib/browser";
 
 export function OfflineBadge() {
-  const [online, setOnline] = useState(true);
-  useEffect(() => {
-    try {
-      setOnline(navigator.onLine);
-    } catch {}
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener("online", on);
-    window.addEventListener("offline", off);
-    return () => {
-      window.removeEventListener("online", on);
-      window.removeEventListener("offline", off);
-    };
-  }, []);
+  const online = useOnline();
   if (online) return null;
   return (
     <div className="no-print fixed bottom-4 right-4 z-40 anim-pop">
@@ -31,13 +19,7 @@ export function OfflineBadge() {
 export function OfflineDownload() {
   const [st, setSt] = useState<"idle" | "busy" | "done">("idle");
   const [pct, setPct] = useState(0);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    try {
-      setReady(localStorage.getItem("lf_offline_ready") === "1");
-    } catch {}
-  }, []);
+  const ready = useStoredValue("lf_offline_ready") === "1";
 
   const start = async () => {
     setSt("busy");
@@ -72,10 +54,7 @@ export function OfflineDownload() {
       setPct(Math.round((done / urls.length) * 100));
     }
     setSt("done");
-    try {
-      localStorage.setItem("lf_offline_ready", "1");
-    } catch {}
-    setReady(true);
+    writeStored("lf_offline_ready", "1");
   };
 
   if (st === "done" || ready) {

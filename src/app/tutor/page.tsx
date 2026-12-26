@@ -18,6 +18,8 @@ const FA_DIGITS = ["۱", "۲", "۳", "۴"];
 
 const normDict = (s: string) => s.toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
 
+const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+
 function LessonPanel({ lesson, onPick, onNext, onSpeak }: {
   lesson: Lesson; onPick: (i: number) => void; onNext: () => void; onSpeak: (t: string) => void;
 }) {
@@ -211,8 +213,8 @@ export default function TutorPage() {
   };
 
   const startDict = () => {
-    const b = SEED_BOOKS[Math.floor(Math.random() * SEED_BOOKS.length)];
-    const u = b.units[Math.floor(Math.random() * b.units.length)];
+    const b = pick(SEED_BOOKS);
+    const u = pick(b.units);
     const sents = u.storyEn.split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter((x) => x.length >= 12 && x.length <= 110);
     const en = sents[0] ?? u.storyEn.split(".")[0] + ".";
     setDict({ en, src: `${b.titleFa} • ${u.titleFa}` });
