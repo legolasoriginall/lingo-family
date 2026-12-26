@@ -2,13 +2,16 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
+import { STUDY_TIPS } from "@/lib/study-tips";
+import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
+import { IDIOMS } from "@/lib/idioms";
 import { speak } from "@/lib/client";
 
 export default function SearchPage() {
   const [q, setQ] = useState("");
   const res = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (needle.length < 2) return { words: [], units: [], grams: [] };
+    if (needle.length < 2) return { words: [], units: [], grams: [], tips: [], phrases: [], idioms: [] };
     const words: { en: string; fa: string; emoji: string; book: string; unit: string; level: number; pos: number }[] = [];
     const units: { titleFa: string; titleEn: string; book: string; slug: string; level: number; pos: number }[] = [];
     const grams: { gFa: string; gEn: string; unitFa: string; book: string; level: number; pos: number }[] = [];
@@ -22,7 +25,11 @@ export default function SearchPage() {
           words.push({ en: v.en, fa: v.fa, emoji: v.emoji, book: b.titleFa, unit: u.titleFa, level: b.level, pos: u.position });
       });
     }));
-    return { words: words.slice(0, 24), units: units.slice(0, 8), grams: grams.slice(0, 8) };
+    return { words: words.slice(0, 24), units: units.slice(0, 8), grams: grams.slice(0, 8),
+      tips: STUDY_TIPS.filter((t) => t.t.includes(q.trim()) || t.d.includes(q.trim())).slice(0, 9),
+      phrases: ESSENTIAL_PHRASES.filter((p) => p.en.toLowerCase().includes(needle) || p.fa.includes(q.trim())).slice(0, 9),
+      idioms: IDIOMS.filter((x) => x.en.toLowerCase().includes(needle) || x.fa.includes(q.trim()) || x.literal.includes(q.trim())).slice(0, 9),
+    };
   }, [q]);
 
   return (
@@ -45,7 +52,25 @@ export default function SearchPage() {
                 <Link key={i} href={`/learn/${g.level * 100 + g.pos}`} className="bg-violet-50 border border-violet-200 rounded-2xl p-3 text-sm font-bold">✏️ {g.gFa}<div className="font-en text-xs text-slate-500">{g.gEn}</div><div className="text-[11px] text-slate-400">{g.unitFa} • {g.book}</div></Link>
               ))}</div></div>
           )}
-          {res.words.length > 0 && (
+                      {res.idioms.length > 0 && (
+              <div><div className="font-black mb-2">🧩 اصطلاح‌ها ({res.idioms.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.idioms.map((x, i) => (
+                  <Link key={i} href="/idioms" className="bg-fuchsia-50 border border-fuchsia-200 rounded-2xl p-3 text-sm font-bold"><span className="font-en" dir="ltr">{x.en}</span> — {x.fa}<div className="text-[11px] text-slate-400">{x.kind} • {x.level}</div></Link>
+                ))}</div></div>
+            )}
+            {res.phrases.length > 0 && (
+              <div><div className="font-black mb-2">🗣️ جمله‌ها ({res.phrases.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.phrases.map((p, i) => (
+                  <Link key={i} href="/phrases" className="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-sm font-bold"><span className="font-en" dir="ltr">{p.en}</span><div className="text-[11px] text-slate-500">{p.fa}</div></Link>
+                ))}</div></div>
+            )}
+            {res.tips.length > 0 && (
+              <div><div className="font-black mb-2">💡 نکته‌ها ({res.tips.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.tips.map((t, i) => (
+                  <Link key={i} href="/tips" className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-sm font-bold">{t.e} {t.t}<div className="text-[11px] text-slate-500 font-normal mt-1">{t.d}</div></Link>
+                ))}</div></div>
+            )}
+            {res.words.length > 0 && (
             <div><div className="font-black mb-2">🔤 واژه‌ها ({res.words.length})</div>
               <div className="grid sm:grid-cols-3 gap-2">{res.words.map((w, i) => (
                 <div key={i} className="bg-white rounded-2xl p-3 border shadow flex items-center gap-2">
@@ -55,7 +80,7 @@ export default function SearchPage() {
                 </div>
               ))}</div></div>
           )}
-          {res.words.length === 0 && res.units.length === 0 && res.grams.length === 0 && (
+                      {res.words.length === 0 && res.units.length === 0 && res.grams.length === 0 && res.tips.length === 0 && res.phrases.length === 0 && res.idioms.length === 0 && (
             <div className="text-center text-slate-400 font-bold py-10">چیزی پیدا نشد 😢 — املای دیگری را امتحان کن</div>
           )}
         </div>

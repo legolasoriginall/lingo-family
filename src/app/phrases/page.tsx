@@ -27,7 +27,7 @@ export default function PhrasesPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🗣️ کتابچه جمله‌های کاربردی</h1>
-      <p className="text-center text-slate-500 text-sm mt-1">۶۰ جمله ضروری از صفر: سلام، مدرسه، خانه، غذا، بازی و کمک — با تلفظ 🔊</p>
+      <p className="text-center text-slate-500 text-sm mt-1">{ESSENTIAL_PHRASES.length} جمله ضروری از صفر: سلام، مدرسه، خانه، غذا، بازی و کمک — با تلفظ 🔊</p>
 
       <div className="mt-5 max-w-2xl mx-auto rounded-3xl btn-magic text-white p-5 flex gap-3 items-center">
         <span className="text-4xl">{today.emoji}</span>
