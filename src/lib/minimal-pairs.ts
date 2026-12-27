@@ -62,7 +62,7 @@ export const MINIMAL_PAIRS: MinimalPair[] = [
     [
       { a: "breathe", aFa: "نفس کشیدن", b: "breeze", bFa: "نسیم" },
       { a: "seethe", aFa: "جوش خوردن از خشم", b: "seize", bFa: "گرفتن" },
-      { a: "teethe", aFa: "دندان درآوردن", b: "tease", bFa: " اذیت کردن" },
+      { a: "teethe", aFa: "دندان درآوردن", b: "tease", bFa: "اذیت کردن" },
     ],
     "Breathe in the cool breeze.", "در نسیم خنک نفس بکش."),
   P("ae-e", "/æ/", "/e/", "آ باز در برابر اِ", "æ و e",
@@ -88,7 +88,7 @@ export const MINIMAL_PAIRS: MinimalPair[] = [
     "در فارسی «ر» زبان را می‌زند؛ این ضربه در انگلیسی رایج‌ترین دلیل اشتباه right / light است.",
     [
       { a: "right", aFa: "درست / راست", b: "light", bFa: "نور / سبک" },
-      { a: "grass", aFa: "علف", b: "glass", bFa: "لیوان/shیشه" },
+      { a: "grass", aFa: "علف", b: "glass", bFa: "لیوان شیشه‌ای" },
       { a: "correct", aFa: "درست", b: "collect", bFa: "جمع‌آوری کردن" },
     ],
     "The light grass is on the right.", "علف روشن در سمت راست است."),
@@ -106,7 +106,7 @@ export const MINIMAL_PAIRS: MinimalPair[] = [
     "پیش از «sh» فارسی‌زبانان often «چ» را «ش» می‌گویند: cheap با sheep اشتباه می‌شود.",
     [
       { a: "cheap", aFa: "ارزان", b: "sheep", bFa: "گوسفند" },
-      { a: "chair", aFa: "صندلی", b: "share", bFa: "سهمیم شدن" },
+      { a: "chair", aFa: "صندلی", b: "share", bFa: "سهم / شریک شدن" },
       { a: "watch", aFa: "تماشا کردن", b: "wash", bFa: "شستن" },
     ],
     "Wash the cheap chair before you watch.", "پیش از تماشا، صندلی ارزان را بشوی."),
@@ -148,7 +148,7 @@ export const MINIMAL_PAIRS: MinimalPair[] = [
     "Go down to the town and take a seat.", "به شهرک پایین برو و بنشین."),
   P("f-p", "/f/", "/p/", "ف در برابر پ", "ف و پ",
     "/f/ دندان بالا روی لب پایین و هوای پیوسته؛ /p/ لب‌ها بسته و یک ترکیدن کوتاه.",
-    "در برخی کلمات، فارسی‌زبان «ف» را «پ» می‌نویسد یا می‌گوید (phan → pan).",
+    "در برخی کلمات، فارسی‌زبان «f» را «p» می‌نویسد یا می‌گوید (fan → pan).",
     [
       { a: "fan", aFa: "بادبزن", b: "pan", bFa: "ماهی‌تابه" },
       { a: "fat", aFa: "چرب", b: "pat", bFa: "زدنِ ملایم" },
@@ -172,7 +172,7 @@ export const MINIMAL_PAIRS: MinimalPair[] = [
       { a: "win", aFa: "بردن", b: "wing", bFa: "بال" },
       { a: "ban", aFa: "ممنوع کردن", b: "bang", bFa: "کوبیدن" },
     ],
-    "I won the wing while I sing.", "همان‌طور که آواز می‌خوانم، بال را برنده شدم."),
+    "I can sing and win with one wing.", "می‌توانم با یک بال آواز بخوانم و ببرم."),
   P("uu-u", "/uː/", "/ʊ/", "او بلند در برابر او کوتاه", "uː و ʊ",
     "هر دو لب‌ها گرد است؛ /uː/ کشیده و تنگ، /ʊ/ کوتاه و شل.",
     "فارسی طول مصوت را جدی نمی‌گیرد؛ food با foot و full با fool فرق دارد.",
@@ -181,7 +181,7 @@ export const MINIMAL_PAIRS: MinimalPair[] = [
       { a: "fool", aFa: "احمق", b: "full", bFa: "پر" },
       { a: "pool", aFa: "استخر", b: "pull", bFa: "کشیدن" },
     ],
-    "Pull the full pool of food near my foot.", "استخر پر غذا را نزدیک پایم بکش."),
+    "Pull the fool out of the full pool.", "احمق را از استخر پر بیرون بکش."),
   P("aw-o", "/ɔː/", "/oʊ/", "اُ بلند در برابر اُو", "ɔː و oʊ",
     "/ɔː/ دهان باز و گرد، صدای یکنواخت؛ /oʊ/ از «اُ» به «و» حرکت می‌کند.",
     "در فارسی «او» یک مصوت است؛ بنابراین bought و boat، caught و coat یکسان شنیده می‌شوند.",
@@ -192,7 +192,7 @@ export const MINIMAL_PAIRS: MinimalPair[] = [
     ],
     "I bought a boat and caught a coat.", "یک قایق خریدم و یک کت گرفتم."),
   P("ei-e", "/eɪ/", "/e/", "ای دوناخوان در برابر اِ", "eɪ و e",
-    "/eɪ/ از «اِ» به «ای» glide می‌کند و دهان بازتر می‌شود؛ /e/ ثابت و کوتاه است.",
+    "/eɪ/ از «اِ» به «ای» سُر می‌خورد و دهان بازتر می‌شود؛ /e/ ثابت و کوتاه است.",
     "فارسی «ی» را بدون حرکت می‌گوید؛ late با let و pain با pen اشتباه می‌شود.",
     [
       { a: "late", aFa: "دیر", b: "let", bFa: "اجازه دادن" },
@@ -200,7 +200,7 @@ export const MINIMAL_PAIRS: MinimalPair[] = [
       { a: "taste", aFa: "چشیدن", b: "test", bFa: "آزمون" },
     ],
     "Don't let me taste the late test.", "نگذار طعم آزمون دیر را بچشم."),
-  P("ai-ei", "/aɪ/", "/eɪ/", "آی در برابرای", "aɪ و eɪ",
+  P("ai-ei", "/aɪ/", "/eɪ/", "آی در برابر اِی", "aɪ و eɪ",
     "/aɪ/ از «آ» شروع می‌شود و دهان کاملاً باز است؛ /eɪ/ از «اِ» شروع می‌شود.",
     "برای فارسی‌زبان هر دو نزدیک «ای»اند؛ time/tame و mine/main را جدا تمرین کن.",
     [
@@ -227,6 +227,105 @@ export const MINIMAL_PAIRS: MinimalPair[] = [
       { a: "thank", aFa: "تشکر", b: "frank", bFa: "صریح" },
     ],
     "Three free thoughts for a frank friend.", "سه اندیشهٔ آزاد برای دوستی صریح."),
+  P("b-v", "/b/", "/v/", "ب در برابر و", "b و v",
+    "/b/ دو لب بسته و ترکیدن کوتاه؛ /v/ دندان بالا روی لب پایین و هوای پیوسته.",
+    "در فارسی «و» گاهی شبیه «ب» شنیده می‌شود؛ به‌خصوص در berry/very و boat/vote اشتباه رخ می‌دهد.",
+    [
+      { a: "berry", aFa: "توت", b: "very", bFa: "خیلی" },
+      { a: "boat", aFa: "قایق", b: "vote", bFa: "رأی دادن" },
+      { a: "best", aFa: "بهترین", b: "vest", bFa: "جلیقه" },
+    ],
+    "The very best berry is in the boat.", "خیلی بهترین توت در قایق است."),
+  P("d-z", "/d/", "/z/", "د انفجاری در برابر ز سایشی", "d و z",
+    "برای /d/ نوک زبان به پشت دندان بالا می‌چسبد و سپس رها می‌شود؛ /z/ پیوسته و سایشی است.",
+    "برخی فارسی‌زبانان «ذ» و «ز» را یکی می‌کنند؛ در انگلیسی day و zay فرق دارند ولی doe/zoo کاملاً جداست.",
+    [
+      { a: "do", aFa: "انجام دادن", b: "zoo", bFa: "باغ‌وحش" },
+      { a: "dip", aFa: "فرو بردن", b: "zip", bFa: "زیپ" },
+      { a: "doze", aFa: "چرت زدن", b: "zone", bFa: "منطقه" },
+    ],
+    "Do not go to the zoo today.", "امروز به باغ‌وحش نرو."),
+  P("er-ur", "/ɜː/", "/ʌ/", "اِر کشیده در برابر اَ کوتاه", "ɜː و ʌ",
+    "/ɜː/ لب‌ها کمی گرد و صدا کشیده؛ /ʌ/ کوتاه و بدون کشش.",
+    "فارسی «اِر» را کوتاه می‌گوید؛ bird شبیه bud و work شبیه wok شنیده می‌شود.",
+    [
+      { a: "bird", aFa: "پرنده", b: "bud", bFa: "جوانه" },
+      { a: "work", aFa: "کار", b: "wok", bFa: "وک (ماهی‌تابهٔ چینی)" },
+      { a: "hurt", aFa: "درد گرفتن", b: "hut", bFa: "کلبه" },
+    ],
+    "The bird hurt its bud.", "پرنده جوانه‌اش را درد گرفت."),
+  P("o-ao", "/ɒ/", "/ɔː/", "اُ کوتاه در برابر اُ بلند", "ɒ و ɔː",
+    "/ɒ/ دهان باز و کوتاه؛ /ɔː/ لب‌ها گرد و صدا کشیده.",
+    "فارسی «اُ» را کشیده می‌گوید؛ بنابراین cot شبیه caught و don شبیه dawn می‌شود.",
+    [
+      { a: "cot", aFa: "تختخواب کوچک", b: "caught", bFa: "گرفت" },
+      { a: "don", aFa: "پوشیدن", b: "dawn", bFa: "سپیده‌دم" },
+      { a: "stock", aFa: "موجودی", b: "stalk", bFa: "ساقه" },
+    ],
+    "He caught a cot at dawn.", "در سپیده‌دم تختخواب کوچکی گرفت."),
+  P("oi-aw", "/ɔɪ/", "/ɔː/", "اُی دوناخوان در برابر اُ بلند", "ɔɪ و ɔː",
+    "/ɔɪ/ از «اُ» به «ای» حرکت می‌کند؛ /ɔː/ یکنواخت و کشیده است.",
+    "فارسی «اوی» را معمولاً دو هجا می‌گوید؛ boy و bore را با هم مقایسه کن.",
+    [
+      { a: "boy", aFa: "پسر", b: "bore", bFa: "خسته‌کننده" },
+      { a: "toy", aFa: "اسباب‌بازی", b: "tore", bFa: "پاره کرد" },
+      { a: "coin", aFa: "سکه", b: "corn", bFa: "ذرت" },
+    ],
+    "The boy bore the toy.", "پسر اسباب‌بازی را تحمل کرد."),
+  P("e-er", "/e/", "/ɜː/", "اِ کوتاه در برابر اِر کشیده", "e و ɜː",
+    "/e/ کوتاه و زبان جلو؛ /ɜː/ کشیده و لب‌ها کمی گرد.",
+    "فارسی «اِر» را کوتاه می‌گوید؛ bed شبیه bird می‌شود.",
+    [
+      { a: "bed", aFa: "تخت", b: "bird", bFa: "پرنده" },
+      { a: "ten", aFa: "ده", b: "turn", bFa: "چرخیدن" },
+      { a: "pen", aFa: "خودکار", b: "fern", bFa: "سرخس" },
+    ],
+    "Ten birds are on the bed.", "ده پرنده روی تخت هستند."),
+  P("a-ei", "/æ/", "/eɪ/", "آ کوتاه در برابر ای دوناخوان", "æ و eɪ",
+    "/æ/ یکنواخت و کوتاه؛ /eɪ/ از «اِ» به «ای» حرکت می‌کند.",
+    "فارسی «ای» را یکنواخت می‌گوید؛ بنابراین man شبیه mane و bad شبیه bade می‌شود.",
+    [
+      { a: "man", aFa: "مرد", b: "mane", bFa: "یال" },
+      { a: "bad", aFa: "بد", b: "bade", bFa: "خداحافظی کرد" },
+      { a: "hat", aFa: "کلاه", b: "hate", bFa: "نفرت" },
+    ],
+    "The man has a bad hat.", "مرد کلاه بدی دارد."),
+  P("aw-ow", "/aʊ/", "/oʊ/", "آو دوناخوان در برابر اُو", "aʊ و oʊ",
+    "/aʊ/ از «آ» شروع می‌شود و دهان باز است؛ /oʊ/ از «اُ» شروع می‌شود.",
+    "فارسی هر دو را نزدیک «او» می‌گوید؛ به همین دلیل how و hoe یکسان شنیده می‌شوند.",
+    [
+      { a: "how", aFa: "چگونه", b: "hoe", bFa: "بیلچه" },
+      { a: "now", aFa: "اکنون", b: "no", bFa: "نه" },
+      { a: "cow", aFa: "گاو", b: "go", bFa: "رفتن" },
+    ],
+    "Now I know how to use the hoe.", "اکنون می‌دانم چگونه از بیلچه استفاده کنم."),
+  P("str-tr", "/str/", "/tr/", "خوشهٔ str در برابر tr", "str و tr",
+    "در /str/ ابتدا یک «س» کوتاه می‌آید و بعد نوک زبان به دندان می‌خورد؛ /tr/ بدون آن شروع می‌شود.",
+    "فارسی‌زبان «استریت» را با واکهٔ اضافه آغاز می‌کند؛ street باید بدون «اِ» شروع شود.",
+    [
+      { a: "street", aFa: "خیابان", b: "treat", bFa: "رفتار کردن" },
+      { a: "strong", aFa: "قوی", b: "tong", bFa: "انبر" },
+      { a: "strike", aFa: "ضربه زدن", b: "trike", bFa: "سه‌چرخه" },
+    ],
+    "The strong man is in the street.", "مرد قوی در خیابان است."),
+  P("k-n", "/k/", "/n/", "خوشهٔ kn در برابر n", "kn و n",
+    "در «kn» حرف k تلفظ نمی‌شود؛ فقط /n/ شنیده می‌شود.",
+    "فارسی‌زبان هر دو حرف را می‌خواند: knife را «کنایف» می‌گوید نه «نایف».",
+    [
+      { a: "know", aFa: "دانستن", b: "no", bFa: "نه" },
+      { a: "knife", aFa: "چاقو", b: "life", bFa: "زندگی" },
+      { a: "knee", aFa: "زانو", b: "need", bFa: "نیاز" },
+    ],
+    "I know the knife is not a life.", "می‌دانم چاقو زندگی نیست."),
+  P("sks-sts", "/sks/", "/sts/", "خوشهٔ sks در برابر sts", "sks و sts",
+    "در /sks/ زبان بین ک و س حرکت می‌کند؛ در /sts/ نوک زبان به دندان می‌خورد.",
+    "فارسی‌زبان خوشهٔ سه‌صدا را ساده می‌کند: texts را «تکس» و tasks را «تاسکس» می‌گوید.",
+    [
+      { a: "texts", aFa: "متن‌ها", b: "tasks", bFa: "وظیفه‌ها" },
+      { a: "asks", aFa: "می‌پرسد", b: "acts", bFa: "عمل می‌کند" },
+      { a: "masks", aFa: "ماسک‌ها", b: "masts", bFa: "دکل‌ها" },
+    ],
+    "He asks for texts and tasks.", "او متن‌ها و وظیفه‌ها را می‌خواهد."),
 ];
 
 export const PAIR_CATS: string[] = ["هم‌خوان‌ها", "مصوت‌ها"];
@@ -259,15 +358,21 @@ export function findMinimalPair(q: string): MinimalPair | undefined {
     p.pairs.some((w) => new RegExp(`(^|[^a-z])${w.a}([^a-z]|$)`, "i").test(low)),
   );
   if (byWord) return byWord;
-  if (/تلفظ|صدای|چطوری|چگونه/i.test(q)) {
-    const alias: Record<string, string> = { th: "th", dh: "dh", sh: "sh", ch: "ch", ng: "n-ng", ae: "ae", ii: "i-ii", uu: "uu", aw: "aw", ei: "ei", ai: "ai" };
+  // «تلفظ kn» یا «فرق ae و a»: کافی است یکی از دو صدای جفت شناسایی شود.
+  if (/تلفظ|صدای|فرق|تفاوت|چطوری|چگونه/i.test(q)) {
+    const alias: Record<string, string> = {
+      th: "th", dh: "dh", sh: "sh", ch: "ch", ng: "n-ng", ae: "ae", ii: "i-ii",
+      uu: "uu", aw: "aw", ei: "ei", ai: "ai", kn: "k-n", str: "str-tr", tr: "str-tr",
+      sks: "sks-sts", sts: "sks-sts", ts: "ts-ch", zh: "zh-j",
+    };
     for (const [tok, id] of Object.entries(alias)) {
       if (new RegExp(`(^|[^a-z])${tok}([^a-z]|$)`, "i").test(low)) {
         const hit = MINIMAL_PAIRS.find((p) => p.id === id || p.id.startsWith(id + "-"));
         if (hit) return hit;
       }
     }
-    return MINIMAL_PAIRS.find((p) => [p.a, p.b].some((ipa) => ipaHit(ipa)));
+    const half = MINIMAL_PAIRS.find((p) => ipaHit(p.a) || ipaHit(p.b));
+    if (half) return half;
   }
   return undefined;
 }

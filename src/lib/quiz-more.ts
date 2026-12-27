@@ -252,7 +252,7 @@ export function spellingQuiz(n = 5): TutorQuizQ[] {
   });
 }
 
-/** آزمون حداقل جفت: معنی دقیق کدام واژه است؟ */
+/** آزمون حداقل جفت: کدام واژه با این تلفظ جفت می‌شود؟ */
 export function minimalPairQuiz(n = 5): TutorQuizQ[] {
   const units = MINIMAL_PAIRS.flatMap((p) => p.pairs.map((w) => ({ p, ...w })));
   const used = new Set<string>();
@@ -268,15 +268,19 @@ export function minimalPairQuiz(n = 5): TutorQuizQ[] {
     const word = side === "a" ? u.a : u.b;
     const fa = side === "a" ? u.aFa : u.bFa;
     const partner = u.a === word ? u.b : u.a;
-    const distract = units.filter((x) => x.a !== word && x.b !== word && x.a !== partner && x.b !== partner && x.aFa !== fa && x.bFa !== fa)
-      .map((x) => Math.random() < 0.5 ? x.a : x.b);
-    const options = shuffle([word, partner, ...sample(Array.from(new Set(distract)), 2)]);
+    const partnerFa = u.a === word ? u.bFa : u.aFa;
+    // گزینه‌ها فقط واژه‌های واقعی با معنی خودشان هستند؛ جفت تلفظیِ همان واژه هرگز گزینه نیست
+    // چون معنی متفاوتی دارد و سؤال «کدام واژه به معنی X است» را بی‌جواب می‌کند.
+    const pool = Array.from(new Set(units
+      .filter((x) => x.a !== word && x.b !== word && x.a !== partner && x.b !== partner && x.aFa !== fa && x.bFa !== fa)
+      .map((x) => (Math.random() < 0.5 ? x.a : x.b))));
+    const options = shuffle([word, ...sample(pool, 3)]);
     return Q(
       `Which word means "${fa}"?`,
       `کدام واژه به معنی «${fa}» است؟`,
       options,
       options.indexOf(word),
-      `✅ ${u.a} (${u.aFa}) / ${u.b} (${u.bFa})\n${u.p.a} در برابر ${u.p.b}: ${u.p.title}\n⚠️ ${u.p.l1Tip}`,
+      `✅ ${word} = ${fa}\n👂 جفت تلفظی‌اش ${partner} (${partnerFa}) است — این دو فقط در ${u.p.a} / ${u.p.b} فرق دارند.\n⚠️ ${u.p.l1Tip}`,
       "تلفظ مقایسه‌ای 🎧",
       u.p.a + " / " + u.p.b,
     );

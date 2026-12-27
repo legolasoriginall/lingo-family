@@ -5,6 +5,7 @@ import { MINIMAL_PAIRS, PAIR_CATS, pairCat, searchPairs, type MinimalPair } from
 import { faNum } from "@/lib/stats";
 
 import { SpeakButtons } from "@/components/speak";
+import { EarDrill } from "@/components/ear-drill";
 function PairCard({ p, practice, open, onToggle }: { p: MinimalPair; practice: boolean; open: boolean; onToggle: () => void }) {
   const show = !practice || open;
   const cat = pairCat(p);
@@ -72,9 +73,10 @@ export default function MinimalPairsPage() {
         <div className="text-xs font-black opacity-80">تلفظی که معنی را عوض می‌کند</div>
         <h1 className="text-2xl font-black mt-1">🎧 حداقل جفت‌ها: صداهایی که فارسی‌زبانان اشتباه می‌گیرند</h1>
         <p className="text-sm opacity-90 mt-1 leading-6">
-          {faNum(MINIMAL_PAIRS.length)} جفت صدا (p/b، v/w، th/s، r/l، æ/e…) با جای زبان، دامِ زبان مادری، واژه‌های جفت و دکمهٔ شنیدن.
+          {faNum(MINIMAL_PAIRS.length)} جفت صدا (p/b، v/w، th/s، r/l، æ/e…) با جای زبان، دامِ زبان مادری، واژه‌های جفت و دکمهٔ شنیدن — به‌همراه تمرین شنیداری که واقعاً گوش را می‌سازد.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
+          <a href="#ear-drill" className="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-black hover:bg-white/30">👂 تمرین شنیداری</a>
           <Link href="/tutor" className="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-black hover:bg-white/30">🦉 آزمون تلفظ بگیر</Link>
           <Link href="/pronunciation" className="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-black hover:bg-white/30">🔤 جدول IPA</Link>
           <Link href="/spelling" className="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-black hover:bg-white/30">🔤 املا و هجی</Link>
@@ -98,6 +100,8 @@ export default function MinimalPairsPage() {
           </button>
         </div>
       </div>
+
+      <EarDrill />
 
       <div className="text-xs font-black text-slate-500 px-1">
         {faNum(list.length)} جفت یافت‌شده {practice ? "• ابتدا حدس بزن، سپس کارت را باز کن" : "• روی 🇺🇸 یا 🇬🇧 کلیک کن و به تفاوت گوش بده"}
