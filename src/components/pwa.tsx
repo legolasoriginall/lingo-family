@@ -71,7 +71,7 @@ export function PwaRegister() {
   useEffect(() => {
     import("@/lib/fast-engine").then((m) => m.fastReady()).catch(() => {});
     if ("serviceWorker" in navigator) {
-      const reg = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
+      const reg = () => navigator.serviceWorker.register(asset("/sw.js")).catch(() => {});
       if (document.readyState === "complete") reg();
       else window.addEventListener("load", reg, { once: true });
     }

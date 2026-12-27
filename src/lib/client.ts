@@ -1,5 +1,6 @@
 "use client";
 import { readStored, writeStored } from "@/lib/browser";
+import { PAGES_EXPORT } from "@/lib/asset";
 
 export type Accent = "en-US" | "en-GB";
 export const ACCENT_KEY = "lf_accent";
@@ -100,8 +101,8 @@ export function addXP(amount: number, activity: string = "study") {
       d[k] = (d[k] || 0) + amount;
       localStorage.setItem("lf_daily", JSON.stringify(d));
     } catch {}
-    // sync server (fire & forget)
-    fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity, xp: amount }) }).catch(() => {});
+    // sync server (fire & forget; skipped on the static Pages export)
+    if (!PAGES_EXPORT) fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity, xp: amount }) }).catch(() => {});
     return p;
   } catch { return null; }
 }
@@ -109,7 +110,7 @@ export function addXP(amount: number, activity: string = "study") {
 /** Sync one Leitner review to the server word bank (fire & forget, never blocks UI). */
 export function syncWord(wordEn: string, known: boolean) {
   try {
-    fetch("/api/words", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wordEn, known }) }).catch(() => {});
+    if (!PAGES_EXPORT) fetch("/api/words", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wordEn, known }) }).catch(() => {});
   } catch {}
 }
 export function markUnitDone(unitId: number, score: number, total: number) {

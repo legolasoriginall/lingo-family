@@ -16,6 +16,7 @@ import { pickRoleplay, evaluateTurn, type Roleplay } from "@/lib/roleplay";
 import { usUkQuiz } from "@/lib/us-vs-uk";
 import { academicQuiz } from "@/lib/academic-words";
 import { connectedQuiz } from "@/lib/connected-speech";
+import { PAGES_EXPORT } from "@/lib/asset";
 
 import { SpeakButtons } from "@/components/speak";
 type Msg = { role: "user" | "tutor"; text: string; speakEn?: string; link?: { href: string; label: string } };
@@ -153,7 +154,7 @@ export default function TutorPage() {
       role: "tutor",
       text: `${timeGreeting()}${nm}! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو که ${faNum(STATS.lessons)} درس، ${faNum(STATS.words)} واژه، ${faNum(STATS.tenses)} زمان، ${faNum(STATS.phrasalAll)} فعل عبارتی، ${faNum(STATS.confusingPairs)} جفت کلمهٔ گیج‌کننده، ${faNum(STATS.mistakes)} اشتباه رایج، ${faNum(STATS.collocations)} هم‌نشینی، ${faNum(STATS.prepositions)} حرف اضافه، ${faNum(STATS.linkingWords)} کلمهٔ ربط، ${faNum(STATS.verbPatterns)} الگوی فعل، ${faNum(STATS.sentenceBuilders)} الگوی جمله، ${faNum(STATS.wordForms)} پیشوند/پسوند/ریشه، ${faNum(STATS.spelling)} قاعدهٔ املا، ${faNum(STATS.minimalPairs)} جفت صدا، ${faNum(STATS.writingTemplates)} قالب نوشتاری، ${faNum(STATS.readingPassages)} متن خواندنی و ${faNum(ALL_TIPS.length)} نکتهٔ یکتا، ${faNum(STATS.usUk)} تفاوت آمریکایی/بریتانیایی، ${faNum(STATS.academicWords)} واژهٔ آکادمیک، ${faNum(STATS.connectedSpeech)} قاعدهٔ گفتار پیوسته و ${faNum(STATS.missions)} مأموریت A1–C2 را بلدم!\nمی‌توانم از صفر شروع کنم، تلفظ را یاد بدهم، معنی هر فعل عبارتی را بگویم، خودت را معرفی کنی، یا آزمون بگیرم. بپرس، می‌خواهی چه چیزی یاد بگیری؟`,
     }]);
-    fetch("/api/achievements").then((r) => r.json()).then((d) => { if (d?.placed?.cefr) setCefr(d.placed.cefr); }).catch(() => {});
+    if (!PAGES_EXPORT) fetch("/api/achievements").then((r) => r.json()).then((d) => { if (d?.placed?.cefr) setCefr(d.placed.cefr); }).catch(() => {});
     try {
       const raw = localStorage.getItem("lf_tutor_chat");
       if (raw) {

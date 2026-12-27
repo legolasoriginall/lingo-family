@@ -4,8 +4,9 @@ import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { getProfile, getDone } from "@/lib/client";
 import { weeklySeries, dailySeed } from "@/lib/advanced";
+import { PAGES_EXPORT } from "@/lib/asset";
 
-const EMOJIS = ["🦊", "🐼", "🦁", "�o", "🦄", "🐯", "🐬", "🦋", "🐸", "🐰", "🐨", "🦉"];
+const EMOJIS = ["🦊", "🐼", "🦁", "🐻", "🦄", "🐯", "🐬", "🦋", "🐸", "🐰", "🐨", "🦉"];
 
 export default function Progress() {
   const [profile, setProfile] = useState<{ name: string; emoji: string; xp: number; streak: number }>({ name: "زبان‌آموز", emoji: "🦊", xp: 0, streak: 0 });
@@ -28,13 +29,13 @@ export default function Progress() {
     setWeek(weeklySeries());
     try { setReminder(localStorage.getItem("lf_reminder") === "1"); } catch {}
     // Server medals (synced across devices when DB is configured); falls back to local badges offline.
-    fetch("/api/achievements").then((r) => r.json()).then((d) => {
+    if (!PAGES_EXPORT) fetch("/api/achievements").then((r) => r.json()).then((d) => {
       if (d && Array.isArray(d.medals) && d.medals.length > 0) setMedals(d.medals);
       if (d && d.placed) setPlaced(d.placed);
       if (d && d.profile && typeof d.profile.lessons === "number") setCloudLessons(d.profile.lessons);
     }).catch(() => {});
     // Recent server activity + cloud XP (hidden offline).
-    fetch("/api/activity").then((r) => r.json()).then((d) => {
+    if (!PAGES_EXPORT) fetch("/api/activity").then((r) => r.json()).then((d) => {
       if (d && Array.isArray(d.logs)) setFeed(d.logs.slice(0, 10).map((l: { activity: string; xp: number; createdAt: string }) => ({ activity: l.activity, xp: l.xp, createdAt: l.createdAt })));
       if (d && typeof d.totalXp === "number") setCloudXp(d.totalXp);
     }).catch(() => {});
@@ -88,14 +89,14 @@ export default function Progress() {
     const p = { ...profile, name: name.trim() };
     localStorage.setItem("lf_profile", JSON.stringify(p));
     setProfile(p); setName("");
-    fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: p.name }) }).catch(() => {});
+    if (!PAGES_EXPORT) fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: p.name }) }).catch(() => {});
   };
 
   const pickEmoji = (e: string) => {
     const p = { ...profile, emoji: e };
     localStorage.setItem("lf_profile", JSON.stringify(p));
     setProfile(p);
-    fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ emoji: e }) }).catch(() => {});
+    if (!PAGES_EXPORT) fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ emoji: e }) }).catch(() => {});
   };
 
   const toggleReminder = async () => {

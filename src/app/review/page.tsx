@@ -100,7 +100,7 @@ export default function ReviewPage() {
 
         <div className="mt-4 bg-white rounded-3xl border shadow p-5">
           <div className="font-black mb-3">۲) تعداد سوال</div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {[3, 10, 20, 30].map((n) => (
               <button key={n} onClick={() => setCount(n)} className={`px-5 py-2 rounded-2xl border text-sm font-black ${count === n ? "btn-magic text-white" : "bg-white"}`}>{n === 3 ? "۳ سوال سریع" : `${n} سوال`}</button>
             ))}

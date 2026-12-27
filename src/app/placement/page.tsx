@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { addXP } from "@/lib/client";
 import { ShareButton } from "@/components/extras";
+import { PAGES_EXPORT } from "@/lib/asset";
 
 export default function Placement() {
   const allQ = SEED_BOOKS.flatMap((b) => b.units.flatMap((u) =>
@@ -17,7 +18,7 @@ export default function Placement() {
   const [history, setHistory] = useState<{ cefr: string; score: number; total: number; createdAt: string }[]>([]);
 
   useEffect(() => {
-    fetch("/api/placement").then((r) => r.json()).then((d) => { if (d && Array.isArray(d.history)) setHistory(d.history); }).catch(() => {});
+    if (!PAGES_EXPORT) fetch("/api/placement").then((r) => r.json()).then((d) => { if (d && Array.isArray(d.history)) setHistory(d.history); }).catch(() => {});
   }, []);
 
   // Persist placement result server-side (medal + history). Fire-and-forget.
@@ -27,7 +28,7 @@ export default function Placement() {
     const pct = score / allQ.length;
     const cefr = pct >= 0.85 ? "B1" : pct >= 0.65 ? "A2+" : pct >= 0.5 ? "A2" : pct >= 0.35 ? "A1+" : pct >= 0.2 ? "A1" : "Pre-A1";
     const rec = pct >= 0.85 ? SEED_BOOKS[5] : pct >= 0.65 ? SEED_BOOKS[4] : pct >= 0.5 ? SEED_BOOKS[3] : pct >= 0.35 ? SEED_BOOKS[2] : pct >= 0.2 ? SEED_BOOKS[1] : SEED_BOOKS[0];
-    fetch("/api/placement", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ score, total: allQ.length, cefr, bookSlug: rec.slug }) }).catch(() => {});
+    if (!PAGES_EXPORT) fetch("/api/placement", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ score, total: allQ.length, cefr, bookSlug: rec.slug }) }).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 

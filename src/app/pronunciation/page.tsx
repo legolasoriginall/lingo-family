@@ -136,16 +136,16 @@ export default function Pronunciation() {
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
         {MINIMAL_PAIRS.map((p, i) => (
           <div key={i} className="bg-white rounded-2xl border p-3 text-center">
-            <div className="flex items-center justify-center gap-2">
-              <div className="flex items-center justify-center gap-1">
-                              <span className="font-en font-black text-indigo-700" dir="ltr">{p.a}</span>
-                              <SpeakButtons text={p.a} variant="plain" />
-                            </div>
-                            <span className="text-slate-300">/</span>
-                            <div className="flex items-center justify-center gap-1">
-                              <span className="font-en font-black text-fuchsia-600" dir="ltr">{p.b}</span>
-                              <SpeakButtons text={p.b} variant="plain" />
-                            </div>
+            <div className="flex items-center justify-center gap-2 flex-wrap">
+              <div className="flex items-center justify-center gap-1 flex-wrap">
+                <span className="font-en font-black text-indigo-700" dir="ltr">{p.a}</span>
+                <SpeakButtons text={p.a} variant="plain" />
+              </div>
+              <span className="text-slate-300">/</span>
+              <div className="flex items-center justify-center gap-1 flex-wrap">
+                <span className="font-en font-black text-fuchsia-600" dir="ltr">{p.b}</span>
+                <SpeakButtons text={p.b} variant="plain" />
+              </div>
             </div>
             <div className="text-[11px] text-slate-500 mt-1">{p.fa}</div>
           </div>

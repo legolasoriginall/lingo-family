@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { useOnline, useStoredValue, writeStored } from "@/lib/browser";
+import { asset } from "@/lib/asset";
 
 export function OfflineBadge() {
   const online = useOnline();
@@ -28,19 +29,19 @@ export function OfflineDownload() {
       "/", "/offline", "/books", "/flashcards", "/games",
       "/dictionary", "/placement", "/phonics", "/pronunciation", "/tutor", "/progress",
       "/manifest.webmanifest",
-    ];
+    ].map(asset);
     SEED_BOOKS.forEach((b) => {
-      urls.push(`/books/${b.slug}`);
-      urls.push(b.cover);
+      urls.push(asset(`/books/${b.slug}`));
+      urls.push(asset(b.cover));
       b.units.forEach((u) => {
-        urls.push(`/learn/${b.level * 100 + u.position}`);
-        urls.push(u.image);
+        urls.push(asset(`/learn/${b.level * 100 + u.position}`));
+        urls.push(asset(u.image));
       });
     });
     urls.push(
-      "/images/hero-kids.jpg",
-      "/icons/icon-192.png", "/icons/icon-512.png",
-      "/wasm/lingo_core.js", "/wasm/lingo_core_bg.wasm"
+      asset("/images/hero-kids.jpg"),
+      asset("/icons/icon-192.png"), asset("/icons/icon-512.png"),
+      asset("/wasm/lingo_core.js"), asset("/wasm/lingo_core_bg.wasm")
     );
     let done = 0;
     const batch = 6;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { dailyDone } from "@/lib/advanced";
 import { STATS, faNum } from "@/lib/stats";
+import { PAGES_EXPORT } from "@/lib/asset";
 
 import { SpeakButtons } from "@/components/speak";
 import { getDone, getProfile } from "@/lib/client";
@@ -45,7 +46,7 @@ export default function Roadmap() {
       daily: dailyDone(), starterDone: starterIds.every((id) => done[String(id)]),
     };
     setStat(base);
-    fetch("/api/achievements").then((r) => r.json()).then((d) => {
+    if (!PAGES_EXPORT) fetch("/api/achievements").then((r) => r.json()).then((d) => {
       setStat((s) => ({
         ...s,
         medals: Array.isArray(d?.medals) ? d.medals.filter((m: { earned: boolean }) => m.earned).length : 0,

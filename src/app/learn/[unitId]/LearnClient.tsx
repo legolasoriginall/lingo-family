@@ -9,6 +9,8 @@ import { ShareButton } from "@/components/extras";
 import { buildVocabQuiz, type AutoQ } from "@/lib/auto-practice";
 import type { LessonData } from "@/lib/lesson";
 import { fastReady, isFast, wfScore } from "@/lib/fast-engine";
+import { allLessonIds } from "@/lib/lesson";
+import { PAGES_EXPORT } from "@/lib/asset";
 
 type V = { id: number; wordEn: string; fa: string; phonetic: string; exampleEn: string; exampleFa: string; emoji: string; pos: string };
 type Q = { id: number; kind: string; qEn: string; qFa: string; options: string[]; answer: number; explainFa: string };
@@ -110,7 +112,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
         }
       } catch {}
       addXP(30, "lesson");
-      fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity: "quiz", xp: 30, unitId: Number(unitId), score: sc, total: questions.length }) }).catch(() => {});
+      if (!PAGES_EXPORT) fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity: "quiz", xp: 30, unitId: Number(unitId), score: sc, total: questions.length }) }).catch(() => {});
     } else { setQi((i) => i + 1); setPicked(null); }
   };
 
@@ -153,8 +155,10 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
 
   const nid = Number(unitId);
   const isSeedMode = nid >= 100;
-  const prevId = isSeedMode ? undefined : nid > 1 ? nid - 1 : undefined;
-  const nextId = isSeedMode ? undefined : nid < 36 ? nid + 1 : undefined;
+  const starterIds = allLessonIds().filter((id) => Number(id) < 100);
+  const starterIdx = starterIds.indexOf(unitId);
+  const prevId = isSeedMode ? undefined : starterIdx > 0 ? starterIds[starterIdx - 1] : undefined;
+  const nextId = isSeedMode ? undefined : starterIdx >= 0 && starterIdx < starterIds.length - 1 ? starterIds[starterIdx + 1] : undefined;
   const seedNav = (() => {
     if (!isSeedMode || !data) return null;
     const b = (data.book as { slug?: string } | null);

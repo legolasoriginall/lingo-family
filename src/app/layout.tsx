@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     locale: "fa_IR",
   },
   twitter: { card: "summary_large_image", title: "لینگو فمیلی 🦊", description: "آموزش انگلیسی کودکان با Family and Friends" },
-  manifest: "/manifest.webmanifest",
+  manifest: asset("/manifest.webmanifest"),
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "لینگو فمیلی" },
   icons: {
     icon: [

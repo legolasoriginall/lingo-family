@@ -35,8 +35,9 @@ const Q = (qEn: string, qFa: string, options: string[], answer: number, explainF
 
 /** آزمون معنی فعل‌های عبارتی (۴ گزینه‌ای). */
 export function phrasalQuiz(n = 5): TutorQuizQ[] {
+  const faPool = Array.from(new Set(PHRASAL_VERBS.map((x) => x.fa)));
   return sample(PHRASAL_VERBS, n).map((p: PhrasalVerb) => {
-    const wrong = sample(PHRASAL_VERBS.filter((x) => x.en !== p.en && x.fa !== p.fa), 3).map((x) => x.fa);
+    const wrong = sample(faPool.filter((fa) => fa !== p.fa), 3);
     const options = shuffle([p.fa, ...wrong]);
     return Q(
       `What does "${p.en}" mean?`,
@@ -215,8 +216,9 @@ export function sentenceQuiz(n = 5): TutorQuizQ[] {
 /** آزمون ساخت واژه: معنی پیشوند/پسوند/ریشه در واژهٔ مشتق‌شده. */
 export function wordFormQuiz(n = 5): TutorQuizQ[] {
   const used = new Set<string>();
+  const faPool = Array.from(new Set(WORD_FORMS.map((x) => x.fa)));
   return sample(WORD_FORMS, n).map((w) => {
-    const distractors = sample(WORD_FORMS.filter((x) => x.fa !== w.fa && !used.has(x.fa)), 3).map((x) => x.fa);
+    const distractors = sample(faPool.filter((fa) => fa !== w.fa && !used.has(fa)), 3);
     used.add(w.fa);
     const options = shuffle([w.fa, ...distractors]);
     return Q(
@@ -265,9 +267,10 @@ export function minimalPairQuiz(n = 5): TutorQuizQ[] {
     const side = Math.random() < 0.5 ? "a" : "b";
     const word = side === "a" ? u.a : u.b;
     const fa = side === "a" ? u.aFa : u.bFa;
-    const distract = units.filter((x) => x.a !== word && x.b !== word && x.aFa !== fa && x.bFa !== fa)
+    const partner = u.a === word ? u.b : u.a;
+    const distract = units.filter((x) => x.a !== word && x.b !== word && x.a !== partner && x.b !== partner && x.aFa !== fa && x.bFa !== fa)
       .map((x) => Math.random() < 0.5 ? x.a : x.b);
-    const options = shuffle([word, u.a === word ? u.b : u.a, ...sample(Array.from(new Set(distract)), 2)]);
+    const options = shuffle([word, partner, ...sample(Array.from(new Set(distract)), 2)]);
     return Q(
       `Which word means "${fa}"?`,
       `کدام واژه به معنی «${fa}» است؟`,
