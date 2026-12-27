@@ -1,10 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import { SPELLING_ITEMS, SPELLING_KINDS, searchSpelling, type SpellingItem } from "@/lib/spelling";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 const KIND_STYLE: Record<string, string> = {
   "قاعده": "bg-sky-50 text-sky-700 border-sky-200",
   "املای دشوار": "bg-amber-50 text-amber-700 border-amber-200",
@@ -22,11 +22,7 @@ function Card({ s, practice, open, onToggle }: { s: SpellingItem; practice: bool
       <div className="flex items-center gap-2 flex-wrap">
         <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${KIND_STYLE[s.kind] ?? ""}`}>{s.kind}</span>
         <span className="text-[10px] font-black bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{s.cat}</span>
-        <button
-          onClick={(e) => { e.stopPropagation(); speak(s.exEn); }}
-          className="mr-auto w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 shrink-0 text-sm"
-          aria-label="پخش مثال"
-        >🔊</button>
+        <SpeakButtons text={s.exEn} variant="icon" stopPropagation />
       </div>
       <div className="mt-2 font-black text-sm text-slate-800">{s.head} <span className="text-slate-400 font-bold">— {s.fa}</span></div>
       <div className="mt-2 flex items-center gap-2 flex-wrap font-en text-[13px]" dir="ltr" style={{ textAlign: "left" }}>

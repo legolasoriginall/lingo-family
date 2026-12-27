@@ -1,10 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import { PREPOSITIONS, PREP_CATS, searchPrepositions, type PrepItem } from "@/lib/prepositions";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 function PrepCard({ p, practice, open, onToggle }: { p: PrepItem; practice: boolean; open: boolean; onToggle: () => void }) {
   const show = !practice || open;
   return (
@@ -14,11 +14,7 @@ function PrepCard({ p, practice, open, onToggle }: { p: PrepItem; practice: bool
     >
       <div className="flex items-center gap-2">
         <span className="font-en font-black text-indigo-800 text-[15px]" dir="ltr" style={{ textAlign: "left" }}>{p.head}</span>
-        <button
-          onClick={(e) => { e.stopPropagation(); speak(p.exEn); }}
-          className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 shrink-0 text-sm"
-          aria-label="پخش مثال"
-        >🔊</button>
+        <SpeakButtons text={p.exEn} variant="icon" stopPropagation />
         <span className="mr-auto text-[10px] font-black bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{p.cat}</span>
       </div>
       {show ? (

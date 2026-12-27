@@ -1,12 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import {
   LINKING_WORDS, LINK_CATS, LINK_CAT_ICONS, searchLinking, type LinkWord,
 } from "@/lib/linking-words";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 const REG_STYLE: Record<string, string> = {
   "محاوره": "bg-emerald-50 text-emerald-700",
   "همه‌جا": "bg-indigo-50 text-indigo-700",
@@ -22,11 +22,7 @@ function LinkCard({ l, practice, open, onToggle }: { l: LinkWord; practice: bool
     >
       <div className="flex items-center gap-2 flex-wrap">
         <span className="font-en font-black text-slate-800 text-[16px]" dir="ltr" style={{ textAlign: "left" }}>{l.word}</span>
-        <button
-          onClick={(e) => { e.stopPropagation(); speak(l.exEn); }}
-          className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 shrink-0 text-sm"
-          aria-label="پخش مثال"
-        >🔊</button>
+        <SpeakButtons text={l.exEn} variant="icon" stopPropagation />
         <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${REG_STYLE[l.register]}`}>{l.register}</span>
         <span className="mr-auto text-[10px] font-black bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{LINK_CAT_ICONS[l.cat]} {l.cat}</span>
       </div>

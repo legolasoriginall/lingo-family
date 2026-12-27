@@ -1,12 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import {
   WORD_FORMS, WORD_FORM_KINDS, searchWordForms, type WordForm, type WordFormKind,
 } from "@/lib/word-formation";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 const KIND_STYLE: Record<WordFormKind, string> = {
   "پیشوند": "bg-sky-50 text-sky-700 border-sky-200",
   "پسوند": "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -24,11 +24,7 @@ function FormCard({ w, practice, open, onToggle }: { w: WordForm; practice: bool
         <span className="font-en font-black text-slate-800 text-[16px]" dir="ltr" style={{ textAlign: "left" }}>{w.en}</span>
         <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${KIND_STYLE[w.kind]}`}>{w.kind}</span>
         <span className="text-[10px] font-black bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{w.pos}</span>
-        <button
-          onClick={(e) => { e.stopPropagation(); speak(w.derived); }}
-          className="mr-auto w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 shrink-0 text-sm"
-          aria-label="پخش واژه"
-        >🔊</button>
+        <SpeakButtons text={w.derived} variant="icon" stopPropagation />
       </div>
       {show ? (
         <div className="mt-1 font-black text-sm">{w.fa}</div>

@@ -3,22 +3,9 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ESSENTIAL_PHRASES, PHRASE_CATS, phraseOfDay } from "@/lib/essential-phrases";
 import { MORE_PHRASES, MORE_PHRASE_CATS } from "@/lib/essential-phrases-more";
-import { speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
 const ALL_PHRASES = [...ESSENTIAL_PHRASES, ...MORE_PHRASES];
 const ALL_PHRASE_CATS = [...PHRASE_CATS, ...MORE_PHRASE_CATS];
-
-function slowSay(t: string) {
-  try {
-    const s = window.speechSynthesis;
-    if (!s) return;
-    s.cancel();
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = "en-US";
-    u.rate = 0.55;
-    s.speak(u);
-  } catch {}
-}
 
 export default function PhrasesPage() {
   const [cat, setCat] = useState<string>("همه");
@@ -42,8 +29,8 @@ export default function PhrasesPage() {
           <div className="font-black">{today.fa}</div>
         </div>
         <div className="flex flex-col gap-1.5">
-          <button onClick={() => speak(today.en)} className="px-4 py-2 rounded-xl bg-white/20 text-xs font-black">🔊</button>
-          <button onClick={() => slowSay(today.en)} className="px-4 py-2 rounded-xl bg-white/20 text-xs font-black">🐢</button>
+          <SpeakButtons text={today.en} variant="ghost" />
+          <SpeakButtons text={today.en} rate={0.55} variant="ghost" usLabel="🐢🇺🇸" gbLabel="🐢🇬🇧" title="تلفظ آهسته" />
         </div>
       </div>
 
@@ -66,9 +53,9 @@ export default function PhrasesPage() {
               <div className="text-sm font-black">{p.fa}</div>
               <div className="text-[10px] font-bold text-slate-400">{p.cat}</div>
             </div>
-            <div className="flex flex-col gap-1">
-              <button onClick={() => speak(p.en)} title="تلفظ" className="w-9 h-9 rounded-xl bg-blue-50 text-sm">🔊</button>
-              <button onClick={() => slowSay(p.en)} title="آهسته" className="w-9 h-9 rounded-xl bg-amber-50 text-sm">🐢</button>
+            <div className="flex flex-col items-center gap-1">
+              <SpeakButtons text={p.en} variant="icon" />
+              <SpeakButtons text={p.en} rate={0.55} variant="plain" usLabel="🐢🇺🇸" gbLabel="🐢🇬🇧" title="تلفظ آهسته" />
             </div>
           </div>
         ))}

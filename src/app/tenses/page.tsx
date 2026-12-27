@@ -2,10 +2,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
-import { speak } from "@/lib/client";
 import { TENSES12, TENSE_GROUPS, type Tense12 } from "@/lib/tenses12";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 const LESSON_KEY: Record<string, string> = {
   "present-simple": "حال ساده",
   "present-continuous": "استمراری",
@@ -70,7 +70,7 @@ function TenseCard({ t, i }: { t: Tense12; i: number }) {
               <div className="font-en font-black text-indigo-700" dir="ltr" style={{ textAlign: "left" }}>{x.en}</div>
               <div className="text-[13px] font-bold">{x.fa}</div>
             </div>
-            <button onClick={() => speak(x.en)} className="w-9 h-9 rounded-xl bg-blue-50 shrink-0">🔊</button>
+            <SpeakButtons text={x.en} variant="icon" />
           </div>
         ))}
       </div>

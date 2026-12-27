@@ -7,8 +7,7 @@ import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
 import { IDIOMS } from "@/lib/idioms";
 import { searchPackWords } from "@/lib/word-packs";
 import { searchSituations } from "@/lib/situations";
-import { speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
 export default function SearchPage() {
   const [q, setQ] = useState("");
   const res = useMemo(() => {
@@ -92,7 +91,7 @@ export default function SearchPage() {
                 <div key={i} className="bg-white rounded-2xl p-3 border shadow flex items-center gap-2">
                   <span className="text-3xl">{w.emoji}</span>
                   <div className="flex-1"><div className="font-en font-black text-indigo-700" dir="ltr" style={{ textAlign: "left" }}>{w.en}</div><div className="text-sm font-black">{w.fa}</div><div className="text-[10px] text-slate-400">{w.book} • {w.unit}</div></div>
-                  <button onClick={() => speak(w.en)} className="text-lg">🔊</button>
+                  <SpeakButtons text={w.en} variant="icon" />
                 </div>
               ))}</div></div>
           )}

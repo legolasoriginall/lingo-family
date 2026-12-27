@@ -1,8 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
 const ADJ: [string, string, string, string][] = [
   ["happy", "خوشحال", "😊", "sad"], ["sad", "ناراحت", "😢", "happy"],
   ["big", "بزرگ", "🦣", "small"], ["small", "کوچک", "🐭", "big"],
@@ -38,7 +37,7 @@ export default function AdjectivesPage() {
             <div className="font-en font-black text-indigo-700" dir="ltr">{en}</div>
             <div className="text-xs font-black">{fa}</div>
             <div className="text-[10px] font-bold text-slate-400 mt-0.5">↔ {opp}</div>
-            <button onClick={() => speak(`${en}. ${opp}.`)} className="mt-1 text-[11px] font-black bg-blue-50 px-3 py-1 rounded-full">🔊 جفت</button>
+            <SpeakButtons text={`${en}. ${opp}.`} className="mt-1" usLabel="🇺🇸 جفت" gbLabel="🇬🇧 جفت" />
           </div>
         ))}
       </div>

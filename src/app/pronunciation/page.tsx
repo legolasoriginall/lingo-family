@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 
+import { AccentToggle, SpeakButtons } from "@/components/speak";
 const VOWELS: { t: string; fa: string; ex: [string, string][] }[] = [
   { t: "iː", fa: "مصوت بلند «ای»", ex: [["see", "👁️"], ["tree", "🌳"], ["green", "🟢"]] },
   { t: "ɪ", fa: "مصوت کوتاه «ای» (شبیه i در «bit»)", ex: [["sit", "🪑"], ["big", "🐘"], ["this", "👉"]] },
@@ -86,6 +86,10 @@ export default function Pronunciation() {
       <p className="text-center text-slate-500 text-sm mt-1">
         صداهای انگلیسی را بشناس، با مثال‌ها تکرار کن و با جفت‌های حداقلی تفاوت‌ها را بشنو • روی هر کارت بزن تا تلفظ شود
       </p>
+      <div className="mt-4 max-w-2xl mx-auto bg-white border border-indigo-100 rounded-2xl p-3 flex items-center justify-between gap-3 flex-wrap shadow-sm">
+        <div className="text-[12px] font-bold text-slate-600">🎙️ <b>دو لحجه در کل سایت:</b> هر جا صدای انگلیسی پخش می‌شود، 🇺🇸 آمریکایی و 🇬🇧 بریتانیایی را جداگانه بشنو. برای پخش خودکار (بازی، دیکته، داستان) لحجه پیش‌فرضت را اینجا انتخاب کن:</div>
+        <AccentToggle showLabel />
+      </div>
 
       {/* tabs */}
       <div className="mt-5 flex gap-2 justify-center flex-wrap">
@@ -110,15 +114,16 @@ export default function Pronunciation() {
           <div key={d.t} className="bg-white rounded-3xl p-4 border shadow">
             <div className="flex items-center justify-between">
               <span className="font-en font-black text-3xl text-indigo-600" dir="ltr">{d.t}</span>
-              <button onClick={() => speak(d.t)} className="px-3 py-1.5 rounded-xl bg-indigo-50 text-xs font-black">🔊 صدا</button>
+              <SpeakButtons text={d.t} usLabel="🇺🇸 صدا" gbLabel="🇬🇧 صدا" />
             </div>
             <div className="text-[11px] font-bold text-slate-500 mt-1">{d.fa}</div>
             <div className="mt-2 flex gap-2">
               {d.ex.map(([w, e]) => (
-                <button key={w} onClick={() => speak(w)} className="flex-1 bg-slate-50 border rounded-2xl py-2 text-center hover:border-indigo-300">
-                  <span className="text-2xl block">{e}</span>
-                  <span className="font-en font-bold text-sm" dir="ltr">{w}</span>
-                </button>
+                <div key={w} className="flex-1 bg-slate-50 border rounded-2xl py-2 text-center hover:border-indigo-300">
+                                  <span className="text-2xl block">{e}</span>
+                                  <span className="font-en font-bold text-sm" dir="ltr">{w}</span>
+                                  <SpeakButtons text={w} className="justify-center mt-1" />
+                                </div>
               ))}
             </div>
           </div>
@@ -132,9 +137,15 @@ export default function Pronunciation() {
         {MINIMAL_PAIRS.map((p, i) => (
           <div key={i} className="bg-white rounded-2xl border p-3 text-center">
             <div className="flex items-center justify-center gap-2">
-              <button onClick={() => speak(p.a)} className="font-en font-black text-indigo-700 hover:underline" dir="ltr">{p.a}</button>
-              <span className="text-slate-300">/</span>
-              <button onClick={() => speak(p.b)} className="font-en font-black text-fuchsia-600 hover:underline" dir="ltr">{p.b}</button>
+              <div className="flex items-center justify-center gap-1">
+                              <span className="font-en font-black text-indigo-700" dir="ltr">{p.a}</span>
+                              <SpeakButtons text={p.a} variant="plain" />
+                            </div>
+                            <span className="text-slate-300">/</span>
+                            <div className="flex items-center justify-center gap-1">
+                              <span className="font-en font-black text-fuchsia-600" dir="ltr">{p.b}</span>
+                              <SpeakButtons text={p.b} variant="plain" />
+                            </div>
             </div>
             <div className="text-[11px] text-slate-500 mt-1">{p.fa}</div>
           </div>
@@ -150,7 +161,9 @@ export default function Pronunciation() {
             <div className="text-[13px] text-slate-500 leading-6 mt-1">{d.fa}</div>
             <div className="mt-2 flex flex-wrap gap-2">
               {d.ex.map((w) => (
-                <button key={w} onClick={() => speak(w)} className="text-[12px] font-black bg-blue-50 text-blue-700 px-3 py-1.5 rounded-full" dir="ltr">{w} 🔊</button>
+                <div key={w} className="text-[12px] font-black bg-blue-50 text-blue-700 px-3 py-1.5 rounded-full" dir="ltr">
+                                  <span>{w}</span> <SpeakButtons text={w} variant="plain" />
+                                </div>
               ))}
             </div>
           </div>
@@ -171,12 +184,14 @@ export default function Pronunciation() {
           <div key={i} className="bg-white rounded-2xl border p-4">
             <div className="flex items-center justify-between">
               <span className="font-en font-black text-2xl text-rose-500" dir="ltr">{x.t}</span>
-              <button onClick={() => speak(x.ex[0])} className="px-3 py-1.5 rounded-xl bg-rose-50 text-xs font-black">🔊</button>
+              <SpeakButtons text={x.ex[0]} />
             </div>
             <div className="text-[11px] text-slate-500 mt-1">{x.fa}</div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {x.ex.map((w) => (
-                <button key={w} onClick={() => speak(w)} className="text-[12px] font-en font-bold bg-slate-50 px-2.5 py-1 rounded-lg" dir="ltr">{w}</button>
+                <div key={w} className="text-[12px] font-en font-bold bg-slate-50 px-2.5 py-1 rounded-lg flex items-center gap-1" dir="ltr">
+                                  <span>{w}</span><SpeakButtons text={w} variant="plain" />
+                                </div>
               ))}
             </div>
           </div>
@@ -196,7 +211,7 @@ export default function Pronunciation() {
                 <div className="text-[11px] font-black text-slate-400">روز {day}</div>
                 <div className="text-[13px] font-black">{focus}</div>
               </div>
-              <button onClick={() => speak(String(day))} className="text-xs font-black bg-indigo-50 px-2.5 py-1.5 rounded-lg">{day}</button>
+              <SpeakButtons text={String(day)} usLabel={`🇺🇸 ${day}`} gbLabel={`🇬🇧 ${day}`} />
             </div>
           );
         })}

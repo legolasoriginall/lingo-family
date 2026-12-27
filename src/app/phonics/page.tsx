@@ -1,6 +1,5 @@
 "use client";
-import { speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
 const ALPHABET: [string, string, string][] = [
   ["A", "apple", "🍎"], ["B", "ball", "⚽"], ["C", "cat", "🐱"], ["D", "dog", "🐶"],
   ["E", "egg", "🥚"], ["F", "fish", "🐟"], ["G", "grapes", "🍇"], ["H", "hat", "👒"],
@@ -53,11 +52,12 @@ export default function Phonics() {
       <h2 className="mt-8 font-black text-xl">🔠 الفبای انگلیسی با مثال کتاب‌ها</h2>
       <div className="mt-3 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
         {ALPHABET.map(([l, w, e]) => (
-          <button key={l} onClick={() => { speak(l); setTimeout(() => speak(w), 700); }} className="bg-white rounded-2xl p-3 border shadow card-hover text-center">
+          <div key={l} className="bg-white rounded-2xl p-3 border shadow card-hover text-center">
             <div className="font-en font-black text-3xl text-indigo-600">{l}<span className="text-lg text-slate-300">{l.toLowerCase()}</span></div>
             <div className="text-3xl mt-1">{e}</div>
             <div className="font-en font-bold text-sm" dir="ltr">{w}</div>
-          </button>
+            <SpeakButtons text={`${l}. ${w}`} className="justify-center mt-1.5" />
+          </div>
         ))}
       </div>
 
@@ -68,14 +68,16 @@ export default function Phonics() {
           <div key={d.t} className="bg-white rounded-3xl p-5 border shadow">
             <div className="flex items-center justify-between">
               <span className="font-en font-black text-3xl text-fuchsia-600" dir="ltr">{d.t}</span>
-              <button onClick={() => speak(d.t)} className="px-3 py-1.5 rounded-xl bg-fuchsia-50 text-xs font-black">🔊 صدا</button>
+              <SpeakButtons text={d.t} usLabel="🇺🇸 صدا" gbLabel="🇬🇧 صدا" />
             </div>
             <div className="text-[11px] font-bold text-slate-500 mt-1">{d.fa}</div>
             <div className="mt-2 flex gap-2">
               {d.ex.map(([w, e]) => (
-                <button key={w} onClick={() => speak(w)} className="flex-1 bg-slate-50 border rounded-2xl py-2 text-center hover:border-indigo-300">
-                  <span className="text-2xl block">{e}</span><span className="font-en font-bold text-sm" dir="ltr">{w}</span>
-                </button>
+                <div key={w} className="flex-1 bg-slate-50 border rounded-2xl py-2 text-center hover:border-indigo-300">
+                                  <span className="text-2xl block">{e}</span>
+                                  <span className="font-en font-bold text-sm" dir="ltr">{w}</span>
+                                  <SpeakButtons text={w} className="justify-center mt-1" />
+                </div>
               ))}
             </div>
           </div>
@@ -89,14 +91,16 @@ export default function Phonics() {
           <div key={d.t} className="bg-white rounded-3xl p-5 border shadow">
             <div className="flex items-center justify-between">
               <span className="font-en font-black text-3xl text-slate-400 line-through" dir="ltr">{d.t}</span>
-              <button onClick={() => speak(d.ex[0][0])} className="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-black">🔊 مثال</button>
+              <SpeakButtons text={d.ex[0][0]} usLabel="🇺🇸 مثال" gbLabel="🇬🇧 مثال" />
             </div>
             <div className="text-[11px] font-bold text-slate-500 mt-1">{d.fa}</div>
             <div className="mt-2 flex gap-2">
               {d.ex.map(([w, e]) => (
-                <button key={w} onClick={() => speak(w)} className="flex-1 bg-slate-50 border rounded-2xl py-2 text-center hover:border-indigo-300">
-                  <span className="text-2xl block">{e}</span><span className="font-en font-bold text-sm" dir="ltr">{w}</span>
-                </button>
+                <div key={w} className="flex-1 bg-slate-50 border rounded-2xl py-2 text-center hover:border-indigo-300">
+                                  <span className="text-2xl block">{e}</span>
+                                  <span className="font-en font-bold text-sm" dir="ltr">{w}</span>
+                                  <SpeakButtons text={w} className="justify-center mt-1" />
+                </div>
               ))}
             </div>
           </div>
@@ -109,7 +113,7 @@ export default function Phonics() {
           <div key={c.book} className="rounded-3xl p-6 text-white shadow" style={{ background: `linear-gradient(135deg, ${c.color}, #0f172a)` }}>
             <div className="font-black">🎵 آهنگ {c.book} <span className="text-xs font-bold opacity-70">• {c.fa}</span></div>
             <div className="mt-2 font-en font-bold leading-8" dir="ltr" style={{ textAlign: "left" }}>{c.lines.map((l, i) => <div key={i}>{l}</div>)}</div>
-            <button onClick={() => speak(c.lines.join(" "))} className="mt-3 px-5 py-2 rounded-2xl bg-white/20 font-black text-sm">🔊 پخش آهنگ</button>
+            <SpeakButtons text={c.lines.join(" ")} variant="ghost" className="mt-3" usLabel="🇺🇸 پخش آهنگ" gbLabel="🇬🇧 پخش آهنگ" />
           </div>
         ))}
       </div>

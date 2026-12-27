@@ -1,12 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import {
   WRITING_TEMPLATES, WRITING_CATS, WRITING_LEVELS, searchTemplates, type WritingTemplate,
 } from "@/lib/writing-templates";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 const LEVEL_STYLE: Record<string, string> = {
   "پایه": "bg-emerald-50 text-emerald-700 border-emerald-200",
   "متوسط": "bg-sky-50 text-sky-700 border-sky-200",
@@ -109,10 +109,9 @@ export default function WritingTemplatesPage() {
             <div className="text-xs font-black text-slate-700 pt-2">🔑 عبارت‌های کلیدی</div>
             <div className="flex flex-wrap gap-1.5">
               {sel.phrases.map((p) => (
-                <button key={p} onClick={() => speak(p)}
-                  className="font-en text-[11px] font-bold px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100" dir="ltr" title="پخش">
-                  {p} 🔊
-                </button>
+                <div key={p} className="font-en text-[11px] font-bold px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100 flex items-center gap-1" dir="ltr" title="پخش">
+                                  <span>{p}</span><SpeakButtons text={p} variant="plain" />
+                                </div>
               ))}
             </div>
           </div>
@@ -120,7 +119,7 @@ export default function WritingTemplatesPage() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <div className="text-xs font-black text-slate-700">📝 قالب قابل پر کردن</div>
-              <button onClick={() => speak(sel.template)} className="text-xs px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">🔊</button>
+              <SpeakButtons text={sel.template} />
             </div>
             <pre className="font-en text-[12px] leading-6 whitespace-pre-wrap bg-slate-900 text-slate-100 rounded-2xl p-3" dir="ltr" style={{ textAlign: "left" }}>
               {sel.template}
@@ -138,7 +137,7 @@ export default function WritingTemplatesPage() {
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
           <div className="flex items-center justify-between">
             <div className="text-xs font-black text-emerald-800">🌟 نمونهٔ کامل</div>
-            <button onClick={() => speak(sel.exEn)} className="text-xs px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800">🔊 پخش</button>
+            <SpeakButtons text={sel.exEn} usLabel="🇺🇸 پخش" gbLabel="🇬🇧 پخش" />
           </div>
           <pre className="font-en text-[12px] leading-6 whitespace-pre-wrap mt-1.5 text-slate-800" dir="ltr" style={{ textAlign: "left" }}>{sel.exEn}</pre>
           <div className="text-[12px] text-slate-600 mt-2 leading-6 border-t border-emerald-200 pt-2">{sel.exFa}</div>

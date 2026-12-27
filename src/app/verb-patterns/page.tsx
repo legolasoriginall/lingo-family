@@ -1,12 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import {
   VERB_PATTERNS, PATTERN_KINDS, searchVerbPatterns, type VerbPattern, type PatternKind,
 } from "@/lib/verb-patterns";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 const KIND_STYLE: Record<PatternKind, string> = {
   "gerund": "bg-sky-50 text-sky-700 border-sky-200",
   "infinitive": "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -26,11 +26,7 @@ function PatternCard({ v, practice, open, onToggle }: { v: VerbPattern; practice
         <span className="font-en font-black text-slate-800 text-[16px]" dir="ltr" style={{ textAlign: "left" }}>{v.verb}</span>
         <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${KIND_STYLE[v.kind]}`}>{kind?.emoji} {kind?.label}</span>
         <span className="text-[10px] font-black bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{v.level}</span>
-        <button
-          onClick={(e) => { e.stopPropagation(); speak(v.exEn); }}
-          className="mr-auto w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 shrink-0 text-sm"
-          aria-label="پخش مثال"
-        >🔊</button>
+        <SpeakButtons text={v.exEn} variant="icon" stopPropagation />
       </div>
       <div className="mt-1 font-en text-[13px] font-black text-indigo-700" dir="ltr" style={{ textAlign: "left" }}>{v.form}</div>
       {show ? (

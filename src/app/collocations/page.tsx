@@ -1,13 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import {
   COLLOCATIONS, COLLOCATION_GROUPS, COLLOCATION_LEVELS,
   searchCollocations, type Collocation,
 } from "@/lib/collocations";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 function ColCard({ c, practice, open, onToggle }: { c: Collocation; practice: boolean; open: boolean; onToggle: () => void }) {
   const show = !practice || open;
   return (
@@ -17,11 +17,7 @@ function ColCard({ c, practice, open, onToggle }: { c: Collocation; practice: bo
     >
       <div className="flex items-center gap-2">
         <span className="font-en font-black text-slate-800 text-[15px]" dir="ltr" style={{ textAlign: "left" }}>{c.en}</span>
-        <button
-          onClick={(e) => { e.stopPropagation(); speak(c.en); }}
-          className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 shrink-0 text-sm"
-          aria-label="پخش تلفظ"
-        >🔊</button>
+        <SpeakButtons text={c.en} variant="icon" stopPropagation />
         <span className="mr-auto text-[10px] font-black bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{c.level}</span>
       </div>
       {show ? (

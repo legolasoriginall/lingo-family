@@ -11,6 +11,7 @@ import { SEED_BOOKS } from "@/lib/family-data";
 import { speak, addXP, getDone, getProfile, shuffle } from "@/lib/client";
 import { ShareButton } from "@/components/extras";
 
+import { SpeakButtons } from "@/components/speak";
 type Msg = { role: "user" | "tutor"; text: string; speakEn?: string; link?: { href: string; label: string } };
 type Quiz = { list: TutorQuizQ[]; i: number; picked: number | null; score: number; fin: boolean };
 type LStep = { t: "word"; en: string; fa: string; ph: string; exEn: string; emoji: string }
@@ -26,8 +27,8 @@ const normDict = (s: string) => s.toLowerCase().replace(/[^a-z' ]/g, " ").replac
 
 const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
-function LessonPanel({ lesson, onPick, onNext, onSpeak }: {
-  lesson: Lesson; onPick: (i: number) => void; onNext: () => void; onSpeak: (t: string) => void;
+function LessonPanel({ lesson, onPick, onNext }: {
+  lesson: Lesson; onPick: (i: number) => void; onNext: () => void;
 }) {
   const s = lesson.steps[lesson.i];
   const total = lesson.steps.length;
@@ -49,7 +50,7 @@ function LessonPanel({ lesson, onPick, onNext, onSpeak }: {
           <div className="font-black text-lg mt-1">{s.fa}</div>
           <div className="font-en text-xs text-slate-500 mt-1" dir="ltr">“{s.exEn}”</div>
           <div className="mt-2 flex gap-2 justify-center">
-            <button onClick={() => onSpeak(s.en)} className="px-4 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-black">🔊 بشنو و تکرار کن</button>
+            <SpeakButtons text={s.en} usLabel="🇺🇸 بشنو و تکرار کن" gbLabel="🇬🇧 بشنو و تکرار کن" />
             <button onClick={onNext} className="px-4 py-1.5 rounded-xl btn-magic text-white text-xs font-black">فهمیدم ←</button>
           </div>
         </div>
@@ -59,12 +60,12 @@ function LessonPanel({ lesson, onPick, onNext, onSpeak }: {
           <div className="font-black text-sm">📖 گوش بده استاد می‌خواند:</div>
           <div className="font-en text-sm leading-7 mt-1 bg-slate-50 rounded-xl p-2" dir="ltr" style={{ textAlign: "left" }}>{s.text}</div>
           <div className="mt-2 flex gap-2 justify-center">
-            <button onClick={() => onSpeak(s.text)} className="px-4 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-black">🔊 پخش</button>
+            <SpeakButtons text={s.text} usLabel="🇺🇸 پخش" gbLabel="🇬🇧 پخش" />
             <button onClick={onNext} className="px-4 py-1.5 rounded-xl btn-magic text-white text-xs font-black">فهمیدم ←</button>
           </div>
         </div>
       )}
-      {s.t === "gram" && <GramStep pick={lesson.pick} onNext={onNext} onSpeak={onSpeak} />}
+      {s.t === "gram" && <GramStep pick={lesson.pick} onNext={onNext} />}
       {q && (
         <div className="mt-2">
           <div className="font-black text-sm">❓ {s.t === "wq" ? "یعنی چی؟" : s.t === "sq" ? "سوال داستان:" : "سوال گرامر:"}</div>
@@ -101,7 +102,7 @@ function LessonPanel({ lesson, onPick, onNext, onSpeak }: {
   );
 }
 
-function GramStep({ pick, onNext, onSpeak }: { pick: LessonPick; onNext: () => void; onSpeak: (t: string) => void }) {
+function GramStep({ pick, onNext }: { pick: LessonPick; onNext: () => void }) {
   const found = getUnitData(pick.level, pick.pos);
   if (!found) return null;
   const u = found.u;
@@ -111,9 +112,10 @@ function GramStep({ pick, onNext, onSpeak }: { pick: LessonPick; onNext: () => v
       <p className="text-[13px] text-slate-600 leading-7 mt-1">{u.gExplain}</p>
       <div className="mt-1 space-y-1">
         {u.gEx.slice(0, 2).map((g, i) => (
-          <button key={i} onClick={() => onSpeak(g.en)} className="w-full text-right bg-violet-50 border border-violet-100 rounded-xl px-3 py-1.5 text-[12px]">
-            <span className="font-en font-bold" dir="ltr">{g.en}</span> <span className="text-slate-500">• {g.fa} 🔊</span>
-          </button>
+          <div key={i} className="w-full text-right bg-violet-50 border border-violet-100 rounded-xl px-3 py-1.5 text-[12px] flex items-center justify-between gap-2">
+            <div><span className="font-en font-bold" dir="ltr">{g.en}</span> <span className="text-slate-500">• {g.fa}</span></div>
+            <SpeakButtons text={g.en} />
+          </div>
         ))}
       </div>
       <button onClick={onNext} className="mt-2 w-full py-2.5 rounded-2xl btn-magic text-white font-black text-sm">فهمیدم ←</button>
@@ -385,7 +387,7 @@ export default function TutorPage() {
               <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-7 whitespace-pre-line shadow ${m.role === "user" ? "btn-magic text-white" : "bg-white border"}`}>
                 <div className="font-bold">{m.text}</div>
                 <div className="mt-1.5 flex gap-1.5 flex-wrap">
-                  {m.speakEn && <button onClick={() => speak(m.speakEn!)} className={`text-[11px] font-black px-2.5 py-1 rounded-lg ${m.role === "user" ? "bg-white/20" : "bg-indigo-50 text-indigo-700"}`}>🔊 تلفظ</button>}
+                  {m.speakEn && <SpeakButtons text={m.speakEn!} usLabel="🇺🇸 تلفظ" gbLabel="🇬🇧 تلفظ" />}
                   {m.link && <Link href={m.link.href} className={`text-[11px] font-black px-2.5 py-1 rounded-lg ${m.role === "user" ? "bg-white/20" : "bg-amber-100 text-amber-800"}`}>{m.link.label}</Link>}
                 </div>
               </div>
@@ -421,12 +423,12 @@ export default function TutorPage() {
           {quiz?.fin && (
             <div className="flex justify-center"><ShareButton text={`🦉 استاد هوهو از من آزمون گرفت: ${quiz.score} از ${quiz.list.length} 🏆`} /></div>
           )}
-          {lesson && <LessonPanel lesson={lesson} onPick={lessonPick} onNext={lessonNext} onSpeak={speak} />}
+          {lesson && <LessonPanel lesson={lesson} onPick={lessonPick} onNext={lessonNext} />}
           {dict && (
             <div className="bg-white border-2 border-teal-300 rounded-2xl p-4 shadow anim-pop">
               <div className="text-[11px] font-black text-slate-500">🎧 دیکته • {dict.src}</div>
               <div className="mt-2 flex gap-2">
-                <button onClick={() => speak(dict.en)} className="flex-1 py-2.5 rounded-2xl bg-teal-500 text-white font-black text-sm">🔊 گوش بده</button>
+                <SpeakButtons text={dict.en} className="flex-1" btnClass="py-2.5 rounded-2xl text-sm font-black" usLabel="🇺🇸 گوش بده" gbLabel="🇬🇧 گوش بده" />
                 <button onClick={startDict} className="px-4 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔀 جمله جدید</button>
               </div>
               <div className="mt-2 flex gap-2">

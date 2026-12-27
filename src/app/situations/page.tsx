@@ -2,8 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SITUATIONS, SITUATION_LEVELS, situationOfDay } from "@/lib/situations";
-import { speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
 const LEVEL_STYLE: Record<string, string> = {
   "پایه": "bg-emerald-50 text-emerald-700",
   "متوسط": "bg-amber-50 text-amber-700",
@@ -40,7 +39,7 @@ export default function SituationsPage() {
           <div className="font-black text-lg">{today.titleFa}</div>
           <div className="font-en text-[12px] opacity-90 leading-6" dir="ltr" style={{ textAlign: "left" }}>{today.lines[0].en}</div>
         </div>
-        <button onClick={() => speak(today.lines[0].en)} className="text-2xl shrink-0" aria-label="پخش تلفظ">🔊</button>
+        <SpeakButtons text={today.lines[0].en} variant="icon" />
       </div>
 
       <div className="mt-5 max-w-2xl mx-auto">
@@ -84,18 +83,13 @@ export default function SituationsPage() {
                       <div className="text-slate-600 text-[12px] mt-0.5">{l.fa}</div>
                       {l.note && <div className="text-[10px] text-indigo-500 mt-1">💡 {l.note}</div>}
                     </div>
-                    <button onClick={() => speak(l.en)} className="text-base shrink-0" aria-label="پخش جمله">🔊</button>
+                    <SpeakButtons text={l.en} variant="icon" />
                   </div>
                 </li>
               ))}
             </ul>
             <div className="mt-3 text-center">
-              <button
-                onClick={() => speak(s.lines.map((l) => l.en).join(" "))}
-                className="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-black"
-              >
-                پخش کل موقعیت 🎧
-              </button>
+              <SpeakButtons text={s.lines.map((l) => l.en).join(" ")} className="mt-3 justify-center" usLabel="🇺🇸 پخش کل موقعیت 🎧" gbLabel="🇬🇧 پخش کل موقعیت 🎧" />
             </div>
           </section>
         ))}

@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { speak } from "@/lib/client";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ALL_PACK_WORDS } from "@/lib/word-packs";
 import Link from "next/link";
 
+import { SpeakButtons } from "@/components/speak";
 type R = { wordEn: string; fa: string; phonetic: string; exampleEn: string; exampleFa: string; emoji: string; pos: string; unitTitle?: string; bookTitle?: string };
 
 /** Local fallback so search also works on the static export / offline (no /api). */
@@ -56,11 +56,10 @@ export default function Dictionary() {
             <div className="font-black text-lg mt-1">{r.fa}</div>
             <div className="mt-2 text-[12px] bg-slate-50 rounded-2xl p-2.5 leading-6"><span className="font-en" dir="ltr">“{r.exampleEn}”</span><br /><span className="text-slate-500">{r.exampleFa}</span></div>
             <div className="text-[10px] text-slate-400 font-bold mt-2">📚 {r.unitTitle}</div>
-            <div className="mt-2 flex gap-1.5">
-              <button onClick={() => speak(r.wordEn, "en-US")} className="flex-1 py-1.5 rounded-xl bg-blue-50 text-[11px] font-black">🇺🇸</button>
-              <button onClick={() => speak(r.wordEn, "en-GB")} className="flex-1 py-1.5 rounded-xl bg-emerald-50 text-[11px] font-black">🇬🇧</button>
-              <button onClick={() => speak(r.exampleEn)} className="flex-1 py-1.5 rounded-xl bg-amber-50 text-[11px] font-black">🔊 مثال</button>
-            </div>
+            <div className="mt-2 flex flex-col gap-1.5">
+                          <SpeakButtons text={r.wordEn} btnClass="flex-1 py-1.5 rounded-xl text-[11px] font-black" />
+                          <SpeakButtons text={r.exampleEn} btnClass="flex-1 py-1.5 rounded-xl text-[11px] font-black" usLabel="🇺🇸 مثال" gbLabel="🇬🇧 مثال" />
+                        </div>
           </div>
         ))}
       </div>

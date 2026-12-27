@@ -3,8 +3,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { useStoredValue, writeStored } from "@/lib/browser";
-import { addXP, speak, shuffle } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
+import { addXP, shuffle } from "@/lib/client";
 type RQ = { kind: string; q: string; options: string[]; answer: number; explain: string; en?: string };
 
 function buildQuiz(bookSlug: string, count: number): RQ[] {
@@ -127,7 +127,7 @@ export default function ReviewPage() {
         <div className="mt-6 bg-white rounded-3xl border shadow p-6">
           <div className="text-[10px] font-black bg-indigo-50 text-indigo-700 inline-block px-3 py-1 rounded-full">{q.kind}</div>
           <div className="mt-3 font-black text-lg" dir="auto">{q.q}</div>
-          {q.en && <button onClick={() => speak(q.en!)} className="mt-2 text-xl" aria-label="پخش انگلیسی">🔊</button>}
+          {q.en && <SpeakButtons text={q.en!} className="mt-2" />}
 
           <div className="mt-4 grid gap-2">
             {q.options.map((opt, idx) => {

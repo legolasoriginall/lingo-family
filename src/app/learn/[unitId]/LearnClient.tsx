@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { speak, addXP, markUnitDone } from "@/lib/client";
+import { speak, addXP, getAccent, markUnitDone } from "@/lib/client";
+import { SpeakButtons } from "@/components/speak";
 import { pronunciationScore } from "@/lib/advanced";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ShareButton } from "@/components/extras";
@@ -113,17 +114,10 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
     } else { setQi((i) => i + 1); setPicked(null); }
   };
 
-  const slowSpeak = (t: string, lang = "en-US") => {
-    try {
-      const s = window.speechSynthesis; s.cancel();
-      const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = slow ? 1 : 0.55; u.pitch = 1.05; s.speak(u);
-    } catch {}
-  };
-
   const startListen = () => {
     const SR = (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: (e: { results: { transcript: string }[][] }) => void; onend: () => void; start: () => void }; SpeechRecognition?: new () => { lang: string; onresult: (e: { results: { transcript: string }[][] }) => void; onend: () => void; start: () => void } }).webkitSpeechRecognition || (window as unknown as { SpeechRecognition?: new () => { lang: string; onresult: (e: { results: { transcript: string }[][] }) => void; onend: () => void; start: () => void } }).SpeechRecognition;
     if (!SR) { alert("مرورگرت از تشخیص صدا پشتیبانی نمی‌کند؛ از کروم استفاده کن 🎤"); return; }
-    const rec = new SR(); rec.lang = "en-US";
+    const rec = new SR(); rec.lang = getAccent();
     setRecording(true); setPron(null);
     rec.onresult = (e) => {
       const txt = e.results[0][0].transcript;
@@ -188,7 +182,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
         <div className="flex gap-2 text-xs font-black flex-wrap no-print">
           <button onClick={() => setShowFa(!showFa)} className="px-4 py-2 rounded-full bg-white border shadow">{showFa ? "🙈 مخفی کردن ترجمه" : "🐵 نمایش ترجمه"}</button>
           <button onClick={() => setSlow((s) => !s)} className="px-4 py-2 rounded-full bg-white border shadow">{slow ? "⚡ سرعت عادی" : "🐢 پخش شمرده"}</button>
-          <button onClick={() => slowSpeak(u.storyEn)} className="px-4 py-2 rounded-full btn-magic text-white">🔊 پخش کل داستان</button>
+          <SpeakButtons text={u.storyEn} rate={slow ? 1 : 0.55} usLabel="🇺🇸 پخش کل داستان" gbLabel="🇬🇧 پخش کل داستان" />
           <button onClick={() => window.print()} className="px-4 py-2 rounded-full bg-white border shadow">🖨️ کاربرگ</button>
           {fast && <span className="px-4 py-2 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">⚡ پرسرعت</span>}
         </div>
@@ -231,9 +225,8 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
                 {showFa && <><br />{v.exampleFa}</>}
               </div>
               <div className="mt-3 flex gap-2 justify-center">
-                <button onClick={() => speak(v.wordEn, "en-US")} className="px-3 py-1.5 rounded-xl bg-blue-50 text-xs font-black">🇺🇸 تلفظ</button>
-                <button onClick={() => speak(v.wordEn, "en-GB")} className="px-3 py-1.5 rounded-xl bg-emerald-50 text-xs font-black">🇬🇧 بریتیش</button>
-                <button onClick={() => speak(v.exampleEn)} className="px-3 py-1.5 rounded-xl bg-amber-50 text-xs font-black">🔊 مثال</button>
+                <SpeakButtons text={v.wordEn} />
+                <SpeakButtons text={v.exampleEn} usLabel="🇺🇸 مثال" gbLabel="🇬🇧 مثال" />
               </div>
             </div>
           ))}
@@ -252,7 +245,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
               <h3 className="font-black text-xl">{u.storyTitleFa} <span className="font-en text-sm text-slate-400">• {u.storyTitleEn}</span></h3>
               <p className="mt-3 font-en text-[15px] leading-8 text-slate-800" dir="ltr" style={{ textAlign: "left" }}>{u.storyEn}</p>
               {showFa && <p className="mt-3 text-[14px] leading-8 text-slate-600 border-t border-amber-200 pt-3">{u.storyFa}</p>}
-              <button onClick={() => speak(u.storyEn)} className="mt-3 px-5 py-2 rounded-2xl btn-magic text-white text-sm font-black">🔊 گوش بده و تکرار کن</button>
+              <SpeakButtons text={u.storyEn} className="mt-3" usLabel="🇺🇸 گوش بده و تکرار کن" gbLabel="🇬🇧 گوش بده و تکرار کن" />
             </div>
           </div>
           <div className="space-y-4">
@@ -262,7 +255,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
                 {(u.keyPhrases || []).map((p, i) => (
                   <div key={i} className="flex items-center justify-between bg-indigo-50/60 rounded-2xl px-4 py-2.5">
                     <div><div className="font-en font-bold text-sm" dir="ltr">{p.en}</div>{showFa && <div className="text-xs text-slate-500">{p.fa}</div>}</div>
-                    <button onClick={() => speak(p.en)} className="text-xl">🔊</button>
+                    <SpeakButtons text={p.en} variant="icon" />
                   </div>
                 ))}
               </div>
@@ -293,7 +286,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
               {(u.grammarExamples || []).map((g, i) => (
                 <div key={i} className="rounded-2xl border p-3 flex items-center justify-between gap-2">
                   <div><div className="font-en font-bold" dir="ltr" style={{ textAlign: "left" }}>{g.en}</div><div className="text-xs text-slate-500">{g.fa}</div></div>
-                  <button onClick={() => speak(g.en)} className="text-xl shrink-0">🔊</button>
+                  <SpeakButtons text={g.en} variant="icon" />
                 </div>
               ))}
             </div>
@@ -317,7 +310,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
               <div className="mt-2 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-indigo-500 to-fuchsia-500 transition-all" style={{ width: `${((qi + 1) / questions.length) * 100}%` }} /></div>
               <div className="mt-4 text-[11px] font-black inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">{questions[qi].kind} • {questions[qi].qFa}</div>
               <div className="mt-2 font-en font-black text-lg" dir="ltr" style={{ textAlign: "left" }}>{questions[qi].qEn}</div>
-              <div className="flex gap-2 mt-2"><button onClick={() => speak(questions[qi].qEn)} className="text-xs font-black px-3 py-1.5 rounded-xl bg-amber-50">🔊 خواندن سوال</button></div>
+              <div className="flex gap-2 mt-2"><SpeakButtons text={questions[qi].qEn} usLabel="🇺🇸 خواندن سوال" gbLabel="🇬🇧 خواندن سوال" /></div>
               <div className="mt-4 grid gap-2">
                 {questions[qi].options.map((op, idx) => {
                   const isAns = picked !== null && idx === questions[qi].answer;
@@ -394,7 +387,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
             <p className="text-xs text-slate-500 mt-1">جمله داستان را بخوان و ضبط کن؛ نمره تلفظت را بگیر:</p>
             <div className="mt-3 bg-slate-50 rounded-2xl p-3 font-en text-sm" dir="ltr" style={{ textAlign: "left" }}>“{u.storyEn.split(".")[0]}.”</div>
             <div className="mt-3 flex gap-2">
-              <button onClick={() => speak(u.storyEn.split(".")[0] + ".")} className="px-4 py-2 rounded-2xl bg-indigo-100 text-indigo-700 text-sm font-black">🔊 گوش بده</button>
+              <SpeakButtons text={u.storyEn.split(".")[0] + "."} usLabel="🇺🇸 گوش بده" gbLabel="🇬🇧 گوش بده" />
               <button onClick={startListen} className={`px-4 py-2 rounded-2xl text-sm font-black ${recording ? "bg-rose-500 text-white animate-pulse" : "bg-rose-100 text-rose-700"}`}>{recording ? "🎙️ در حال گوش دادن..." : "🎙️ ضبط صدای من"}</button>
             </div>
             {heard && (
@@ -486,12 +479,7 @@ function SentenceTrainer({ storyEn, storyFa, slow }: { storyEn: string; storyFa:
 
   const playOne = (i: number, slowRate: boolean) => {
     try {
-      const s = window.speechSynthesis;
-      s.cancel();
-      const u = new SpeechSynthesisUtterance(en[i]);
-      u.lang = "en-US";
-      u.rate = slowRate ? 0.55 : 0.95;
-      s.speak(u);
+      speak(en[i], undefined, { rate: slowRate ? 0.55 : 0.95 });
     } catch {}
     setCur(i);
   };
@@ -533,8 +521,8 @@ function SentenceTrainer({ storyEn, storyFa, slow }: { storyEn: string; storyFa:
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-black text-slate-400">جمله {i + 1}</span>
               <div className="flex gap-1.5">
-                <button onClick={() => playOne(i, false)} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">🔊 عادی</button>
-                <button onClick={() => playOne(i, true)} className="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-black">🐢 شمرده</button>
+                <SpeakButtons text={s} usLabel="🇺🇸 عادی" gbLabel="🇬🇧 عادی" />
+                <SpeakButtons text={s} rate={0.55} usLabel="🐢🇺🇸" gbLabel="🐢🇬🇧" title="تلفظ شمرده" />
               </div>
             </div>
             <div className="mt-1 font-en font-bold text-[15px]" dir="ltr" style={{ textAlign: "left" }}>{s}</div>

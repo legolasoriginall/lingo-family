@@ -2,8 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { WORD_PACKS, ALL_PACK_WORDS, PACK_LEVELS, packOfDay } from "@/lib/word-packs";
-import { speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
 const LEVEL_STYLE: Record<string, string> = {
   "پایه": "bg-emerald-50 text-emerald-700",
   "متوسط": "bg-amber-50 text-amber-700",
@@ -95,7 +94,7 @@ export default function VocabularyPage() {
                 <div className="font-black">{w.fa}</div>
                 <div className="text-[11px] text-slate-400 font-en" dir="ltr" style={{ textAlign: "left" }}>{w.ph}</div>
               </div>
-              <button onClick={() => speak(w.en)} className="text-xl shrink-0" aria-label="پخش تلفظ">🔊</button>
+              <SpeakButtons text={w.en} variant="icon" />
             </div>
             <div className="mt-2 flex items-center gap-1.5 flex-wrap">
               <span className="text-[10px] font-black bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">{w.pos}</span>
@@ -105,7 +104,7 @@ export default function VocabularyPage() {
             <div className="mt-2 rounded-2xl bg-slate-50 border p-3 text-[12px] leading-6">
               <div className="font-en text-slate-700 flex items-start gap-1" dir="ltr" style={{ textAlign: "left" }}>
                 <span className="flex-1">{w.exEn}</span>
-                <button onClick={() => speak(w.exEn)} className="text-sm shrink-0" aria-label="پخش مثال">🔉</button>
+                <SpeakButtons text={w.exEn} variant="plain" />
               </div>
               <div className="text-slate-500">{w.exFa}</div>
             </div>

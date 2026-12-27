@@ -2,10 +2,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
-import { getDone, getProfile, speak } from "@/lib/client";
 import { dailyDone } from "@/lib/advanced";
 import { STATS, faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
+import { getDone, getProfile } from "@/lib/client";
 type Stage = {
   e: string; t: string; d: string; link: string; linkT: string;
   check: (s: Stat) => { have: number; need: number; label: string };
@@ -126,7 +127,7 @@ export default function Roadmap() {
             <div className="text-2xl">{w.emoji}</div>
             <div className="font-en font-black text-indigo-700" dir="ltr">{w.en}</div>
             <div className="text-xs font-black">{w.fa}</div>
-            <button onClick={() => speak(w.en)} className="mt-1 text-[11px] font-black bg-blue-50 px-3 py-1 rounded-full">🔊</button>
+            <SpeakButtons text={w.en} className="mt-1" />
           </div>
         ))}
       </div>

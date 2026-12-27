@@ -3,8 +3,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { WRITING_PROMPTS, WRITING_LEVELS, promptOfDay, checkWriting, type WritingPrompt, type WritingCheck } from "@/lib/writing";
 import { useStoredValue, writeStored } from "@/lib/browser";
-import { speak, addXP } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
+import { addXP } from "@/lib/client";
 export default function WritingPage() {
   const [level, setLevel] = useState<string>("همه");
   const [prompt, setPrompt] = useState<WritingPrompt>(() => promptOfDay());
@@ -82,7 +82,7 @@ export default function WritingPage() {
         />
         <div className="mt-2 flex items-center justify-between text-xs font-black text-slate-400">
           <span>{wordCount} واژه • {text.split(/[.!?]+/).filter((s) => s.trim()).length} جمله</span>
-          <button onClick={() => speak(text)} disabled={!text.trim()} className="px-3 py-1.5 rounded-lg bg-slate-100 disabled:opacity-40">بخوانش 🔊</button>
+          <SpeakButtons text={text} disabled={!text.trim()} usLabel="🇺🇸 بخوانش" gbLabel="🇬🇧 بخوانش" />
         </div>
         <button
           onClick={check}
@@ -110,7 +110,7 @@ export default function WritingPage() {
           <div className="mt-4">
             <div className="text-xs font-black text-slate-500 mb-1">✅ نسخهٔ اصلاح‌شده:</div>
             <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 font-en text-[14px] leading-7" dir="ltr" style={{ textAlign: "left" }}>{result.text}</div>
-            <button onClick={() => speak(result.text)} className="mt-2 text-xs font-black px-3 py-1.5 rounded-lg bg-slate-100">شنیدن نسخهٔ درست 🔊</button>
+            <SpeakButtons text={result.text} className="mt-2" usLabel="🇺🇸 شنیدن نسخهٔ درست" gbLabel="🇬🇧 شنیدن نسخهٔ درست" />
           </div>
 
           <div className="mt-4">

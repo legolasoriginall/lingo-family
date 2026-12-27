@@ -1,11 +1,11 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import { PHRASAL_VERBS, PHRASAL_LEVELS, PHRASAL_BASES } from "@/lib/phrasal-verbs";
 import { IDIOMS } from "@/lib/idioms";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 export default function PhrasalVerbsPage() {
   const [q, setQ] = useState("");
   const [level, setLevel] = useState<string>("همه");
@@ -78,7 +78,7 @@ export default function PhrasalVerbsPage() {
                     <div className="font-black text-sm mt-0.5 text-amber-600">🤔 یعنی چه؟ (برای دیدن جواب بزن)</div>
                   )}
                 </div>
-                <button onClick={(e) => { e.stopPropagation(); speak(p.en); }} className="w-9 h-9 rounded-xl bg-blue-50 shrink-0">🔊</button>
+                <SpeakButtons text={p.en} variant="icon" stopPropagation />
               </div>
               {open && (
                 <div className="mt-2 bg-slate-50 rounded-2xl p-2.5">

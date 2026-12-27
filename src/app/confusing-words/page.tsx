@@ -1,10 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import { CONFUSING_PAIRS, searchConfusing, type ConfusingPair } from "@/lib/confusing-words";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 const LEVELS = ["همه", "پایه", "متوسط", "پیشرفته"] as const;
 
 function Side({ w, fa, exEn, exFa, showFa, tone }: { w: string; fa: string; exEn: string; exFa: string; showFa: boolean; tone: "indigo" | "emerald" }) {
@@ -13,7 +13,7 @@ function Side({ w, fa, exEn, exFa, showFa, tone }: { w: string; fa: string; exEn
     <div className={`rounded-2xl border p-3 ${c}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="font-en font-black text-lg" dir="ltr" style={{ textAlign: "left" }}>{w}</span>
-        <button onClick={() => speak(exEn)} className="w-8 h-8 rounded-xl bg-white/70 shrink-0 text-sm">🔊</button>
+        <SpeakButtons text={exEn} variant="icon" />
       </div>
       {showFa ? <div className="text-[13px] font-black mt-0.5">{fa}</div> : <div className="text-[13px] font-black mt-0.5 opacity-50">؟؟؟</div>}
       <div className="mt-2 bg-white/70 rounded-xl p-2">

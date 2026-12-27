@@ -1,10 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import { MISTAKES, MISTAKE_CATS, searchMistakes } from "@/lib/mistakes";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 export default function MistakesPage() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string>("همه");
@@ -40,7 +40,7 @@ export default function MistakesPage() {
             <div className="mt-1 font-en text-xl font-black text-emerald-600" dir="ltr" style={{ textAlign: "left" }}>✅ {m.right}</div>
             <div className="mt-2 text-[13px] leading-7"><b>چرا؟</b> {m.fa}</div>
             <div className="mt-1 text-[12px] bg-amber-50 border border-amber-200 rounded-xl p-2">💡 <span className="font-en" dir="ltr">{m.tip}</span></div>
-            <button onClick={() => speak(m.right)} className="mt-2 text-[11px] font-black bg-blue-50 px-3 py-1.5 rounded-full">🔊 تلفظ شکل درست</button>
+            <SpeakButtons text={m.right} className="mt-2" usLabel="🇺🇸 تلفظ شکل درست" gbLabel="🇬🇧 تلفظ شکل درست" />
           </div>
         ))}
       </div>

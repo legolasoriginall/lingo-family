@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
-import { speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
 const WH = [
   { w: "Who", fa: "چه کسی", use: "پرسیدن درباره آدم‌ها", ex: [{ en: "Who is she?", fa: "او کیست؟" }, { en: "Who likes apples?", fa: "چه کسی سیب دوست دارد؟" }] },
   { w: "What", fa: "چه", use: "پرسیدن درباره چیزها", ex: [{ en: "What is this?", fa: "این چیست؟" }, { en: "What do you like?", fa: "تو چه چیزی دوست داری؟" }] },
@@ -24,14 +23,17 @@ export default function WhPage() {
             <div className="flex items-center gap-2">
               <span className="font-en font-black text-3xl text-indigo-600" dir="ltr">{x.w}</span>
               <span className="font-black">{x.fa}</span>
-              <button onClick={() => speak(x.w)} className="mr-auto w-9 h-9 rounded-xl bg-blue-50">🔊</button>
+              <SpeakButtons text={x.w} className="mr-auto" variant="icon" />
             </div>
             <div className="text-[11px] font-bold text-slate-400 mt-0.5">🎯 {x.use}</div>
             {x.ex.map((e) => (
-              <button key={e.en} onClick={() => speak(e.en)} className="mt-1.5 w-full text-right bg-slate-50 hover:border-indigo-300 border rounded-2xl p-2.5">
-                <span className="font-en font-black text-indigo-700 block" dir="ltr" style={{ textAlign: "left" }}>{e.en}</span>
-                <span className="text-[12px] font-bold block">{e.fa}</span>
-              </button>
+              <div key={e.en} className="mt-1.5 bg-slate-50 hover:border-indigo-300 border rounded-2xl p-2.5">
+                              <span className="font-en font-black text-indigo-700 block" dir="ltr" style={{ textAlign: "left" }}>{e.en}</span>
+                              <div className="flex items-center justify-between mt-1">
+                                <span className="text-[12px] font-bold">{e.fa}</span>
+                                <SpeakButtons text={e.en} />
+                              </div>
+                            </div>
             ))}
           </div>
         ))}

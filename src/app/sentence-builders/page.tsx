@@ -1,12 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import {
   SENTENCE_BUILDERS, SENTENCE_LEVELS, SENTENCE_CATS, searchSentenceBuilders, type SentenceBuilder,
 } from "@/lib/sentence-builders";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 const LEVEL_STYLE: Record<string, string> = {
   A1: "bg-emerald-50 text-emerald-700 border-emerald-200",
   A2: "bg-sky-50 text-sky-700 border-sky-200",
@@ -26,11 +26,7 @@ function BuilderCard({ b, practice, open, onToggle }: { b: SentenceBuilder; prac
         <span className="font-black text-sm">{b.fa}</span>
         <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${LEVEL_STYLE[b.level]}`}>{b.level}</span>
         <span className="text-[10px] font-black bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{b.cat}</span>
-        <button
-          onClick={(e) => { e.stopPropagation(); speak(b.exEn); }}
-          className="mr-auto w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 shrink-0 text-sm"
-          aria-label="پخش مثال"
-        >🔊</button>
+        <SpeakButtons text={b.exEn} variant="icon" stopPropagation />
       </div>
       <div className="mt-2 font-en text-[12px] font-black text-indigo-700 bg-indigo-50/70 rounded-xl px-2.5 py-1.5" dir="ltr" style={{ textAlign: "left" }}>
         {b.formula}

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { STATS, faNum } from "@/lib/stats";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
-import { getDone, getProfile, speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
+import { getDone, getProfile } from "@/lib/client";
 const FIRST_WORDS = (() => {
   const out: { en: string; fa: string; emoji: string }[] = [];
   for (const b of SEED_BOOKS) {
@@ -109,7 +109,7 @@ export default function BeginnerPage() {
             <div className="text-2xl">{w.emoji}</div>
             <div className="font-en font-black text-indigo-700" dir="ltr">{w.en}</div>
             <div className="text-xs font-black">{w.fa}</div>
-            <button onClick={() => speak(w.en)} className="mt-1 text-[11px] font-black bg-blue-50 px-3 py-1 rounded-full">🔊</button>
+            <SpeakButtons text={w.en} className="mt-1" />
           </div>
         ))}
       </div>
@@ -125,7 +125,7 @@ export default function BeginnerPage() {
               <div className="font-en font-bold text-indigo-700" dir="ltr">{p.en}</div>
               <div className="text-xs font-black">{p.fa}</div>
             </div>
-            <button onClick={() => speak(p.en)} className="text-[11px] font-black bg-blue-50 px-3 py-1 rounded-full">🔊</button>
+            <SpeakButtons text={p.en} />
           </div>
         ))}
       </div>

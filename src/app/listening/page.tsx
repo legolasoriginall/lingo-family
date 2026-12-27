@@ -3,7 +3,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ALL_PACK_WORDS } from "@/lib/word-packs";
-import { addXP } from "@/lib/client";
+import { addXP, setAccent, speak } from "@/lib/client";
+import { SpeakButtons, useAccent } from "@/components/speak";
 
 type Item = { en: string; fa: string; sentence: string; sentenceFa: string; level: number };
 type Q = { item: Item; options: string[]; answer: number };
@@ -27,19 +28,7 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function say(text: string, rate: number) {
-  try {
-    const s = window.speechSynthesis;
-    if (!s) return;
-    s.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US";
-    u.rate = rate;
-    u.pitch = 1.02;
-    const v = s.getVoices().find((x) => x.lang?.startsWith("en") && x.name.toLowerCase().includes("female"))
-      || s.getVoices().find((x) => x.lang?.startsWith("en"));
-    if (v) u.voice = v;
-    s.speak(u);
-  } catch {}
+  speak(text, undefined, { rate, pitch: 1.02 });
 }
 
 export default function ListeningPage() {
@@ -54,6 +43,7 @@ export default function ListeningPage() {
     return out.filter((x) => x.sentence.length > 8);
   }, []);
 
+  const accent = useAccent();
   const [level, setLevel] = useState("all");
   const [speed, setSpeed] = useState(0.85);
   const [qs, setQs] = useState<Q[]>([]);
@@ -78,12 +68,6 @@ export default function ListeningPage() {
   };
 
   const cur = qs[i];
-
-  const play = () => {
-    if (!cur) return;
-    say(cur.item.sentence, speed);
-    setPlayed(true);
-  };
 
   const choose = (idx: number) => {
     if (picked !== null || !cur) return;
@@ -117,6 +101,12 @@ export default function ListeningPage() {
               <button key={l.id} onClick={() => setLevel(l.id)} className={`px-4 py-2 rounded-full border ${level === l.id ? "bg-indigo-600 text-white" : "bg-white"}`}>{l.label}</button>
             ))}
           </div>
+          <div className="font-black mb-2 mt-5">لحجه تلفظ (یا از بالای صفحه انتخاب کن)</div>
+          <div className="flex gap-2 flex-wrap text-sm font-black">
+            {(["en-US", "en-GB"] as const).map((a) => (
+              <button key={a} onClick={() => setAccent(a)} className={`px-4 py-2 rounded-full border ${accent === a ? "bg-indigo-600 text-white" : "bg-white"}`}>{a === "en-US" ? "🇺🇸 آمریکایی" : "🇬🇧 بریتانیایی"}</button>
+            ))}
+          </div>
           <div className="font-black mb-2 mt-5">سرعت پخش</div>
           <div className="flex gap-2 flex-wrap text-sm font-black">
             {[{ v: 0.6, t: "کند 🐢" }, { v: 0.85, t: "معمولی 🚶" }, { v: 1, t: "سریع 🐇" }].map((s) => (
@@ -135,10 +125,10 @@ export default function ListeningPage() {
             <span>امتیاز: {score}</span>
           </div>
           <div className="mt-4 text-center">
-            <button onClick={play} className="w-24 h-24 rounded-full btn-magic text-white text-4xl mx-auto flex items-center justify-center" aria-label="پخش جمله">
-              🔊
-            </button>
-            <div className="text-xs font-black text-slate-400 mt-2">برای شنیدن دوباره بزن</div>
+            <div className="flex justify-center">
+              <SpeakButtons text={cur.item.sentence} variant="labeled" rate={speed} onPlay={() => setPlayed(true)} usLabel="🇺🇸 پخش آمریکایی" gbLabel="🇬🇧 پخش بریتانیایی" />
+            </div>
+            <div className="text-xs font-black text-slate-400 mt-2">برای شنیدن دوباره با هر لحجه بزن</div>
           </div>
           <div className="mt-4 font-black text-center">کدام واژه در جمله شنیده شد؟</div>
           <div className="mt-3 grid sm:grid-cols-2 gap-2">

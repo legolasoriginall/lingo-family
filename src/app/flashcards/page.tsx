@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { SEED_BOOKS } from "@/lib/family-data";
-import { speak, addXP, shuffle, syncWord } from "@/lib/client";
 import { getLeitner, leitnerReview, isDue, LEITNER_GAPS } from "@/lib/advanced";
 
+import { SpeakButtons } from "@/components/speak";
+import { addXP, shuffle, syncWord } from "@/lib/client";
 type Card = { key: string; en: string; fa: string; ph: string; exEn: string; emoji: string; book: string };
 
 const BOX_NAMES = ["🆕 جدید", "📦 جعبه ۱", "📦 جعبه ۲", "📦 جعبه ۳", "📦 جعبه ۴", "🏆 حفظ شده"];
@@ -130,10 +131,9 @@ export default function Flashcards() {
                   ) : (
                     <><div className="font-black text-4xl mt-3">{c.fa}</div><div className="text-white/60 text-xs mt-1 font-bold">به انگلیسی بگو! 🗣️</div></>
                   )}
-                  <div className="mt-3 inline-flex gap-2">
-                    <button onClick={(e) => { e.stopPropagation(); speak(c.en, "en-US"); }} className="px-4 py-1.5 rounded-full bg-white/20 text-xs font-black">🇺🇸 پخش</button>
-                    <button onClick={(e) => { e.stopPropagation(); speak(c.en, "en-GB"); }} className="px-4 py-1.5 rounded-full bg-white/20 text-xs font-black">🇬🇧 پخش</button>
-                  </div>
+                  <div className="mt-3 inline-flex">
+                                      <SpeakButtons text={c.en} variant="ghost" stopPropagation usLabel="🇺🇸 پخش" gbLabel="🇬🇧 پخش" />
+                                    </div>
                   <div className="text-[11px] mt-3 text-white/60">Space بزن 👆 • {c.book}</div>
                 </div>
               </div>
@@ -144,7 +144,7 @@ export default function Flashcards() {
                   ) : (
                     <><div className="font-en font-black text-4xl text-indigo-700">{c.en}</div><div className="font-en text-slate-400 text-sm mt-1">{c.ph}</div></>
                   )}
-                  <button onClick={(e) => { e.stopPropagation(); speak(c.exEn); }} className="mt-3 px-4 py-1.5 rounded-full bg-amber-100 text-xs font-black">🔊 پخش مثال</button>
+                  <SpeakButtons text={c.exEn} stopPropagation className="mt-3" usLabel="🇺🇸 پخش مثال" gbLabel="🇬🇧 پخش مثال" />
                 </div>
               </div>
             </div>

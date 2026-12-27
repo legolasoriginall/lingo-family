@@ -1,10 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import { READING_LEVELS, READING_PASSAGES, readingByLevel, type ReadingPassage } from "@/lib/reading-passages";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 export default function ReadingPage() {
   const [level, setLevel] = useState<string>("همه");
   const [sel, setSel] = useState<ReadingPassage>(READING_PASSAGES[0]);
@@ -64,7 +64,7 @@ export default function ReadingPage() {
             <h2 className="text-xl font-black mt-1">{sel.titleFa}</h2>
             <div className="font-en text-[13px] text-slate-400 font-bold" dir="ltr" style={{ textAlign: "left" }}>{sel.title}</div>
           </div>
-          <button onClick={() => speak(sel.text)} className="mr-auto px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-black">🔊 پخش متن</button>
+          <SpeakButtons text={sel.text} className="mr-auto" usLabel="🇺🇸 پخش متن" gbLabel="🇬🇧 پخش متن" />
         </div>
 
         <div className="bg-slate-50 rounded-2xl p-4">
@@ -88,7 +88,10 @@ export default function ReadingPage() {
           <div className="grid gap-1.5 sm:grid-cols-2">
             {sel.gloss.map((g) => (
               <div key={g.en} className="flex items-center gap-2 bg-white border rounded-xl px-3 py-1.5">
-                <button onClick={() => speak(g.en)} className="font-en font-black text-[12px] text-teal-700" dir="ltr">🔊 {g.en}</button>
+                <div className="flex items-center gap-1">
+                                  <span className="font-en font-black text-[12px] text-teal-700" dir="ltr">{g.en}</span>
+                                  <SpeakButtons text={g.en} variant="plain" />
+                                </div>
                 <span className="text-[11px] text-slate-500">= {g.fa}</span>
               </div>
             ))}

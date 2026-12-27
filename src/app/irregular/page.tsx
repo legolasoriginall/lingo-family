@@ -1,10 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import { IRREGULAR_VERBS, IRREGULAR_PATTERNS, PATTERN_LABELS, searchIrregular } from "@/lib/irregular-verbs";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 export default function IrregularPage() {
   const [q, setQ] = useState("");
   const [pat, setPat] = useState<string>("همه");
@@ -55,7 +55,7 @@ export default function IrregularPage() {
                   <span className="text-[10px] font-en bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">{v.pattern}</span>
                 </div>
               </div>
-              <button onClick={(e) => { e.stopPropagation(); speak(`${v.b}. ${v.p}. ${v.pp}.`); }} title="تلفظ هر سه شکل" className="w-9 h-9 rounded-xl bg-blue-50 shrink-0">🔊</button>
+              <SpeakButtons text={`${v.b}. ${v.p}. ${v.pp}.`} variant="icon" stopPropagation />
             </div>
           );
         })}

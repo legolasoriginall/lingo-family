@@ -5,6 +5,7 @@ import type { Viewport } from "next";
 import { PwaRegister, InstallPwa, PwaInstallButton } from "@/components/pwa";
 import { OfflineBadge } from "@/components/offline";
 import { ThemeToggle, ThemeInit, GlobalKeys } from "@/components/theme";
+import { AccentToggle } from "@/components/speak";
 import { asset } from "@/lib/asset";
 import { STATS, faNum } from "@/lib/stats";
 import "./globals.css";
@@ -98,9 +99,10 @@ function Nav() {
           <Link className="px-3 py-2 rounded-xl hover:bg-gradient-to-l hover:from-amber-100 hover:to-orange-100 hover:text-orange-700" href="/tutor">🦉 معلم هوشمند</Link>
         </nav>
         <div className="flex items-center gap-2">
+          <AccentToggle />
           <ThemeToggle />
-          <Link href="/leaderboard" className="hidden sm:inline-flex px-3 py-2 rounded-xl bg-amber-100 text-amber-800 text-sm font-black">🏆 رتبه</Link>
-          <Link href="/books" className="px-4 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">شروع یادگیری ✨</Link>
+          <Link href="/leaderboard" className="hidden lg:inline-flex px-3 py-2 rounded-xl bg-amber-100 text-amber-800 text-sm font-black">🏆 رتبه</Link>
+          <Link href="/books" className="hidden sm:inline-flex px-4 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">شروع یادگیری ✨</Link>
         </div>
       </div>
       <div className="md:hidden border-t border-indigo-50 overflow-x-auto scrollbar-cute">

@@ -2,8 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { IDIOMS, IDIOM_LEVELS, IDIOM_KINDS, idiomOfDay } from "@/lib/idioms";
-import { speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
 const LEVEL_STYLE: Record<string, string> = {
   "پایه": "bg-emerald-50 text-emerald-700",
   "متوسط": "bg-amber-50 text-amber-700",
@@ -41,7 +40,7 @@ export default function IdiomsPage() {
           <div className="font-black">{today.fa}</div>
           <div className="text-[12px] opacity-90 leading-6 mt-0.5">«{today.exEn}» — {today.exFa}</div>
         </div>
-        <button onClick={() => speak(today.exEn)} className="text-2xl shrink-0" aria-label="پخش تلفظ">🔊</button>
+        <SpeakButtons text={today.exEn} variant="icon" />
       </div>
 
       <div className="mt-5 max-w-2xl mx-auto">
@@ -81,7 +80,7 @@ export default function IdiomsPage() {
                 <div className="font-en font-black text-indigo-700 text-lg" dir="ltr" style={{ textAlign: "left" }}>{x.en}</div>
                 <div className="font-black">{x.fa}</div>
               </div>
-              <button onClick={() => speak(x.en)} className="text-xl shrink-0" aria-label="پخش اصطلاح">🔊</button>
+              <SpeakButtons text={x.en} variant="icon" />
             </div>
             <div className="text-[11px] text-slate-400 mt-1">کلمه‌به‌کلمه: {x.literal}</div>
             <div className="mt-2 rounded-2xl bg-slate-50 border p-3 text-[12px] leading-6">

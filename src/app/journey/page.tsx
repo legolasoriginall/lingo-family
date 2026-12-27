@@ -3,8 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { JOURNEY_STAGES, THIRTY_DAYS } from "@/lib/journey";
 import { SEED_BOOKS } from "@/lib/family-data";
-import { getDone, speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
+import { getDone } from "@/lib/client";
 const WEEKS = ["هفتهٔ ۱ — اولین کلمه‌ها", "هفتهٔ ۲ — دنیای اطراف", "هفتهٔ ۳ — جمله‌سازی", "هفتهٔ ۴ — اولین مکالمه"];
 
 export default function JourneyPage() {
@@ -106,10 +106,13 @@ export default function JourneyPage() {
             <div className="font-black text-sm mt-3">💬 جمله‌های نمونه (بلند بگو!)</div>
             <div className="mt-1.5 space-y-1.5">
               {stage.sample.map((s, i) => (
-                <button key={i} onClick={() => speak(s.en)} className="w-full text-right bg-white border rounded-xl px-3 py-2 text-[12px] hover:bg-indigo-50">
-                  <span className="font-en font-bold block" dir="ltr" style={{ textAlign: "left" }}>{s.en} 🔊</span>
-                  <span className="text-slate-500">{s.fa}</span>
-                </button>
+                <div key={i} className="bg-white border rounded-xl px-3 py-2 text-[12px]">
+                                  <span className="font-en font-bold block" dir="ltr" style={{ textAlign: "left" }}>{s.en}</span>
+                                  <div className="flex items-center justify-between mt-1 gap-2">
+                                    <span className="text-slate-500">{s.fa}</span>
+                                    <SpeakButtons text={s.en} />
+                                  </div>
+                                </div>
               ))}
             </div>
           </div>

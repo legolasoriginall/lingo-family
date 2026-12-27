@@ -1,10 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
 import { MINIMAL_PAIRS, PAIR_CATS, pairCat, searchPairs, type MinimalPair } from "@/lib/minimal-pairs";
 import { faNum } from "@/lib/stats";
 
+import { SpeakButtons } from "@/components/speak";
 function PairCard({ p, practice, open, onToggle }: { p: MinimalPair; practice: boolean; open: boolean; onToggle: () => void }) {
   const show = !practice || open;
   const cat = pairCat(p);
@@ -30,12 +30,16 @@ function PairCard({ p, practice, open, onToggle }: { p: MinimalPair; practice: b
           <div className="mt-2 grid gap-1.5">
             {p.pairs.map((w) => (
               <div key={w.a + w.b} className="flex items-center gap-2 flex-wrap bg-white border rounded-xl px-2 py-1.5">
-                <button onClick={(e) => { e.stopPropagation(); speak(w.a); }}
-                  className="font-en font-black text-[13px] text-sky-700 bg-sky-50 px-2 py-1 rounded-lg" dir="ltr" title="پخش">🔊 {w.a}</button>
+                <div className="flex items-center gap-1 bg-sky-50 px-2 py-1 rounded-lg">
+                                  <span className="font-en font-black text-[13px] text-sky-700" dir="ltr">{w.a}</span>
+                                  <SpeakButtons text={w.a} variant="plain" />
+                                </div>
                 <span className="text-[11px] text-slate-500">{w.aFa}</span>
                 <span className="text-slate-300 text-[11px]">|</span>
-                <button onClick={(e) => { e.stopPropagation(); speak(w.b); }}
-                  className="font-en font-black text-[13px] text-rose-700 bg-rose-50 px-2 py-1 rounded-lg" dir="ltr" title="پخش">🔊 {w.b}</button>
+                <div className="flex items-center gap-1 bg-rose-50 px-2 py-1 rounded-lg">
+                                  <span className="font-en font-black text-[13px] text-rose-700" dir="ltr">{w.b}</span>
+                                  <SpeakButtons text={w.b} variant="plain" />
+                                </div>
                 <span className="text-[11px] text-slate-500">{w.bFa}</span>
               </div>
             ))}
@@ -43,7 +47,7 @@ function PairCard({ p, practice, open, onToggle }: { p: MinimalPair; practice: b
           <div className="mt-2 bg-emerald-50 border border-emerald-200 rounded-xl p-2">
             <div className="flex items-center gap-2">
               <span className="font-en text-[12px] font-bold text-emerald-800" dir="ltr" style={{ textAlign: "left" }}>{p.sentence}</span>
-              <button onClick={(e) => { e.stopPropagation(); speak(p.sentence); }} className="mr-auto text-sm" aria-label="پخش جمله">🔊</button>
+              <SpeakButtons text={p.sentence} className="mr-auto" variant="plain" />
             </div>
             <div className="text-[11px] text-slate-600 mt-0.5">{p.sentenceFa}</div>
           </div>
@@ -96,7 +100,7 @@ export default function MinimalPairsPage() {
       </div>
 
       <div className="text-xs font-black text-slate-500 px-1">
-        {faNum(list.length)} جفت یافت‌شده {practice ? "• ابتدا حدس بزن، سپس کارت را باز کن" : "• روی 🔊 کلیک کن و به تفاوت گوش بده"}
+        {faNum(list.length)} جفت یافت‌شده {practice ? "• ابتدا حدس بزن، سپس کارت را باز کن" : "• روی 🇺🇸 یا 🇬🇧 کلیک کن و به تفاوت گوش بده"}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {list.map((p) => (
