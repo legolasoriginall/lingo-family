@@ -11,6 +11,8 @@ import { COLLOCATIONS } from "./collocations";
 import { PREPOSITIONS } from "./prepositions";
 import { LINKING_WORDS } from "./linking-words";
 import { VERB_PATTERNS } from "./verb-patterns";
+import { SENTENCE_BUILDERS } from "./sentence-builders";
+import { WORD_FORMS } from "./word-formation";
 import { GRAMMAR_CARDS } from "./grammar-plus";
 import { SITUATIONS } from "./situations";
 import { ESSENTIAL_PHRASES } from "./essential-phrases";
@@ -48,6 +50,8 @@ function compute() {
     prepositions: PREPOSITIONS.length,
     linkingWords: LINKING_WORDS.length,
     verbPatterns: VERB_PATTERNS.length,
+    sentenceBuilders: SENTENCE_BUILDERS.length,
+    wordForms: WORD_FORMS.length,
     grammarCards: GRAMMAR_CARDS.length,
     situations: SITUATIONS.length,
     situationLines: SITUATIONS.reduce((n, s) => n + s.lines.length, 0),

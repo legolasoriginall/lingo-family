@@ -28,6 +28,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + "/prepositions", changeFrequency: "monthly", priority: 0.85 },
     { url: base + "/linking-words", changeFrequency: "monthly", priority: 0.8 },
     { url: base + "/verb-patterns", changeFrequency: "monthly", priority: 0.85 },
+    { url: base + "/sentence-builders", changeFrequency: "monthly", priority: 0.9 },
+    { url: base + "/word-formation", changeFrequency: "monthly", priority: 0.9 },
     { url: base + "/review", changeFrequency: "weekly", priority: 0.8 },
     { url: base + "/vocabulary", changeFrequency: "monthly", priority: 0.85 },
     { url: base + "/situations", changeFrequency: "monthly", priority: 0.85 },

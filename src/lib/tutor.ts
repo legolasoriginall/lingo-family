@@ -138,6 +138,16 @@ export type TutorCtx =
   | { kind: "word"; en: string }
   | { kind: "grammar"; level: number; pos: number }
   | { kind: "story"; level: number; pos: number }
+  | {
+      kind: "topic";
+      label: string;
+      summary: string;
+      examples: string[];
+      tip?: string;
+      speakEn?: string;
+      link?: TutorLink;
+      quiz?: TutorQuizQ[];
+    }
   | null;
 
 export type TutorOpts = {

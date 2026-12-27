@@ -72,6 +72,8 @@ function Nav() {
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/prepositions">📍 حرف اضافه‌ها</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/linking-words">🔗 کلمات ربط</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/verb-patterns">🧩 الگوی فعل</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/sentence-builders">🏗️ ساختار جمله</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/word-formation">🧬 ساخت واژه</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/mistakes">🚫 اشتباه‌های رایج</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phrases">💬 عبارت‌های کاربردی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/idioms">🧩 اصطلاح‌ها</Link>
@@ -118,6 +120,8 @@ function Nav() {
           <Link className="px-3 py-1.5 rounded-lg bg-sky-50" href="/prepositions">📍 حرف اضافه</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-violet-50" href="/linking-words">🔗 کلمات ربط</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-rose-50" href="/verb-patterns">🧩 الگوی فعل</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/sentence-builders">🏗️ ساختار جمله</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-emerald-50" href="/word-formation">🧬 ساخت واژه</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-slate-100" href="/review">📝 آزمون جامع</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-lime-50" href="/vocabulary">🗂️ واژه‌نامه</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/situations">🗣️ موقعیت‌ها</Link>
@@ -194,6 +198,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/prepositions">حرف اضافه‌ها ({faNum(STATS.prepositions)}) 📍</Link></li>
                 <li><Link href="/linking-words">کلمات ربط ({faNum(STATS.linkingWords)}) 🔗</Link></li>
                 <li><Link href="/verb-patterns">الگوهای فعل ({faNum(STATS.verbPatterns)}) 🧩</Link></li>
+                <li><Link href="/sentence-builders">ساختار جمله ({faNum(STATS.sentenceBuilders)}) 🏗️</Link></li>
+                <li><Link href="/word-formation">ساخت واژه ({faNum(STATS.wordForms)}) 🧬</Link></li>
                 <li><Link href="/review">آزمون جامع و مرور 📝</Link></li>
                 <li><Link href="/vocabulary">واژه‌نامهٔ موضوعی {faNum(STATS.packWords)} واژه 🗂️</Link></li>
                 <li><Link href="/situations">جمله‌های موقعیتی روزمره 🗣️</Link></li>

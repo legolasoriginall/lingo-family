@@ -8,6 +8,8 @@ import { COLLOCATIONS } from "./collocations";
 import { PREPOSITIONS } from "./prepositions";
 import { LINKING_WORDS } from "./linking-words";
 import { VERB_PATTERNS, PATTERN_KINDS } from "./verb-patterns";
+import { SENTENCE_BUILDERS } from "./sentence-builders";
+import { WORD_FORMS } from "./word-formation";
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -180,6 +182,44 @@ export function verbPatternQuiz(n = 5): TutorQuizQ[] {
       `✅ ${v.exEn}\n❌ ${v.wrongEn}\n${v.note ?? v.form}`,
       "الگوی فعل 🧩",
       PATTERN_KINDS.find((k) => k.kind === v.kind)?.label ?? "",
+    );
+  });
+}
+
+/** آزمون ساختار جمله: کدام جمله از نظر ترتیب کلمات و گرامر درست است؟ */
+export function sentenceQuiz(n = 5): TutorQuizQ[] {
+  const pool = SENTENCE_BUILDERS.filter((b) => b.wrongEn);
+  const wrongPool = pool.map((b) => b.wrongEn as string);
+  return sample(pool, n).map((b) => {
+    const wrong = sample(wrongPool.filter((w) => w !== b.wrongEn && w !== b.exEn), 3);
+    const options = shuffle([b.exEn, ...wrong]);
+    return Q(
+      "Which sentence is correct?",
+      `کدام جمله با الگوی «${b.fa}» درست است؟`,
+      options,
+      options.indexOf(b.exEn),
+      `✅ ${b.exEn}\n❌ ${b.wrongEn}\nفرمول: ${b.formula}\n💡 ${b.tip}`,
+      "ساختار جمله 🏗️",
+      b.level,
+    );
+  });
+}
+
+/** آزمون ساخت واژه: معنی پیشوند/پسوند/ریشه در واژهٔ مشتق‌شده. */
+export function wordFormQuiz(n = 5): TutorQuizQ[] {
+  const used = new Set<string>();
+  return sample(WORD_FORMS, n).map((w) => {
+    const distractors = sample(WORD_FORMS.filter((x) => x.fa !== w.fa && !used.has(x.fa)), 3).map((x) => x.fa);
+    used.add(w.fa);
+    const options = shuffle([w.fa, ...distractors]);
+    return Q(
+      `What does "${w.en}" mean in "${w.derived}"?`,
+      `«${w.en}» (${w.kind}) در واژهٔ «${w.derived}» چه معنی می‌دهد؟`,
+      options,
+      options.indexOf(w.fa),
+      `${w.base} + ${w.en} → ${w.derived} = ${w.derivedFa}\n${w.exEn}\n${w.exFa}${w.note ? `\n💡 ${w.note}` : ""}`,
+      "ساخت واژه 🧬",
+      w.kind,
     );
   });
 }
