@@ -579,7 +579,7 @@ function zeroToHero(raw: string, opts: TutorOpts): TutorReplyFull | null {
     `📊 وضعیت فعلی: ${faNum(knownWords)} از ${faNum(CORE_WORDS.length)} واژهٔ طلایی بلدی • ${faNum(done)} از ${faNum(STATS.lessons)} درس خوانده‌ای• سطح: ${opts.cefr || "تعیین‌نشده"}`,
     ``,
     `🟢 ایستگاه ۱ (هفتهٔ ۱–۲) • الفبا، صداها و ۱۰۰ واژهٔ پایه`,
-    `• روزانه ۱۰ واژه از باند ۱ «۵۰۰ واژهٔ طلایی» + فونیکس و تلفظ.`,
+    `• روزانه ۱۰ واژه از باند ۱ «واژه‌های طلایی» + فونیکس و تلفظ.`,
     `• هدف: بتوانی خودت را معرفی کنی، بپرسی و جواب ساده بدهی.`,
     ``,
     `🔵 ایستگاه ۲ (هفتهٔ ۳–۸) • زندگی روزمره و جمله‌سازی`,
@@ -600,7 +600,7 @@ function zeroToHero(raw: string, opts: TutorOpts): TutorReplyFull | null {
 
   return {
     text: lines.join("\n"),
-    link: { href: "/core-words", label: "شروع با ۵۰۰ واژهٔ طلایی 💎" },
+    link: { href: "/core-words", label: "شروع با واژه‌های طلایی 💎" },
     chips: ["🎯 تعیین سطح", "🗓️ مأموریت روزانه", "📋 آزمون آزمایشی"],
     ctx: null,
   };

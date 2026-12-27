@@ -1,4 +1,4 @@
-/* Lingo Family Service Worker v3 — offline-first PWA.
+/* Lingo Family Service Worker v4 — offline-first PWA.
    - Serves fully offline after first visit (or after "download for offline").
    - Only successful (HTTP 200) responses are cached — errors never poison the cache.
    - A failed precache file never blocks installation. */
@@ -10,7 +10,7 @@ var BASE = (function () {
     return "";
   }
 })();
-var CACHE = "lingo-family-v3";
+var CACHE = "lingo-family-v4";
 var CORE = [
   BASE + "/", BASE + "/offline", BASE + "/manifest.webmanifest",
   BASE + "/icons/icon-192.png", BASE + "/icons/icon-512.png",
@@ -96,7 +96,24 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* Everything else (JS/CSS/pages assets): stale-while-revalidate */
+  /* Scripts & styles: network-first so a new deploy never mixes old code
+     with new HTML (that mismatch is what makes some buttons stop working). */
+  if (request.destination === "script" || request.destination === "style" ||
+      /\.js(\?|$)/.test(url.pathname) || /\.css(\?|$)/.test(url.pathname)) {
+    event.respondWith(
+      fetch(request).then(function (res) {
+        putOk(CACHE, request, res);
+        return res;
+      }).catch(function () {
+        return caches.match(request).then(function (hit) {
+          return hit || Response.error();
+        });
+      })
+    );
+    return;
+  }
+
+  /* Everything else (pages assets): stale-while-revalidate */
   event.respondWith(
     caches.match(request).then(function (hit) {
       var network = fetch(request).then(function (res) {

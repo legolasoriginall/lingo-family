@@ -25,6 +25,7 @@ const ROUTINE = [
   { d: "روز ۳۱–۴۰", t: "باند ۳، ۱۰ واژه در روز", s: "احساس‌ها، صفت‌ها و فعل‌های پرکاربرد؛ با فلش‌کارت لایتنر مرور کن." },
   { d: "روز ۴۱–۵۰", t: "باند ۴، ۱۰ واژه در روز", s: "واژه‌های قدرت C1/C2؛ هر کدام را در یک جملهٔ رسمی یا متن کوتاه در تصحیح‌گر به کار ببر." },
   { d: "روز ۵۱–۶۰", t: "باند ۵، ۱۰ واژه در روز", s: "واژه‌های روانی و تعامل: مذاکره، ایمیل، احساس دقیق و قیدهای لحن؛ هر روز ۳ واژه را در جملهٔ خودت به کار ببر." },
+  { d: "روز ۶۱–۷۰", t: "باند ۶، ۱۰ واژه در روز", s: "خانه، خرید، سفر، فناوری روزمره و مدرسه؛ هر واژه را در یک موقعیت واقعی (خرید، آشپزخانه، مدرسه) به کار ببر." },
   { d: "پس از آن", t: "تکرار و کاربرد", s: "هر روز ۵ واژهٔ این فهرست را در یک جملهٔ تازه در تصحیح‌گر نوشته به کار ببر." },
 ];
 
@@ -58,9 +59,9 @@ export default function CoreWordsPage() {
     <main className="max-w-6xl mx-auto px-4 py-8">
       <div className="rounded-3xl bg-gradient-to-l from-indigo-600 via-blue-600 to-sky-500 text-white p-6 sm:p-8 shadow-xl">
         <div className="text-xs font-black opacity-80 mb-2">از صفر تا صد • گام نخست</div>
-        <h1 className="text-2xl sm:text-3xl font-black">۵۰۰ واژهٔ طلایی انگلیسی</h1>
+        <h1 className="text-2xl sm:text-3xl font-black">{faNum(CORE_WORDS.length)} واژهٔ طلایی انگلیسی</h1>
         <p className="mt-2 text-sm sm:text-base opacity-95 leading-relaxed">
-          پنج باند ۱۰۰ واژه‌ای، از «من / تو / هستم» تا واژه‌های قدرت C1/C2 و واژه‌های روانیِ مکالمه و ایمیل. هر واژه با تلفظ، معنی و یک جملهٔ کوتاه؛ تیک «بلدم» بزن تا مسیرت را ببینی.
+          {faNum(CORE_BANDS.length)} باند، از «من / تو / هستم» تا واژه‌های قدرت C1/C2، واژه‌های روانیِ مکالمه و ایمیل، و باند تازهٔ خانه، خرید و مدرسه. هر واژه با تلفظ، معنی و یک جملهٔ کوتاه؛ تیک «بلدم» بزن تا مسیرت را ببینی.
         </p>
         <div className="mt-5 flex items-center gap-3 flex-wrap">
           <div className="flex-1 min-w-[180px] bg-white/15 rounded-2xl p-3">
@@ -76,7 +77,7 @@ export default function CoreWordsPage() {
       </div>
 
       <div className="mt-6 bg-white border border-slate-200 rounded-2xl p-4">
-        <div className="text-xs font-black text-slate-500 mb-2">برنامهٔ ۶۰ روزه برای تسلط بر این ۵۰۰ واژه</div>
+        <div className="text-xs font-black text-slate-500 mb-2">برنامهٔ ۷۰ روزه برای تسلط بر واژه‌های طلایی</div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
           {ROUTINE.map((r) => (
             <div key={r.d} className="rounded-xl bg-slate-50 border border-slate-100 p-3">

@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 
 const MORE_MENU_ITEMS = [
   { href: "/daily", label: "🗓️ مأموریت روزانه" },
-  { href: "/core-words", label: "💎 ۵۰۰ واژهٔ طلایی" },
+  { href: "/core-words", label: "💎 واژه‌های طلایی" },
   { href: "/gap-fill", label: "🕳️ تمرین جای خالی" },
   { href: "/transform", label: "🔄 تبدیل جمله" },
   { href: "/error-log", label: "📓 دفتر اشتباهاتم" },
@@ -93,7 +93,7 @@ const MORE_MENU_ITEMS = [
 const MOBILE_NAV_ITEMS = [
   { href: "/", label: "🏠 خانه", tone: "bg-indigo-50 text-indigo-800" },
   { href: "/daily", label: "🗓️ مأموریت روزانه", tone: "bg-amber-100 text-amber-900" },
-  { href: "/core-words", label: "💎 ۵۰۰ واژهٔ طلایی", tone: "bg-violet-50 text-violet-800" },
+  { href: "/core-words", label: "💎 واژه‌های طلایی", tone: "bg-violet-50 text-violet-800" },
   { href: "/gap-fill", label: "🕳️ تمرین جای خالی", tone: "bg-teal-50 text-teal-800" },
   { href: "/transform", label: "🔄 تبدیل جمله", tone: "bg-violet-50 text-violet-800" },
   { href: "/error-log", label: "📓 دفتر اشتباهاتم", tone: "bg-rose-50 text-rose-800" },
@@ -236,7 +236,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
                 <li><Link href="/plan">برنامه ۳۰ روزه صفر تا صد 🗓️</Link></li>
                 <li><Link href="/daily">مأموریت روزانه 🗓️</Link></li>
-                <li><Link href="/core-words">۵۰۰ واژهٔ طلایی از صفر 💎</Link></li>
+                <li><Link href="/core-words">واژه‌های طلایی از صفر 💎</Link></li>
                 <li><Link href="/gap-fill">تمرین جای خالی (Cloze) 🕳️</Link></li>
                 <li><Link href="/transform">آزمایشگاه تبدیل جمله ({faNum(STATS.transformItems)} تمرین) 🔄</Link></li>
                 <li><Link href="/error-log">دفتر اشتباهات شخصی 📓</Link></li>
