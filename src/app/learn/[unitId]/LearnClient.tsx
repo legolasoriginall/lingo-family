@@ -1,13 +1,16 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { speak, addXP, markUnitDone } from "@/lib/client";
+import { speak, addXP, getAccent, markUnitDone } from "@/lib/client";
+import { SpeakButtons } from "@/components/speak";
 import { pronunciationScore } from "@/lib/advanced";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ShareButton } from "@/components/extras";
 import { buildVocabQuiz, type AutoQ } from "@/lib/auto-practice";
 import type { LessonData } from "@/lib/lesson";
 import { fastReady, isFast, wfScore } from "@/lib/fast-engine";
+import { allLessonIds } from "@/lib/lesson";
+import { PAGES_EXPORT } from "@/lib/asset";
 
 type V = { id: number; wordEn: string; fa: string; phonetic: string; exampleEn: string; exampleFa: string; emoji: string; pos: string };
 type Q = { id: number; kind: string; qEn: string; qFa: string; options: string[]; answer: number; explainFa: string };
@@ -61,8 +64,8 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
       return nx;
     });
   };
-  useEffect(() => { if (tab) touchTaught(tab); }, [tab]);
-  const goTeach = (t: (typeof TEACH_ORDER)[number]) => { touchTaught(t); setTab(t); };
+  const selectTab = (t: typeof tab) => { touchTaught(t); setTab(t); };
+  const goTeach = (t: (typeof TEACH_ORDER)[number]) => { selectTab(t); };
   const nextTeach = () => {
     const idx = TEACH_ORDER.indexOf(tab as (typeof TEACH_ORDER)[number]);
     const nx = TEACH_ORDER[Math.min(idx + 1, TEACH_ORDER.length - 1)];
@@ -109,21 +112,14 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
         }
       } catch {}
       addXP(30, "lesson");
-      fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity: "quiz", xp: 30, unitId: Number(unitId), score: sc, total: questions.length }) }).catch(() => {});
+      if (!PAGES_EXPORT) fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity: "quiz", xp: 30, unitId: Number(unitId), score: sc, total: questions.length }) }).catch(() => {});
     } else { setQi((i) => i + 1); setPicked(null); }
-  };
-
-  const slowSpeak = (t: string, lang = "en-US") => {
-    try {
-      const s = window.speechSynthesis; s.cancel();
-      const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = slow ? 1 : 0.55; u.pitch = 1.05; s.speak(u);
-    } catch {}
   };
 
   const startListen = () => {
     const SR = (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: (e: { results: { transcript: string }[][] }) => void; onend: () => void; start: () => void }; SpeechRecognition?: new () => { lang: string; onresult: (e: { results: { transcript: string }[][] }) => void; onend: () => void; start: () => void } }).webkitSpeechRecognition || (window as unknown as { SpeechRecognition?: new () => { lang: string; onresult: (e: { results: { transcript: string }[][] }) => void; onend: () => void; start: () => void } }).SpeechRecognition;
     if (!SR) { alert("مرورگرت از تشخیص صدا پشتیبانی نمی‌کند؛ از کروم استفاده کن 🎤"); return; }
-    const rec = new SR(); rec.lang = "en-US";
+    const rec = new SR(); rec.lang = getAccent();
     setRecording(true); setPron(null);
     rec.onresult = (e) => {
       const txt = e.results[0][0].transcript;
@@ -159,8 +155,10 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
 
   const nid = Number(unitId);
   const isSeedMode = nid >= 100;
-  const prevId = isSeedMode ? undefined : nid > 1 ? nid - 1 : undefined;
-  const nextId = isSeedMode ? undefined : nid < 36 ? nid + 1 : undefined;
+  const starterIds = allLessonIds().filter((id) => Number(id) < 100);
+  const starterIdx = starterIds.indexOf(unitId);
+  const prevId = isSeedMode ? undefined : starterIdx > 0 ? starterIds[starterIdx - 1] : undefined;
+  const nextId = isSeedMode ? undefined : starterIdx >= 0 && starterIdx < starterIds.length - 1 ? starterIds[starterIdx + 1] : undefined;
   const seedNav = (() => {
     if (!isSeedMode || !data) return null;
     const b = (data.book as { slug?: string } | null);
@@ -188,7 +186,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
         <div className="flex gap-2 text-xs font-black flex-wrap no-print">
           <button onClick={() => setShowFa(!showFa)} className="px-4 py-2 rounded-full bg-white border shadow">{showFa ? "🙈 مخفی کردن ترجمه" : "🐵 نمایش ترجمه"}</button>
           <button onClick={() => setSlow((s) => !s)} className="px-4 py-2 rounded-full bg-white border shadow">{slow ? "⚡ سرعت عادی" : "🐢 پخش شمرده"}</button>
-          <button onClick={() => slowSpeak(u.storyEn)} className="px-4 py-2 rounded-full btn-magic text-white">🔊 پخش کل داستان</button>
+          <SpeakButtons text={u.storyEn} rate={slow ? 1 : 0.55} usLabel="🇺🇸 پخش کل داستان" gbLabel="🇬🇧 پخش کل داستان" />
           <button onClick={() => window.print()} className="px-4 py-2 rounded-full bg-white border shadow">🖨️ کاربرگ</button>
           {fast && <span className="px-4 py-2 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">⚡ پرسرعت</span>}
         </div>
@@ -214,7 +212,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
       </div>
       <div className="mt-3 flex gap-2 overflow-x-auto scrollbar-cute pb-1">
         {tabs.map(([k, label]) => (
-          <button key={k} onClick={() => setTab(k)} className={`whitespace-nowrap px-5 py-2.5 rounded-2xl font-black text-sm border ${tab === k ? "btn-magic text-white border-transparent" : "bg-white hover:bg-indigo-50"}`}>{label}</button>
+          <button key={k} onClick={() => selectTab(k)} className={`whitespace-nowrap px-5 py-2.5 rounded-2xl font-black text-sm border ${tab === k ? "btn-magic text-white border-transparent" : "bg-white hover:bg-indigo-50"}`}>{label}</button>
         ))}
       </div>
 
@@ -231,15 +229,14 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
                 {showFa && <><br />{v.exampleFa}</>}
               </div>
               <div className="mt-3 flex gap-2 justify-center">
-                <button onClick={() => speak(v.wordEn, "en-US")} className="px-3 py-1.5 rounded-xl bg-blue-50 text-xs font-black">🇺🇸 تلفظ</button>
-                <button onClick={() => speak(v.wordEn, "en-GB")} className="px-3 py-1.5 rounded-xl bg-emerald-50 text-xs font-black">🇬🇧 بریتیش</button>
-                <button onClick={() => speak(v.exampleEn)} className="px-3 py-1.5 rounded-xl bg-amber-50 text-xs font-black">🔊 مثال</button>
+                <SpeakButtons text={v.wordEn} />
+                <SpeakButtons text={v.exampleEn} usLabel="🇺🇸 مثال" gbLabel="🇬🇧 مثال" />
               </div>
             </div>
           ))}
           <div className="sm:col-span-2 lg:col-span-4 rounded-3xl bg-gradient-to-l from-indigo-600 to-fuchsia-600 text-white p-5 flex items-center justify-between flex-wrap gap-3">
             <div className="font-black">همه را حفظ شدی؟ برو سراغ داستان! 👇</div>
-            <button onClick={() => setTab("story")} className="px-6 py-2.5 rounded-2xl bg-white text-indigo-700 font-black">خواندن داستان 📖</button>
+            <button onClick={() => selectTab("story")} className="px-6 py-2.5 rounded-2xl bg-white text-indigo-700 font-black">خواندن داستان 📖</button>
           </div>
         </div>
       )}
@@ -252,7 +249,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
               <h3 className="font-black text-xl">{u.storyTitleFa} <span className="font-en text-sm text-slate-400">• {u.storyTitleEn}</span></h3>
               <p className="mt-3 font-en text-[15px] leading-8 text-slate-800" dir="ltr" style={{ textAlign: "left" }}>{u.storyEn}</p>
               {showFa && <p className="mt-3 text-[14px] leading-8 text-slate-600 border-t border-amber-200 pt-3">{u.storyFa}</p>}
-              <button onClick={() => speak(u.storyEn)} className="mt-3 px-5 py-2 rounded-2xl btn-magic text-white text-sm font-black">🔊 گوش بده و تکرار کن</button>
+              <SpeakButtons text={u.storyEn} className="mt-3" usLabel="🇺🇸 گوش بده و تکرار کن" gbLabel="🇬🇧 گوش بده و تکرار کن" />
             </div>
           </div>
           <div className="space-y-4">
@@ -262,7 +259,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
                 {(u.keyPhrases || []).map((p, i) => (
                   <div key={i} className="flex items-center justify-between bg-indigo-50/60 rounded-2xl px-4 py-2.5">
                     <div><div className="font-en font-bold text-sm" dir="ltr">{p.en}</div>{showFa && <div className="text-xs text-slate-500">{p.fa}</div>}</div>
-                    <button onClick={() => speak(p.en)} className="text-xl">🔊</button>
+                    <SpeakButtons text={p.en} variant="icon" />
                   </div>
                 ))}
               </div>
@@ -275,7 +272,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
                 <li>سعی کن با همان آهنگ و سرعت بخوانی 🎵</li>
                 <li>در بخش «مکالمه» صدایت را ضبط و مقایسه کن 🎤</li>
               </ol>
-              <button onClick={() => setTab("speak")} className="mt-3 px-5 py-2 rounded-2xl bg-emerald-500 text-white text-sm font-black">رفتن به تمرین مکالمه 🎤</button>
+              <button onClick={() => selectTab("speak")} className="mt-3 px-5 py-2 rounded-2xl bg-emerald-500 text-white text-sm font-black">رفتن به تمرین مکالمه 🎤</button>
             </div>
           </div>
         </div>
@@ -293,7 +290,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
               {(u.grammarExamples || []).map((g, i) => (
                 <div key={i} className="rounded-2xl border p-3 flex items-center justify-between gap-2">
                   <div><div className="font-en font-bold" dir="ltr" style={{ textAlign: "left" }}>{g.en}</div><div className="text-xs text-slate-500">{g.fa}</div></div>
-                  <button onClick={() => speak(g.en)} className="text-xl shrink-0">🔊</button>
+                  <SpeakButtons text={g.en} variant="icon" />
                 </div>
               ))}
             </div>
@@ -317,7 +314,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
               <div className="mt-2 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-indigo-500 to-fuchsia-500 transition-all" style={{ width: `${((qi + 1) / questions.length) * 100}%` }} /></div>
               <div className="mt-4 text-[11px] font-black inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">{questions[qi].kind} • {questions[qi].qFa}</div>
               <div className="mt-2 font-en font-black text-lg" dir="ltr" style={{ textAlign: "left" }}>{questions[qi].qEn}</div>
-              <div className="flex gap-2 mt-2"><button onClick={() => speak(questions[qi].qEn)} className="text-xs font-black px-3 py-1.5 rounded-xl bg-amber-50">🔊 خواندن سوال</button></div>
+              <div className="flex gap-2 mt-2"><SpeakButtons text={questions[qi].qEn} usLabel="🇺🇸 خواندن سوال" gbLabel="🇬🇧 خواندن سوال" /></div>
               <div className="mt-4 grid gap-2">
                 {questions[qi].options.map((op, idx) => {
                   const isAns = picked !== null && idx === questions[qi].answer;
@@ -339,7 +336,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
               <p className="text-sm text-slate-500 mt-1">{score >= questions.length * 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : score >= questions.length * 0.5 ? "خوب پیش می‌روی! یک بار دیگر داستان را بخوان 📖" : "اشکالی ندارد! اول فلش‌کارت‌ها را مرور کن 🃏"}</p>
               <div className="mt-4 flex justify-center gap-2 flex-wrap items-center">
                 <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFinished(false); setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} }} className="px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 تلاش دوباره</button>
-                <button onClick={() => setTab("vocab")} className="px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-sm">مرور واژه‌ها 🔤</button>
+                <button onClick={() => selectTab("vocab")} className="px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-sm">مرور واژه‌ها 🔤</button>
                 {book && <Link href={`/books/${book.slug}`} className="px-6 py-2.5 rounded-2xl btn-magic text-white font-black text-sm">درس بعد ←</Link>}
                 <ShareButton text={`🦊 نمره من در «${u.titleFa}»: ${score} از ${questions.length} 🏆 تو هم بیا بازی کن!`} />
               </div>
@@ -394,7 +391,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
             <p className="text-xs text-slate-500 mt-1">جمله داستان را بخوان و ضبط کن؛ نمره تلفظت را بگیر:</p>
             <div className="mt-3 bg-slate-50 rounded-2xl p-3 font-en text-sm" dir="ltr" style={{ textAlign: "left" }}>“{u.storyEn.split(".")[0]}.”</div>
             <div className="mt-3 flex gap-2">
-              <button onClick={() => speak(u.storyEn.split(".")[0] + ".")} className="px-4 py-2 rounded-2xl bg-indigo-100 text-indigo-700 text-sm font-black">🔊 گوش بده</button>
+              <SpeakButtons text={u.storyEn.split(".")[0] + "."} usLabel="🇺🇸 گوش بده" gbLabel="🇬🇧 گوش بده" />
               <button onClick={startListen} className={`px-4 py-2 rounded-2xl text-sm font-black ${recording ? "bg-rose-500 text-white animate-pulse" : "bg-rose-100 text-rose-700"}`}>{recording ? "🎙️ در حال گوش دادن..." : "🎙️ ضبط صدای من"}</button>
             </div>
             {heard && (
@@ -486,12 +483,7 @@ function SentenceTrainer({ storyEn, storyFa, slow }: { storyEn: string; storyFa:
 
   const playOne = (i: number, slowRate: boolean) => {
     try {
-      const s = window.speechSynthesis;
-      s.cancel();
-      const u = new SpeechSynthesisUtterance(en[i]);
-      u.lang = "en-US";
-      u.rate = slowRate ? 0.55 : 0.95;
-      s.speak(u);
+      speak(en[i], undefined, { rate: slowRate ? 0.55 : 0.95 });
     } catch {}
     setCur(i);
   };
@@ -533,8 +525,8 @@ function SentenceTrainer({ storyEn, storyFa, slow }: { storyEn: string; storyFa:
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-black text-slate-400">جمله {i + 1}</span>
               <div className="flex gap-1.5">
-                <button onClick={() => playOne(i, false)} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">🔊 عادی</button>
-                <button onClick={() => playOne(i, true)} className="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-black">🐢 شمرده</button>
+                <SpeakButtons text={s} usLabel="🇺🇸 عادی" gbLabel="🇬🇧 عادی" />
+                <SpeakButtons text={s} rate={0.55} usLabel="🐢🇺🇸" gbLabel="🐢🇬🇧" title="تلفظ شمرده" />
               </div>
             </div>
             <div className="mt-1 font-en font-bold text-[15px]" dir="ltr" style={{ textAlign: "left" }}>{s}</div>

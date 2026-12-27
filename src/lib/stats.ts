@@ -1,0 +1,86 @@
+import { SEED_BOOKS } from "./family-data";
+import { ALL_PACK_WORDS } from "./word-packs";
+import { ALL_TIPS, ALL_TIP_CATS } from "./study-tips-all";
+import { IDIOMS } from "./idioms";
+import { PHRASAL_VERBS } from "./phrasal-verbs";
+import { CONFUSING_PAIRS } from "./confusing-words";
+import { TENSES12 } from "./tenses12";
+import { IRREGULAR_VERBS } from "./irregular-verbs";
+import { MISTAKES } from "./mistakes";
+import { COLLOCATIONS } from "./collocations";
+import { PREPOSITIONS } from "./prepositions";
+import { LINKING_WORDS } from "./linking-words";
+import { VERB_PATTERNS } from "./verb-patterns";
+import { SENTENCE_BUILDERS } from "./sentence-builders";
+import { WORD_FORMS } from "./word-formation";
+import { SPELLING_ITEMS } from "./spelling";
+import { MINIMAL_PAIRS } from "./minimal-pairs";
+import { WRITING_TEMPLATES } from "./writing-templates";
+import { READING_PASSAGES } from "./reading-passages";
+import { GRAMMAR_CARDS } from "./grammar-plus";
+import { SITUATIONS } from "./situations";
+import { ESSENTIAL_PHRASES } from "./essential-phrases";
+import { MORE_PHRASES } from "./essential-phrases-more";
+import { WRITING_PROMPTS } from "./writing";
+import { US_UK_ITEMS } from "./us-vs-uk";
+import { CONNECTED_ITEMS } from "./connected-speech";
+import { ACADEMIC_WORDS } from "./academic-words";
+import { CAN_DO_MISSIONS } from "./can-do";
+import { ROLEPLAYS } from "./roleplay";
+
+function compute() {
+  let bookWords = 0;
+  let lessons = 0;
+  let questions = 0;
+  SEED_BOOKS.forEach((b) => b.units.forEach((u) => {
+    bookWords += u.vocab.length;
+    lessons += 1;
+    questions += u.questions.length;
+  }));
+  return {
+    books: SEED_BOOKS.length,
+    lessons,
+    stories: lessons,
+    bookWords,
+    packWords: ALL_PACK_WORDS.length,
+    words: bookWords + ALL_PACK_WORDS.length,
+    questions,
+    tips: ALL_TIPS.length,
+    tipCats: ALL_TIP_CATS.length,
+    idioms: IDIOMS.length,
+    idiomsPhrasal: IDIOMS.filter((i) => i.kind === "فعل عبارتی").length,
+    phrasalVerbs: PHRASAL_VERBS.length,
+    phrasalAll: PHRASAL_VERBS.length + IDIOMS.filter((i) => i.kind === "فعل عبارتی").length,
+    confusingPairs: CONFUSING_PAIRS.length,
+    tenses: TENSES12.length,
+    irregular: IRREGULAR_VERBS.length,
+    mistakes: MISTAKES.length,
+    collocations: COLLOCATIONS.length,
+    prepositions: PREPOSITIONS.length,
+    linkingWords: LINKING_WORDS.length,
+    verbPatterns: VERB_PATTERNS.length,
+    sentenceBuilders: SENTENCE_BUILDERS.length,
+    wordForms: WORD_FORMS.length,
+    spelling: SPELLING_ITEMS.length,
+    minimalPairs: MINIMAL_PAIRS.length,
+    writingTemplates: WRITING_TEMPLATES.length,
+    readingPassages: READING_PASSAGES.length,
+    readingQuestions: READING_PASSAGES.reduce((n, p) => n + p.questions.length, 0),
+    grammarCards: GRAMMAR_CARDS.length,
+    situations: SITUATIONS.length,
+    situationLines: SITUATIONS.reduce((n, s) => n + s.lines.length, 0),
+    phrases: ESSENTIAL_PHRASES.length + MORE_PHRASES.length,
+    writing: WRITING_PROMPTS.length,
+    usUk: US_UK_ITEMS.length,
+    connectedSpeech: CONNECTED_ITEMS.length,
+    academicWords: ACADEMIC_WORDS.length,
+    missions: CAN_DO_MISSIONS.length,
+    roleplays: ROLEPLAYS.length,
+  };
+}
+
+/** آمار پویای همهٔ بخش‌های اپ — یک منبع واحد تا هیچ عددی در متن‌ها قدیمی نشود. */
+export const STATS = compute();
+
+/** تبدیل عدد انگلیسی به ارقام فارسی. */
+export const faNum = (n: number): string => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);

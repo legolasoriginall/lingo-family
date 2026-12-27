@@ -1,8 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
 type Turn = { who: string; en: string; fa: string };
 type D = { e: string; t: string; where: string; turns: Turn[] };
 
@@ -104,7 +103,7 @@ export default function DialoguesPage() {
                       <div className="font-en font-black text-indigo-800" dir="ltr" style={{ textAlign: "left" }}>{t.en}</div>
                       <div className="text-[13px] font-bold">{t.fa}</div>
                     </div>
-                    <button onClick={() => speak(t.en)} title="تلفظ" className="w-9 h-9 rounded-xl bg-blue-50 shrink-0">🔊</button>
+                    <SpeakButtons text={t.en} variant="icon" />
                   </div>
                 ))}
                 <p className="text-[11px] text-slate-400 font-bold">💡 روش تمرین: اول با هم بخوانید، بعد بدون نگاه کردن اجرا کنید!</p>

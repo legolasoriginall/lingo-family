@@ -7,6 +7,7 @@ import { fastReady, wfPick } from "@/lib/fast-engine";
 import { ShareButton } from "@/components/extras";
 import { storySentences, normSentence } from "@/lib/auto-practice";
 
+import { SpeakButtons } from "@/components/speak";
 type W = { en: string; fa: string; emoji: string };
 type DQ = { qEn: string; qFa: string; options: string[]; answer: number; explainFa: string; bookFa: string };
 
@@ -47,7 +48,6 @@ function DailyChallenge({ tick }: { tick: number }) {
     const idx = wfPick(pool.length, 5, dailySeed());
     if (idx) return idx.map((i) => pool[i]).filter(Boolean).slice(0, 5);
     return seededPick(pool, 5, dailySeed());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick]);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -109,7 +109,10 @@ function Scramble({ words }: { words: W[] }) {
     <div className="bg-white rounded-3xl p-8 border shadow text-center max-w-xl mx-auto">
       <div className="text-6xl">{w.emoji}</div>
       <div className="font-black text-lg mt-2">{w.fa} به انگلیسی چی می‌شود؟</div>
-      <button onClick={() => speak(w.en)} className="mt-1 text-xs font-black px-3 py-1 rounded-full bg-amber-50">🔊 راهنمایی صوتی (−۵ XP نمی‌گیرد!)</button>
+      <div className="mt-1">
+              <SpeakButtons text={w.en} usLabel="🇺🇸 راهنمایی" gbLabel="🇬🇧 راهنمایی" className="justify-center" />
+              <div className="text-[10px] font-bold text-slate-400 mt-0.5">−۵ XP نمی‌گیرد!</div>
+            </div>
       <div className="mt-3 font-en font-black text-2xl tracking-widest text-fuchsia-600" dir="ltr">{scrambled}</div>
       <input value={guess} onChange={(e) => setGuess(e.target.value)} onKeyDown={(e) => e.key === "Enter" && check()} placeholder="...کلمه را مرتب بنویس" className="mt-4 w-full px-5 py-3 rounded-2xl border-2 border-indigo-100 font-en font-bold text-center text-lg outline-none focus:border-indigo-400" dir="ltr" />
       <button onClick={check} className="mt-3 w-full py-3 rounded-2xl btn-magic text-white font-black">بررسی ✅</button>
@@ -158,7 +161,7 @@ function Spelling({ words }: { words: W[] }) {
   const [v, setV] = useState("");
   const [msg, setMsg] = useState("");
   const w = words[i % words.length];
-  useEffect(() => { speak(w.en); }, [i]);
+  useEffect(() => { speak(w.en); }, [i, w.en]);
   const check = () => {
     if (v.trim().toLowerCase() === w.en.toLowerCase()) { setMsg("✅ عالی! +۲۰ XP"); addXP(20, "game"); setTimeout(() => { setI((x) => x + 1); setV(""); setMsg(""); }, 900); }
     else setMsg(`❌ درستش: ${w.en}`);
@@ -168,7 +171,7 @@ function Spelling({ words }: { words: W[] }) {
       <div className="text-6xl">🎧</div>
       <div className="font-black mt-2">آنچه می‌شنوی را بنویس</div>
       <div className="text-4xl mt-2">{w.emoji} <span className="text-lg font-black">{w.fa}</span></div>
-      <button onClick={() => speak(w.en)} className="mt-3 px-6 py-2 rounded-2xl bg-indigo-600 text-white font-black text-sm">🔊 پخش دوباره</button>
+      <SpeakButtons text={w.en} className="mt-3 justify-center" usLabel="🇺🇸 پخش دوباره" gbLabel="🇬🇧 پخش دوباره" />
       <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && check()} className="mt-4 w-full px-5 py-3 rounded-2xl border-2 font-en font-bold text-center text-xl outline-none focus:border-indigo-400" dir="ltr" placeholder="type..." />
       <button onClick={check} className="mt-3 w-full py-3 rounded-2xl btn-magic text-white font-black">بررسی</button>
       {msg && <div className="mt-2 font-black font-en" dir="ltr">{msg}</div>}
@@ -185,7 +188,7 @@ function Speed({ words }: { words: W[] }) {
   useEffect(() => {
     const others = shuffle(words.filter((x) => x.en !== w.en)).slice(0, 3).map((x) => x.fa);
     setOpts(shuffle([w.fa, ...others]));
-  }, [i]);
+  }, [i, words, w.en, w.fa]);
   useEffect(() => {
     if (time <= 0) return;
     const t = setTimeout(() => setTime((x) => x - 1), 1000);
@@ -227,7 +230,7 @@ function SentenceGame({ sentences }: { sentences: { s: string; book: string; uni
         {words.map((w, idx) => <span key={idx} className="font-en font-bold bg-indigo-50 border border-indigo-200 rounded-xl px-2.5 py-1.5 text-sm">{w}</span>)}
       </div>
       <div className="mt-2 flex justify-center gap-2">
-        <button onClick={() => speak(cur.s)} className="text-xs font-black px-3 py-1.5 rounded-xl bg-amber-50">🔊 گوش بده</button>
+        <SpeakButtons text={cur.s} usLabel="🇺🇸 گوش بده" gbLabel="🇬🇧 گوش بده" />
         <button onClick={() => setHint(!hint)} className="text-xs font-black px-3 py-1.5 rounded-xl bg-slate-100">💡 {hint ? "مخفی" : "اول کلمه؟"}</button>
       </div>
       {hint && <div className="mt-1 font-en font-black text-indigo-600" dir="ltr">Starts with: “{cur.s.split(/\s+/)[0]}...”</div>}

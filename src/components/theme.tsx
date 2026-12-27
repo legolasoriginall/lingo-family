@@ -1,27 +1,20 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useMedia, useStoredValue, writeStored } from "@/lib/browser";
 
 export function ThemeToggle() {
-  const [dark, setDark] = useState(false);
+  const saved = useStoredValue("lf_theme");
+  const prefersDark = useMedia("(prefers-color-scheme: dark)");
+  const dark = saved ? saved === "dark" : prefersDark;
+
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("lf_theme");
-      const prefers = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
-      const d = saved ? saved === "dark" : !!prefers;
-      setDark(d);
-      document.documentElement.classList.toggle("dark", d);
-    } catch {}
-  }, []);
-  const toggle = () => {
-    const nd = !dark;
-    setDark(nd);
-    try {
-      localStorage.setItem("lf_theme", nd ? "dark" : "light");
-      document.documentElement.classList.toggle("dark", nd);
-    } catch {}
-  };
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
+
   return (
-    <button onClick={toggle} aria-label="تغییر تم" title={dark ? "حالت روز ☀️" : "حالت شب 🌙"}
+    <button onClick={() => writeStored("lf_theme", dark ? "light" : "dark")}
+      aria-label="تغییر تم" title={dark ? "حالت روز ☀️" : "حالت شب 🌙"}
       className="w-10 h-10 grid place-items-center rounded-2xl bg-white border border-indigo-100 shadow text-lg hover:scale-110 transition">
       {dark ? "☀️" : "🌙"}
     </button>
@@ -35,14 +28,15 @@ export function ThemeInit() {
 }
 
 export function GlobalKeys() {
+  const router = useRouter();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
-      if (e.key === "/") { e.preventDefault(); window.location.href = "/search"; }
+      if (e.key === "/") { e.preventDefault(); router.push("/search"); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [router]);
   return null;
 }

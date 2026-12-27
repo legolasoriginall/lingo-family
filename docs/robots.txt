@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://legolasoriginall.github.io/lingo-family/sitemap.xml

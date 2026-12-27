@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { PAGES_EXPORT } from "@/lib/asset";
 
 export default function Leaderboard() {
   const [board, setBoard] = useState<{ name: string; emoji: string; xp: number; streak: number; you?: boolean; medals?: number }[]>([]);
-  useEffect(() => { fetch("/api/leaderboard").then((r) => r.json()).then((d) => setBoard(d.board || [])).catch(() => {}); }, []);
+  useEffect(() => { if (!PAGES_EXPORT) fetch("/api/leaderboard").then((r) => r.json()).then((d) => setBoard(d.board || [])).catch(() => {}); }, []);
   const medals = ["🥇", "🥈", "🥉"];
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">

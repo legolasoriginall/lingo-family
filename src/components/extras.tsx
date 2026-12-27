@@ -3,8 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { seededPick, dailySeed } from "@/lib/advanced";
-import { speak } from "@/lib/client";
-
+import { SpeakButtons } from "@/components/speak";
 export function ShareButton({ text, title = "لینگو فمیلی 🦊" }: { text: string; title?: string }) {
   const [msg, setMsg] = useState("");
   const share = async () => {
@@ -45,7 +44,7 @@ export function WordOfDay() {
         <div className="font-black">{w.fa} <span className="text-[11px] text-slate-400 font-bold">• {w.book}</span></div>
       </div>
       <div className="flex flex-col gap-1.5">
-        <button onClick={() => speak(w.en, "en-US")} className="px-3 py-1.5 rounded-xl bg-blue-50 text-xs font-black">🇺🇸</button>
+        <SpeakButtons text={w.en} btnClass="px-3 py-1.5 rounded-xl text-xs font-black" />
         <Link href="/dictionary" className="px-3 py-1.5 rounded-xl bg-indigo-50 text-xs font-black text-center">📖</Link>
       </div>
     </div>

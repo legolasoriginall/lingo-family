@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { PAGES_EXPORT } from "@/lib/asset";
 
 type Health = { ok: boolean; db: string; seeded?: boolean; tables?: Record<string, number> };
 
@@ -11,11 +12,12 @@ const TABLE_FA: Record<string, string> = {
 };
 
 export default function Admin() {
-  const [h, setH] = useState<Health | null>(null);
+  const [h, setH] = useState<Health | null>(PAGES_EXPORT ? { ok: false, db: "static" } : null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = () => {
+    if (PAGES_EXPORT) return;
     fetch("/api/health").then((r) => r.json()).then((d) => setH(d)).catch(() => setH({ ok: false, db: "unreachable" }));
   };
   useEffect(load, []);
@@ -37,7 +39,7 @@ export default function Admin() {
       <p className="text-center text-slate-500 text-sm mt-1">وضعیت زنده بانک اطلاعاتی + سید امن (فقط اگر خالی باشد)</p>
       <div className="mt-6 bg-white rounded-3xl p-6 border shadow">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="font-black">🩺 وضعیت: {h === null ? "در حال بررسی..." : h.db === "connected" ? "🟢 متصل" : h.db === "seed-mode" ? "🟡 حالت بدون دیتابیس" : "🔴 نامشخص"}</div>
+          <div className="font-black">🩺 وضعیت: {h === null ? "در حال بررسی..." : h.db === "connected" ? "🟢 متصل" : h.db === "seed-mode" ? "🟡 حالت بدون دیتابیس" : h.db === "static" ? "⚪ نسخهٔ استاتیک (بدون سرور)" : "🔴 نامشخص"}</div>
           <button onClick={load} className="px-4 py-2 rounded-xl bg-slate-100 text-xs font-black">🔄 رفرش</button>
         </div>
         {h?.tables && (
@@ -52,7 +54,7 @@ export default function Admin() {
         )}
         {h && <div className="mt-3 text-xs font-black">سید محتوا: {h.seeded ? "✅ کامل (۶/۹۰/۷۲۰/۴۵۰)" : h.db === "connected" ? "⚠️ ناقص — دکمه سید را بزن" : "—"}</div>}
         <div className="mt-4 flex gap-2 flex-wrap">
-          <button onClick={seed} disabled={busy} className="px-5 py-2.5 rounded-2xl btn-magic text-white text-sm font-black disabled:opacity-40">{busy ? "⏳..." : "🌱 سید دیتابیس (امن)"}</button>
+          <button onClick={seed} disabled={busy || PAGES_EXPORT} className="px-5 py-2.5 rounded-2xl btn-magic text-white text-sm font-black disabled:opacity-40">{busy ? "⏳..." : "🌱 سید دیتابیس (امن)"}</button>
           <Link href="/progress" className="px-5 py-2.5 rounded-2xl bg-white border text-sm font-black">📊 داشبورد</Link>
         </div>
         {msg && <div className="mt-3 text-sm font-black">{msg}</div>}

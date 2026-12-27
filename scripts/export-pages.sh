@@ -46,4 +46,4 @@ echo "✓ docs/ refreshed ($(find docs -type f | wc -l) files)"
 # restore runs via trap
 trap - EXIT
 restore
-git status --short | head -30
+git status --short | head -30 || true

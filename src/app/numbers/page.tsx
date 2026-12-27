@@ -1,20 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { speak } from "@/lib/client";
-
-function slowSay(t: string) {
-  try {
-    const s = window.speechSynthesis;
-    if (!s) return;
-    s.cancel();
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = "en-US";
-    u.rate = 0.55;
-    s.speak(u);
-  } catch {}
-}
-
+import { SpeakButtons } from "@/components/speak";
 type Item = { en: string; fa: string; emoji: string };
 type Sec = { e: string; t: string; items: Item[] };
 
@@ -106,9 +93,9 @@ export default function NumbersPage() {
                 <div className="text-2xl">{i.emoji}</div>
                 <div className="font-en font-black text-indigo-700" dir="ltr">{i.en}</div>
                 <div className="text-xs font-black">{i.fa}</div>
-                <div className="mt-1 flex gap-1 justify-center">
-                  <button onClick={() => speak(i.en)} title="تلفظ" className="text-[11px] font-black bg-blue-50 px-2.5 py-1 rounded-full">🔊</button>
-                  <button onClick={() => slowSay(i.en)} title="آهسته" className="text-[11px] font-black bg-amber-50 px-2.5 py-1 rounded-full">🐢</button>
+                <div className="mt-1 flex flex-col items-center gap-1">
+                  <SpeakButtons text={i.en} />
+                  <SpeakButtons text={i.en} rate={0.55} usLabel="🐢🇺🇸" gbLabel="🐢🇬🇧" title="تلفظ آهسته" />
                 </div>
               </div>
             ))}

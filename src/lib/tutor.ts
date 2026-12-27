@@ -1,6 +1,11 @@
 import { SEED_BOOKS } from "./family-data";
 import { seededPick, dailySeed, getLeitner, levenshtein } from "./advanced";
-import { randomTip } from "./study-tips";
+import { randomTip, STUDY_TIPS } from "./study-tips";
+import { ESSENTIAL_PHRASES } from "./essential-phrases";
+import { IDIOMS } from "./idioms";
+import { ALL_PACK_WORDS, WORD_PACKS } from "./word-packs";
+import { SITUATIONS, findSituation, situationOfDay } from "./situations";
+import { WRITING_PROMPTS } from "./writing";
 
 export type TutorQuizQ = {
   qEn: string; qFa: string; options: string[];
@@ -106,9 +111,21 @@ export const TUTOR_CHIPS = [
   "📖 تدریس قدم‌به‌قدم",
   "یه کلمه یادم بده 🎲",
   "از من آزمون بگیر 📝",
-  "یه داستان بگو 📖",
+  "🗣️ تو رستوران چی بگم؟",
+  "🗂️ واژه‌های موضوعی",
   "📅 برنامه امروز",
+  "📅 برنامه هفتگی",
   "دیکته بگیر 🎧",
+  "🚀 از صفر شروع کن",
+  "🔤 تلفظ را یادم بده",
+  "📖 خواندن را تقویت کن",
+  "🧠 حافظه را تقویت کن",
+  "📱 راهنمای اپ",
+  "❓ سوال پرسیدن",
+  "🧱 هم‌نشینی",
+  "📍 حرف اضافه",
+  "🔗 کلمهٔ ربط",
+  "🧠 کمک می‌توانی چه کاری؟",
 ];
 
 export type LessonPick = {
@@ -121,6 +138,16 @@ export type TutorCtx =
   | { kind: "word"; en: string }
   | { kind: "grammar"; level: number; pos: number }
   | { kind: "story"; level: number; pos: number }
+  | {
+      kind: "topic";
+      label: string;
+      summary: string;
+      examples: string[];
+      tip?: string;
+      speakEn?: string;
+      link?: TutorLink;
+      quiz?: TutorQuizQ[];
+    }
   | null;
 
 export type TutorOpts = {
@@ -192,16 +219,64 @@ type VW = {
   bookFa: string; unitFa: string; slug: string; level: number; pos: number;
 };
 
+const PACK_LEVEL_NUM: Record<string, number> = { "پایه": 0, "متوسط": 3, "پیشرفته": 5 };
+
 function allWords(): VW[] {
   const out: VW[] = [];
   SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) =>
     out.push({ ...v, bookFa: b.titleFa, unitFa: u.titleFa, slug: b.slug, level: b.level, pos: u.position })
   )));
+  ALL_PACK_WORDS.forEach((w) => out.push({
+    en: w.en, fa: w.fa, ph: w.ph, exEn: w.exEn, exFa: w.exFa, emoji: w.emoji,
+    bookFa: "واژه‌نامهٔ موضوعی", unitFa: w.packFa, slug: `pack-${w.pack}`,
+    level: PACK_LEVEL_NUM[w.level] ?? 2, pos: 0,
+  }));
   return out;
+}
+
+function wordLink(w: VW): TutorLink {
+  if (w.slug.startsWith("pack-")) {
+    return { href: `/vocabulary`, label: `دیدن بستهٔ «${w.unitFa}» 🗂️` };
+  }
+  return { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` };
+}
+
+function wordSource(w: VW): string {
+  return w.slug.startsWith("pack-")
+    ? `📚 از واژه‌نامهٔ موضوعی «${w.unitFa}»`
+    : `📚 از درس «${w.unitFa}» کتاب ${w.bookFa}`;
 }
 
 function faTokens(s: string): string[] {
   return s.split(/[\s؟?!.,،:؛()«»"'-]+/).filter((w) => w.length > 1);
+}
+
+function wordExact(en: string) {
+  const t = en.toLowerCase().trim();
+  return allWords().find((w) => w.en.toLowerCase() === t) ?? null;
+}
+
+function closestWord(en: string, max = 2) {
+  const t = en.toLowerCase().trim();
+  let best: ReturnType<typeof wordExact> = null, bd = 99;
+  for (const w of allWords()) {
+    const d = levenshtein(t, w.en.toLowerCase());
+    if (d < bd) { bd = d; best = w; }
+  }
+  return bd <= max ? best : null;
+}
+
+/** 5-question opposite quiz from PAIRS, fits the tutor quiz UI. */
+export function antonymQuiz(n = 5): TutorQuizQ[] {
+  const pool = [...PAIRS];
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n).map((pr) => {
+    const others = PAIRS.filter((x) => x[3] !== pr[3]).map((x) => x[3]);
+    for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
+    const options = [pr[3], ...others.slice(0, 3)];
+    for (let i = options.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [options[i], options[j]] = [options[j], options[i]]; }
+    return { qEn: `What is the opposite of "${pr[0]}"?`, qFa: `متضاد «${pr[0]}» چیست؟`, options, answer: options.indexOf(pr[3]), explainFa: `${pr[0]} یعنی ${pr[1]} و متضادش ${pr[2]} یعنی ${pr[3]}.`, bookFa: "معلم هوشمند", unitFa: "متضادها", level: 0, pos: 0 };
+  });
 }
 
 export function lookupWord(q: string) {
@@ -441,7 +516,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
       const rel = relatedWords(w.en, 3).map((r) => `• ${r.en} یعنی «${r.fa}»`).join("\n");
       return withCtx({
         text: `📚 مثال اصلی: ${w.exEn}\n(${w.exFa})\n\nکلمات هم‌درس «${w.en}» که با هم یادشان بگیری عالی می‌شود:\n${rel || "—"}`,
-        speakEn: w.exEn, link: { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` },
+        speakEn: w.exEn, link: wordLink(w),
         chips: ["تلفظش 🔊", "کلمات مرتبط 🧩", "از من آزمون بگیر 📝"],
       }, ctx);
     }
@@ -463,7 +538,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
       const rel = relatedWords(w.en, 5).map((r) => `• ${r.en} یعنی «${r.fa}»`).join("\n");
       return withCtx({
         text: `🧩 کلمات هم‌درس «${w.en}»:\n${rel || "—"}\n\nهمه را با هم در درس «${w.unitFa}» یاد بگیر 👇`,
-        link: { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` },
+        link: wordLink(w),
         chips: ["از من آزمون بگیر 📝", "یه کلمه دیگه 🎲", "یه داستان بگو 📖"],
       }, ctx);
     }
@@ -496,17 +571,282 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
       }, ctx);
     }
   }
+  // ---- zero-to-hero / beginner guidance ----
+  if (/از صفر|نوآموز|مبتدی|beginner|شروع از|چطور (?:شروع|یاد بگیر)|چگونه (?:شروع|یاد بگیر)|از کجا باید|می‌خوام انگلیسی یاد بگیرم|میخوام انگلیسی یاد بگیرم|انگلیسی یاد بگیرم/.test(q)) {
+    return withCtx({
+      text: `🚀 راهنمای صفر تا صد انگلیسی (روزی ۱۵ دقیقه):
+۱) 🔤 صداها: اول فونیکس — صدای حروف را بشنو و تکرار کن
+۲) 🔢 اعداد ۱-۱۰ و ۵ رنگ اصلی
+۳) 👋 سلام/خداحافظ و معرفی خود (My name is…)
+۴) 🃏 روزی ۵ فلش‌کارت (لایتنر)
+۵) 📖 هر روز یک داستان کوتاه (۴-۵ جمله)
+۶) 🎧 روزی ۵ دقیقه گوش دادن
+۷) 📝 هفته‌ای یک آزمون کوتاه
+فرمول طلایی: واژه ← داستان ← آزمون. همین راه ساده تو را به B1 می‌رساند! 💪`,
+      link: { href: "/beginner", label: "راهنمای کامل صفر تا صد 🚀" },
+      chips: ["🔤 فونیکس", "🗺️ نقشه راه", "📅 برنامه امروز", "💡 یه نکته بگو"],
+    }, ctx);
+  }
+  // ---- pronunciation / accent (guide only when no specific word is asked) ----
+  if (/تلفظ|pronunciation|accent|لهجه|چطور (?:بگم|بخونم|بخوانم)|درست (?:بگم|بخونم)|صداها|چطور تلفظ/.test(q) && !(lookupWord(q) ?? fuzzyWord(q))) {
+    const tip = randomTip();
+    return withCtx({
+      text: `🔤 راهنمای تلفظ سریع:
+• 👄 صداهای w, th, p/t/k را جدا تمرین کن
+• 🎵 تکیه (stress) را در هر کلمه پیدا کن: pho-TO-graph
+• 🔗 کلمات را در مکالمه به هم بچسبان (linking)
+• 🎧 روزی ۲ دقیقه shadowing: همزمان با گوینده تکرار کن
+• 🎤 صدایت را ضبط کن و مقایسه کن
+💡 نکته امروز: ${tip.t} — ${tip.d}`,
+      link: { href: "/phonics", label: "فونیکس کامل 🔤" },
+      chips: ["🔤 فونیکس", "🎵 یه شعر بخون", "یه کلمه یادم بده 🎲"],
+    }, ctx);
+  }
+  // ---- introduce yourself ----
+  if (/معرفی خود|خودم را معرفی|introduce myself|about me|درباره خودم|خودم را بگویم|چطور خودم را/.test(q)) {
+    return withCtx({
+      text: `👋 جمله‌های معرفی خود (بلند بگو!):
+• My name is … (اسمم … است)
+• I am … years old (… سالم است)
+• I live in … (در … زندگی می‌کنم)
+• I like … (… را دوست دارم)
+• I can … (می‌توانم …)
+• My favorite … is … (… مورد علاقه‌ام … است)
+حالا همه را یک‌جا بگو: Hi! My name is Ali. I am 10. I like football. I can swim! 🏆`,
+      speakEn: "Hi! My name is Ali. I am ten. I like football. I can swim!",
+      link: { href: "/phrases", label: "جمله‌های کاربردی 🗣️" },
+      chips: ["🗣️ جمله‌های کاربردی", "📅 برنامه امروز", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  // ---- daily routine ----
+  if (/روزمره|daily routine|روزت چطور|روز خود|برنامه روزانه|روزمره چی بگم/.test(q)) {
+    return withCtx({
+      text: `📅 جمله‌های روزمره (بلند بگو!):
+• I wake up at 7. (ساعت ۷ بیدار می‌شوم)
+• I eat breakfast. (صبحانه می‌خورم)
+• I go to school. (به مدرسه می‌روم)
+• I do homework. (مشق می‌نویسم)
+• I play with friends. (با دوستان بازی می‌کنم)
+• I go to bed at 9. (ساعت ۹ می‌خوابم)
+الگو: I + فعل + زمان. حال ساده برای عادت‌هاست! 🔄`,
+      speakEn: "I wake up at seven. I eat breakfast. I go to school.",
+      link: { href: "/tenses", label: "زمان‌ها 🕰️" },
+      chips: ["🗣️ جمله‌های کاربردی", "🧠 فهرست گرامر", "📅 برنامه امروز"],
+    }, ctx);
+  }
+  // ---- study method / how to learn ----
+  if (/روش|متد|method|چطور یاد بگیرم|بهترین روش|چگونه یاد بگیرم|مطالعه چطور/.test(q)) {
+    return withCtx({
+      text: `🧠 بهترین روش یادگیری (علمی ثابت‌شده):
+۱) 🃏 لایتنر: کارت‌های سررسیده را روزی ۱۰ دقیقه مرور کن
+۲) 🔁 تکرار فاصله‌دار (SRS): ۱ روز، ۳ روز، ۷ روز بعد
+۳) 🦜 Shadowing: همزمان با گوینده تکرار کن
+۴) ✍️ نوشتن دستی: هر کلمه را یک بار بنویس
+۵) 🗣️ جمله‌سازی: با هر کلمه ۳ جمله بساز
+۶) 🎧 گوش دادن فعال: چشم بسته تصویر بساز
+۷) 📝 آزمون: هفته‌ای یک بار + مرور غلط‌ها
+کم ولی هر روز! قطره‌قطره. 💧`,
+      link: { href: "/tips", label: "همه نکته‌های طلایی 💡" },
+      chips: ["💡 یه نکته بگو", "🗺️ نقشه راه", "📅 برنامه امروز"],
+    }, ctx);
+  }
+  // ---- Leitner / SRS explanation ----
+  if (/لایتنر|leitner|SRS|تکرار فاصله|فلش.?کارت چطور|چطور فلش/.test(q)) {
+    return withCtx({
+      text: `🃏 لایتنر چیست؟
+کارت‌هایی که بلد نیستی، خودکار زودتر برمی‌گردند؛ کارت‌هایی که بلدی، دیرتر.
+• جعبه ۰: هر روز
+• جعبه ۱: هر ۳ روز
+• جعبه ۲: هر ۷ روز
+• جعبه ۳: هر ۱۴ روز
+• جعبه ۴: هر ۳۰ روز (یعنی بلدی!)
+نکته: فقط کارت‌های سررسیده (⏳) را مرور کن؛ ۱۰ دقیقه کافی است. 🎯`,
+      link: { href: "/flashcards", label: "شروع فلش‌کارت 🃏" },
+      chips: ["📅 برنامه امروز", "💡 یه نکته بگو", "🗺️ نقشه راه"],
+    }, ctx);
+  }
+  // ---- fear / shyness speaking ----
+  if (/ترس|خجالت|نمی‌تونم حرف بزنم|نمیتونم حرف بزنم|شرم|استرس حرف|می‌ترسم|میترسم/.test(q)) {
+    return withCtx({
+      text: `🤗 ترس از حرف زدن کاملاً طبیعی است!
+• 🪞 با آینه حرف بزن — خجالت کم می‌شود
+• 🧸 به عروسک یا حیوان خانگی انگلیسی بگو
+• 🎤 صدایت را ضبط کن و گوش بده
+• 🤝 با یک هم‌تمرین روزی ۵ دقیقه حرف بزن
+• 🐢 آهسته ولی واضح بگو؛ سرعت مهم نیست
+• ✅ اشتباه کردن یعنی داری یاد می‌گیری!
+شروع با یک جمله: Hello! My name is … 🌟`,
+      link: { href: "/beginner", label: "از صفر شروع کن 🚀" },
+      chips: ["🗣️ جمله‌های کاربردی", "📅 برنامه امروز", "💡 یه نکته بگو"],
+    }, ctx);
+  }
+  // ---- slow progress ----
+  if (/پیشرفت نمی‌کنم|پیشرفت نمیکنم|پیشرفت کند|چرا پیشرفت|کند شده|نمی‌رم جلو|نمیرم جلو/.test(q)) {
+    const pick = recommendLesson(opts.done ?? {}, opts.cefr);
+    return withCtx({
+      text: `📈 اگر پیشرفت کند شده، این ۵ نکته را چک کن:
+۱) ⏰ روزی ۱۵ دقیقه واقعی (نه فقط باز کردن اپ)
+۲) 🔁 مرور کارت‌های سررسیده (لایتنر)
+۳) 🗣️ جمله‌سازی با کلمات جدید
+۴) 🎧 گوش دادن فعال (نه پس‌زمینه‌ای)
+۵) 📝 آزمون و مرور غلط‌ها
+قدم بعدی پیشنهادی من: «${pick.titleFa}» از ${pick.bookFa} 👇
+پیشرفت خطی نیست؛ یک جهش ناگهانی در راه است! 🚀`,
+      link: { href: `/learn/${pick.level * 100 + pick.pos}`, label: `ادامه «${pick.titleFa}» 🚀` },
+      chips: ["📅 برنامه امروز", "🗺️ نقشه راه", "💡 یه نکته بگو"],
+    }, ctx);
+  }
+  // ---- listening practice suggestion ----
+  if (/تمرین گوش|تمرین شنیداری بیشتر|چطور گوش|گوشم ضعیف|شنیداری ضعیف/.test(q)) {
+    return withCtx({
+      text: `🎧 برنامه تقویت گوش (روزی ۱۰ دقیقه):
+۱) ۳ دقیقه: یک داستان آهسته گوش بده (🐢)
+۲) ۳ دقیقه: همان را با سرعت عادی گوش بده
+۳) ۲ دقیقه: shadowing — همزمان تکرار کن
+۴) ۲ دقیقه: یک جمله را دیکته بنویس
+نکته: لازم نیست همه را بفهمی؛ اول معنی کلی را بگیر. تحمل ابهام، خودش یک مهارت است! 🌟`,
+      link: { href: "/listening", label: "تمرین شنیداری 🎧" },
+      chips: ["🗂️ واژه‌های موضوعی", "🗣️ جمله‌های موقعیتی", "✍️ تمرین نوشتن"],
+    }, ctx);
+  }
+  // ---- pronunciation tip of the day ----
+  if (/نکته تلفظ|تلفظ امروز|یه نکته تلفظ/.test(q)) {
+    const tips = STUDY_TIPS.filter((t) => t.cat === "🔤 تلفظ");
+    const t = tips.length ? tips[Math.floor(Math.random() * tips.length)] : randomTip();
+    return withCtx({
+      text: `🔤 نکته تلفظ امروز:\n${t.e} ${t.t}\n${t.d}`,
+      link: { href: "/phonics", label: "فونیکس کامل 🔤" },
+      chips: ["🔤 فونیکس", "🎵 یه شعر بخون", "یه کلمه یادم بده 🎲"],
+    }, ctx);
+  }
+  // ---- what can you do / help ----
+  if (/چه کاری می‌تونی|چه کاری میتوانی|چه کار می‌کنی|تو چی کار می‌کنی|می‌تونی چیکار کنی|میتوانی چه کار|راهنما|help|کمک کن|چه کارهایی|چه کارهایی می‌کنی|تو چه کارهایی/.test(q)) {
+    return withCtx({
+      text: `🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو! این کارها را می‌توانم بکنم:
+
+📖 معنی و تلفظ هر واژه (۹۴۰ واژه)
+🧠 گرامر ساده و کامل (۹۰ درس)
+🗣️ جمله‌های موقعیتی (رستوران، فرودگاه، دکتر، هتل…)
+📚 داستان کوتاه با معنی
+📝 آزمون و تمرین (از من آزمون بگیر)
+✍️ تصحیح جمله انگلیسی شما
+🔤 تلفظ و فونیکس
+📅 برنامه روزانه و هفتگی
+💡 نکته‌های طلایی (۳۲۹ نکته)
+🗺️ نقشه راه صفر تا صد
+🎯 تعیین سطح CEFR
+
+فقط بپرس! مثلاً: «برنامه امروز»، «از صفر شروع کن»، «تو رستوران چی بگم؟»`,
+      link: { href: "/tutor", label: "معلم هوشمند 🦉" },
+      chips: TUTOR_CHIPS,
+    }, ctx);
+  }
   if (/^(سلام|hi|hello|درود|hey)/i.test(q)) {
     return withCtx({
-      text: "سلام عزیزم! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو!\nمی‌تونم معنی و تلفظ هر کلمه‌ای را بگویم، گرامر را ساده توضیح دهم، داستان تعریف کنم یا ازت آزمون بگیرم. چی دوست داری؟",
+      text: "سلام عزیزم! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو!\nمی‌توانم معنی و تلفظ هر واژه را بگویم، گرامر را ساده توضیح دهم، جمله‌های واقعی هر موقعیت (رستوران، فرودگاه، دکتر…) را یاد بدهم، داستان بگویم یا آزمون بگیرم. چی دوست داری؟",
       chips: TUTOR_CHIPS,
+    }, ctx);
+  }
+  // ---- Persian → English translation ----
+  const tr = q.match(/(?:ترجمه(?:ی| کن)?|چطور بگم|چجوری بگم|انگلیسیش چیه|به انگلیسی چی(?:ه| میشه)?)\s*[:：]?\s*(.+)/);
+  if (tr) {
+    const target = tr[1].replace(/[؟?!.]+$/, "").trim();
+    const w = lookupWord(target);
+    if (w) {
+      return withCtx({
+        text: `🌐 به انگلیسی: ${w.en}\nمعنی: «${w.fa}»\nتلفظ: ${w.ph}\nمثال: ${w.exEn}\n(${w.exFa})\n${wordSource(w)}`,
+        speakEn: w.exEn, link: wordLink(w),
+        chips: ["تلفظش 🔊", "مثال بیشتر 📚", "جمله بساز باهاش ✍️"],
+      }, { kind: "word", en: w.en });
+    }
+    const sit = findSituation(target);
+    if (sit) {
+      const first = sit.lines.slice(0, 3).map((l) => `• ${l.en}\n  ${l.fa}`).join("\n");
+      return withCtx({
+        text: `🗣️ برای «${target}» این جمله‌ها را استفاده کن:\n${first}\n\nهمهٔ جمله‌های «${sit.titleFa}» 👇`,
+        speakEn: sit.lines[0]?.en,
+        link: { href: `/situations#${sit.id}`, label: `دیدن «${sit.titleFa}» 🗣️` },
+        chips: ["🗂️ واژه‌های موضوعی", "✍️ تمرین نوشتن", "از من آزمون بگیر 📝"],
+      }, ctx);
+    }
+    return withCtx({
+      text: `🤔 برای «${target}» معادل دقیقی در واژه‌نامه پیدا نکردم. ولی می‌توانی در واژه‌نامهٔ موضوعی بگردی یا کلمهٔ انگلیسی‌اش را بنویسی تا معنیش را بگویم.`,
+      link: { href: "/vocabulary", label: "جست‌وجو در واژه‌نامه 🗂️" },
+      chips: ["🗂️ واژه‌های موضوعی", "یه کلمه یادم بده 🎲"],
+    }, ctx);
+  }
+  // ---- thematic word packs ----
+  if (/واژه.?نامه|واژه.?های? موضوعی|لغات موضوعی|بسته.?های? واژه|دیکشنری موضوعی|واژه.?های? تازه/.test(q)) {
+    const top = WORD_PACKS.slice(0, 6).map((p) => `${p.emoji} ${p.titleFa}`).join(" • ");
+    return withCtx({
+      text: `🗂️ واژه‌نامهٔ موضوعی: ${ALL_PACK_WORDS.length} واژهٔ تازه در ${WORD_PACKS.length} بستهٔ موضوعی — جدا از ۷۲۰ واژهٔ کتاب‌ها!\nمثل: ${top} …\n\nهمه با تلفظ، معنی و مثال. برو ببین!`,
+      link: { href: "/vocabulary", label: "باز کردن واژه‌نامهٔ موضوعی 🗂️" },
+      chips: ["🗣️ جمله‌های موقعیتی", "🎧 تمرین شنیداری", "یه کلمه یادم بده 🎲"],
+    }, ctx);
+  }
+  // ---- real-life situations ----
+  if (/(رستوران|فرودگاه|هتل|تاکسی|دکتر|پزشک|بیمارستان|کتابخانه|سوپرمارکت|خرید|تولد|تلفن|پلیس|گم شدم|اضطراری|موقعیت|جمله.?های? موقعیت|چی بگم|چه بگم)/.test(q)) {
+    const s = findSituation(q) ?? situationOfDay();
+    const lines = s.lines.slice(0, 4).map((l) => `• ${l.en}\n  ${l.fa}`).join("\n");
+    return withCtx({
+      text: `🗣️ موقعیت «${s.titleFa}» — ۴ جملهٔ کلیدی:\n${lines}\n\n${s.lines.length} جملهٔ کامل با تلفظ در صفحهٔ جمله‌های موقعیتی 👇`,
+      speakEn: s.lines[0]?.en,
+      link: { href: `/situations#${s.id}`, label: `دیدن «${s.titleFa}» 🗣️` },
+      chips: ["🗂️ واژه‌های موضوعی", "✍️ تمرین نوشتن", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  // ---- writing & listening practice ----
+  if (/تمرین نوشتن|writing|بنویسم|انشا|نامه بنویسم/.test(q)) {
+    return withCtx({
+      text: `✍️ تمرین نوشتن: ${WRITING_PROMPTS.length} موضوع از پایه تا پیشرفته — می‌نویسی، همان لحظه غلط‌ها و امتیاز را می‌گیری!\nمثلاً: «${WRITING_PROMPTS[0].titleFa}» و «${WRITING_PROMPTS[WRITING_PROMPTS.length - 1].titleFa}»`,
+      link: { href: "/writing", label: "شروع تمرین نوشتن ✍️" },
+      chips: ["🎧 تمرین شنیداری", "🗣️ جمله‌های موقعیتی", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/شنیداری|listening|گوش کنم|بشنوم|تمرین گوش/.test(q)) {
+    return withCtx({
+      text: `🎧 تمرین شنیداری: جمله را می‌شنوی و واژهٔ درست را انتخاب می‌کنی. سه سرعت (کند/معمولی/سریع) و سه سطح داری — با صدای بلند تکرار کن!`,
+      link: { href: "/listening", label: "شروع تمرین شنیداری 🎧" },
+      chips: ["🗂️ واژه‌های موضوعی", "🗣️ جمله‌های موقعیتی", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/برنامه هفتگی|برنامهٔ هفتگی|برنامه ۷|هفت روز|هفته چطور/.test(q)) {
+    return withCtx({
+      text: `📅 برنامهٔ هفتگی ۷ روزه (روزی ۱۵ دقیقه):
+شنبه: 🗂️ یک بستهٔ واژه + فلش‌کارت
+یکشنبه: 🧠 یک گرامر از فهرست گرامر
+دوشنبه: 🎧 ۶ جملهٔ شنیداری
+سه‌شنبه: 🗣️ یک موقعیت واقعی (رستوران، فرودگاه…)
+چهارشنبه: ✍️ یک تمرین نوشتن
+پنجشنبه: 📝 آزمون جامع
+جمعه: 🔁 مرور کارت‌های سررسیده + 🎮 بازی
+همین چرخه تو را از صفر به مکالمه می‌رساند! 💪`,
+      link: { href: "/roadmap", label: "دیدن نقشه راه 🗺️" },
+      chips: ["📅 برنامه امروز", "🗂️ واژه‌های موضوعی", "🎧 تمرین شنیداری"],
+    }, ctx);
+  }
+  if (/(چند (?:تا )?(?:کلمه|واژه|درس|داستان|نکته)|چقدر محتوا|چه چیزهایی? داری|همه چیز داری)/.test(q)) {
+    let seedWords = 0, totalLessons = 0, totalQs = 0;
+    SEED_BOOKS.forEach((b) => b.units.forEach((u) => {
+      seedWords += u.vocab.length; totalLessons += 1; totalQs += u.questions.length;
+    }));
+    const situationLines = SITUATIONS.reduce((n, s) => n + s.lines.length, 0);
+    return withCtx({
+      text: `📊 محتوای لینگو فمیلی:
+• 🗂️ ${seedWords + ALL_PACK_WORDS.length} واژه (${seedWords} کتاب + ${ALL_PACK_WORDS.length} موضوعی)
+• 📖 ${totalLessons} درس و داستان
+• 📝 ${totalQs} تست درس + آزمون جامع و آزمون معلم
+• 🗣️ ${ESSENTIAL_PHRASES.length} جملهٔ کاربردی + ${situationLines} جملهٔ موقعیتی در ${SITUATIONS.length} موقعیت
+• 🧩 ${IDIOMS.length} اصطلاح • 💡 ${STUDY_TIPS.length} نکته • ✍️ ${WRITING_PROMPTS.length} موضوع نوشتن`,
+      link: { href: "/vocabulary", label: "دیدن واژه‌نامه 🗂️" },
+      chips: ["🗺️ نقشه راه", "📅 برنامه هفتگی", "از من آزمون بگیر 📝"],
     }, ctx);
   }
   if (q.includes("کلمه روز") || q.includes("کلمه امروز")) {
     const w = wordOfDay();
     return withCtx({
       text: `🌟 کلمه امروز: ${w.en} یعنی «${w.fa}»\nتلفظ: ${w.ph}\nمثال: ${w.exEn}\n(${w.exFa})`,
-      speakEn: w.en, link: { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` },
+      speakEn: w.en, link: wordLink(w),
       chips: ["تلفظش 🔊", "مثال بیشتر 📚", "از من آزمون بگیر 📝"],
     }, { kind: "word", en: w.en });
   }
@@ -514,7 +854,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     const w = randomWord();
     return withCtx({
       text: `🎲 کلمه شانسی: ${w.en} یعنی «${w.fa}»\nتلفظ: ${w.ph}\nمثال: ${w.exEn}\n(${w.exFa})`,
-      speakEn: w.en, link: { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` },
+      speakEn: w.en, link: wordLink(w),
       chips: ["تلفظش 🔊", "مثال بیشتر 📚", "یه داستان بگو 📖"],
     }, { kind: "word", en: w.en });
   }
@@ -559,7 +899,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   }
   {
     const spM = q.match(/(?:املا|املای|هجی|اسپلینگ)(?:ی)?\s+(.+)/);
-    if (spM && !ctx) {
+    if (spM && !ctx && !/(درسته|درست|صحیح|غلطه|غلط)\s*[؟?]?\s*$/.test(q)) {
       const w = lookupWord(spM[1]);
       if (w) {
         return withCtx({
@@ -597,7 +937,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     const t = randomTip();
     return withCtx({
       text: `${t.e} ${t.t}\n${t.d}`,
-      link: { href: "/tips", label: "همه ۱۱۰ نکته 💡" },
+      link: { href: "/tips", label: `همه ${STUDY_TIPS.length} نکته 💡` },
       chips: ["یه نکته دیگه 💡", "🗺️ نقشه راه", "یه کلمه یادم بده 🎲"],
     }, ctx);
   }
@@ -631,7 +971,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   if (/اسمت چیه|اسم تو چیه|چند سالته|کجایی|دوستت دارم|دوست دارم|عاشقتم/.test(q)) {
     return withCtx({
       text: `🦉 من «استاد هوهو» هستم؛ جغد دانای لینگو فمیلی! 🎓
-همه ۷۲۰ واژه و ۹۰ درس را حفظم و عاشق کمک به توام.
+همهٔ ۹۴۰ واژه (کتاب‌ها + واژه‌نامهٔ موضوعی) و ۹۰ درس را حفظم و عاشق کمک به توام.
 بگو امروز چی یاد بگیریم؟`,
       chips: ["📅 برنامه امروز", "یه کلمه یادم بده 🎲", "🗣️ جمله‌های کاربردی"],
     }, ctx);
@@ -681,7 +1021,7 @@ ${fixed.notes.map((n) => `• ${n}`).join("\n")}
   }
   if (/اشتباه‌های رایج|اشتباههای رایج|اشتباه رایج|غلط‌های رایج/.test(q)) {
     return withCtx({
-      text: `🚫 ۲۰ اشتباه رایج ما ایرانی‌ها اینجاست: از «I am agree» تا «more better» — با شکل درست و توضیح فارسی!`,
+      text: `🚫 ۸۵ اشتباه رایج ما ایرانی‌ها اینجاست: از «I am agree» تا حرف اضافه‌ها و املا — با شکل درست و توضیح فارسی!`,
       link: { href: "/mistakes", label: "دیدن اشتباه‌های رایج 🚫" },
       chips: ["از من آزمون بگیر 📝", "🗣️ جمله‌های کاربردی"],
     }, ctx);
@@ -698,6 +1038,13 @@ ${fixed.notes.map((n) => `• ${n}`).join("\n")}
       text: `🧠 فهرست کامل گرامر ۹۰ درس اینجاست: از حال ساده تا شرطی — با لینک مستقیم هر درس!`,
       link: { href: "/grammar", label: "فهرست گرامر 🧠" },
       chips: ["از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم"],
+    }, ctx);
+  }
+  if (/صفت‌ها|adjectives|دنیای صفت/.test(q) || (/صفت/.test(q) && !/تفضیلی|عالی|مقایسه|برترین/.test(q))) {
+    return withCtx({
+      text: `🌈 دنیای صفت‌ها اینجاست: ۳۰ صفت پرکاربرد با متضاد و تلفظ — توصیف کردن یعنی زنده حرف زدن!`,
+      link: { href: "/adjectives", label: "یادگیری صفت‌ها 🌈" },
+      chips: ["از من آزمون بگیر 📝", "🔗 متضادها"],
     }, ctx);
   }
   // Explicit grammar questions win over word matches («گذشته ساده» is grammar, not the word «last»).
@@ -837,7 +1184,7 @@ ${fa}
   }
   if (/افعال بی‌قاعده|بی‌قاعده|افعال نامنظم|جدول افعال/.test(q)) {
     return withCtx({
-      text: `📕 ۴۰ فعل بی‌قاعده پرکاربرد اینجاست: go-went-gone با معنی و تلفظ — مهم‌ترین‌ها برای گذشته!`,
+      text: `📕 ۱۲۲ فعل بی‌قاعده پرکاربرد اینجاست: go-went-gone با معنی، تلفظ و الگوی صرف — مهم‌ترین‌ها برای گذشته!`,
       link: { href: "/irregular", label: "جدول افعال 📕" },
       chips: ["از من آزمون بگیر 📝", "🕰️ زمان‌ها"],
     }, ctx);
@@ -876,11 +1223,336 @@ ${fa}
       chips: ["یه شعر بخون 🎵", "از من آزمون بگیر 📝"],
     }, ctx);
   }
+  {
+    const m = q.match(/(?:آیا\s+)?(?:املا|املای|هجی)\s+(.+?)\s+(?:درسته|درست|صحیحه|صحیح|غلطه|غلط)(?:\s*[؟?])?$/);
+    if (m) {
+      const cand = m[1].trim();
+      const ex = wordExact(cand);
+      if (ex) {
+        return withCtx({
+          text: `✅ آفرین! املای «${ex.en}» کاملاً درست است!\nیعنی «${ex.fa}» ${ex.emoji}\nمثال: ${ex.exEn}`,
+          speakEn: ex.en,
+          chips: ["از من آزمون بگیر 📝", "یه کلمه دیگه 🎲"],
+        }, { kind: "word", en: ex.en });
+      }
+      const cw = closestWord(cand);
+      if (cw) {
+        return withCtx({
+          text: `🔍 نزدیک بود! «${cand}» غلط است.\n✅ درستش: ${cw.en} یعنی «${cw.fa}»\nمثال: ${cw.exEn}`,
+          speakEn: cw.en,
+          chips: ["املاش چیه؟ ✍️", "از من آزمون بگیر 📝"],
+        }, { kind: "word", en: cw.en });
+      }
+      return withCtx({
+        text: `🤔 «${cand}» را در ۷۲۰ واژه پیدا نکردم. حروفش را یکی‌یکی چک کن!`,
+        chips: ["یه کلمه یادم بده 🎲", "🗣️ جمله‌های کاربردی"],
+      }, ctx);
+    }
+  }
+  // ---- per-word pronunciation / how-to-say ----
+  if (/تلفظ|pronounce|pronunciation|how to say|چطور.*بگویم|جمله.*بگویم/.test(q)) {
+    const w0 = lookupWord(q) ?? fuzzyWord(q);
+    if (w0) {
+      return withCtx({
+        text: `🔊 ${w0.en}\nتلفظ: ${w0.ph}\nمعنی: «${w0.fa}»\nمثال: ${w0.exEn}\n(${w0.exFa})\n\nتلفظ را بلند و واضح بگو؛ برای تمرین، جمله را در آینه بگو و با فایل اصلی مقایسه کن.`,
+        speakEn: w0.en, link: wordLink(w0),
+        chips: ["مثال بیشتر 📚", "از من آزمون بگیر 📝", "🔤 تلفظ کامل"],
+      }, { kind: "word", en: w0.en });
+    }
+  }
+  // ---- learning strategy / motivation / habit ----
+  if (/انگیزه|motivat|چرا.*نمی.*کار|ترس.*حرف.*زدن|خجالت|ترس از/.test(q)) {
+    return withCtx({
+      text: `💪 دربارهٔ انگیزه و ترس:\n• ترس از صدای خودت طبیعی است؛ اول ۱ دقیقه برای خودت حرف بزن.\n• هر روز فقط ۱۵ دقیقه: کم ولی هر روز، استریک‌ساز است.\n• اشتباه = یادگیری؛ معلم تو همان من هستم، اشتباهاتت را نجات می‌دهم.\n• هدف کوچک هفتگی بگذار: ۵ کلمه یا ۲ درس.\n\n📚 از «🚀 از صفر شروع کن» بپرس تا برنامه کامل را ببینی!`,
+      link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
+      chips: ["🚀 از صفر شروع کن", "یه کلمه یادم بده 🎲", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/به انگلیسی فکر کنم|fluent.*think|فکر.*انگلیسی|fast|سریع.*یاد|quickly/.test(q)) {
+    return withCtx({
+      text: `⚡ یادگیری سریع‌تر:\n• اول گوش و تکرار (shadowing)، بعد خواندن، بعد نوشتن.\n• از جمله‌های آماده استفاده کن، نه ترجمهٔ کلمه‌به‌کلمه.\n• هر روز ۱۵ دقیقه با تکرار فاصله‌دار (لایتنر) بهترین بازده را دارد.\n• از انگلیسی فکر کن: در ذهنِ خودت، چیزهای روزانه را به انگلیسی بگو.\n\n📅 «برنامه هفتگی» را بخواه تا برنامهٔ ۷ روزه بگیر!`,
+      link: { href: "/tips", label: "همهٔ نکته‌های طلایی 💡" },
+      chips: ["📅 برنامه هفتگی", "یه کلمه یادم بده 🎲", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/کارت.*فلش|flashcard|فلش‌کارت|فلشکارت/.test(q)) {
+    return withCtx({
+      text: `🃏 فلش‌کارت با تکرار هوشمند (لایتنر):\n• کارت‌های سررسیده را اول مرور کن؛ کارت‌های بلد را دیرتر بگذار.\n• روزی ۵ کارت جدید + مرور قبلی کافی است.\n• هر کارت: انگلیسی در یک طرف، معنی و مثال در طرف دیگر.\n\n🃏 برو به «فلش‌کارت» و شروع کن!`,
+      link: { href: "/flashcards", label: "فلش‌کارت 🃏" },
+      chips: ["از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم", "🗂️ واژه‌های موضوعی"],
+    }, ctx);
+  }
+  if (/تمرین.*نوشتن|نوشتن|writing|تصحیح/.test(q)) {
+    return withCtx({
+      text: `✍️ تمرین نوشتن:\n• هر روز ۳ جمله کوتاه بنویس (I like…, I have…, I want…).\n• تصحیح فوری را در «تمرین نوشتن» بگیر.\n• اشتباهاتت را در «اشتباه‌ها» ببین و دوباره تمرین کن.\n\n✍️ برو به «تمرین نوشتن» و یک پاراگراف کوتاه بنویس!`,
+      link: { href: "/writing", label: "تمرین نوشتن ✍️" },
+      chips: ["🚫 اشتباه‌های رایج", "از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم"],
+    }, ctx);
+  }
+  if (/مکالمه|conversation|dialogue|داستان.*باور|شبکه/.test(q)) {
+    return withCtx({
+      text: `💬 مکالمه و داستان:\n• «تو رستوران چی بگم؟» یا «تو هتل چی بگم؟» بپرس تا جمله‌های موقعیتی بدهم.\n• «یه داستان بگو» بپرس تا داستان کوتاه با معنی بگیرم.\n• مکالمه را بلند تکرار کن و بعد خودت اجرا کن.\n\n🗣️ بپرس: «تو رستوران چی بگم؟»`,
+      link: { href: "/dialogues", label: "مکالمه‌های کوتاه 💬" },
+      chips: ["🗣️ تو رستوران چی بگم؟", "یه داستان بگو 📖", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/زمان‌ها|tenses|گذشت|آینده|حال/.test(q)) {
+    return withCtx({
+      text: `🕰️ زمان‌ها:\n• حال ساده: I work. (روزمره)\n• حال استمراری: I am working. (همین حالا)\n• گذشته ساده: I worked. (تاریخ)\n• آینده: I will work / I am going to work.\n\n🕰️ فهرست کامل زمان‌ها را در «زمان‌ها» ببین!`,
+      link: { href: "/tenses", label: "زمان‌های انگلیسی 🕰️" },
+      chips: ["از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم", "🧠 گرامر"],
+    }, ctx);
+  }
+  // ---- reading comprehension ----
+  if (/خواندن|reading|متن|پاراگراف|درک مطلب|چطور بخوانم|چطور بخونم/.test(q)) {
+    return withCtx({
+      text: `📖 تقویت خواندن (روزی ۱۰ دقیقه):
+۱) یک داستان کوتاه انتخاب کن (۴-۵ جمله)
+۲) اول کلی بخوان؛ نگران جزئیات نباش
+۳) کلمات ناآشنا را حدس بزن، بعد دیکشنری
+۴) ۳ کلمه جدید را یادداشت کن
+۵) داستان را در ۳ جمله خلاصه کن
+۶) فردا همان داستان را یک بار دیگر بخوان
+هدف: فهم کلی، نه هر کلمه! تحمل ابهام، مهارت است. 🌟`,
+      link: { href: "/stories", label: "فهرست داستان‌ها 📚" },
+      chips: ["📖 یه داستان بگو", "🗂️ واژه‌های موضوعی", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  // ---- memory techniques ----
+  if (/حافظه|memory|فراموش|یادم می‌رود|یادم میرود|چطور حفظ|حفظ کنم/.test(q)) {
+    return withCtx({
+      text: `🧠 تکنیک‌های حافظه (علمی ثابت‌شده):
+۱) 🃏 لایتنر: کارت‌های سررسیده را مرور کن
+۲) 🖼️ تصویرسازی: برای هر کلمه یک تصویر ذهنی خنده‌دار بساز
+۳) 🔗 اتصال: کلمه را به یک چیز آشنا وصل کن
+۴) ✍️ نوشتن دستی: هر کلمه را یک بار بنویس
+۵) 🗣️ جمله‌سازی: با هر کلمه ۳ جمله بساز
+۶) 🔁 تکرار فاصله‌دار: ۱ روز، ۳ روز، ۷ روز بعد
+۷) 😴 خواب: شب قبل مرور، مغز در خواب تثبیت می‌کند
+کم ولی هر روز! قطره‌قطره. 💧`,
+      link: { href: "/flashcards", label: "شروع فلش‌کارت 🃏" },
+      chips: ["💡 یه نکته بگو", "🗺️ نقشه راه", "📅 برنامه امروز"],
+    }, ctx);
+  }
+  // ---- grammar: present perfect ----
+  if (/حال کامل|present perfect|خورده‌ام|تجربه/.test(q)) {
+    return withCtx({
+      text: `🕰️ حال کامل (Present Perfect):
+فرمول: have/has + V3 (past participle)
+• I have eaten. (خورده‌ام — تجربه)
+• She has lived here for 5 years. (۵ سال است اینجا زندگی می‌کند)
+• Have you ever been to Paris? (تا به حال پاریس رفته‌ای؟)
+کلیدواژه‌ها: ever, never, already, yet, just, for, since
+فرمول کوتاه: have + V3 = تجربه/نتیجه حال. 🎯`,
+      link: { href: "/tenses", label: "زمان‌ها 🕰️" },
+      chips: ["🧠 فهرست گرامر", "از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم"],
+    }, ctx);
+  }
+  // ---- grammar: conditionals ----
+  if (/شرطی|conditional|if .* would/.test(q)) {
+    return withCtx({
+      text: `🕰️ شرطی‌ها (Conditionals):
+• نوع ۱ (واقعی): If it rains, I will stay. (اگر ببارد، می‌مانم)
+• نوع ۲ (غیر واقعی حال): If I were rich, I would travel. (اگر ثروتمند بودم، سفر می‌کردم)
+• نوع ۳ (غیر واقعی گذشته): If I had studied, I would have passed. (اگر درس خوانده بودم، قبول می‌شدم)
+کلید: نوع ۱ = واقعی، نوع ۲ = غیر واقعی حال، نوع ۳ = غیر واقعی گذشته. 🎯`,
+      link: { href: "/tenses", label: "زمان‌ها 🕰️" },
+      chips: ["🧠 فهرست گرامر", "از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم"],
+    }, ctx);
+  }
+  // ---- grammar: passive voice ----
+  if (/مجهول|passive|被動|معلوم/.test(q)) {
+    return withCtx({
+      text: `🕰️ مجهول (Passive Voice):
+فرمول: be + V3 (past participle)
+• The book was written by him. (کتاب توسط او نوشته شد)
+• English is spoken here. (اینجا انگلیسی صحبت می‌شود)
+• The car will be repaired tomorrow. (فردا ماشین تعمیر خواهد شد)
+کلید: وقتی فاعل مهم نیست یا ناشناس است، از مجهول استفاده کن. 🎯`,
+      link: { href: "/grammar", label: "فهرست گرامر 🧠" },
+      chips: ["🧠 فهرست گرامر", "از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم"],
+    }, ctx);
+  }
+  // ---- how to use the app ----
+  if (/چطور از اپ|چگونه از اپ|راهنمای اپ|کمک اپ|چطور استفاده|چگونه استفاده|راهنمای استفاده/.test(q)) {
+    return withCtx({
+      text: `📱 راهنمای استفاده از اپ لینگو فمیلی:
+۱) 🚀 «از صفر شروع کن» → راهنمای صفر تا صد
+۲) 🗺️ «نقشه راه» → ۸ مرحله با وضعیت پیشرفت
+۳) 📖 «کتاب‌ها» → ۹۰ درس با داستان و گرامر
+۴) 🃏 «فلش‌کارت» → تکرار هوشمند (لایتنر)
+۵) 🗣️ «جمله‌های کاربردی» → ۶۰ جمله ضروری
+۶) 🗂️ «واژه‌نامهٔ موضوعی» → ۲۲۰ واژه تازه
+۷) 🗣️ «جمله‌های موقعیتی» → ۱۶۰ جمله در ۱۶ موقعیت
+۸) ✍️ «تمرین نوشتن» → تصحیح فوری
+۹) 🎧 «تمرین شنیداری» → ۳ سرعت و ۳ سطح
+۱۰) 🦉 «معلم هوشمند» → من! هر سوالی داری بپرس
+۱۱) 📊 «پیشرفت» → داشبورد و نمودار
+۱۲) 🎯 «تعیین سطح» → ۳ دقیقه، سطح CEFR
+از «📅 برنامه امروز» شروع کن! 💪`,
+      link: { href: "/roadmap", label: "نقشه راه 🗺️" },
+      chips: ["📅 برنامه امروز", "🚀 از صفر شروع کن", "🦉 معلم هوشمند"],
+    }, ctx);
+  }
+  // ---- kids motivation ----
+  if (/کودک|بچه|فرزند|دخترم|پسرم|دانش‌آموز|دانش آموز|برای بچه/.test(q)) {
+    return withCtx({
+      text: `👶 برای بچه‌ها (صفر تا صد):
+۱) 🎵 آهنگ الفبا را هر روز یک بار بخوانید
+۲) 🎮 با بازی‌ها یاد بگیرید (سرعتی، حافظه)
+۳) 🧸 به عروسک یا حیوان خانگی انگلیسی بگویید
+۴) 🎨 کلمات را نقاشی کنید
+۵) 📺 کارتون ساده انگلیسی ببینید
+۶) 🗣️ روزی ۳ جمله کوتاه بگویید
+۷) 🃏 روزی ۵ فلش‌کارت
+۸) 🏆 برای هر ۷ روز پیاپی جایزه کوچک
+کلید: بازی + تکرار + تشویق! 🌟`,
+      link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
+      chips: ["👨‍👩‍👧 راهنمای والدین", "🗺️ نقشه راه", "📅 برنامه امروز"],
+    }, ctx);
+  }
+  // ---- parents guide ----
+  if (/والدین|پدر و مادر|پدرمادر|برای والدین|راهنمای والدین/.test(q)) {
+    return withCtx({
+      text: `👪 راهنمای والدین:
+۱) ⏰ روزی ۱۵ دقیقه ثابت (مثلاً بعد از صبحانه)
+۲) 🎮 بازی را جدی بگیرید؛ استرس را کم می‌کند
+۳) 🗣️ هفته‌ای یک بار آزمون شفاهی بگیرید
+۴) 🏆 برای پیشرفت جشن بگیرید
+۵) 📱 گوشی را در اتاق دیگر بگذارید موقع درس
+۶) 💬 انگلیسی را در خانه طبیعی کنید (برچسب، پوستر)
+۷) 🎯 هدف کوچک هفتگی: ۱۰ کلمه یا ۲ درس
+۸) 💧 قطره‌قطره: روزی ۱۵ دقیقه برای یک سال = ۹۰ ساعت
+فرزندتان را تشویق کنید، نه مقایسه! 🌟`,
+      link: { href: "/parents", label: "راهنمای والدین 👪" },
+      chips: ["🗺️ نقشه راه", "💡 یه نکته بگو", "📅 برنامه امروز"],
+    }, ctx);
+  }
+  // ---- fast improvement ----
+  if (/سریع|fast|quick|چطور سریع|چطور زود|زود یاد بگیرم/.test(q)) {
+    return withCtx({
+      text: `⚡ یادگیری سریع (اما پایدار):
+۱) 🎧 اول گوش و تکرار (shadowing)، بعد خواندن، بعد نوشتن
+۲) 🗣️ از جمله‌های آماده استفاده کن، نه ترجمهٔ کلمه‌به‌کلمه
+۳) 🃏 هر روز ۱۵ دقیقه با تکرار فاصله‌دار (لایتنر)
+۴) 🧠 از انگلیسی فکر کن: چیزهای روزانه را به انگلیسی بگو
+۵) 🗣️ جمله‌سازی: با هر کلمه ۳ جمله بساز
+۶) 📝 آزمون هفتگی + مرور غلط‌ها
+۷) 😴 خواب کافی: مغز در خواب یاد می‌گیرد
+هیچ میان‌بری وجود ندارد؛ ولی هر روز ۱۵ دقیقه = شگفتی! 🚀`,
+      link: { href: "/tips", label: "همهٔ نکته‌های طلایی 💡" },
+      chips: ["📅 برنامه هفتگی", "🚀 از صفر شروع کن", "💡 یه نکته بگو"],
+    }, ctx);
+  }
+  // ---- daily routine advanced ----
+  if (/روزمره پیشرفته|روزمره کامل|روز کامل انگلیسی/.test(q)) {
+    return withCtx({
+      text: `📅 یک روز کامل به انگلیسی:
+🌅 صبح: I wake up at 7. I brush my teeth. I eat breakfast.
+🌞 مدرسه: I go to school. I study English. I play with friends.
+🍽️ ناهار: I eat lunch. I drink water.
+🏡 عصر: I do homework. I read a story. I watch TV.
+🌙 شب: I have dinner. I take a shower. I go to bed at 9.
+هر فعالیت را به انگلیسی بگو؛ روزمره، بهترین تمرین است! 🔄`,
+      link: { href: "/tenses", label: "زمان‌ها 🕰️" },
+      chips: ["🗣️ جمله‌های کاربردی", "🧠 فهرست گرامر", "📅 برنامه امروز"],
+    }, ctx);
+  }
+  // ---- how to ask questions ----
+  if (/سوال پرسیدن|چطور سوال|سوال بپرسم|پرسش/.test(q)) {
+    return withCtx({
+      text: `❓ سوال پرسیدن (بسیار مهم!):
+کلمات پرسشی: who (کی), what (چه), where (کجا), when (کогда), why (چرا), how (چطور)
+• Who is he? (او کیست؟)
+• What is this? (این چیست؟)
+• Where do you live? (کجا زندگی می‌کنی؟)
+• When do you wake up? (کی بیدار می‌شوی؟)
+• Why are you sad? (چرا ناراحتی؟)
+• How are you? (چطوری؟)
+سوال پرسیدن یعنی مکالمه واقعی! 🗣️`,
+      link: { href: "/wh-questions", label: "کلمات پرسشی ❓" },
+      chips: ["🗣️ جمله‌های کاربردی", "💬 مکالمه کوتاه", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  // ---- common mistakes by Iranians ----
+  if (/اشتباه ایرانی|غلط ایرانی|اشتباه ما ایرانی/.test(q)) {
+    return withCtx({
+      text: `🚫 اشتباه‌های رایج ما ایرانی‌ها:
+• I am agree → I agree (agree فعل است، نه صفت)
+• I have 20 years → I am 20 years old
+• She is more beautiful than me → ... than I am
+• I didn't went → I didn't go
+• He don't like → He doesn't like
+• I am living here since 2 years → I have been living here for 2 years
+• Can you tell me where is he? → ... where he is
+۲۰ اشتباه کامل با توضیح فارسی اینجاست 👇`,
+      link: { href: "/mistakes", label: "اشتباه‌های رایج 🚫" },
+      chips: ["از من آزمون بگیر 📝", "🗣️ جمله‌های کاربردی", "🧠 فهرست گرامر"],
+    }, ctx);
+  }
+  // ---- sleep and brain ----
+  if (/خواب|sleep|استراحت|مغز/.test(q)) {
+    return withCtx({
+      text: `😴 خواب و یادگیری:
+• مغز در خواب، کلمات را تثبیت می‌کند (consolidation)
+• شب قبل آزمون زود بخواب؛ مغز خسته حتی چیزهای بلد را یادش می‌رود
+• مرور فلش‌کارت قبل از خواب، بسیار مؤثر است
+• ۷-۸ ساعت خواب برای کودکان ضروری است
+• صبح‌ها مرور کن؛ ذهن تازه، حافظه تشنه
+خواب، معلم نامرئی توست! 🌙`,
+      link: { href: "/tips", label: "همهٔ نکته‌های طلایی 💡" },
+      chips: ["📅 برنامه امروز", "💡 یه نکته بگو", "🗺️ نقشه راه"],
+    }, ctx);
+  }
+  // ---- numbers and colors ----
+  if (/اعداد و رنگ|رنگ‌ها و اعداد|numbers and colors/.test(q)) {
+    return withCtx({
+      text: `🔢 اعداد و رنگ‌ها:
+اعداد ۱-۱۰: one, two, three, four, five, six, seven, eight, nine, ten
+رنگ‌ها: red, blue, green, yellow, black, white, orange, pink, purple, brown
+• What color is this? — It's red.
+• How many? — Three.
+• I have two brothers.
+دنیای کامل اعداد تا ۱۰۰ اینجاست 👇`,
+      link: { href: "/numbers", label: "اعداد و رنگ‌ها 🔢" },
+      chips: ["🗣️ جمله‌های کاربردی", "از من آزمون بگیر 📝", "🔢 اعداد و رنگ‌ها"],
+    }, ctx);
+  }
+  // ---- days and months ----
+  if (/روزهای هفته|ماه‌های سال|فصل‌ها|days of week|months/.test(q)) {
+    return withCtx({
+      text: `📅 روزها، ماه‌ها، فصل‌ها:
+روزها: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday
+ماه‌ها: January, February, March, April, May, June, July, August, September, October, November, December
+فصل‌ها: spring, summer, autumn/fall, winter
+• Today is Monday. (امروز دوشنبه است)
+• My birthday is in May. (تولدم در اردیبهشت/مه است)
+دنیای کامل اینجاست 👇`,
+      link: { href: "/numbers", label: "اعداد و رنگ‌ها 🔢" },
+      chips: ["🗣️ جمله‌های کاربردی", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  // ---- time telling ----
+  if (/ساعت چند|زمان گفتن|time telling|ساعت بگویم/.test(q)) {
+    return withCtx({
+      text: `⏰ زمان گفتن:
+• What time is it? — It's 3 o'clock.
+• It's half past 3. (ساعت ۳:۳۰)
+• It's quarter to 4. (ساعت ۳:۴۵)
+• It's 10 past 2. (ساعت ۲:۱۰)
+• In the morning / in the afternoon / in the evening / at night
+حالا بلند بگو: It's 3 o'clock! 🗣️`,
+      speakEn: "It's three o'clock!",
+      link: { href: "/numbers", label: "اعداد و رنگ‌ها 🔢" },
+      chips: ["🗣️ جمله‌های کاربردی", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+
   const w = lookupWord(q);
   if (w) {
     return withCtx({
-      text: `📖 ${w.en}\nمعنی: «${w.fa}»\nتلفظ: ${w.ph}\nمثال: ${w.exEn}\n(${w.exFa})\n📚 از درس «${w.unitFa}» کتاب ${w.bookFa}`,
-      speakEn: w.en, link: { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` },
+      text: `📖 ${w.en}\nمعنی: «${w.fa}»\nتلفظ: ${w.ph}\nمثال: ${w.exEn}\n(${w.exFa})\n${wordSource(w)}`,
+      speakEn: w.en, link: wordLink(w),
       chips: ["تلفظش 🔊", "مثال بیشتر 📚", "املاش چیه؟ ✍️"],
     }, { kind: "word", en: w.en });
   }
@@ -957,16 +1629,27 @@ ${fa}
       startQuiz: mq,
     };
   }
+  // ---- improve fallback with context-aware suggestions ----
+  // (handled by enhancing default fallback below)
   const fw = fuzzyWord(q);
   if (fw) {
     return withCtx({
-      text: `🔍 منظورت «${fw.en}» بود؟\nمعنی: «${fw.fa}»\nتلفظ: ${fw.ph}\nمثال: ${fw.exEn}\n(${fw.exFa})\n📚 از درس «${fw.unitFa}» کتاب ${fw.bookFa}`,
-      speakEn: fw.en, link: { href: `/learn/${fw.level * 100 + fw.pos}`, label: `رفتن به درس «${fw.unitFa}» 📖` },
+      text: `🔍 منظورت «${fw.en}» بود؟\nمعنی: «${fw.fa}»\nتلفظ: ${fw.ph}\nمثال: ${fw.exEn}\n(${fw.exFa})\n${wordSource(fw)}`,
+      speakEn: fw.en, link: wordLink(fw),
       chips: ["یه کلمه دیگه 🎲", "از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم"],
     }, { kind: "word", en: fw.en });
   }
+  // Context-aware fallback: suggest the most useful next action based on what we were talking about.
+  let suggestion = "• یه کلمه انگلیسی یا فارسی بنویس تا معنیش را بگویم (مثل apple یا سیب)\n• بپرس «به انگلیسی چی میشه ...» یا «تو رستوران چی بگم؟»\n• «برنامه هفتگی» یا «واژه‌های موضوعی» را بخواه\n• یا بگو «آزمون بگیر» تا ۵ سوال ازت بپرسم";
+  if (ctx?.kind === "word") {
+    suggestion = `• «تلفظش» یا «املاش چیه؟» بپرس\n• «مثال بیشتر» یا «کلمات مرتبط» بخواه\n• «یه کلمه دیگه» یا «از من آزمون بگیر» بگو`;
+  } else if (ctx?.kind === "grammar") {
+    suggestion = `• «ساده‌تر بگو» یا «توضیح بیشتر» بخواه\n• «از من آزمون بگیر» یا «یه داستان بگو» بگو`;
+  } else if (ctx?.kind === "story") {
+    suggestion = `• «ادامه داستان» یا «یه داستان دیگه» بخواه\n• «از من آزمون بگیر» یا «یه کلمه یادم بده» بگو`;
+  }
   return withCtx({
-    text: "هووم... دقیقاً متوجه نشدم 🤔 ولی نگران نباش! می‌توانی:\n• یه کلمه انگلیسی یا فارسی بنویسی تا معنیش را بگویم (مثل apple یا سیب)\n• اسم یه گرامر را بپرسی (مثل گذشته ساده یا آینده)\n• بگویی «یه داستان بگو»\n• یا بگویی «آزمون بگیر» تا ۵ سوال ازت بپرسم!",
-    chips: [...TUTOR_CHIPS, "🗺️ نقشه راه", "💡 یه نکته بگو", "کلمات سخت من 🧠"],
+    text: `هووم... دقیقاً متوجه نشدم 🤔 ولی نگران نباش! می‌توانی:\n${suggestion}\nیا «🚀 از صفر شروع کن» را بگو تا راهنمای کامل را ببینی!`,
+    chips: [...TUTOR_CHIPS, "🚀 از صفر شروع کن", "🗺️ نقشه راه", "✍️ تمرین نوشتن", "🎧 تمرین شنیداری"],
   }, ctx);
 }

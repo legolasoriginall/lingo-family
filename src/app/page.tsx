@@ -4,6 +4,11 @@ import { asset } from "@/lib/asset";
 import { InstallPwa } from "@/components/pwa";
 import { WordOfDay } from "@/components/extras";
 import { tipOfDay } from "@/lib/study-tips";
+import { idiomOfDay } from "@/lib/idioms";
+import { ALL_PACK_WORDS, WORD_PACKS } from "@/lib/word-packs";
+import { SITUATIONS, situationOfDay } from "@/lib/situations";
+import { WRITING_PROMPTS } from "@/lib/writing";
+import { STATS, faNum } from "@/lib/stats";
 
 function TipOfDay() {
   const t = tipOfDay();
@@ -15,9 +20,39 @@ function TipOfDay() {
   );
 }
 
+function IdiomOfDay() {
+  const x = idiomOfDay();
+  return (
+    <Link href="/idioms" className="rounded-[2rem] bg-white border shadow p-6 flex gap-4 items-center card-hover">
+      <span className="text-5xl">{x.emoji}</span>
+      <span>
+        <span className="block text-[11px] font-black text-fuchsia-600">🧩 اصطلاح امروز • {x.level}</span>
+        <span className="block font-en font-black" dir="ltr" style={{ textAlign: "left" }}>{x.en}</span>
+        <span className="block font-black text-sm">{x.fa}</span>
+        <span className="block text-slate-500 text-[12px] mt-0.5 leading-5">{x.exFa.slice(0, 60)}...</span>
+      </span>
+    </Link>
+  );
+}
+
+function SituationOfDay() {
+  const x = situationOfDay();
+  return (
+    <Link href={`/situations#${x.id}`} className="rounded-[2rem] bg-white border shadow p-6 flex gap-4 items-center card-hover">
+      <span className="text-5xl">{x.emoji}</span>
+      <span>
+        <span className="block text-[11px] font-black text-teal-600">🗣️ موقعیت امروز • {x.level}</span>
+        <span className="block font-black">{x.titleFa}</span>
+        <span className="block font-en text-[12px] text-slate-600" dir="ltr" style={{ textAlign: "left" }}>{x.lines[0].en}</span>
+        <span className="block text-slate-500 text-[12px] mt-0.5">{x.lines[0].fa}</span>
+      </span>
+    </Link>
+  );
+}
+
 const FEATURES = [
   { e: "📖", t: "متن کامل کتاب‌ها با تصویر", d: "۹۰ درس از ۶ کتاب Family and Friends با داستان مصور انگلیسی + ترجمه فارسی خط‌به‌خط." },
-  { e: "🔊", t: "تلفظ هوشمند دو لهجه", d: "تلفظ آمریکایی و بریتانیایی همه ۷۲۰ واژه با سرعت قابل تنظیم و تکرار." },
+  { e: "🔊", t: "تلفظ دو لحجه در کل سایت", d: "هر جا صدا پخش شود، 🇺🇸 آمریکایی و 🇬🇧 بریتانیایی جداگانه قابل پخش است — با لحجه پیش‌فرض دلخواهت." },
   { e: "🃏", t: "فلش‌کارت با تکرار هوشمند", d: "سیستم لایتنر ۵ مرحله‌ای؛ کلمات سخت خودکار بیشتر تکرار می‌شوند." },
   { e: "🎮", t: "۶ بخش بازی (با چالش روزانه)", d: "چالش روزانه ۵ سوالی + به‌هم‌ریختگی، حافظه، املا و مسابقه سرعتی با امتیاز." },
   { e: "🎯", t: "تعیین سطح رایگان", d: "آزمون ۱۵ سوالی تطبیقی؛ سطح دقیق CEFR و کتاب مناسب را پیشنهاد می‌دهد." },
@@ -26,6 +61,31 @@ const FEATURES = [
   { e: "📝", t: "آزمون هر درس", d: "۴۵۰ سوال چهارگزینه‌ای واژگان، گرامر و درک مطلب با توضیح فارسی." },
   { e: "🏆", t: "گیمیفیکیشن کامل", d: "امتیاز XP، مدال‌ها، جدول رتبه و چالش روزانه برای انگیزه کودک." },
   { e: "🌙", t: "حالت شب + برنامه ۱۵ دقیقه‌ای", d: "تم تیره ذخیره‌شونده، جست‌وجوی سراسری با کلید /، نمره تلفظ و کارنامه چاپی والدین." },
+  { e: "🧩", t: `${faNum(STATS.idioms)} اصطلاح + ${faNum(STATS.phrasalVerbs)} فعل عبارتی`, d: "معنی فارسی، ترجمه کلمه‌به‌کلمه، مثال صوتی و فیلتر سطح — از پایه تا پیشرفته." },
+  { e: "🕰️", t: `${faNum(STATS.tenses)} زمان انگلیسی`, d: "فرمول مثبت/منفی/سؤال، کاربرد، مثال با تلفظ و اشتباه رایج هر ۱۲ زمان." },
+  { e: "🔀", t: `${faNum(STATS.confusingPairs)} جفت کلمهٔ گیج‌کننده`, d: "affect/effect، hear/listen، do/make و… با مثال و نکتهٔ حفظی." },
+  { e: "🚫", t: `${faNum(STATS.mistakes)} اشتباه رایج`, d: "از «I am agree» تا حرف اضافه‌ها و املا؛ غلط را ببین، درست را یاد بگیر." },
+  { e: "🧱", t: `${faNum(STATS.collocations)} هم‌نشینی پرکاربرد`, d: "make a mistake، take a photo، pay attention… با معنی، مثال و نکتهٔ حفظی؛ دیگر ترکیب‌های غلط نساز." },
+  { e: "📍", t: `${faNum(STATS.prepositions)} حرف اضافه و ترکیب درست`, d: "in/on/at، since/for، depend on، good at… با مثال، غلط رایج و حالت تمرین." },
+  { e: "🔗", t: `${faNum(STATS.linkingWords)} کلمهٔ ربط`, d: "however، although، because of، therefore… جمله‌های کوتاه را درست به هم وصل کن." },
+  { e: "🧩", t: `${faNum(STATS.verbPatterns)} الگوی فعل`, d: "enjoy doing یا want to do؟ stop doing / stop to do؛ با مثال و نکتهٔ معنی." },
+  { e: "🏗️", t: `${faNum(STATS.sentenceBuilders)} الگوی جمله از A1 تا C1`, d: "ترتیب کلمات، جمله‌های شرطی، مجهول، موصولی و وارونگی با فرمول، مثال و غلط رایج؛ هر فکر را درست بساز." },
+  { e: "🧬", t: `${faNum(STATS.wordForms)} پیشوند، پسوند و ریشه`, d: "un-، -ness، port، spect… با واژهٔ مشتق‌شده و مثال تا واژه‌های ناآشنا را خودت حدس بزنی." },
+  { e: "🔤", t: `${faNum(STATS.spelling)} قاعده و واژهٔ املا`, d: "قواعد جمع و -ed/-ing، حروف بی‌صدا، هم‌آواها، املای پرخطا و تفاوت بریتانیایی/آمریکایی با شکل غلط رایج." },
+  { e: "🎧", t: `${faNum(STATS.minimalPairs)} جفت صدای مشابه`, d: "p/b، v/w، th/s، r/l، æ/e… مخصوص فارسی‌زبانان؛ جای زبان، دامِ زبان مادری و واژه‌های جفت با دکمهٔ شنیدن." },
+  { e: "✉️", t: `${faNum(STATS.writingTemplates)} قالب نوشتاری آماده`, d: "ایمیل رسمی و دوستانه، نامهٔ شکایت، رزومه، پاراگراف، انشای آیلتس و خلاصه — با مراحل، عبارت کلیدی و چک‌لیست." },
+  { e: "📖", t: `${faNum(STATS.readingPassages)} متن خواندنی A1 تا C1`, d: `متن‌های کوتاه با ترجمه، واژه‌های کلیدی و ${faNum(STATS.readingQuestions)} پرسش درک مطلب؛ ورودی واقعی برای هر سطح.` },
+  { e: "🦉", t: "معلم هوشمند آفلاین", d: "معنی واژه، فعل عبارتی، ۱۲ زمان، هم‌نشینی، املا، حداقل جفت، الگوهای نوشتاری، خواندن درجه‌بندی‌شده، پروفایل تشخیصی ۱۰ مهارت، آزمون تطبیقی، تصحیح تشخیصی جمله، ۱۲ نقش‌آفرینی، پلن شخصی، حافظهٔ موضوعی و آزمون — همه در یک چت." },
+  { e: "🇺🇸🇬🇧", t: `${faNum(STATS.usUk)} تفاوت آمریکایی و بریتانیایی`, d: "واژه، املا، گرامر، تلفظ و فرهنگ با جملهٔ نمونه و شنیدن دو لحجه." },
+  { e: "🎙️", t: `${faNum(STATS.connectedSpeech)} قاعدهٔ گفتار پیوسته`, d: "وصل، حذف، همگونی، شکل ضعیف، تکیه و آهنگ با IPA و توضیح US/UK." },
+  { e: "🎓", t: `${faNum(STATS.academicWords)} واژهٔ آکادمیک و حرفه‌ای`, d: "در ۸ زمینه با تعریف انگلیسی، مثال، هم‌نشینی و خانوادهٔ واژه." },
+  { e: "✅", t: `${faNum(STATS.missions)} مأموریت «من می‌توانم» A1–C2`, d: "۱۰ مأموریت برای هر سطح در ۵ مهارت، با چک‌لیست، جملهٔ نمونه و XP." },
+  { e: "🧭", t: "مسیر صفر تا صد A1 تا C2", d: "شش ایستگاه با ساعت مطالعه، گرامر، جملهٔ نمونه و چالش ۳۰ روزه." },
+  { e: "📝", t: "آزمون جامع هوشمند", d: "آزمون ترکیبی از همه ۹۰ درس با انتخاب کتاب و تعداد سوال، ذخیره رکورد و XP." },
+  { e: "🗂️", t: `${ALL_PACK_WORDS.length} واژهٔ موضوعی تازه`, d: `واژه‌نامهٔ موضوعی در ${WORD_PACKS.length} بسته: حیوانات، آشپزخانه، سفر، فضا و… با تلفظ و مثال.` },
+  { e: "🗣️", t: "جمله‌های موقعیتی", d: `${SITUATIONS.length} موقعیت واقعی (رستوران، فرودگاه، دکتر، خرید…) با جمله‌های انگلیسی + فارسی و پخش صدا.` },
+  { e: "✍️", t: "تمرین نوشتن با تصحیح فوری", d: `${WRITING_PROMPTS.length} موضوع از پایه تا پیشرفته؛ اشتباه‌هایت را همان لحظه می‌بینی و امتیاز می‌گیری.` },
+  { e: "🎧", t: "تمرین شنیداری", d: "جمله را می‌شنوی و واژهٔ درست را انتخاب می‌کنی؛ سه سطح و سه سرعت پخش." },
 ];
 
 const STEPS = [
@@ -57,7 +117,7 @@ export default function Home() {
               یاد بگیر 🦊
             </h1>
             <p className="mt-5 text-slate-600 leading-8 text-[15px] md:text-lg">
-              از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، ۷۲۰ واژه تصویری با تلفظ، گرامر ساده فارسی، ۴۵۰ آزمون، فلش‌کارت هوشمند و ۵ بازی هیجانی — همه در یک وب‌اپ پرسرعت.
+              از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، {totalWords + ALL_PACK_WORDS.length} واژهٔ تصویری با تلفظ، گرامر ساده فارسی، {totalQ} آزمون، فلش‌کارت هوشمند، تمرین نوشتن و شنیداری — همه در یک وب‌اپ پرسرعت.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/books" className="px-7 py-3.5 rounded-2xl btn-magic text-white font-black text-lg">📚 شروع رایگان</Link>
@@ -142,18 +202,44 @@ export default function Home() {
       </section>
 
       {/* ROADMAP + TIP OF DAY */}
-      <section className="max-w-7xl mx-auto px-4 mt-14 grid md:grid-cols-2 gap-4">
+      <section className="max-w-7xl mx-auto px-4 mt-14 grid md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link href="/roadmap" className="rounded-[2rem] btn-magic text-white p-6 flex gap-4 items-center card-hover">
           <span className="text-5xl">🗺️</span>
           <span><span className="block font-black text-xl">نقشه راه صفر تا صد</span><span className="block text-white/80 text-[13px] mt-1 leading-6">۸ مرحله از الفبا تا مکالمه روان + ۱۰۰ واژه اول — پیشرفتت خودکار تیک می‌خورد!</span></span>
         </Link>
         <TipOfDay />
+        <IdiomOfDay />
+        <SituationOfDay />
+      </section>
+
+      {/* LEARNING TOOLS */}
+      <section className="max-w-7xl mx-auto px-4 mt-14">
+        <h2 className="text-2xl md:text-3xl font-black text-center">🧰 جعبه‌ابزار یادگیری</h2>
+        <p className="text-center text-slate-500 text-sm mt-2">برای هر مهارت یک تمرین جدا: واژه، موقعیت، نوشتن، شنیدن</p>
+        <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { e: "🗂️", t: "واژه‌نامهٔ موضوعی", d: `${ALL_PACK_WORDS.length} واژه در ${WORD_PACKS.length} بسته`, href: "/vocabulary", c: "from-lime-400 to-emerald-600" },
+            { e: "🗣️", t: "جمله‌های موقعیتی", d: `${SITUATIONS.length} موقعیت روزمره`, href: "/situations", c: "from-teal-400 to-cyan-600" },
+            { e: "✍️", t: "تمرین نوشتن", d: `${WRITING_PROMPTS.length} موضوع + تصحیح فوری`, href: "/writing", c: "from-amber-400 to-orange-600" },
+            { e: "🎧", t: "تمرین شنیداری", d: "گوش کن و واژه را پیدا کن", href: "/listening", c: "from-indigo-400 to-blue-700" },
+            { e: "🧩", t: "فعل‌های عبارتی", d: `${STATS.phrasalVerbs} فعل + مثال`, href: "/phrasal-verbs", c: "from-fuchsia-400 to-purple-600" },
+            { e: "🔀", t: "کلمات گیج‌کننده", d: `${STATS.confusingPairs} جفت کلمه`, href: "/confusing-words", c: "from-rose-400 to-pink-600" },
+            { e: "🕰️", t: "۱۲ زمان انگلیسی", d: "فرمول + مثال + اشتباه", href: "/tenses", c: "from-orange-400 to-red-600" },
+            { e: "🚫", t: "اشتباه‌های رایج", d: `${STATS.mistakes} غلط پرتکرار`, href: "/mistakes", c: "from-slate-500 to-slate-700" },
+          ].map((x) => (
+            <Link key={x.t} href={x.href} className="bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover">
+              <div className={`w-14 h-14 rounded-2xl grid place-items-center text-3xl text-white shadow-lg bg-gradient-to-br ${x.c}`}>{x.e}</div>
+              <div className="mt-3 font-black">{x.t}</div>
+              <div className="text-[13px] text-slate-500 leading-6 mt-1">{x.d}</div>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* FEATURES */}
       <section className="max-w-7xl mx-auto px-4 mt-14">
         <h2 className="text-2xl md:text-3xl font-black text-center">⚡ چرا لینگو فمیلی پیشرفته‌ترین است؟</h2>
-        <p className="text-center text-slate-500 text-sm mt-2">۱۰ قابلیتی که همه پیشنهادها را یکجا اجرا می‌کند</p>
+        <p className="text-center text-slate-500 text-sm mt-2">{FEATURES.length} قابلیت که همه پیشنهادها را یکجا اجرا می‌کند</p>
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {FEATURES.map((f, i) => (
             <div key={f.t} className="shine bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover group">

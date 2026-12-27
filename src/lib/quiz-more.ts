@@ -1,0 +1,346 @@
+import type { TutorQuizQ } from "./tutor";
+import { PHRASAL_VERBS, type PhrasalVerb } from "./phrasal-verbs";
+import { CONFUSING_PAIRS } from "./confusing-words";
+import { TENSE_QUIZ } from "./tenses12";
+import { IRREGULAR_VERBS } from "./irregular-verbs";
+import { MISTAKES } from "./mistakes";
+import { COLLOCATIONS } from "./collocations";
+import { PREPOSITIONS } from "./prepositions";
+import { LINKING_WORDS } from "./linking-words";
+import { VERB_PATTERNS, PATTERN_KINDS } from "./verb-patterns";
+import { SENTENCE_BUILDERS } from "./sentence-builders";
+import { WORD_FORMS } from "./word-formation";
+import { SPELLING_ITEMS } from "./spelling";
+import { MINIMAL_PAIRS } from "./minimal-pairs";
+import { WRITING_TEMPLATES } from "./writing-templates";
+import { READING_PASSAGES, type ReadingLevel } from "./reading-passages";
+import { usUkQuiz } from "./us-vs-uk";
+import { academicQuiz } from "./academic-words";
+import { connectedQuiz } from "./connected-speech";
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const sample = <T,>(arr: T[], n: number): T[] => shuffle(arr).slice(0, n);
+
+const Q = (qEn: string, qFa: string, options: string[], answer: number, explainFa: string, bookFa: string, unitFa: string): TutorQuizQ => ({
+  qEn, qFa, options, answer, explainFa, bookFa, unitFa, level: 0, pos: 0,
+});
+
+/** آزمون معنی فعل‌های عبارتی (۴ گزینه‌ای). */
+export function phrasalQuiz(n = 5): TutorQuizQ[] {
+  const faPool = Array.from(new Set(PHRASAL_VERBS.map((x) => x.fa)));
+  return sample(PHRASAL_VERBS, n).map((p: PhrasalVerb) => {
+    const wrong = sample(faPool.filter((fa) => fa !== p.fa), 3);
+    const options = shuffle([p.fa, ...wrong]);
+    return Q(
+      `What does "${p.en}" mean?`,
+      `«${p.en}» یعنی چه؟`,
+      options,
+      options.indexOf(p.fa),
+      `${p.en} = ${p.fa} (${p.meaning}) — مثال: ${p.exEn}`,
+      "فعل‌های عبارتی 🧩",
+      p.level,
+    );
+  });
+}
+
+/** آزمون کلمات گیج‌کننده: جای خالی را با کلمهٔ درست پر کن. */
+export function confusingQuiz(n = 5): TutorQuizQ[] {
+  return sample(CONFUSING_PAIRS, n).map((p) => {
+    const pickA = Math.random() < 0.5;
+    const target = pickA ? p.a : p.b;
+    const other = pickA ? p.b : p.a;
+    const blanked = target.exEn.replace(new RegExp(`\\b${target.w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i"), "___");
+    const options = shuffle([p.a.w, p.b.w]);
+    const sentence = blanked.includes("___") ? blanked : `${p.a.w} or ${p.b.w}: ___`;
+    return Q(
+      sentence,
+      "کدام کلمه در جای خالی درست است؟",
+      options,
+      options.indexOf(target.w),
+      `${p.a.w} = ${p.a.fa} • ${p.b.w} = ${p.b.fa} — ${p.tip}`,
+      "کلمات گیج‌کننده 🔀",
+      p.level,
+    );
+  });
+}
+
+/** آزمون ۱۲ زمان: شکل درست فعل را انتخاب کن. */
+export function tenseQuiz(n = 5): TutorQuizQ[] {
+  return sample(TENSE_QUIZ, n).map((t) =>
+    Q(t.q, "زمان درست را انتخاب کن:", t.options, t.answer, t.explain, "۱۲ زمان 🕰️", "زمان‌ها"),
+  );
+}
+
+/** آزمون افعال بی‌قاعده: شکل دوم یا سوم را انتخاب کن. */
+export function irregularQuiz(n = 5): TutorQuizQ[] {
+  return sample(IRREGULAR_VERBS, n).map((v) => {
+    const askPast = Math.random() < 0.5;
+    const target = askPast ? v.p : v.pp;
+    const pool = IRREGULAR_VERBS.filter((x) => x.b !== v.b && (askPast ? x.p : x.pp) !== target);
+    const wrong = sample(pool, 3).map((x) => (askPast ? x.p : x.pp));
+    const options = shuffle([target, ...wrong]);
+    return Q(
+      askPast ? `Past simple of "${v.b}"?` : `Past participle (V3) of "${v.b}"?`,
+      askPast ? `شکل دوم (گذشتهٔ سادهٔ) «${v.b}» چیست؟` : `شکل سوم «${v.b}» چیست؟`,
+      options,
+      options.indexOf(target),
+      `${v.b} – ${v.p} – ${v.pp} (${v.fa})`,
+      "افعال بی‌قاعده 📕",
+      v.pattern,
+    );
+  });
+}
+
+/** آزمون اشتباه‌های رایج: کدام جمله درست است؟ */
+export function mistakesQuiz(n = 5): TutorQuizQ[] {
+  return sample(MISTAKES, n).map((m) => {
+    const wrong = sample(MISTAKES.filter((x) => x.right !== m.right && x.wrong !== m.wrong), 3).map((x) => x.wrong);
+    const options = shuffle([m.right, ...wrong]);
+    return Q(
+      "Which sentence is correct?",
+      "کدام جمله درست است؟",
+      options,
+      options.indexOf(m.right),
+      `❌ ${m.wrong} → ✅ ${m.right} — ${m.fa}`,
+      "اشتباه‌های رایج 🚫",
+      m.cat,
+    );
+  });
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** آزمون هم‌نشینی: کدام ترکیب برای این معنی درست است؟ */
+export function collocationQuiz(n = 5): TutorQuizQ[] {
+  return sample(COLLOCATIONS, n).map((c) => {
+    const wrong = sample(COLLOCATIONS.filter((x) => x.verb !== c.verb && x.fa !== c.fa), 3).map((x) => x.en);
+    const options = shuffle([c.en, ...wrong]);
+    return Q(
+      "Which collocation has this meaning?",
+      `کدام ترکیب برای «${c.fa}» درست است؟`,
+      options,
+      options.indexOf(c.en),
+      `${c.en} = ${c.fa} — ${c.exEn}`,
+      "هم‌نشینی‌ها 🧱",
+      c.verb,
+    );
+  });
+}
+
+/** آزمون حرف اضافه: کدام جمله درست است؟ */
+export function prepositionQuiz(n = 5): TutorQuizQ[] {
+  const pool = PREPOSITIONS.filter((p) => p.wrong && p.cat !== "زمان" && p.cat !== "مکان");
+  const allWrong = PREPOSITIONS.filter((p) => p.wrong).map((p) => p.wrong as string);
+  return sample(pool, n).map((p) => {
+    const wrong = sample(allWrong.filter((w) => w !== p.wrong && w !== p.exEn), 3);
+    const options = shuffle([p.exEn, ...wrong]);
+    return Q(
+      "Which sentence is correct?",
+      "کدام جمله درست است؟",
+      options,
+      options.indexOf(p.exEn),
+      `✅ ${p.exEn}\n❌ ${p.wrong}\n${p.tip ?? ""}`,
+      "حرف اضافه 📍",
+      p.cat,
+    );
+  });
+}
+
+/** آزمون کلمات ربط: جای خالی را با پیوند درست پر کن. */
+export function linkingQuiz(n = 5): TutorQuizQ[] {
+  const pool = LINKING_WORDS.map((l) => ({
+    l,
+    cloze: l.exEn.replace(new RegExp(`(^|[^a-z])${escapeRe(l.word)}([^a-z]|$)`, "i"), "$1___$2"),
+  })).filter((x) => x.cloze.includes("___"));
+  return sample(pool, n).map(({ l, cloze }) => {
+    const wrong = sample(LINKING_WORDS.filter((x) => x.cat !== l.cat && x.word !== l.word), 3).map((x) => x.word);
+    const options = shuffle([l.word, ...wrong]);
+    return Q(
+      cloze,
+      "کدام کلمهٔ ربط در جای خالی درست است؟",
+      options,
+      options.indexOf(l.word),
+      `${l.word} = ${l.fa} — ${l.exEn} (${l.exFa})`,
+      "کلمات ربط 🔗",
+      l.cat,
+    );
+  });
+}
+
+/** آزمون الگوی فعل: کدام جمله درست است؟ */
+export function verbPatternQuiz(n = 5): TutorQuizQ[] {
+  const pool = VERB_PATTERNS.filter((v) => v.wrongEn);
+  const wrongPool = pool.map((v) => v.wrongEn as string);
+  return sample(pool, n).map((v) => {
+    const wrong = sample(wrongPool.filter((w) => w !== v.wrongEn && w !== v.exEn), 3);
+    const options = shuffle([v.exEn, ...wrong]);
+    return Q(
+      "Which sentence is correct?",
+      `کدام جمله با «${v.verb}» درست است؟`,
+      options,
+      options.indexOf(v.exEn),
+      `✅ ${v.exEn}\n❌ ${v.wrongEn}\n${v.note ?? v.form}`,
+      "الگوی فعل 🧩",
+      PATTERN_KINDS.find((k) => k.kind === v.kind)?.label ?? "",
+    );
+  });
+}
+
+/** آزمون ساختار جمله: کدام جمله از نظر ترتیب کلمات و گرامر درست است؟ */
+export function sentenceQuiz(n = 5): TutorQuizQ[] {
+  const pool = SENTENCE_BUILDERS.filter((b) => b.wrongEn);
+  const wrongPool = pool.map((b) => b.wrongEn as string);
+  return sample(pool, n).map((b) => {
+    const wrong = sample(wrongPool.filter((w) => w !== b.wrongEn && w !== b.exEn), 3);
+    const options = shuffle([b.exEn, ...wrong]);
+    return Q(
+      "Which sentence is correct?",
+      `کدام جمله با الگوی «${b.fa}» درست است؟`,
+      options,
+      options.indexOf(b.exEn),
+      `✅ ${b.exEn}\n❌ ${b.wrongEn}\nفرمول: ${b.formula}\n💡 ${b.tip}`,
+      "ساختار جمله 🏗️",
+      b.level,
+    );
+  });
+}
+
+/** آزمون ساخت واژه: معنی پیشوند/پسوند/ریشه در واژهٔ مشتق‌شده. */
+export function wordFormQuiz(n = 5): TutorQuizQ[] {
+  const used = new Set<string>();
+  const faPool = Array.from(new Set(WORD_FORMS.map((x) => x.fa)));
+  return sample(WORD_FORMS, n).map((w) => {
+    const distractors = sample(faPool.filter((fa) => fa !== w.fa && !used.has(fa)), 3);
+    used.add(w.fa);
+    const options = shuffle([w.fa, ...distractors]);
+    return Q(
+      `What does "${w.en}" mean in "${w.derived}"?`,
+      `«${w.en}» (${w.kind}) در واژهٔ «${w.derived}» چه معنی می‌دهد؟`,
+      options,
+      options.indexOf(w.fa),
+      `${w.base} + ${w.en} → ${w.derived} = ${w.derivedFa}\n${w.exEn}\n${w.exFa}${w.note ? `\n💡 ${w.note}` : ""}`,
+      "ساخت واژه 🧬",
+      w.kind,
+    );
+  });
+}
+
+/** آزمون املا: کدام شکل نوشتاری درست است؟ */
+export function spellingQuiz(n = 5): TutorQuizQ[] {
+  const pool = SPELLING_ITEMS.filter((s) => !/\s/.test(s.right) && !/\s/.test(s.wrong) && s.right !== s.wrong);
+  const wrongPool = Array.from(new Set(pool.map((s) => s.wrong)));
+  return sample(pool, n).map((s) => {
+    const wrong = sample(wrongPool.filter((w) => w !== s.wrong && w !== s.right), 3);
+    const options = shuffle([s.right, ...wrong]);
+    return Q(
+      `Which spelling is correct? (${s.fa})`,
+      `املای درست «${s.fa}» کدام است؟`,
+      options,
+      options.indexOf(s.right),
+      `✅ ${s.right}  ❌ ${s.wrong}\n${s.rule}\n${s.exEn} — ${s.exFa}`,
+      "املای دشوار 🔤",
+      s.kind,
+    );
+  });
+}
+
+/** آزمون حداقل جفت: معنی دقیق کدام واژه است؟ */
+export function minimalPairQuiz(n = 5): TutorQuizQ[] {
+  const units = MINIMAL_PAIRS.flatMap((p) => p.pairs.map((w) => ({ p, ...w })));
+  const used = new Set<string>();
+  const picked: typeof units = [];
+  for (const u of shuffle(units)) {
+    if (used.has(u.a) || used.has(u.b)) continue;
+    used.add(u.a); used.add(u.b);
+    picked.push(u);
+    if (picked.length >= n) break;
+  }
+  return picked.map((u) => {
+    const side = Math.random() < 0.5 ? "a" : "b";
+    const word = side === "a" ? u.a : u.b;
+    const fa = side === "a" ? u.aFa : u.bFa;
+    const partner = u.a === word ? u.b : u.a;
+    const distract = units.filter((x) => x.a !== word && x.b !== word && x.a !== partner && x.b !== partner && x.aFa !== fa && x.bFa !== fa)
+      .map((x) => Math.random() < 0.5 ? x.a : x.b);
+    const options = shuffle([word, partner, ...sample(Array.from(new Set(distract)), 2)]);
+    return Q(
+      `Which word means "${fa}"?`,
+      `کدام واژه به معنی «${fa}» است؟`,
+      options,
+      options.indexOf(word),
+      `✅ ${u.a} (${u.aFa}) / ${u.b} (${u.bFa})\n${u.p.a} در برابر ${u.p.b}: ${u.p.title}\n⚠️ ${u.p.l1Tip}`,
+      "تلفظ مقایسه‌ای 🎧",
+      u.p.a + " / " + u.p.b,
+    );
+  });
+}
+
+/** آزمون عبارت‌های نوشتاری: کدام عبارت در قالب جای می‌گیرد؟ */
+export function writingTemplateQuiz(n = 5): TutorQuizQ[] {
+  const all = WRITING_TEMPLATES.flatMap((t) => t.phrases.map((phrase) => ({ t, phrase })));
+  const used = new Set<string>();
+  const picked: typeof all = [];
+  for (const x of shuffle(all)) {
+    if (used.has(x.phrase)) continue;
+    used.add(x.phrase);
+    picked.push(x);
+    if (picked.length >= n) break;
+  }
+  return picked.map(({ t, phrase }) => {
+    const inTemplate = t.template.includes(phrase);
+    const cloze = inTemplate ? t.template.replace(phrase, "___") : "";
+    const wrong = sample(Array.from(new Set(WRITING_TEMPLATES.flatMap((x) => x.phrases)))
+      .filter((p) => p !== phrase && !t.template.includes(p)), 3);
+    const options = shuffle([phrase, ...wrong]);
+    return Q(
+      inTemplate
+        ? `Complete the sentence: ${cloze.split("\n").find((l) => l.includes("___")) ?? cloze}`
+        : `Choose a useful phrase for: ${t.title}`,
+      inTemplate
+        ? `در قالب «${t.fa}» کدام عبارت در جای خالی درست است؟`
+        : `کدام عبارت برای «${t.fa}» (${t.level}) مناسب است؟`,
+      options,
+      options.indexOf(phrase),
+      `✅ ${phrase}\n${t.title}: ${t.when}\n💡 ${t.checklist[0]}`,
+      "الگوی نوشتاری ✉️",
+      t.cat,
+    );
+  });
+}
+
+/** آزمون درک مطلب از متن‌های درجه‌بندی‌شده. */
+export function readingQuiz(n = 5, level?: ReadingLevel): TutorQuizQ[] {
+  const pool = READING_PASSAGES.filter((p) => !level || p.level === level)
+    .flatMap((p) => p.questions.map((q) => ({ p, q })));
+  return sample(pool.length ? pool : READING_PASSAGES.flatMap((p) => p.questions.map((q) => ({ p, q }))), n)
+    .map(({ p, q }) => Q(
+      q.qEn, q.qFa, q.options, q.answer,
+      `${q.explainFa}\n📖 از متن «${p.titleFa}» (${p.level})`,
+      "درک مطلب 📖", `${p.level} • ${p.titleFa}`,
+    ));
+}
+
+/** آزمون ترکیبی تطبیقی: یکی از ۲۰ دستهٔ موجود. */
+export function mixedQuiz(n = 5): TutorQuizQ[] {
+  const gens = [phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz,
+    prepositionQuiz, linkingQuiz, verbPatternQuiz, sentenceQuiz, wordFormQuiz, spellingQuiz,
+    minimalPairQuiz, writingTemplateQuiz, readingQuiz, usUkQuiz, academicQuiz, connectedQuiz];
+  return sample(gens, Math.min(n, gens.length)).flatMap((g) => {
+    if (g !== confusingQuiz) return g(1);
+    const q = confusingQuiz(5)[0];
+    const extras = sample(CONFUSING_PAIRS
+      .filter((p) => !q.options.includes(p.a.w) && !q.options.includes(p.b.w))
+      .flatMap((p) => [p.a.w, p.b.w])
+      .filter((w) => !q.options.includes(w)), 2);
+    const options = shuffle([...q.options, ...extras]);
+    return [{ ...q, options, answer: options.indexOf(q.options[q.answer]) }];
+  });
+}

@@ -1,24 +1,63 @@
 "use client";
-function pickVoice(s: SpeechSynthesis, lang: string): SpeechSynthesisVoice | null {
+import { readStored, writeStored } from "@/lib/browser";
+import { PAGES_EXPORT } from "@/lib/asset";
+
+export type Accent = "en-US" | "en-GB";
+export const ACCENT_KEY = "lf_accent";
+
+export const ACCENTS: { id: Accent; flag: string; label: string; short: string }[] = [
+  { id: "en-US", flag: "🇺🇸", label: "آمریکایی", short: "US" },
+  { id: "en-GB", flag: "🇬🇧", label: "بریتانیایی", short: "UK" },
+];
+
+/** Default accent used by automatic / programmatic pronunciation. */
+export function getAccent(): Accent {
+  try {
+    return readStored(ACCENT_KEY) === "en-GB" ? "en-GB" : "en-US";
+  } catch { return "en-US"; }
+}
+
+export function setAccent(accent: Accent) {
+  writeStored(ACCENT_KEY, accent);
+}
+
+function normLang(lang: string | undefined): string {
+  return (lang || "").toLowerCase().replace(/_/g, "-");
+}
+
+function pickVoice(s: SpeechSynthesis, lang: Accent): SpeechSynthesisVoice | null {
   try {
     const voices = s.getVoices();
     if (!voices.length) return null;
-    return voices.find((x) => x.lang?.startsWith("en") && x.name.toLowerCase().includes("female"))
-      || voices.find((x) => x.lang?.startsWith("en"))
-      || null;
+    const target = normLang(lang);
+    // Only accept voices whose locale matches the requested accent; otherwise
+    // fall back to any English voice while still setting u.lang to the accent.
+    const exact = voices.filter((x) => normLang(x.lang) === target);
+    const pool = exact.length ? exact : voices.filter((x) => normLang(x.lang).startsWith("en"));
+    if (!pool.length) return null;
+    const femaleOrNatural = (v: SpeechSynthesisVoice) => {
+      const n = v.name.toLowerCase();
+      return /female|samantha|karen|zira|aria|jenny|libby|sonia|serena|kate|hazel|susan|victoria|amy|emma|google/i.test(n);
+    };
+    return pool.find((x) => femaleOrNatural(x) && !/compact|novelty/i.test(x.name.toLowerCase()))
+      || pool.find((x) => /natural|enhanced|premium/i.test(x.name.toLowerCase()))
+      || pool[0];
   } catch { return null; }
 }
 
-export function speak(text: string, lang: string = "en-US") {
+export type SpeakOptions = { rate?: number; pitch?: number };
+
+export function speak(text: string, lang?: Accent | string, options?: SpeakOptions) {
   try {
     const s = window.speechSynthesis;
     if (!s) return;
+    const accent: Accent = (lang === "en-GB" || lang === "en-US") ? lang : getAccent();
     s.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang;
-    u.rate = 0.9;
-    u.pitch = 1.05;
-    const v = pickVoice(s, lang);
+    u.lang = accent;
+    u.rate = options?.rate ?? 0.9;
+    u.pitch = options?.pitch ?? 1.05;
+    const v = pickVoice(s, accent);
     if (v) {
       u.voice = v;
       s.speak(u);
@@ -30,12 +69,16 @@ export function speak(text: string, lang: string = "en-US") {
         if (done) return;
         done = true;
         clearTimeout(timer);
-        const vv = pickVoice(s, lang);
+        const vv = pickVoice(s, accent);
         if (vv) u.voice = vv;
         try { s.speak(u); } catch {}
       };
     }
   } catch {}
+}
+
+export function stopSpeak() {
+  try { window.speechSynthesis?.cancel(); } catch {}
 }
 
 export function getProfile() {
@@ -58,8 +101,8 @@ export function addXP(amount: number, activity: string = "study") {
       d[k] = (d[k] || 0) + amount;
       localStorage.setItem("lf_daily", JSON.stringify(d));
     } catch {}
-    // sync server (fire & forget)
-    fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity, xp: amount }) }).catch(() => {});
+    // sync server (fire & forget; skipped on the static Pages export)
+    if (!PAGES_EXPORT) fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activity, xp: amount }) }).catch(() => {});
     return p;
   } catch { return null; }
 }
@@ -67,7 +110,7 @@ export function addXP(amount: number, activity: string = "study") {
 /** Sync one Leitner review to the server word bank (fire & forget, never blocks UI). */
 export function syncWord(wordEn: string, known: boolean) {
   try {
-    fetch("/api/words", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wordEn, known }) }).catch(() => {});
+    if (!PAGES_EXPORT) fetch("/api/words", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wordEn, known }) }).catch(() => {});
   } catch {}
 }
 export function markUnitDone(unitId: number, score: number, total: number) {
