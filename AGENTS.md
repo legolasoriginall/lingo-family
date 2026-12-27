@@ -23,3 +23,10 @@
 ## Pushing to GitHub
 `git push origin main` uses a repo-local credential helper (stored in `.git/config`, never committed) that reads the PAT from `~/.config/lingo-family/github-token` (mode 600, outside the repo). Never copy the token into the repo, docs, or logs. If a push returns `403 Resource not accessible by integration`, the PAT lost `repo` scope — request a fresh one and overwrite that file.
 - محتوای دور ۱۰ (این نشست): `idioms-extra.ts` (+۶۴ اصطلاح → ۱۵۰)، `phrasal-verbs-more.ts` (+۳۲ → ۱۶۰)، `situations-extra3.ts` (+۱۴ موقعیت → ۶۰ موقعیت / ۴۸۰ جمله)، `roleplay-more3.ts` (+۱۰ → ۴۰ نقش‌آفرینی، در `/tutor` با `pickRoleplay`)، `reading-passages-extra.ts` (+۸ متن / ۲۴ سؤال → ۵۶ متن / ۱۶۸ سؤال). قبل از هر افزودن محتوا `npx tsx scripts/validate-content.ts` را اجرا کنید (تکرار id/عنوان/جمله را fail می‌کند).
+
+## Content completion map (2026-12)
+- هر بخش محتوایی یک فایل «مکمل» دارد و در فایل والد merge می‌شود؛ فایل والد را بازآرایی نکن، فقط spread اضافه کن.
+- شمارش‌های فعلی: idioms 150، phrasal 160، situations 60 (480 خط)، roleplays 40، readings 56 (168 سؤال)، writing 100، prepositions 140، collocations 200 (20 گروه فعلی)، confusing 100، minimal pairs 52 (هر ترکیب IPA یکتا)، tips 1351، packs 35 / 339 واژه.
+- `scripts/validate-content.ts` را بعد از هر افزودن اجرا کن: id/عنوان/جمله/ترکیب IPA تکراری را fail می‌کند و آمار می‌دهد.
+- معلم هوشمند: `src/lib/tutor-coach.ts` (برنامهٔ ۷ روزه، آزمون ۵ سؤالی روزانه، کلید آزمون) در ابتدای `smartAnswer` صدا زده می‌شود؛ الگوها را با ZWNJ نرمال می‌کند. تست دود: `npx tsx scripts/tutor-coach-smoke.ts`.
+- بعد از افزودن محتوا: `npx tsc --noEmit` → `npm run lint` → `./scripts/export-pages.sh` → commit شامل `docs/`.
