@@ -28,6 +28,8 @@ import { ACADEMIC_WORDS } from "./academic-words";
 import { CAN_DO_MISSIONS } from "./can-do";
 import { ROLEPLAYS } from "./roleplay";
 import { DICTATION_SENTENCES, PRACTICE_SENTENCES, TRANSLATE_SENTENCES, WORKSHEET_SOURCES } from "./practice-data";
+import { CORE_WORDS } from "./core-words";
+import { EXAM_LEVELS } from "./mock-exams";
 
 function compute() {
   let bookWords = 0;
@@ -81,6 +83,9 @@ function compute() {
     dictationSentences: DICTATION_SENTENCES.length,
     translateSentences: TRANSLATE_SENTENCES.length,
     worksheetSources: WORKSHEET_SOURCES.length,
+    coreWords: CORE_WORDS.length,
+    speakingSentences: PRACTICE_SENTENCES.length,
+    examLevels: EXAM_LEVELS.length,
   };
 }
 

@@ -133,7 +133,7 @@ function GramStep({ pick, onNext }: { pick: LessonPick; onNext: () => void }) {
 export default function TutorPage() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
-  const [chips, setChips] = useState<string[]>(["🗣️ «ممنون» به انگلیسی چی میشه؟", "🪄 این متن را تصحیح کن: I am agree with you and I have 20 years old.", "📅 مرور امروز", "🧭 من کجای مسیرم؟", ...TUTOR_CHIPS, "🧭 مسیر صفر تا صد", "📅 چالش ۳۰ روزه", "🧩 فعل عبارتی", "🔀 فرق کلمات", "🚫 اشتباه رایج", "🧱 هم‌نشینی", "📍 حرف اضافه", "🏗️ ساختار جمله", "🧬 ساخت واژه", "✍️ تمرین جمله‌سازی", "🔤 املا", "🎧 تلفظ مشابه", "✉️ الگوی نوشتاری", "📖 متن بخوان", "🎭 نقش‌آفرینی", "📊 پروفایلم رو تحلیل کن", "🎯 آزمون تطبیقی", "🇺🇸🇬🇧 آزمون US/UK", "🎓 آزمون آکادمیک", "🎙️ آزمون گفتار پیوسته"]);
+  const [chips, setChips] = useState<string[]>(["🗣️ «ممنون» به انگلیسی چی میشه؟", "🪄 این متن را تصحیح کن: I am agree with you and I have 20 years old.", "🚀 از صفر شروع کن", "📅 مرور امروز", "🧭 من کجای مسیرم؟", ...TUTOR_CHIPS, "🧭 مسیر صفر تا صد", "📅 چالش ۳۰ روزه", "🧩 فعل عبارتی", "🔀 فرق کلمات", "🚫 اشتباه رایج", "🧱 هم‌نشینی", "📍 حرف اضافه", "🏗️ ساختار جمله", "🧬 ساخت واژه", "✍️ تمرین جمله‌سازی", "🔤 املا", "🎧 تلفظ مشابه", "✉️ الگوی نوشتاری", "📖 متن بخوان", "🎭 نقش‌آفرینی", "📊 پروفایلم رو تحلیل کن", "🎯 آزمون تطبیقی", "🇺🇸🇬🇧 آزمون US/UK", "🎓 آزمون آکادمیک", "🎙️ آزمون گفتار پیوسته"]);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [drill, setDrill] = useState<Drill | null>(null);
@@ -408,6 +408,10 @@ export default function TutorPage() {
     if (/آزمون (?:آکادمیک|حرفه‌ای|تخصصی|آیلتس)/.test(text)) { startQuiz(academicQuiz(5), "باشه! 🎓 ۵ سوال از واژگان آکادمیک و حرفه‌ای می\u200cپرسم!"); return; }
     if (/آزمون (?:گفتار پیوسته|آهنگ|تکیه|صداهای پیوسته)/.test(text)) { startQuiz(connectedQuiz(5), "باشه! 🎙️ ۵ سوال از قواعد گفتار پیوسته و آهنگ صدا می\u200cپرسم!"); return; }
     if (/آزمون ترکیبی|آزمون جامع|تست ترکیبی/.test(text)) { startQuiz(mixedQuiz(5), "باشه! 🎯 ۵ سوال ترکیبی از موضوعات گوناگون می\u200cپرسم!"); return; }
+    if (/آزمون آزمایشی|آزمون سطح.?بندی|mock exam/i.test(text)) {
+      const r = smartAnswer(text, { done: getDone(), cefr, ctx: tctx });
+      if (r && r.link?.href === "/mock-exam") { setTctx(r.ctx); push({ role: "tutor", text: r.text, link: r.link }); setChips(r.chips); return; }
+    }
     if (/آزمون|تست|کوییز|امتحان|از من (?:یک )?سوال بپرس/.test(text)) {
       const lv = quizForLevel(text);
       if (lv) { startQuiz(lv.list, `باشه! 🎯 ۵ سوال ${lv.label} می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده. بزن بریم!`); return; }

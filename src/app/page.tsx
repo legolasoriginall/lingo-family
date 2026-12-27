@@ -90,6 +90,11 @@ const FEATURES = [
   { e: "🎧", t: "دیکتهٔ شنیداری با تصحیح کلمه‌به‌کلمه", d: `${faNum(STATS.dictationSentences)} جمله از کتاب‌ها و واژه‌نامه؛ دو لحجه، سه سرعت و نمایش دقیق کلمه‌های درست، اشتباه و جاافتاده.` },
   { e: "🔁", t: "ترجمهٔ فارسی ← انگلیسی", d: `${faNum(STATS.translateSentences)} جمله با تصحیح فوری، راهنمای حرف اول و بازخورد کلمه‌به‌کلمه.` },
   { e: "🖨️", t: "کاربرگ چاپی A4", d: `از هر درس یا بستهٔ واژه‌نامه: رونویسی، وصل‌کردن، جای خالی و دیکته + پاسخ‌نامه در صفحهٔ جدا.` },
+  { e: "💎", t: "۳۰۰ واژهٔ طلایی از صفر", d: "سه باند ۱۰۰ واژه‌ای با تلفظ، معنی، مثال و برنامهٔ ۴۰ روزه؛ تیک «بلدم» و نگه‌داری پیشرفت." },
+  { e: "🎤", t: "تمرین صحبت با تشخیص گفتار", d: `${faNum(STATS.speakingSentences)} جمله را بلند بگو؛ میکروفون حرفت را می‌شنود و کلمه‌به‌کلمه با اصل مقایسه می‌کند.` },
+  { e: "🎧", t: "درک مطلب شنیداری", d: `${faNum(STATS.readingPassages)} متن از A1 تا C2 فقط با صدا؛ گوش بده، سپس به ${faNum(STATS.readingQuestions)} سؤال پاسخ بده.` },
+  { e: "📋", t: "آزمون آزمایشی CEFR", d: "آزمون ۲۰ سوالی واژگان، گرامر و درک مطلب در پنج سطح A1–C1 با نمره، بازخورد مهارتی و توصیهٔ مطالعه." },
+  { e: "💡", t: `${faNum(STATS.tipCats)} دسته و ${faNum(STATS.tips)} نکتهٔ یادگیری`, d: "از عادت‌های روزانه و تلفظ تا هوش مصنوعی، سفر، مکالمهٔ تلفنی و آمادگی آزمون — بدون تکرار." },
 ];
 
 const STEPS = [
@@ -235,6 +240,10 @@ export default function Home() {
             { e: "🎧", t: "تمرین دیکته", d: `${STATS.dictationSentences} جمله با تصحیح کلمه‌به‌کلمه`, href: "/dictation", c: "from-sky-400 to-indigo-600" },
             { e: "🔁", t: "تمرین ترجمه", d: `${STATS.translateSentences} جملهٔ فارسی ← انگلیسی`, href: "/translate", c: "from-teal-400 to-emerald-600" },
             { e: "🖨️", t: "کاربرگ چاپی", d: `${STATS.worksheetSources} درس و بسته + پاسخ‌نامه`, href: "/worksheets", c: "from-orange-400 to-rose-600" },
+            { e: "💎", t: "۳۰۰ واژهٔ طلایی", d: "سه باند ۱۰۰ واژه‌ای + برنامه ۴۰ روزه", href: "/core-words", c: "from-violet-500 to-indigo-600" },
+            { e: "🎤", t: "تمرین صحبت", d: "تشخیص گفتار و تصحیح کلمه‌به‌کلمه", href: "/speaking", c: "from-rose-400 to-red-600" },
+            { e: "🎧", t: "درک شنیداری", d: "متن گوش کن، سؤال‌ها را جواب بده", href: "/listening-comprehension", c: "from-cyan-400 to-blue-600" },
+            { e: "📋", t: "آزمون آزمایشی", d: "۲۰ سؤال در ۵ سطح CEFR", href: "/mock-exam", c: "from-emerald-400 to-teal-600" },
           ].map((x) => (
             <Link key={x.t} href={x.href} className="bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover">
               <div className={`w-14 h-14 rounded-2xl grid place-items-center text-3xl text-white shadow-lg bg-gradient-to-br ${x.c}`}>{x.e}</div>

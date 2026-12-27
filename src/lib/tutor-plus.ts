@@ -7,6 +7,9 @@ import { IDIOMS } from "./idioms";
 import { TRANSLATE_SENTENCES } from "./practice-data";
 import { IRREGULAR_VERBS } from "./irregular-verbs";
 import { STATS, faNum } from "./stats";
+import { CORE_WORDS } from "./core-words";
+import { ALL_TIPS } from "./study-tips-all";
+import { EXAM_LEVELS } from "./mock-exams";
 import { lintWriting } from "./writing-lint";
 import { WORD_PACKS } from "./word-packs";
 import { recommendLesson, type TutorOpts, type TutorReplyFull } from "./tutor";
@@ -522,9 +525,77 @@ function reviewToday(raw: string): TutorReplyFull | null {
   };
 }
 
+
+/* ---------------- ۶) برنامهٔ از صفر تا صد / معرفی تمرین‌های تازه ---------------- */
+
+const ZERO_TRIGGER =
+  /(?:از صفر|صفر تا صد|صفرتاصد|چطور (?:انگلیسی|زبان) یاد بگیرم|چگونه (?:انگلیسی|زبان) یاد بگیرم|روش (?:یادگیری|آموزش) انگلیسی|برنامهٔ? (?:یادگیری|مطالعه|آموزش))/;
+
+function zeroToHero(raw: string, opts: TutorOpts): TutorReplyFull | null {
+  if (/آزمون آزمایشی|آزمون سطح.?بندی|mock exam/i.test(raw)) {
+    const level = opts.cefr ?? "A1";
+    const known = EXAM_LEVELS.some((e) => e.id === level) ? level : "A1";
+    return {
+      text: `📋 آزمون آزمایشی ۲۰ سوالی (واژگان، گرامر، درک مطلب) در پنج سطح A1–C1 آمده است.\n🎯 با سطح ثبت‌شدهٔ تو (${known}) شروع کن؛ نمرهٔ بالای ۶۰٪ یعنی آمادهٔ گام بعدی هستی.\n💡 پیشنهاد: هر دو هفته یک بار امتحان بده تا پیشرفتت را ببینی.`,
+      link: { href: "/mock-exam", label: "شروع آزمون آزمایشی 📋" },
+      chips: ["🎯 تعیین سطح", "🧭 من کجای مسیرم؟", "📅 مرور امروز"],
+      ctx: null,
+    };
+  }
+  if (/(?:تمرین|آموزش) صحبت|تشخیص گفتار|بلند بگم|تلفظم را بسنج/i.test(raw)) {
+    return {
+      text: `🎤 در صفحهٔ صحبت، ${faNum(STATS.speakingSentences)} جمله از کتاب‌ها و واژه‌نامه آماده است:\n۱) جمله را گوش بده و بلند تکرار کن.\n۲) میکروفون را روشن کن و همان جمله را بگو.\n۳) کلمه‌به‌کلمه می‌بینی کجا درست، کجا اشتباه یا جاافتاده است.\n💡 اگر میکروفون در دسترس نباشد، همان جمله‌ها را در صفحهٔ دیکته تمرین کن.`,
+      link: { href: "/speaking", label: "رفتن به تمرین صحبت 🎤" },
+      chips: ["🎧 دیکته", "🔊 تلفظ", "📅 مرور امروز"],
+      ctx: null,
+    };
+  }
+  if (!ZERO_TRIGGER.test(raw)) return null;
+
+  let knownWords = 0;
+  try {
+    const arr = JSON.parse(localStorage.getItem("lf_core_known") || "[]");
+    if (Array.isArray(arr)) knownWords = arr.length;
+  } catch { /* سرور */ }
+  const done = Object.keys(opts.done ?? {}).length;
+  const day = Math.floor(Date.now() / 86400000);
+  const tip = ALL_TIPS.length ? ALL_TIPS[day % ALL_TIPS.length] : null;
+
+  const lines = [
+    `🚀 نقشهٔ «از صفر تا صد» مخصوص تو:`,
+    `📊 وضعیت فعلی: ${faNum(knownWords)} از ${faNum(CORE_WORDS.length)} واژهٔ طلایی بلدی • ${faNum(done)} از ${faNum(STATS.lessons)} درس خوانده‌ای• سطح: ${opts.cefr || "تعیین‌نشده"}`,
+    ``,
+    `🟢 ایستگاه ۱ (هفتهٔ ۱–۲) • الفبا، صداها و ۱۰۰ واژهٔ پایه`,
+    `• روزانه ۱۰ واژه از باند ۱ «۳۰۰ واژهٔ طلایی» + فونیکس و تلفظ.`,
+    `• هدف: بتوانی خودت را معرفی کنی، بپرسی و جواب ساده بدهی.`,
+    ``,
+    `🔵 ایستگاه ۲ (هفتهٔ ۳–۸) • زندگی روزمره و جمله‌سازی`,
+    `• باند ۲ و ۳ واژه‌ها + درس‌های A1/A2 + دیکته و ترجمه.`,
+    `• هدف: برنامهٔ روز، خرید، رستوران و مکالمهٔ کوتاه بدون ترجمهٔ ذهنی.`,
+    ``,
+    `🟣 ایستگاه ۳ (ماه ۳–۶) • گرامر، شنیدن و صحبت`,
+    `• ۱۲ زمان، الگوی جمله، درک مطلب شنیداری و تمرین صحبت با میکروفون.`,
+    `• هدف: روایت گذشته، توضیح نظر و شرکت در جلسهٔ ساده.`,
+    ``,
+    `🟠 ایستگاه ۴ (ماه ۷ به بعد) • روانی و حرفه‌ای شدن`,
+    `• آزمون آزمایشی CEFR، تصحیح‌گر نوشته، متن‌های B2–C2 و نکته‌های پیشرفته.`,
+    `• هدف: نوشتن ایمیل، بحث دربارهٔ موضوعات روز و آمادگی آزمون.`,
+    ``,
+    `⏱️ فرمول روزانهٔ ۱۵ دقیقه: ۵ واژهٔ تازه + ۵ دقیقه گوش دادن + ۱ جملهٔ نوشته‌شده + تیک مأموریت روزانه.`,
+  ];
+  if (tip) lines.push(`\n💡 نکتهٔ امروز (${tip.cat}): ${tip.t} — ${tip.d}`);
+
+  return {
+    text: lines.join("\n"),
+    link: { href: "/core-words", label: "شروع با ۳۰۰ واژهٔ طلایی 💎" },
+    chips: ["🎯 تعیین سطح", "🗓️ مأموریت روزانه", "📋 آزمون آزمایشی"],
+    ctx: null,
+  };
+}
+
 /* ---------------- نقطهٔ ورود ---------------- */
 
 export function tutorPlus(raw: string, opts: TutorOpts = {}): TutorReplyFull | null {
-  return phraseReply(raw) ?? textFix(raw) ?? reviewToday(raw) ?? sentenceLab(raw) ?? whereAmI(raw, opts);
+  return phraseReply(raw) ?? textFix(raw) ?? reviewToday(raw) ?? sentenceLab(raw) ?? zeroToHero(raw, opts) ?? whereAmI(raw, opts);
 }
 

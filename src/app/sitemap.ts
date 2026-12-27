@@ -61,6 +61,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + "/dictation", changeFrequency: "weekly", priority: 0.9 },
     { url: base + "/translate", changeFrequency: "weekly", priority: 0.9 },
     { url: base + "/worksheets", changeFrequency: "weekly", priority: 0.85 },
+    { url: base + "/core-words", changeFrequency: "weekly", priority: 0.95 },
+    { url: base + "/speaking", changeFrequency: "weekly", priority: 0.9 },
+    { url: base + "/listening-comprehension", changeFrequency: "weekly", priority: 0.9 },
+    { url: base + "/mock-exam", changeFrequency: "weekly", priority: 0.9 },
   ];
   SEED_BOOKS.forEach((b) => {
     urls.push({ url: `${base}/books/${b.slug}`, changeFrequency: "monthly", priority: 0.85 });

@@ -8,6 +8,7 @@ import { TIPS_TOOLS_FLUENCY } from "./tips-tools-fluency";
 import { TIPS_DIAGNOSTICS } from "./tips-diagnostics";
 import { NEW_TIP_CATS, TIPS_ZERO_TO_HERO } from "./tips-zero-to-hero";
 import { LEVEL_TIP_CATS, TIPS_LEVELS } from "./tips-levels";
+import { EXTRA_TIP_CATS_2, TIPS_EXTRA } from "./tips-extra";
 import { dailySeed, seededPick } from "./advanced";
 
 /** دسته‌های تازه‌ای که به هشت دستهٔ اصلی اضافه شده‌اند. */
@@ -30,6 +31,7 @@ export const EXTRA_TIP_CATS = [
   "📏 سنجش و بازخورد",
   ...NEW_TIP_CATS,
   ...LEVEL_TIP_CATS,
+  ...EXTRA_TIP_CATS_2,
 ] as const;
 
 export const ALL_TIP_CATS = [...TIP_CATS, ...EXTRA_TIP_CATS];
@@ -123,6 +125,7 @@ export const ALL_TIPS: StudyTip[] = uniqueTips([
   ...TIPS_DIAGNOSTICS,
   ...TIPS_ZERO_TO_HERO,
   ...TIPS_LEVELS,
+  ...TIPS_EXTRA,
 ]);
 
 export function tipCountByCat(): Record<string, number> {
