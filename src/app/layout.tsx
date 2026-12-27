@@ -6,6 +6,8 @@ import { PwaRegister, InstallPwa, PwaInstallButton } from "@/components/pwa";
 import { OfflineBadge } from "@/components/offline";
 import { ThemeToggle, ThemeInit, GlobalKeys } from "@/components/theme";
 import { AccentToggle } from "@/components/speak";
+import MobileNav from "@/components/mobile-nav";
+import MoreMenu from "@/components/more-menu";
 import { asset } from "@/lib/asset";
 import { STATS, faNum } from "@/lib/stats";
 import "./globals.css";
@@ -38,6 +40,118 @@ export const metadata: Metadata = {
   },
 };
 
+const MORE_MENU_ITEMS = [
+  { href: "/daily", label: "🗓️ مأموریت روزانه" },
+  { href: "/core-words", label: "💎 ۵۰۰ واژهٔ طلایی" },
+  { href: "/gap-fill", label: "🕳️ تمرین جای خالی" },
+  { href: "/transform", label: "🔄 تبدیل جمله" },
+  { href: "/error-log", label: "📓 دفتر اشتباهاتم" },
+  { href: "/study-planner", label: "🧭 برنامه‌ساز هفتگی" },
+  { href: "/speaking", label: "🎤 تمرین صحبت (تشخیص گفتار)" },
+  { href: "/listening-comprehension", label: "🎧 درک مطلب شنیداری" },
+  { href: "/mock-exam", label: "📋 آزمون آزمایشی CEFR" },
+  { href: "/dictation", label: "🎧 تمرین دیکته" },
+  { href: "/translate", label: "🔁 تمرین ترجمه" },
+  { href: "/worksheets", label: "🖨️ کاربرگ چاپی" },
+  { href: "/plan", label: "🗓️ برنامهٔ ۳۰ روزه" },
+  { href: "/journey", label: "🧭 مسیر A1 تا C2" },
+  { href: "/beginner", label: "🚀 راهنمای صفر تا صد" },
+  { href: "/can-do", label: "✅ مأموریت‌های A1 تا C2" },
+  { href: "/roadmap", label: "🗺️ نقشه راه" },
+  { href: "/tenses", label: `🕰️ ${faNum(STATS.tenses)} زمان انگلیسی` },
+  { href: "/irregular", label: "📕 افعال بی‌قاعده" },
+  { href: "/phrasal-verbs", label: "🧩 فعل‌های عبارتی" },
+  { href: "/confusing-words", label: "🔀 کلمات گیج‌کننده" },
+  { href: "/collocations", label: "🧱 هم‌نشینی‌ها" },
+  { href: "/prepositions", label: "📍 حرف اضافه‌ها" },
+  { href: "/linking-words", label: "🔗 کلمات ربط" },
+  { href: "/verb-patterns", label: "🧩 الگوی فعل" },
+  { href: "/sentence-builders", label: "🏗️ ساختار جمله" },
+  { href: "/word-formation", label: "🧬 ساخت واژه" },
+  { href: "/spelling", label: "🔤 املا و هجی" },
+  { href: "/minimal-pairs", label: "🎧 تلفظ مشابه" },
+  { href: "/us-vs-uk", label: "🇺🇸🇬🇧 تفاوت آمریکایی و بریتانیایی" },
+  { href: "/connected-speech", label: "🎙️ گفتار پیوسته" },
+  { href: "/academic-words", label: "🎓 واژگان آکادمیک" },
+  { href: "/writing-templates", label: "✉️ الگوهای نوشتاری" },
+  { href: "/reading", label: "📖 خواندن درجه‌بندی‌شده" },
+  { href: "/mistakes", label: "🚫 اشتباه‌های رایج" },
+  { href: "/phrases", label: "💬 عبارت‌های کاربردی" },
+  { href: "/idioms", label: "🧩 اصطلاح‌ها" },
+  { href: "/grammar", label: "🧠 مرجع گرامر" },
+  { href: "/tips", label: "💡 نکته‌های طلایی" },
+  { href: "/vocabulary", label: "🗂️ واژه‌نامهٔ موضوعی" },
+  { href: "/situations", label: "🗣️ جمله‌های موقعیتی" },
+  { href: "/writing", label: "✍️ تمرین نوشتن" },
+  { href: "/writing-check", label: "🪄 تصحیح‌گر نوشته" },
+  { href: "/listening", label: "🎧 تمرین شنیداری" },
+  { href: "/review", label: "📝 آزمون جامع" },
+  { href: "/parents", label: "👪 راهنمای والدین" },
+];
+
+const MOBILE_NAV_ITEMS = [
+  { href: "/", label: "🏠 خانه", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/daily", label: "🗓️ مأموریت روزانه", tone: "bg-amber-100 text-amber-900" },
+  { href: "/core-words", label: "💎 ۵۰۰ واژهٔ طلایی", tone: "bg-violet-50 text-violet-800" },
+  { href: "/gap-fill", label: "🕳️ تمرین جای خالی", tone: "bg-teal-50 text-teal-800" },
+  { href: "/transform", label: "🔄 تبدیل جمله", tone: "bg-violet-50 text-violet-800" },
+  { href: "/error-log", label: "📓 دفتر اشتباهاتم", tone: "bg-rose-50 text-rose-800" },
+  { href: "/study-planner", label: "🧭 برنامه‌ساز هفتگی", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/speaking", label: "🎤 تمرین صحبت", tone: "bg-rose-50 text-rose-800" },
+  { href: "/listening-comprehension", label: "🎧 درک شنیداری", tone: "bg-cyan-50 text-cyan-800" },
+  { href: "/mock-exam", label: "📋 آزمون CEFR", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/dictation", label: "🎧 تمرین دیکته", tone: "bg-sky-50 text-sky-800" },
+  { href: "/translate", label: "🔁 تمرین ترجمه", tone: "bg-teal-50 text-teal-800" },
+  { href: "/worksheets", label: "🖨️ کاربرگ چاپی", tone: "bg-orange-50 text-orange-800" },
+  { href: "/books", label: "📚 کتاب‌ها", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/flashcards", label: "🃏 فلش‌کارت", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/games", label: "🎮 بازی", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/dictionary", label: "📖 دیکشنری", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/placement", label: "🎯 تعیین سطح", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/progress", label: "📊 پیشرفت", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/plan", label: "🗓️ برنامهٔ ۳۰ روزه", tone: "bg-emerald-100 text-emerald-900" },
+  { href: "/roadmap", label: "🗺️ نقشه راه", tone: "bg-amber-100 text-amber-900" },
+  { href: "/journey", label: "🧭 مسیر A1 تا C2", tone: "bg-amber-100 text-amber-900" },
+  { href: "/beginner", label: "🚀 راهنمای صفر تا صد", tone: "bg-emerald-100 text-emerald-900" },
+  { href: "/can-do", label: "✅ مأموریت‌های A1–C2", tone: "bg-violet-100 text-violet-900" },
+  { href: "/us-vs-uk", label: "🇺🇸🇬🇧 تفاوت US/UK", tone: "bg-blue-50 text-blue-800" },
+  { href: "/connected-speech", label: "🎙️ گفتار پیوسته", tone: "bg-rose-50 text-rose-800" },
+  { href: "/academic-words", label: "🎓 واژهٔ آکادمیک", tone: "bg-teal-50 text-teal-800" },
+  { href: "/phrases", label: "💬 عبارت‌های کاربردی", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/grammar", label: "🧠 مرجع گرامر", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/tips", label: "💡 نکته‌های طلایی", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/idioms", label: "🧩 اصطلاح‌ها", tone: "bg-fuchsia-50 text-fuchsia-800" },
+  { href: "/phrasal-verbs", label: "🧩 فعل‌های عبارتی", tone: "bg-fuchsia-50 text-fuchsia-800" },
+  { href: "/confusing-words", label: "🔀 کلمات گیج‌کننده", tone: "bg-sky-50 text-sky-800" },
+  { href: "/collocations", label: "🧱 هم‌نشینی‌ها", tone: "bg-orange-50 text-orange-800" },
+  { href: "/prepositions", label: "📍 حرف اضافه‌ها", tone: "bg-sky-50 text-sky-800" },
+  { href: "/linking-words", label: "🔗 کلمات ربط", tone: "bg-violet-50 text-violet-800" },
+  { href: "/verb-patterns", label: "🧩 الگوی فعل", tone: "bg-rose-50 text-rose-800" },
+  { href: "/sentence-builders", label: "🏗️ ساختار جمله", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/word-formation", label: "🧬 ساخت واژه", tone: "bg-emerald-50 text-emerald-800" },
+  { href: "/spelling", label: "🔤 املا و هجی", tone: "bg-amber-50 text-amber-900" },
+  { href: "/minimal-pairs", label: "🎧 تلفظ مشابه", tone: "bg-violet-50 text-violet-800" },
+  { href: "/writing-templates", label: "✉️ الگوهای نوشتاری", tone: "bg-sky-50 text-sky-800" },
+  { href: "/reading", label: "📖 خواندن درجه‌بندی‌شده", tone: "bg-teal-50 text-teal-800" },
+  { href: "/review", label: "📝 آزمون جامع", tone: "bg-slate-100 text-slate-700" },
+  { href: "/vocabulary", label: "🗂️ واژه‌نامهٔ موضوعی", tone: "bg-lime-50 text-lime-900" },
+  { href: "/situations", label: "🗣️ جمله‌های موقعیتی", tone: "bg-teal-50 text-teal-800" },
+  { href: "/writing", label: "✍️ تمرین نوشتن", tone: "bg-yellow-50 text-yellow-900" },
+  { href: "/writing-check", label: "🪄 تصحیح‌گر نوشته", tone: "bg-yellow-50 text-yellow-900" },
+  { href: "/listening", label: "🎧 تمرین شنیداری", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/search", label: "🔍 جست‌وجو", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/phonics", label: "🔤 فونیکس", tone: "bg-indigo-50 text-indigo-800" },
+  { href: "/pronunciation", label: "🔊 تلفظ", tone: "bg-cyan-50 text-cyan-800" },
+  { href: "/tutor", label: "🦉 معلم هوشمند", tone: "bg-amber-100 text-amber-900" },
+  { href: "/mistakes", label: "🚫 اشتباه‌های رایج", tone: "bg-rose-50 text-rose-800" },
+  { href: "/parents", label: "👪 راهنمای والدین", tone: "bg-teal-50 text-teal-800" },
+  { href: "/tenses", label: "🕰️ زمان‌های انگلیسی", tone: "bg-orange-50 text-orange-800" },
+  { href: "/wh-questions", label: "❓ کلمات پرسشی", tone: "bg-cyan-50 text-cyan-800" },
+  { href: "/adjectives", label: "🌈 صفت‌ها", tone: "bg-pink-50 text-pink-800" },
+  { href: "/irregular", label: "📕 افعال بی‌قاعده", tone: "bg-red-50 text-red-800" },
+  { href: "/dialogues", label: "💬 مکالمه‌های کوتاه", tone: "bg-lime-50 text-lime-900" },
+];
+
 function Nav() {
   return (
     <header className="sticky top-0 z-50 glass border-b border-white/60 shadow-[0_8px_30px_-12px_rgba(79,70,229,.25)]">
@@ -50,7 +164,7 @@ function Nav() {
             <span className="hidden sm:block text-[11px] text-indigo-600 font-bold font-en tracking-wide whitespace-nowrap">LINGO FAMILY • Family and Friends</span>
           </span>
         </Link>
-        <nav className="hidden md:flex items-center gap-1 text-sm font-bold whitespace-nowrap overflow-x-auto scrollbar-cute min-w-0 [&>*]:shrink-0">
+        <nav className="hidden md:flex items-center gap-1 text-sm font-bold whitespace-nowrap flex-wrap justify-end min-w-0 [&>*]:shrink-0">
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/">خانه</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/books">📚 کتاب‌ها</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/flashcards">🃏 فلش‌کارت</Link>
@@ -58,59 +172,7 @@ function Nav() {
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/dictionary">📖 دیکشنری</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/placement">🎯 تعیین سطح</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/progress">📊 پیشرفت</Link>
-          <div className="relative group">
-            <button className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700">✨ بیشتر ▾</button>
-            <div className="absolute left-0 top-full pt-2 hidden group-hover:block group-focus-within:block z-50">
-              <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-[27rem] text-right grid grid-cols-2 gap-0.5">
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/daily">🗓️ مأموریت روزانه</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/core-words">💎 ۵۰۰ واژهٔ طلایی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/gap-fill">🕳️ تمرین جای خالی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/transform">🔄 تبدیل جمله</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/error-log">📓 دفتر اشتباهاتم</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/study-planner">🧭programme</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/speaking">🎤 تمرین صحبت (تشخیص گفتار)</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/listening-comprehension">🎧 درک مطلب شنیداری</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/mock-exam">📋 آزمون آزمایشی CEFR</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/dictation">🎧 تمرین دیکته</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/translate">🔁 تمرین ترجمه</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/worksheets">🖨️ کاربرگ چاپی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/plan">🗓️ برنامه ۳۰ روزه</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/journey">🧭 مسیر A1 تا C2</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/beginner">🚀 راهنمای صفر تا صد</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/can-do">✅ مأموریت‌های A1 تا C2</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/roadmap">🗺️ نقشه راه</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/tenses">🕰️ {faNum(STATS.tenses)} زمان انگلیسی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/irregular">📕 افعال بی‌قاعده</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phrasal-verbs">🧩 فعل‌های عبارتی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/confusing-words">🔀 کلمات گیج‌کننده</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/collocations">🧱 هم‌نشینی‌ها</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/prepositions">📍 حرف اضافه‌ها</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/linking-words">🔗 کلمات ربط</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/verb-patterns">🧩 الگوی فعل</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/sentence-builders">🏗️ ساختار جمله</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/word-formation">🧬 ساخت واژه</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/spelling">🔤 املا و هجی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/minimal-pairs">🎧 تلفظ مشابه</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/us-vs-uk">🇺🇸🇬🇧 تفاوت آمریکایی و بریتانیایی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/connected-speech">🎙️ گفتار پیوسته</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/academic-words">🎓 واژگان آکادمیک</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/writing-templates">✉️ الگوهای نوشتاری</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/reading">📖 خواندن درجه‌بندی‌شده</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/mistakes">🚫 اشتباه‌های رایج</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phrases">💬 عبارت‌های کاربردی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/idioms">🧩 اصطلاح‌ها</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/grammar">🧠 مرجع گرامر</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/tips">💡 نکته‌های طلایی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/vocabulary">🗂️ واژه‌نامهٔ موضوعی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/situations">🗣️ جمله‌های موقعیتی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/writing">✍️ تمرین نوشتن</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/writing-check">🪄 تصحیح‌گر نوشته</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/listening">🎧 تمرین شنیداری</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/review">📝 آزمون جامع</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/parents">👪 راهنمای والدین</Link>
-              </div>
-            </div>
-          </div>
+          <MoreMenu items={MORE_MENU_ITEMS} />
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/search">🔍 جست‌وجو</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phonics">🔤 فونیکس</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/pronunciation">🔊 تلفظ</Link>
@@ -123,69 +185,7 @@ function Nav() {
           <Link href="/books" className="hidden sm:inline-flex px-4 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">شروع یادگیری ✨</Link>
         </div>
       </div>
-      <div className="md:hidden border-t border-indigo-50 overflow-x-auto scrollbar-cute">
-        <div className="flex gap-1 px-3 py-2 text-[13px] font-bold whitespace-nowrap">
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/">خانه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/daily">🗓️ مأموریت روزانه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-violet-50" href="/core-words">💎 ۵۰۰ واژه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/gap-fill">🕳️ جای خالی</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-violet-50" href="/transform">🔄 تبدیل جمله</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-rose-50" href="/error-log">📓 اشتباهاتم</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/study-planner">🧭 برنامه‌ساز</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-rose-50" href="/speaking">🎤 صحبت</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-cyan-50" href="/listening-comprehension">🎧 درک شنیداری</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/mock-exam">📋 آزمون آزمایشی</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-sky-50" href="/dictation">🎧 دیکته</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/translate">🔁 ترجمه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-orange-50" href="/worksheets">🖨️ کاربرگ</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/books">📚 کتاب‌ها</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/flashcards">🃏 فلش‌کارت</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/games">🎮 بازی</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/dictionary">📖 دیکشنری</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/placement">🎯 تعیین سطح</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/progress">📊 پیشرفت</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-emerald-100" href="/plan">🗓️ برنامه ۳۰ روزه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/roadmap">🗺️ نقشه راه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-emerald-100" href="/beginner">🚀 صفر تا صد</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-violet-100" href="/can-do">✅ مأموریت‌ها</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-blue-50" href="/us-vs-uk">🇺🇸🇬🇧 US/UK</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-rose-50" href="/connected-speech">🎙️ گفتار پیوسته</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/academic-words">🎓 آکادمیک</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/phrases">💬 عبارت‌ها</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/grammar">🧠 گرامر</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/tips">💡 نکته‌ها</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-fuchsia-50" href="/idioms">🧩 اصطلاح‌ها</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-fuchsia-50" href="/phrasal-verbs">🧩 فعل عبارتی</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-sky-50" href="/confusing-words">🔀 کلمات گیج‌کننده</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-orange-50" href="/collocations">🧱 هم‌نشینی</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-sky-50" href="/prepositions">📍 حرف اضافه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-violet-50" href="/linking-words">🔗 کلمات ربط</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-rose-50" href="/verb-patterns">🧩 الگوی فعل</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/sentence-builders">🏗️ ساختار جمله</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-emerald-50" href="/word-formation">🧬 ساخت واژه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-amber-50" href="/spelling">🔤 املا و هجی</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-violet-50" href="/minimal-pairs">🎧 تلفظ مشابه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-sky-50" href="/writing-templates">✉️ الگوهای نوشتاری</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/reading">📖 خواندن درجه‌بندی‌شده</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-slate-100" href="/review">📝 آزمون جامع</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-lime-50" href="/vocabulary">🗂️ واژه‌نامه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/situations">🗣️ موقعیت‌ها</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-yellow-50" href="/writing">✍️ نوشتن</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-yellow-50" href="/writing-check">🪄 تصحیح‌گر</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/listening">🎧 شنیداری</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/search">🔍 جست‌وجو</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/phonics">🔤 فونیکس</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-cyan-50" href="/pronunciation">🔊 تلفظ</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/tutor">🦉 معلم هوشمند</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-rose-50" href="/mistakes">🚫 اشتباه‌ها</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/parents">👪 والدین</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-orange-50" href="/tenses">🕰️ زمان‌ها</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-cyan-50" href="/wh-questions">❓ پرسشی</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-pink-50" href="/adjectives">🌈 صفت‌ها</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-red-50" href="/irregular">📕 افعال</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-lime-50" href="/dialogues">💬 مکالمه</Link>
-        </div>
-      </div>
+      <MobileNav items={MOBILE_NAV_ITEMS} />
     </header>
   );
 }
@@ -208,13 +208,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="h-1.5 bg-gradient-to-l from-orange-400 via-fuchsia-500 to-indigo-600" />
           <div className="orb w-96 h-96 bg-fuchsia-600/20 -top-20 -left-20 anim-drift" />
           <div className="orb w-80 h-80 bg-indigo-600/25 bottom-0 right-1/4 anim-drift" style={{ animationDelay: "3s" }} />
-          <div className="max-w-7xl mx-auto px-4 py-12 grid md:grid-cols-4 gap-8 relative">
-            <div>
+          <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+            <div className="min-w-0">
               <div className="flex items-center gap-2 text-xl font-black text-white"><span className="text-3xl">🦊</span> لینگو فمیلی</div>
               <p className="mt-3 text-sm leading-7 text-slate-400">مرجع حرفه‌ای آموزش انگلیسی کودکان با سری کامل Family and Friends — داستان مصور، تلفظ آمریکایی و بریتانیایی، بازی و آزمون هوشمند.</p>
               <div className="mt-4 flex gap-2 text-2xl"><span>🌍</span><span>🎧</span><span>📚</span><span>🏆</span></div>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="font-black text-white mb-3">📚 کتاب‌ها</div>
               <ul className="space-y-2 text-sm">
                 <li><Link href="/books/starter">استارتر (۴ تا ۶ سال)</Link></li>
@@ -225,7 +225,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/books/level-5">سطح ۵ — جهان واقعی</Link></li>
               </ul>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="font-black text-white mb-3">🚀 یادگیری هوشمند</div>
               <ul className="space-y-2 text-sm">
                 <li><Link href="/flashcards">فلش‌کارت با تکرار هوشمند</Link></li>
@@ -288,7 +288,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><PwaInstallButton /></li>
               </ul>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="font-black text-white mb-3">💡 پیشنهاد مطالعه امروز</div>
               <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-fuchsia-600 p-4 text-sm leading-7">
                 هر روز فقط <b>۱۵ دقیقه</b>: ۵ واژه جدید + ۱ بار گوش دادن به داستان + ۱ بازی. مغز با تکرار روزانه ۳ برابر بهتر حفظ می‌کند! 🧠✨

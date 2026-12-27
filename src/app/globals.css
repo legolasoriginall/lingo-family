@@ -16,6 +16,20 @@ body {
   direction: rtl;
   overflow-x: hidden;
 }
+/* RTL + horizontal overflow shifts the whole document sideways (scrollLeft < 0),
+   which pushes the sticky header and every block off-screen. Clamp the page
+   scroll container so nothing can ever escape the viewport. */
+html {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+body {
+  max-width: 100%;
+}
+/* Long Persian/English labels in grids & lists must be allowed to wrap. */
+footer li a { overflow-wrap: anywhere; word-break: break-word; }
+footer ul { min-width: 0; }
+footer .max-w-7xl > div { min-width: 0; }
 
 .font-en { font-family: "Nunito", "Vazirmatn", sans-serif; direction: ltr; }
 
@@ -165,21 +179,23 @@ img { user-select: none; }
 .ws-note { font-size: 11px; color: #64748b; margin-bottom: .5rem; }
 .ws-num { font-family: "Nunito", sans-serif; font-weight: 900; color: #4f46e5; min-width: 1.4rem; display: inline-block; }
 .ws-en { font-family: "Nunito", "Vazirmatn", sans-serif; font-weight: 800; direction: ltr; unicode-bidi: isolate; }
-.ws-trace-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #cbd5e1; }
-.ws-word-info { width: 105px; flex-shrink: 0; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; }
-.ws-trace-lines { flex: 1; display: flex; align-items: center; gap: 16px; direction: ltr; }
-.ws-trace { font-family: "Nunito", sans-serif; font-weight: 800; font-size: 21px; letter-spacing: .12em; color: #cbd5e1; white-space: nowrap; }
-.ws-line { flex: 1; min-width: 80px; border-bottom: 1.5px solid #94a3b8; height: 28px; }
-.ws-match { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; }
-.ws-match-col { display: flex; flex-direction: column; }
-.ws-match-item { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: 1px dotted #cbd5e1; font-size: 15px; font-weight: 700; }
-.ws-match-item .ws-en { font-size: 16px; }
+.ws-trace-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #cbd5e1; min-width: 0; }
+.ws-word-info { width: 105px; flex-shrink: 0; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; min-width: 0; }
+.ws-word-info span:last-child { overflow-wrap: anywhere; }
+.ws-trace-lines { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; direction: ltr; flex-wrap: wrap; }
+.ws-trace { font-family: "Nunito", sans-serif; font-weight: 800; font-size: clamp(13px, 4.4vw, 21px); letter-spacing: .12em; color: #cbd5e1; white-space: nowrap; }
+.ws-line { flex: 1; min-width: 60px; border-bottom: 1.5px solid #94a3b8; height: 28px; }
+.ws-match { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; }
+.ws-match-col { display: flex; flex-direction: column; min-width: 0; }
+.ws-match-item { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: 1px dotted #cbd5e1; font-size: 15px; font-weight: 700; min-width: 0; flex-wrap: wrap; }
+.ws-match-item .ws-en { font-size: 16px; overflow-wrap: anywhere; }
 .ws-blank { margin-inline-start: auto; color: #94a3b8; font-family: "Nunito", sans-serif; font-size: 12px; }
 .ws-bank { display: flex; flex-wrap: wrap; gap: 6px; border: 1.5px dashed #a5b4fc; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; background: #f8fafc; }
 .ws-bank span { font-family: "Nunito", sans-serif; font-weight: 800; font-size: 13px; background: #eef2ff; color: #3730a3; border-radius: 6px; padding: 2px 9px; }
-.ws-fill-item { display: flex; gap: 6px; align-items: baseline; padding: 6px 0; border-bottom: 1px dotted #cbd5e1; font-size: 15px; }
-.ws-dict-item { display: flex; gap: 6px; padding: 8px 0; }
-.ws-dict-body { flex: 1; }
+.ws-fill-item { display: flex; gap: 6px; align-items: baseline; padding: 6px 0; border-bottom: 1px dotted #cbd5e1; font-size: 15px; min-width: 0; flex-wrap: wrap; }
+.ws-fill-item .ws-en { overflow-wrap: anywhere; }
+.ws-dict-item { display: flex; gap: 6px; padding: 8px 0; min-width: 0; }
+.ws-dict-body { flex: 1; min-width: 0; }
 .ws-dict-fa { font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 6px; }
 .ws-dict-line { border-bottom: 1.5px solid #94a3b8; height: 30px; }
 .ws-key { margin-top: 1.25rem; padding-top: .75rem; border-top: 2px dashed #fbbf24; }
@@ -187,8 +203,20 @@ img { user-select: none; }
 .ws-key-block { margin-bottom: .5rem; }
 .ws-key-title { font-size: 12px; font-weight: 900; color: #475569; margin-bottom: 2px; }
 .ws-key-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; font-size: 12px; color: #334155; }
+.ws-key-grid span { overflow-wrap: anywhere; }
 .dark .ws-page { background: #fff !important; color: #0f172a !important; border-color: #e2e8f0 !important; }
 .dark .ws-page h2 { color: #1e1b4b !important; }
+/* ---------- worksheet: narrow screens ---------- */
+@media (max-width: 640px) {
+  .ws-page { padding: 1rem .75rem; border-radius: 1rem; }
+  .ws-head { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .ws-meta { white-space: normal; }
+  .ws-word-info { width: 92px; font-size: 12px; }
+  .ws-trace-lines { gap: 10px; }
+  .ws-line { min-width: 40px; }
+  .ws-match { grid-template-columns: 1fr; gap: 4px 0; }
+  .ws-key-grid { grid-template-columns: 1fr; }
+}
 @media print {
   .ws-page { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
   .ws-sheet + .ws-sheet, .ws-key { break-before: page; }
