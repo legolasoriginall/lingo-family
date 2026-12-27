@@ -29,6 +29,7 @@ import { MINIMAL_PAIRS, findMinimalPair, type MinimalPair } from "./minimal-pair
 import { WRITING_TEMPLATES, WRITING_CATS, findTemplate, type WritingTemplate } from "./writing-templates";
 import { READING_PASSAGES, READING_LEVELS, findPassage, type ReadingPassage, type ReadingLevel } from "./reading-passages";
 import { tutorPlus } from "./tutor-plus";
+import { tutorCoach } from "./tutor-coach";
 import { TIP_A1, TIP_A2, TIP_B1, TIP_B2, TIP_C1C2, TIP_PHONICS, TIPS_LEVELS } from "./tips-levels";
 import { TIPS_STRATEGIES, TIP_LISTEN, TIP_SPEAK, TIP_EXAM, TIP_VOCAB, TIP_GRAMMAR } from "./tips-strategies";
 import type { StudyTip } from "./study-tips";
@@ -367,6 +368,10 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   const q = raw.trim();
   const ctx = opts.ctx ?? null;
   if (!q) return null;
+
+  // ---- مربی تمرین: برنامهٔ ۷ روزه و آزمون ۵ سؤالی سریع ----
+  const coach = tutorCoach(q, opts);
+  if (coach) return coach;
 
   // ---- پیگیری تمرین‌های تعاملی دور پنجم (تبدیل جمله / دفتر اشتباهات / چالش واژه) ----
   if (ctx?.kind === "transform" || ctx?.kind === "error-review" || ctx?.kind === "word-drill") {

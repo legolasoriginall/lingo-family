@@ -1,5 +1,6 @@
 import { WRITING_PROMPTS_MORE } from "./writing-more";
 import { WRITING_PROMPTS_MORE2 } from "./writing-more2";
+import { WRITING_PROMPTS_MORE3 } from "./writing-more3";
 export type WritingLevel = "پایه" | "متوسط" | "پیشرفته";
 
 export type WritingPrompt = {
@@ -13,7 +14,7 @@ export type WritingPrompt = {
 
 export const WRITING_LEVELS: ("همه" | WritingLevel)[] = ["همه", "پایه", "متوسط", "پیشرفته"];
 
-export const WRITING_PROMPTS: WritingPrompt[] = [
+const WRITING_PROMPTS_BASE: WritingPrompt[] = [
   { id: "w-intro", level: "پایه", titleFa: "خودم را معرفی می‌کنم", promptEn: "Write 3-5 sentences about yourself: your name, age, city and favorite color.", tips: ["با My name is ... شروع کن", "از I am ... years old استفاده کن"], words: ["name", "years", "live", "favorite"] },
   { id: "w-family", level: "پایه", titleFa: "خانوادهٔ من", promptEn: "Write about your family: who is in your family and what they like.", tips: ["از This is my ... استفاده کن", "برای هر نفر یک جمله بنویس"], words: ["mother", "father", "sister", "brother", "love"] },
   { id: "w-animal", level: "پایه", titleFa: "حیوان مورد علاقه‌ام", promptEn: "Write about your favorite animal: what it looks like and what it eats.", tips: ["صفت‌ها را به کار ببر: big, small, fast", "از It eats ... استفاده کن"], words: ["animal", "looks", "eats", "big", "small"] },
@@ -41,6 +42,8 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
   ...WRITING_PROMPTS_MORE,
   ...WRITING_PROMPTS_MORE2,
 ];
+
+export const WRITING_PROMPTS: WritingPrompt[] = [...WRITING_PROMPTS_BASE, ...WRITING_PROMPTS_MORE3];
 
 export type WritingCheck = {
   text: string;

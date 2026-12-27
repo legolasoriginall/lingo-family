@@ -1,3 +1,5 @@
+import { COLLOCATIONS_EXTRA, COLLOCATION_GROUPS_EXTRA } from "./collocations-extra";
+
 export type CollocationLevel = "پایه" | "متوسط" | "پیشرفته";
 
 export type Collocation = {
@@ -28,6 +30,7 @@ export const COLLOCATION_GROUPS: CollocationGroup[] = [
   { verb: "catch", fa: "گرفتن (چیز در حرکت)", emoji: "🎣", tip: "catch برای گرفتن چیزی که حرکت می‌کند: catch a bus, catch a cold" },
   { verb: "pay", fa: "پرداختن / توجه کردن", emoji: "💳", tip: "pay برای پول و توجه: pay attention, pay the bill" },
   { verb: "come", fa: "آمدن", emoji: "🚪", tip: "come برای آمدن و رسیدن: come home, come true" },
+  ...COLLOCATION_GROUPS_EXTRA,
 ];
 
 const C = (
@@ -38,7 +41,7 @@ const C = (
   verb, en, fa, exEn, exFa, level, ...(note ? { note } : {}),
 });
 
-export const COLLOCATIONS: Collocation[] = [
+const COLLOCATIONS_BASE: Collocation[] = [
   // ---- make ----
   C("make", "make a mistake", "اشتباه کردن", "I made a mistake in the test.", "در آزمون اشتباه کردم.", "پایه", "هرگز do a mistake نگو؛ همیشه make a mistake."),
   C("make", "make a decision", "تصمیم گرفتن", "She made a decision to study English.", "او تصمیم گرفت انگلیسی بخواند.", "پایه"),
@@ -183,6 +186,8 @@ export const COLLOCATIONS: Collocation[] = [
   C("come", "come in handy", "به درد خوردن", "A flashlight comes in handy at night.", "چراغ‌قوه شب‌ها به درد می‌خورد.", "پیشرفته"),
   C("come", "come to an end", "به پایان رسیدن", "The holiday came to an end.", "تعطیلات به پایان رسید.", "متوسط"),
 ];
+
+export const COLLOCATIONS: Collocation[] = [...COLLOCATIONS_BASE, ...COLLOCATIONS_EXTRA];
 
 export function searchCollocations(q: string): Collocation[] {
   const s = q.trim().toLowerCase();

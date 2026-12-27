@@ -1,3 +1,5 @@
+import { PREPOSITIONS_EXTRA } from "./prepositions-extra";
+
 export type PrepCat = "زمان" | "مکان" | "فعل + حرف اضافه" | "صفت + حرف اضافه" | "اسم + حرف اضافه";
 
 export type PrepItem = {
@@ -18,7 +20,7 @@ const P = (
   exEn: string, exFa: string, wrong?: string, tip?: string,
 ): PrepItem => ({ id, cat, head, fa, exEn, exFa, ...(wrong ? { wrong } : {}), ...(tip ? { tip } : {}) });
 
-export const PREPOSITIONS: PrepItem[] = [
+const PREPOSITIONS_BASE: PrepItem[] = [
   // ---- زمان ----
   P("t-in", "زمان", "in + ماه / سال / فصل", "در ماه، سال یا فصل", "We go to the beach in summer.", "تابستان به ساحل می‌رویم.", "We go to the beach on summer.", "برای ماه، سال، فصل و بخش‌های روز (in the morning) از in استفاده کن."),
   P("t-on", "زمان", "on + روز / تاریخ", "در روز یا تاریخ مشخص", "My birthday is on May 5.", "تولد من پنجم مه است.", "My birthday is in May 5.", "برای روزهای هفته و تاریخ دقیق on."),
@@ -121,6 +123,8 @@ export const PREPOSITIONS: PrepItem[] = [
   P("n-need", "اسم + حرف اضافه", "need for", "نیاز به", "There is no need for a car.", "نیازی به ماشین نیست.", "There is no need of a car.", "need for."),
   P("n-trip", "اسم + حرف اضافه", "trip to", "سفر به", "We are planning a trip to Shiraz.", "داریم برای سفری به شیراز برنامه می‌ریزیم.", "We are planning a trip for Shiraz.", "trip to."),
 ];
+
+export const PREPOSITIONS: PrepItem[] = [...PREPOSITIONS_BASE, ...PREPOSITIONS_EXTRA];
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

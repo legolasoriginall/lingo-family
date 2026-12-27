@@ -1,4 +1,5 @@
 import { MINIMAL_PAIRS_MORE } from "./minimal-pairs-more";
+import { MINIMAL_PAIRS_EXTRA } from "./minimal-pairs-extra";
 export type WordPair = { a: string; aFa: string; b: string; bFa: string };
 
 export type MinimalPair = {
@@ -329,7 +330,8 @@ const MINIMAL_PAIRS_BASE: MinimalPair[] = [
     "He asks for texts and tasks.", "او متن‌ها و وظیفه‌ها را می‌خواهد."),
 ];
 
-export const MINIMAL_PAIRS: MinimalPair[] = [...MINIMAL_PAIRS_BASE, ...MINIMAL_PAIRS_MORE];
+export const MINIMAL_PAIRS: MinimalPair[] = [...MINIMAL_PAIRS_BASE, ...MINIMAL_PAIRS_MORE, ...MINIMAL_PAIRS_EXTRA];
+
 
 export const PAIR_CATS: string[] = ["هم‌خوان‌ها", "مصوت‌ها"];
 

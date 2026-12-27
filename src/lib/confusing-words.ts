@@ -1,4 +1,5 @@
 import { CONFUSING_PAIRS_MORE } from "./confusing-words-more";
+import { CONFUSING_PAIRS_EXTRA } from "./confusing-words-extra";
 export type ConfusingPair = {
   id: string;
   emoji: string;
@@ -210,7 +211,8 @@ const CONFUSING_PAIRS_BASE: ConfusingPair[] = [
     "for + مدت (two years) • since + نقطهٔ شروع (2019, Monday)."),
 ];
 
-export const CONFUSING_PAIRS: ConfusingPair[] = [...CONFUSING_PAIRS_BASE, ...CONFUSING_PAIRS_MORE];
+export const CONFUSING_PAIRS: ConfusingPair[] = [...CONFUSING_PAIRS_BASE, ...CONFUSING_PAIRS_MORE, ...CONFUSING_PAIRS_EXTRA];
+
 
 /** پیدا کردن جفت کلمهٔ گیج‌کننده داخل پرسش («فرق affect و effect چیه؟») — هر دو کلمه باید در پرسش باشند. */
 export function findConfusingPair(q: string): ConfusingPair | undefined {
