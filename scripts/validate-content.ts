@@ -10,6 +10,8 @@ import { COLLOCATIONS } from "../src/lib/collocations";
 import { CONFUSING_PAIRS } from "../src/lib/confusing-words";
 import { MINIMAL_PAIRS } from "../src/lib/minimal-pairs";
 import { IRREGULAR_VERBS } from "../src/lib/irregular-verbs";
+import { LINKING_WORDS } from "../src/lib/linking-words";
+import { CORE_WORDS } from "../src/lib/core-words";
 import { WORD_PACKS, ALL_PACK_WORDS } from "../src/lib/word-packs";
 import { SEED_BOOKS } from "../src/lib/family-data";
 
@@ -38,6 +40,9 @@ dup("confusing pair", CONFUSING_PAIRS.map((c) => `${c.a.w}-${c.b.w}`));
 dup("minimal pair id", MINIMAL_PAIRS.map((m) => m.id));
 dup("minimal pair ipa", MINIMAL_PAIRS.map((m) => `${m.a}|${m.b}`));
 dup("irregular verb", IRREGULAR_VERBS.map((v) => v.b));
+dup("linking id", LINKING_WORDS.map((l) => l.id));
+dup("linking word", LINKING_WORDS.map((l) => l.word));
+dup("core word", CORE_WORDS.map((c) => c.en));
 dup("pack word", ALL_PACK_WORDS.map((w) => w.en));
 for (const s of SITUATIONS) dup(`situation ${s.id}`, s.lines.map((l) => l.en));
 for (const p of READING_PASSAGES) dup(`reading ${p.id}`, p.questions.map((q) => q.qEn));
@@ -60,6 +65,8 @@ const stats = {
   confusingPairs: CONFUSING_PAIRS.length,
   minimalPairs: MINIMAL_PAIRS.length,
   irregularVerbs: IRREGULAR_VERBS.length,
+  linkingWords: LINKING_WORDS.length,
+  coreWords: CORE_WORDS.length,
   tips: ALL_TIPS.length,
   packs: WORD_PACKS.length,
   packWords: ALL_PACK_WORDS.length,

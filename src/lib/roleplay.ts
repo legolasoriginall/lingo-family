@@ -2,6 +2,7 @@ import { faNum } from "./fa-num";
 import { ROLEPLAYS_MORE } from "./roleplay-more";
 import { ROLEPLAYS_MORE2 } from "./roleplay-more2";
 import { ROLEPLAYS_MORE3 } from "./roleplay-more3";
+import { ROLEPLAYS_MORE4 } from "./roleplay-more4";
 import type { Roleplay, RoleplayTurn } from "./roleplay-types";
 
 export type { Roleplay, RoleplayTurn };
@@ -131,28 +132,32 @@ export const ROLEPLAYS: Roleplay[] = [
 ];
 
 /** ۱۲ نقش‌آفرینی پایه + ۱۰ نقش‌آفرینی تازه = ۲۲ موقعیت مکالمه. */
-export const ROLEPLAYS_ALL: Roleplay[] = [...ROLEPLAYS, ...ROLEPLAYS_MORE, ...ROLEPLAYS_MORE2, ...ROLEPLAYS_MORE3];
+export const ROLEPLAYS_ALL: Roleplay[] = [...ROLEPLAYS, ...ROLEPLAYS_MORE, ...ROLEPLAYS_MORE2, ...ROLEPLAYS_MORE3, ...ROLEPLAYS_MORE4];
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z' -]/g, " ").replace(/\s+/g, " ").trim();
 
 /** انتخاب سناریو بر اساس نام یا سطح؛ در نبودِ تطابق، تصادفی. */
 export function pickRoleplay(q = ""): Roleplay {
-  const s = q.toLowerCase();
-  const found = ROLEPLAYS_ALL.find((r) =>
-    s.includes(r.titleFa.replace(/^در |^نزد /, "")) || s.includes(r.titleEn.toLowerCase()) ||
-    r.titleFa.split(" ").some((w) => w.length > 3 && s.includes(w)) ||
-    (s.includes("مصاحبه") && r.id === "interview") || (s.includes("کافه") && r.id === "cafe") ||
-    (s.includes("پزشک") && r.id === "doctor") || (s.includes("فرودگاه") && r.id === "travel") ||
-    (s.includes("مسیر") && r.id === "directions") || (s.includes("اجاره") && r.id === "apartment") ||
-    (s.includes("ارائه") && r.id === "presentation") || (s.includes("آکادمیک") && r.id === "academic") ||
-    (s.includes("تلفن") && r.id === "phone") || (s.includes("خرید") && r.id === "shopping") ||
-    (s.includes("سوءتفاهم") && r.id === "conflict") || (s.includes("دوست") && r.id === "friendship") ||
-    (s.includes("آشنایی") && r.id === "meet") || (s.includes("نانوایی") && r.id === "bakery") ||
-    (s.includes("کتابخانه") && r.id === "library") || (s.includes("تاکسی") && r.id === "taxi") ||
-    (s.includes("رستوران") && r.id === "restaurant") || (s.includes("هتل") && r.id === "hotel-checkin") ||
-    (s.includes("بانک") && r.id === "bank") || (s.includes("باشگاه") && r.id === "gym") ||
-    (s.includes("گم") && r.id === "lost") || (s.includes("آخر هفته") && r.id === "weekend-chat"));
-  if (found) return found;
+  const norm = (x: string) => x.replace(/[\u200c\u200e\u200f]/g, "").toLowerCase();
+  const s = norm(q).trim();
+  if (!s) return ROLEPLAYS_ALL[Math.floor(Math.random() * ROLEPLAYS_ALL.length)];
+
+  let best: { r: Roleplay; score: number } | null = null;
+  for (const r of ROLEPLAYS_ALL) {
+    const fa = norm(r.titleFa).replace(/^(در|نزد)\s+/, "");
+    const en = norm(r.titleEn);
+    let score = 0;
+    if (s === fa) score = 100 + fa.length;
+    else if (fa.includes(s) && s.length > 2) score = 70 + s.length;
+    else if (s.includes(en)) score = 60 + en.length;
+    for (const w of fa.split(/\s+/)) {
+      if (w.length < 3) continue;
+      if (s.includes(w)) score = Math.max(score, 30 + w.length);
+      else if (w.includes(s) && s.length > 2) score = Math.max(score, 20 + s.length);
+    }
+    if (!best || score > best.score) best = { r, score };
+  }
+  if (best && best.score >= 20) return best.r;
   return ROLEPLAYS_ALL[Math.floor(Math.random() * ROLEPLAYS_ALL.length)];
 }
 

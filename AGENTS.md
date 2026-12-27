@@ -26,7 +26,8 @@
 
 ## Content completion map (2026-12)
 - هر بخش محتوایی یک فایل «مکمل» دارد و در فایل والد merge می‌شود؛ فایل والد را بازآرایی نکن، فقط spread اضافه کن.
-- شمارش‌های فعلی: idioms 150، phrasal 160، situations 60 (480 خط)، roleplays 40، readings 56 (168 سؤال)، writing 100، prepositions 140، collocations 200 (20 گروه فعلی)، confusing 100، minimal pairs 52 (هر ترکیب IPA یکتا)، tips 1351، packs 35 / 339 واژه.
-- `scripts/validate-content.ts` را بعد از هر افزودن اجرا کن: id/عنوان/جمله/ترکیب IPA تکراری را fail می‌کند و آمار می‌دهد.
+- شمارش‌های فعلی: idioms 150، phrasal 160، situations 80 (640 خط)، roleplays 60، readings 72 (216 سؤال)، writing 100، prepositions 140، collocations 200 (20 گروه فعلی)، confusing 100، minimal pairs 52 (هر ترکیب IPA یکتا)، linking words 120، core words 612 (باند ۱–۶)، tips 1351، packs 35 / 339 واژه.
+- `scripts/validate-content.ts` را بعد از هر افزودن اجرا کن: id/عنوان/جمله/ترکیب IPA/واژهٔ تکراری را fail می‌کند و آمار می‌دهد.
+- `pickRoleplay` امتیازی کار می‌کند (عنوان کامل > عنوان جزئی > واژهٔ عنوان) و ZWNJ را نرمال می‌کند؛ برای عنوان تازه هیچ تغییر دیگری لازم نیست.
 - معلم هوشمند: `src/lib/tutor-coach.ts` (برنامهٔ ۷ روزه، آزمون ۵ سؤالی روزانه، کلید آزمون) در ابتدای `smartAnswer` صدا زده می‌شود؛ الگوها را با ZWNJ نرمال می‌کند. تست دود: `npx tsx scripts/tutor-coach-smoke.ts`.
 - بعد از افزودن محتوا: `npx tsc --noEmit` → `npm run lint` → `./scripts/export-pages.sh` → commit شامل `docs/`.

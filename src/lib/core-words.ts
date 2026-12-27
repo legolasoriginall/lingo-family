@@ -8,23 +8,25 @@
  */
 import { CORE_WORDS_BAND4 } from "./core-words-more";
 import { CORE_WORDS_BAND5 } from "./core-words-fluency";
+import { CORE_WORDS_BAND6 } from "./core-words-band6";
 
 export type CoreWord = {
   en: string;
   fa: string;
   ph: string;
   exEn: string;
-  band: 1 | 2 | 3 | 4 | 5;
+  band: 1 | 2 | 3 | 4 | 5 | 6;
 };
 
-const W = (en: string, fa: string, ph: string, exEn: string, band: 1 | 2 | 3 | 4 | 5): CoreWord => ({ en, fa, ph, exEn, band });
+const W = (en: string, fa: string, ph: string, exEn: string, band: 1 | 2 | 3 | 4 | 5 | 6): CoreWord => ({ en, fa, ph, exEn, band });
 
-export const CORE_BANDS: { id: 1 | 2 | 3 | 4 | 5; label: string; descFa: string }[] = [
+export const CORE_BANDS: { id: 1 | 2 | 3 | 4 | 5 | 6; label: string; descFa: string }[] = [
   { id: 1, label: "۱۰۰ واژهٔ پایه", descFa: "ضمیرها، فعل‌های کمکی، پرسش‌ها، عددها و فعل‌های اولیه" },
   { id: 2, label: "۱۰۰ واژهٔ زندگی روزمره", descFa: "خانواده، خانه، غذا، زمان، مدرسه، کار، بدن، لباس و مکان‌ها" },
   { id: 3, label: "۱۰۰ واژهٔ گسترش", descFa: "احساس‌ها، صفت‌ها، فعل‌های پرکاربرد و واژه‌های انتزاعی" },
   { id: 4, label: "۱۰۰ واژهٔ قدرت (C1/C2)", descFa: "تحلیل، استدلال، پیونددهنده‌های رسمی و انگلیسی حرفه‌ای" },
   { id: 5, label: "۱۰۰ واژهٔ روانی و تعامل", descFa: "مذاکره، ایمیل و ابزار دیجیتال، احساس دقیق، فعل‌های کاربردی و قیدهای لحن" },
+  { id: 6, label: "۱۱۲ واژهٔ خانه، خرید و مدرسه", descFa: "آشپزخانه، وسایل خانه، خرید، سفر، فناوری روزمره و زندگی مدرسه" },
 ];
 
 export const CORE_WORDS: CoreWord[] = [
@@ -333,4 +335,5 @@ export const CORE_WORDS: CoreWord[] = [
   W("visit", "دیدن، بازدید کردن", "/ˈvɪzɪt/", "We visit our grandparents.", 3),
   ...CORE_WORDS_BAND4,
   ...CORE_WORDS_BAND5,
+  ...CORE_WORDS_BAND6,
 ];

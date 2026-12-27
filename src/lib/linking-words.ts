@@ -11,6 +11,7 @@ export type LinkCat =
   | "خلاصه";
 
 export type LinkRegister = "محاوره" | "همه‌جا" | "نوشتاری";
+import { LINKING_WORDS_EXTRA } from "./linking-words-extra";
 
 export type LinkWord = {
   id: string;
@@ -45,7 +46,7 @@ const L = (
   exEn: string, exFa: string, tip?: string,
 ): LinkWord => ({ id, word, fa, cat, register, exEn, exFa, ...(tip ? { tip } : {}) });
 
-export const LINKING_WORDS: LinkWord[] = [
+const LINKING_WORDS_BASE: LinkWord[] = [
   // ---- افزودن ----
   L("add-and", "and", "و", "افزودن", "همه‌جا", "I like tea and coffee.", "من چای و قهوه دوست دارم."),
   L("add-also", "also", "همچنین", "افزودن", "همه‌جا", "She also speaks French.", "او فرانسوی هم صحبت می‌کند.", "also قبل از فعل اصلی و بعد از am / is / are می‌آید."),
@@ -147,6 +148,8 @@ export const LINKING_WORDS: LinkWord[] = [
   L("sum-overall", "overall", "در کل", "خلاصه", "همه‌جا", "Overall, the results are good.", "در کل، نتایج خوب است."),
   L("sum-onthewhole", "on the whole", "روی هم رفته", "خلاصه", "نوشتاری", "On the whole, I agree with you.", "روی هم رفته، با تو موافقم."),
 ];
+
+export const LINKING_WORDS: LinkWord[] = [...LINKING_WORDS_BASE, ...LINKING_WORDS_EXTRA];
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

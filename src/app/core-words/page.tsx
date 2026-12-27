@@ -31,7 +31,7 @@ const ROUTINE = [
 export default function CoreWordsPage() {
   const raw = useStoredValue(KNOWN_KEY);
   const known = useMemo(() => readKnown(raw), [raw]);
-  const [band, setBand] = useState<1 | 2 | 3 | 4 | 5 | 0>(0);
+  const [band, setBand] = useState<1 | 2 | 3 | 4 | 5 | 6 | 0>(0);
   const [q, setQ] = useState("");
   const [onlyNew, setOnlyNew] = useState(false);
 
