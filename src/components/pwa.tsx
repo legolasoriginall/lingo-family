@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { asset } from "@/lib/asset";
 import { useClientValue, useMedia, useStoredValue, writeStored } from "@/lib/browser";
 
@@ -86,13 +86,11 @@ export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }
   const [dismissedNow, setDismissedNow] = useState(false);
   const storedDismissed = useStoredValue("lf_pwa_dismiss") === "1";
   const dismissed = dismissedNow || storedDismissed;
-  const boxRef = useRef<HTMLDivElement | null>(null);
 
   const dismiss = () => {
+    // فقط از طریق state ببند؛ React خودش گره را از DOM برمی‌دارد.
+    // remove() دستی باعث می‌شد React هنگام unmount خطای removeChild بدهد.
     setDismissedNow(true);
-    try {
-      boxRef.current?.remove();
-    } catch {}
     writeStored("lf_pwa_dismiss", "1");
   };
 
@@ -126,7 +124,7 @@ export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }
 
   return (
     <>
-      <div ref={boxRef} className="no-print fixed bottom-5 left-5 z-50 anim-pop">
+      <div className="no-print fixed bottom-5 left-5 z-50 anim-pop">
         <div className="glass border border-indigo-100 shadow-2xl rounded-2xl p-3 flex items-center gap-3 max-w-[290px]">
           <span className="w-11 h-11 rounded-xl btn-magic grid place-items-center text-2xl shrink-0">📲</span>
           <div className="flex-1">
