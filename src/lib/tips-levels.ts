@@ -1,16 +1,11 @@
 import type { StudyTip } from "./study-tips";
+import { TIP_PHONICS, TIP_A1, TIP_A2, TIP_B1, TIP_B2, TIP_C1C2, LEVEL_TIP_CATS } from "./tips-level-cats";
+import { TIPS_LEVELS_MORE } from "./tips-levels-more";
 
-export const TIP_PHONICS = "🔤 فونیکس و املا از صفر";
-export const TIP_A1 = "🌱 نکته‌های سطح A1";
-export const TIP_A2 = "🌿 نکته‌های سطح A2";
-export const TIP_B1 = "🚀 نکته‌های سطح B1";
-export const TIP_B2 = "🏆 نکته‌های سطح B2";
-export const TIP_C1C2 = "👑 نکته‌های سطح C1 و C2";
-
-export const LEVEL_TIP_CATS = [TIP_PHONICS, TIP_A1, TIP_A2, TIP_B1, TIP_B2, TIP_C1C2] as const;
+export { TIP_PHONICS, TIP_A1, TIP_A2, TIP_B1, TIP_B2, TIP_C1C2, LEVEL_TIP_CATS };
 
 /** ۹۰ نکتهٔ تازه و سطح‌به‌سطح: از صدا و املا تا C2 — بدون تکرار با نکته‌های پیشین. */
-export const TIPS_LEVELS: StudyTip[] = [
+const TIPS_LEVELS_BASE: StudyTip[] = [
   // ───────────── 🔤 فونیکس و املا از صفر ─────────────
   { e: "🔤", cat: TIP_PHONICS, t: "نام حرف را با صدایش قاطی نکن", d: "وقتی الفبا تمرین می‌کنی، نام حرف (بی، سی) را با صدای آن (بِ، کِ) اشتباه نگیر؛ در bat حرف b صدای «ب» می‌دهد، نه «بی». هر حرف را با یک کلمهٔ کوتاه صدا کن." },
   { e: "🅰️", cat: TIP_PHONICS, t: "مصوت‌های کوتاه را با حرکت بدن یاد بگیر", d: "پنج مصوت کوتاه a/e/i/o/u را با پنج حرکت دست تمرین کن و مثال‌هایش را بلند بگو: cat, bed, sit, hot, cup. حرکت بدن، جای صدای هر مصوت را در حافظه ثابت می‌کند." },
@@ -113,3 +108,5 @@ export const TIPS_LEVELS: StudyTip[] = [
   { e: "🎵", cat: TIP_C1C2, t: "ریتم نوشته را با جمله‌های کوتاه و بلند عوض کن", d: "یک پاراگراف را طوری بازنویسی کن که یک جملهٔ بلند با دو جملهٔ کوتاه دنبال شود. تنوع طول جمله، نوشتهٔ رسمی را از یکنواختی نجات می‌دهد و خواننده را نگه می‌دارد." },
   { e: "🏁", cat: TIP_C1C2, t: "هر هفته یک متن را با صدای بلند ضبط کن", d: "یک پاراگراف واقعی را ضبط کن و فقط به یک ویژگی گوش بده: روانی، تکیه یا تلفظ پایانه‌ها. هفتهٔ بعد فقط همان یک ویژگی را بهتر کن." },
 ];
+
+export const TIPS_LEVELS: StudyTip[] = [...TIPS_LEVELS_BASE, ...TIPS_LEVELS_MORE];

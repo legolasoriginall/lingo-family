@@ -1,3 +1,4 @@
+import { US_UK_ITEMS_MORE } from "./us-vs-uk-more";
 import type { TutorQuizQ } from "./tutor";
 
 export type UsUkCat = "واژگان" | "املا" | "گرامر" | "تلفظ" | "عبارت و اصطلاح" | "فرهنگ و نوشتار";
@@ -17,7 +18,7 @@ export type UsUkItem = {
 export const US_UK_CATS: UsUkCat[] = ["واژگان", "املا", "گرامر", "تلفظ", "عبارت و اصطلاح", "فرهنگ و نوشتار"];
 
 /** تفاوت‌های واقعی آمریکایی 🇺🇸 و بریتانیایی 🇬🇧 در واژه، املا، گرامر، صدا و فرهنگ. */
-export const US_UK_ITEMS: UsUkItem[] = [
+const US_UK_ITEMS_BASE: UsUkItem[] = [
   // ── واژگان ────────────────────────────────────────────────────────────────
   { id: "v01", cat: "واژگان", us: "elevator", uk: "lift", fa: "آسانسور", note: "هر دو رایج‌اند؛ در ساختمان‌های بریتانیایی «lift» می‌گویند.", exUs: "Take the elevator to the fifth floor.", exUk: "Take the lift to the fifth floor.", level: "A1" },
   { id: "v02", cat: "واژگان", us: "apartment", uk: "flat", fa: "آپارتمان", note: "«flat» در آمریکا بیشتر به معنای مسطح/پنچر است.", exUs: "We live in a small apartment downtown.", exUk: "We live in a small flat in town.", level: "A1" },
@@ -130,6 +131,8 @@ export const US_UK_ITEMS: UsUkItem[] = [
   { id: "c07", cat: "فرهنگ و نوشتار", us: "grocery store / supermarket", uk: "supermarket", fa: "سوپرمارکت", note: "«grocery store» در آمریکا برای مغازهٔ کوچک‌تر هم گفته می‌شود.", exUs: "I'll stop at the grocery store.", exUk: "I'll stop at the supermarket.", level: "A1" },
   { id: "c08", cat: "فرهنگ و نوشتار", us: "couch / sofa", uk: "sofa / settee", fa: "مبل راحتی", note: "«couch» در بریتانیا کمتر رایج است و «settee» کمی قدیمی‌تر است.", exUs: "He fell asleep on the couch.", exUk: "He fell asleep on the sofa.", level: "A1" },
 ];
+
+export const US_UK_ITEMS: UsUkItem[] = [...US_UK_ITEMS_BASE, ...US_UK_ITEMS_MORE];
 
 const shuffle = <T,>(arr: T[]): T[] => {
   const a = [...arr];

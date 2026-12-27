@@ -1,3 +1,4 @@
+import { CONNECTED_ITEMS_MORE } from "./connected-speech-more";
 import type { TutorQuizQ } from "./tutor";
 
 export type ConnectedCat = "اتصال و وصل" | "حذف و کوتاه‌سازی" | "همگونی" | "شکل ضعیف" | "تکیه و ریتم" | "آهنگ و تنظیم صدا";
@@ -24,7 +25,7 @@ export const CONNECTED_CATS: ConnectedCat[] = [
 const SAME = "در هر دو لحجه یکسان است";
 
 /** قواعد گفتار پیوسته (Connected Speech) و آهنگ صدا: چرا بومی‌ها آنچه نوشته می‌شود را نمی‌گویند. */
-export const CONNECTED_ITEMS: ConnectedItem[] = [
+const CONNECTED_ITEMS_BASE: ConnectedItem[] = [
   // ── اتصال و وصل ───────────────────────────────────────────────────────────
   { id: "l01", cat: "اتصال و وصل", title: "Consonant + Vowel Linking", titleFa: "وصل صامت به مصوت", fa: "آخرین حرف بی‌صدا به اولین حرف صدادار واژهٔ بعد وصل می‌شود، انگار یک واژه است.", ipa: "pick it up → /pɪ.kɪ.tʌp/", example: "Pick it up, please.", exampleFa: "لطفاً آن را بردار.", tip: "به‌جای سه مکث، یک رشتهٔ پیوسته بگو: «پی‌کی‌تاپ»، نه «پیک … ایت … آپ».", usNote: SAME, ukNote: SAME, level: "A2" },
   { id: "l02", cat: "اتصال و وصل", title: "Intrusive /r/", titleFa: "r میانجی", fa: "وقتی واژهٔ پیشین به مصوت ختم شود و بعدی هم با مصوت شروع شود، در لحجهٔ non-rhotic صدای /r/ اضافه می‌شود.", ipa: "idea of → /aɪˈdɪə.rəv/", example: "What's your idea of fun?", exampleFa: "نظرت دربارهٔ سرگرمی چیست؟", tip: "در «idea of» و «China is»، شنوندهٔ بریتانیایی صدای r می‌شنود هرچند در نوشتار نیست.", usNote: "در آمریکایی چون r آخر idea خوانده می‌شود، نیازی به r میانجی نیست.", ukNote: "بسیار رایج است و گفتار بریتانیایی را طبیعی می‌کند.", level: "B2" },
@@ -79,6 +80,8 @@ export const CONNECTED_ITEMS: ConnectedItem[] = [
   { id: "i07", cat: "آهنگ و تنظیم صدا", title: "List intonation", titleFa: "آهنگ فهرست", fa: "در فهرست، همهٔ موارد بالا می‌روند و فقط آخرین مورد پایین می‌آید.", ipa: "bread ↗, milk ↗, and EGGS ↘", example: "I need bread, milk, and eggs.", exampleFa: "به نان، شیر و تخم‌مرغ نیاز دارم.", tip: "این قانون در گفتار و ارائه، جمله را خیلی منظم می‌کند.", usNote: SAME, ukNote: SAME, level: "B1" },
   { id: "i08", cat: "آهنگ و تنظیم صدا", title: "Echo / surprise intonation", titleFa: "آهنگ تکرارِ تعجبی", fa: "وقتی چیزی را با تعجب تکرار می‌کنی، اوج صدا روی واژهٔ تکرارشده می‌آید.", ipa: "YOU met the mayor?!", example: "You met the mayor?! That's amazing!", exampleFa: "تو با شهردار ملاقات کردی؟! عالی است!", tip: "تأکید بر YOU یعنی «تو؟!»، تأکید بر mayor یعنی «شهردار؟!»", usNote: SAME, ukNote: SAME, level: "B2" },
 ];
+
+export const CONNECTED_ITEMS: ConnectedItem[] = [...CONNECTED_ITEMS_BASE, ...CONNECTED_ITEMS_MORE];
 
 const shuffle = <T,>(arr: T[]): T[] => {
   const a = [...arr];

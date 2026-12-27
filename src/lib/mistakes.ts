@@ -1,3 +1,4 @@
+import { MISTAKES_MORE } from "./mistakes-more";
 export type MistakeCat = "گرامر" | "واژه و حرف اضافه" | "ساختار جمله" | "تلفظ و املا";
 
 export type Mistake = {
@@ -13,7 +14,7 @@ export const MISTAKE_CATS: MistakeCat[] = ["گرامر", "واژه و حرف ا�
 const M = (wrong: string, right: string, fa: string, tip: string, cat: MistakeCat): Mistake => ({ wrong, right, fa, tip, cat });
 
 /** ۷۷ اشتباه رایج فارسی‌زبان‌ها: ❌ غلط → ✅ درست + دلیل فارسی + نکته. */
-export const MISTAKES: Mistake[] = [
+const MISTAKES_BASE: Mistake[] = [
   M("I am agree.", "I agree.", "agree خودش فعل است و am نمی‌خواهد.", "I agree with you.", "گرامر"),
   M("more better", "better", "better خودش تفضیلی است؛ more اضافه است.", "This is better.", "گرامر"),
   M("I have 10 years old.", "I am 10 years old.", "سن را با am می‌گوییم نه have.", "کوتاهش: I'm 10.", "گرامر"),
@@ -100,6 +101,8 @@ export const MISTAKES: Mistake[] = [
   M("runing", "running", "فعل یک‌هجایی با الگوی صامت+مصوت+صامت: صامت آخر دو برابر می‌شود.", "run → running / sit → sitting", "تلفظ و املا"),
   M("happyness", "happiness", "y بعد از صامت به i تبدیل می‌شود: happy + ness → happiness.", "happy → happiness / easy → easily", "تلفظ و املا"),
 ];
+
+export const MISTAKES: Mistake[] = [...MISTAKES_BASE, ...MISTAKES_MORE];
 
 export function searchMistakes(q: string, cat?: string): Mistake[] {
   const s = q.trim().toLowerCase();

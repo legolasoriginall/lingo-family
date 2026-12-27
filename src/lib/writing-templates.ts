@@ -1,4 +1,5 @@
 import { WRITING_TEMPLATES_MORE } from "./writing-templates-more";
+import { WRITING_TEMPLATES_MORE2 } from "./writing-templates-more2";
 export type WritingCat = "ایمیل و نامه" | "تحصیلی و آزمون" | "کار و حرفه" | "پاراگراف و داستان" | "ارتباط روزمره";
 export type WritingLevel = "پایه" | "متوسط" | "پیشرفته";
 
@@ -202,6 +203,7 @@ export const WRITING_TEMPLATES: WritingTemplate[] = [
     "There is an ongoing debate about whether children should learn a second language from primary school. This essay will consider both sides.\n\nSupporters argue that early exposure makes pronunciation more natural. In particular, young learners imitate sounds without fear of mistakes.\n\nCritics, on the other hand, claim that extra lessons may overload the timetable, since core subjects also need attention.\n\nWeighing both sides, I believe an early start is worthwhile if schools keep it light and play-based.",
     "بحثی مستمر دربارهٔ این است که کودکان از دبستان زبان دوم بیاموزند یا خیر. این نوشتار دو سو را بررسی می‌کند.\\\nموافقان می‌گویند آشنایی زودهنگام تلفظ را طبیعی‌تر می‌کند؛ کودکان بدون ترس از اشتباه صداها را تقلید می‌کنند.\\\nمخالفان اما معتقدند دروس اضافی برنامه را سنگین می‌کند، چون دروس اصلی هم نیاز به توجه دارند.\\\nبا سنجش دو سو، معقدم شروع زودهنگام را ارزشمند می‌دانم، به شرطی که سبک و مبتنی بر بازی باشد."),
   ...WRITING_TEMPLATES_MORE,
+  ...WRITING_TEMPLATES_MORE2,
 ];
 
 export function searchTemplates(q: string, cat = "همه", level = "همه"): WritingTemplate[] {

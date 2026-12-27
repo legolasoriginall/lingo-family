@@ -1,3 +1,4 @@
+import { MINIMAL_PAIRS_MORE } from "./minimal-pairs-more";
 export type WordPair = { a: string; aFa: string; b: string; bFa: string };
 
 export type MinimalPair = {
@@ -19,7 +20,7 @@ const P = (
 ): MinimalPair => ({ id, a, b, title, fa, mouth, l1Tip, pairs, sentence, sentenceFa });
 
 /** حداقل جفت‌هایی که فارسی‌زبانان بیشتر از همه اشتباه می‌گیرند. */
-export const MINIMAL_PAIRS: MinimalPair[] = [
+const MINIMAL_PAIRS_BASE: MinimalPair[] = [
   P("p-b", "/p/", "/b/", "پ بی‌صدا در برابر ب زنگ‌دار", "پ و ب",
     "برای /p/ لب‌ها را محکم ببند و با هوای قوی باز کن (کاغذ جلوی دهان تکان می‌خورد)؛ /b/ همان است ولی طناب صوتی می‌لرزد.",
     "در فارسی «ب» زنگ‌دار است و «پ» بی‌صدا؛ مشکل بیشتر در آخر واژه است که فارسی‌زبان «ب» را «پ» می‌کند (cab → cap).",
@@ -328,6 +329,8 @@ export const MINIMAL_PAIRS: MinimalPair[] = [
     "He asks for texts and tasks.", "او متن‌ها و وظیفه‌ها را می‌خواهد."),
 ];
 
+export const MINIMAL_PAIRS: MinimalPair[] = [...MINIMAL_PAIRS_BASE, ...MINIMAL_PAIRS_MORE];
+
 export const PAIR_CATS: string[] = ["هم‌خوان‌ها", "مصوت‌ها"];
 
 export function pairCat(p: MinimalPair): string {
@@ -364,6 +367,7 @@ export function findMinimalPair(q: string): MinimalPair | undefined {
       th: "th", dh: "dh", sh: "sh", ch: "ch", ng: "n-ng", ae: "ae", ii: "i-ii",
       uu: "uu", aw: "aw", ei: "ei", ai: "ai", kn: "k-n", str: "str-tr", tr: "str-tr",
       sks: "sks-sts", sts: "sks-sts", ts: "ts-ch", zh: "zh-j",
+      z: "z-zh", u: "u-uu2", schwa: "e-schwa", ei2: "ei-ae", oi: "oi-ai", j: "j-dz",
     };
     for (const [tok, id] of Object.entries(alias)) {
       if (new RegExp(`(^|[^a-z])${tok}([^a-z]|$)`, "i").test(low)) {

@@ -12,6 +12,7 @@ import { EXTRA_TIP_CATS_2, TIPS_EXTRA } from "./tips-extra";
 import { MASTERY_TIP_CATS, TIPS_MASTERY } from "./tips-mastery";
 import { DIGITAL_TIP_CATS, TIPS_DIGITAL_LIFE } from "./tips-digital-life";
 import { STRATEGY_TIP_CATS, TIPS_STRATEGIES } from "./tips-strategies";
+import { NUMTIME_TIP_CATS, TIPS_NUMTIME } from "./tips-numtime";
 import { dailySeed, seededPick } from "./advanced";
 
 /** دسته‌های تازه‌ای که به هشت دستهٔ اصلی اضافه شده‌اند. */
@@ -38,6 +39,7 @@ export const EXTRA_TIP_CATS = [
   ...MASTERY_TIP_CATS,
   ...DIGITAL_TIP_CATS,
   ...STRATEGY_TIP_CATS,
+  ...NUMTIME_TIP_CATS,
 ] as const;
 
 export const ALL_TIP_CATS = [...TIP_CATS, ...EXTRA_TIP_CATS];
@@ -140,6 +142,7 @@ export const ALL_TIPS: StudyTip[] = uniqueTips([
   ...TIPS_MASTERY,
   ...TIPS_DIGITAL_LIFE,
   ...TIPS_STRATEGIES,
+  ...TIPS_NUMTIME,
 ]);
 
 export function tipCountByCat(): Record<string, number> {

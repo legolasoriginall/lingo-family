@@ -7,7 +7,7 @@ import { JOURNEY_STAGES, THIRTY_DAYS } from "./journey";
 import { SEED_BOOKS } from "./family-data";
 import { ALL_PACK_WORDS } from "./word-packs";
 import { SITUATIONS } from "./situations";
-import { ESSENTIAL_PHRASES, PHRASE_CATS } from "./essential-phrases";
+import { ESSENTIAL_PHRASES, PHRASE_CATS, type Phrase } from "./essential-phrases";
 import { MORE_PHRASES, MORE_PHRASE_CATS } from "./essential-phrases-more";
 import { IDIOMS } from "./idioms";
 import { WRITING_PROMPTS } from "./writing";
@@ -34,6 +34,12 @@ import { TIPS_STRATEGIES, TIP_LISTEN, TIP_SPEAK, TIP_EXAM, TIP_VOCAB, TIP_GRAMMA
 import type { StudyTip } from "./study-tips";
 
 const withCtx = (r: TutorReply, ctx: TutorOpts["ctx"]): TutorReplyFull => ({ ...r, ctx: ctx ?? null });
+
+/** لینک واژه بر اساس منبع آن (هم‌خوان با wordLink در tutor.ts). */
+const wLink = (w: { slug: string; level: number; pos: number; unitFa: string }) =>
+  w.slug.startsWith("pack-")
+    ? { href: "/vocabulary", label: `دیدن بستهٔ «${w.unitFa}» 🗂️` }
+    : { href: `/learn/${w.level * 100 + w.pos}`, label: `رفتن به درس «${w.unitFa}» 📖` };
 
 export type TopicCtx = Extract<TutorCtx, { kind: "topic" }>;
 const withTopic = (r: TutorReply, topic: TopicCtx): TutorReplyFull => ({ ...r, ctx: topic });
@@ -433,7 +439,20 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
   }
 
   // ---- توانایی‌های تکمیلی (زودهنگام، چون درخواست صریح‌اند): «چطور بگم…»، کالبدشکافی جمله، «من کجای مسیرم؟» ----
+  // سؤال‌های «چطور ساعت/تاریخ/عدد را بگویم» پیش از جست‌وجوی جملهٔ عمومی، راهنمای عدد و ساعت بگیرند.
+  if (/(?:چطور|چگونه|چجوری|چه جوری|چطوری).{0,15}(?:ساعت|عدد|اعداد|تاریخ|شماره|سال|درصد|تلفن|ترتیبی).{0,15}(?:بگم|بگویم|بخوانم|بنویسم|بگویی|بگیم)|(?:ساعت|عدد|اعداد|تاریخ|شماره تلفن|درصد|سال|شماره|تلفن).{0,25}(?:چطور|چگونه|چجوری|چطوری).{0,20}(?:بگم|بگویم|بخوانم|بنویسم|بگویی|بگیم)/.test(q)) {
+    const nt = numberTimeAnswer(q);
+    if (nt) return withCtx(nt, ctx);
+  }
+
   const plus = tutorPlus(q, opts);
+  // اگر tutorPlus جملهٔ دقیقی پیدا نکرده («پیدا نکردم»)، به‌جای پاسخ ضعیف،
+  // جملهٔ آمادهٔ روزمره را از فرهنگ‌نامهٔ نیازها پیشنهاد بده.
+  if (plus && !(/پیدا نکردم/.test(plus.text) && /بگم|بگویم|چی.?می.?شه|چی بگم/.test(q))) return plus;
+  if ((!plus || /پیدا نکردم/.test(plus.text)) && /بگم|بگویم|بگیم|بگه|چی.?می.?شه|چی بگم|انگلیسی/.test(q)) {
+    const daily = dailyPhraseAnswer(q);
+    if (daily) return withCtx(daily, ctx);
+  }
   if (plus) return plus;
 
   // ---- راهنمای والدین (قبل از intent عمومی «راهنما» تا سایه نشود) ----
@@ -1067,6 +1086,62 @@ ${g.known === g.total ? "همهٔ کلمه‌ها را می‌شناسم! حال
     }, ctx);
   }
 
+  // ---- عدد، ساعت و تاریخ ----
+  if (/(?:ساعت|عدد|اعداد|تاریخ|تلفن|شماره|سال|درصد|ترتیبی|املا کردن عدد|عدد به انگلیسی|ساعت چند).{0,25}(?:چطور|چگونه|بگم|بخوانم|بنویسم|انگلیسی|بگویی|می.?شه)|(?:چطور|چگونه).{0,15}(?:ساعت|عدد|تاریخ|سال|شماره).{0,12}(?:بگم|بخوانم|بنویسم)|how to (?:say|read) (?:the )?(?:time|date|number)/.test(q)) {
+    const nt = numberTimeAnswer(q);
+    if (nt) return withCtx(nt, ctx);
+  }
+
+  // ---- تلفظ یک کلمهٔ خاص ----
+  if (/(?:تلفظ|چطور تلفظ|نحوهٔ تلفظ|نحوه تلفظ|چگونه تلفظ|phonetic|phonetics|فونتیک)/.test(q)) {
+    const w = q.replace(/[\u0600-\u06FF]/g, " ").match(/[A-Za-z][A-Za-z'’-]{1,}/);
+    if (w) {
+      const hit = lookupWord(w[0]);
+      if (hit) {
+        return withCtx({
+          text: `🔊 تلفظ «${hit.en}»: ${hit.ph || "(بدون فونتیک)"}
+معنی: ${hit.fa}${hit.emoji ? " " + hit.emoji : ""}
+مثال: ${hit.exEn}
+${hit.exFa}
+
+🎧 دکمهٔ پخش را بزن و سه بار تکرار کن؛ بار اول آهسته، بار دوم معمولی، بار سوم سریع.`,
+          speakEn: hit.en,
+          link: { href: wLink(hit).href, label: wLink(hit).label },
+          chips: ["🔤 تلفظ کامل", "🎵 یه شعر بخون", "از من آزمون بگیر 📝"],
+        }, ctx);
+      }
+      const pb = pronAnswer(w[0]);
+      if (pb) {
+        return withCtx({
+          text: `🔊 تلفظ «${pb.en}»: ${pb.ph}
+معنی: ${pb.fa}
+
+🎧 سه بار تکرار کن: آهسته، معمولی، سریع. بعد در یک جملهٔ واقعی به کارش ببر.`,
+          speakEn: pb.en,
+          link: { href: "/pronunciation", label: "تمرین تلفظ 🔊" },
+          chips: ["🔤 تلفظ کامل", "🎯 جفت‌های کمینه", "از من آزمون بگیر 📝"],
+        }, ctx);
+      }
+      return withCtx({
+        text: `🔊 کلمهٔ «${w[0]}» را در واژه‌نامهٔ درس‌ها پیدا نکردم. اسمش را در دیکشنری تصویری جست‌وجو کن یا در صفحهٔ تلفظ، جفت‌های کمینه را تمرین کن تا صداها را دقیق‌تر بشنوی.`,
+        speakEn: w[0],
+        link: { href: "/pronunciation", label: "تمرین تلفظ 🔊" },
+        chips: ["🔤 تلفظ کامل", "🎯 جفت‌های کمینه", "از من آزمون بگیر 📝"],
+      }, ctx);
+    }
+  }
+
+  // ---- جست‌وجوی موضوع گرامر با نام انگلیسی ----
+  if (/(?:گرامر|دستور زبان|قاعدهٔ|قاعده|ساختار)\s+[A-Za-z][A-Za-z' -]{1,}|[A-Za-z][A-Za-z' ]{2,}\s+(?:grammar|tense|rule)/i.test(q)) {
+    const g = grammarByName(q);
+    if (g) return withCtx(g, ctx);
+  }
+
+  // ---- پیشنهاد تمرین بر اساس سطح ----
+  if (/(?:تمرین|پیشنهاد|چی کار کنم|چیکار کنم|از کجا شروع|چی بخونم|چی گوش بدم).{0,20}(?:سطح|برای من|مناسب|خودم)|(?:سطح من|سطحم|بر اساس سطح|متناسب با سطح)/.test(q)) {
+    return withCtx(suggestByLevel(opts), ctx);
+  }
+
   return null;
 }
 
@@ -1097,5 +1172,376 @@ function pickStrategyIntent(q: string): StrategyKey | null {
   if (/راهبرد.{0,12}(?:واژگان|واژه|کلمه|لغت|vocab)|(?:کلمه|واژه|لغت)(?:ها|هاي|های|ی)?.{0,20}(?:چطور|چگونه).{0,12}(?:حفظ|یاد|به ?خاطر)|حفظ (?:واژگان|کلمه|واژه|لغت)|واژه.?سازی ذهنی|(?:یادگیری|حفظ) (?:کلمه|واژه)/.test(q)) return "vocab";
   if (/راهبرد.{0,12}(?:گرامر|دستور|grammar)|منطق گرامر|چطور گرامر بخونم|گرامر را چطور (?:بفهمم|یاد بگیرم)|فهم گرامر/.test(q)) return "grammar";
   if (/راهبرد(?:های)? (?:یادگیری|مطالعه)|روش (?:یادگیری|مطالعه) بهتر|چطور بهتر یاد بگیرم|بهترین روش یادگیری/.test(q)) return "listen";
+  return null;
+}
+
+// ── «چطور بگم…»: نیاز روزمرهٔ فارسی → چند جملهٔ آماده ─────────────────────
+const DAILY_KEYWORDS: [RegExp, string][] = [
+  [/آب می.?خوام|آب میخوام|نوشیدنی|یک آب/, "I'd like a glass of water, please. / Can I have some water?"],
+  [/ببخشید|معذرت|شرمنده|عذر/, "Excuse me. / I'm sorry. / Sorry about that."],
+  [/تشکر|ممنون|مرسی|سپاس/, "Thank you so much. / Thanks a lot. / I really appreciate it."],
+  [/سلام|درود|وقت بخیر/, "Hello! / Hi! / Good morning!"],
+  [/خداحافظ|بای|خداحافظی/, "Goodbye. / See you later. / Take care!"],
+  [/حال شما|چطوری|چطورید|خوبی/, "How are you? / How's it going? / How have you been?"],
+  [/اسمت چیه|اسم شما|نام شما/, "What's your name? / May I ask your name?"],
+  [/اسم من|من .* هستم/, "My name is … / I'm …"],
+  [/حساب|صورتحساب|صورت حساب/, "Could we have the bill, please? / Could we have the check?"],
+  [/قیمت|چقدره|چند|هزینه/, "How much is this? / How much does it cost?"],
+  [/کارت|پرداخت|پول/, "Can I pay by card? / Do you take cards? / I'll pay in cash."],
+  [/تخفیف|ارزون‌تر|ارزان‌تر/, "Is there any discount? / Could you do a better price?"],
+  [/آدرس|کجاست|مسیر/, "Excuse me, how do I get to …? / Where is …?"],
+  [/تاکسی|ماشین/, "Could you call a taxi for me? / Is this taxi free?"],
+  [/فرودگاه|پرواز|بلیط/, "Where is the check-in desk? / I'd like a ticket to …"],
+  [/هتل|رزرو|اتاق/, "I'd like to book a room. / Is breakfast included?"],
+  [/دکتر|بیمارستان|دارو|داروخانه|درد/, "I have a headache. / I need a doctor. / Where's the nearest pharmacy?"],
+  [/دیر|عذرخواهی برای دیر/, "Sorry I'm late. / I got stuck in traffic."],
+  [/قرار|ملاقات|دیدار/, "Are you free on …? / Let's meet at … / Does that work for you?"],
+  [/تلفن|زنگ|تماس/, "Hello, this is … speaking. / Could I speak to …?"],
+  [/پیام|پیامک|ایمیل/, "Could you send me an email? / I'll text you."],
+  [/خوشحال|پیشنهاد|می‌خوام بگم/, "I'd like to suggest… / What do you think about…?"],
+  [/نمی‌فهمم|نفهمیدم|متوجه نشدم/, "Sorry, I didn't catch that. / Could you say that again?"],
+  [/آروم‌تر|کندتر|تکرار/, "Could you speak more slowly? / Could you repeat that, please?"],
+  [/شروع|آشنا/, "Nice to meet you. / It's a pleasure to meet you."],
+  [/سن|چند سال/, "I'm … years old. / How old are you?"],
+  [/شغل|کارت چیه|چه کاره/, "I'm a teacher. / I work as an engineer."],
+  [/خانواده|پدر|مادر|برادر|خواهر/, "This is my family. / I have one brother and two sisters."],
+  [/غذا|سفارش|رستوران|منو/, "I'd like to order… / Could we have the menu, please?"],
+  [/قهوه|چای/, "I'd like a coffee, please. / Can I have a tea with milk?"],
+  [/کمک|یاری/, "Could you help me, please? / I need some help."],
+  [/پیدا|گم/, "I'm lost. / Could you show me the way?"],
+  [/ببخشید دیر|معطل/, "Sorry to keep you waiting. / I won't be long."],
+  [/خداحافظی|بدرود/, "Goodbye. / Have a nice day!"],
+  [/اجازه/, "Excuse me, may I…? / Would you mind if I…?"],
+  [/موافق|نظر|عقیده/, "I think… / In my opinion… / I'm not sure about that."],
+  [/نه|رد|نمی‌خوام/, "Not right now, thanks. / Maybe later. / I'll let you know."],
+  [/امتحان|آزمون|نمره/, "I have an exam tomorrow. / I got a good mark."],
+  [/تعطیل|مرخصی|ویکند/, "I'm on holiday. / I have a day off."],
+  [/باران|هوا|آفتاب|سرد|گرم/, "It's raining. / It's sunny today. / It's really cold."],
+  [/ممنون از وقتی که گذاشتید|لطف/, "Thank you for your time. / That's very kind of you."],
+];
+
+/** هدف را از «چطور بگم X؟» بیرون بکش تا متن پاسخ تمیز باشد. */
+function cleanTarget(raw: string): string {
+  return raw
+    .replace(/(?:چطور|چگونه|چجوری|چه جوری|چطوری)\s*(?:بگم|بگویم|بگیم|بگه|بگو|بنویسم)?/g, " ")
+    .replace(/(?:به|در)\s*انگلیسی(?:ش|اش)?/g, " ")
+    .replace(/چی\s*(?:می.?شه|می‌شه|ه|ست)|چطوره?/g, " ")
+    .replace(/(?:ترجمه|معنی|یعنی)\s*(?:کن|کنید|کنم)?/g, " ")
+    .replace(/[؟?!.,،;:«»"']/g, " ")
+    .replace(/\s+/g, " ")
+    .trim() || raw.trim();
+}
+
+/** «چطور بگم X؟» → جمله‌های آماده از جمله‌های ضروری + پاسخ آماده. */
+function dailyPhraseAnswer(q: string): TutorReply | null {
+  const all = [...ESSENTIAL_PHRASES, ...MORE_PHRASES];
+  const stripped = q
+    .replace(/[\u0600-\u06FF\u200c]+/g, (m) => m)
+    .replace(/(?:چطور|چگونه|چجوری|چه جوری|چطوری)\s*(?:بگم|بگویم|بگیم|بگه|می.?شه|بگو)?/g, " ")
+    .replace(/به\s*انگلیسی/g, " ")
+    .replace(/[؟?]/g, " ")
+    .trim();
+
+  // ۱) تطبیق با کلیدواژه‌های آماده
+  for (const [re, en] of DAILY_KEYWORDS) {
+    if (re.test(q)) {
+      const label = cleanTarget(q);
+      return {
+        text: `🗣️ برای «${label}» این جمله‌ها را بگو:\n${en}\n\n💡 لحن مؤدبانه: با Could you… / Would you mind… درخواستت نرم‌تر می‌شود.`,
+        speakEn: en.split("/")[0].trim(),
+        link: { href: "/phrases", label: "جمله‌های کاربردی 🗣️" },
+        chips: ["🗣️ جمله‌های کاربردی", "💬 مکالمه کوتاه", "از من آزمون بگیر 📝"],
+      };
+    }
+  }
+
+  // ۲) جست‌وجو در جمله‌های ضروری با متن فارسی
+  const toks = stripped.split(/\s+/).filter((t) => t.length > 1);
+  let best: Phrase | null = null;
+  let bestScore = 0;
+  for (const p of all) {
+    let sc = 0;
+    for (const t of toks) if (p.fa.includes(t)) sc += t.length;
+    if (sc > bestScore) { bestScore = sc; best = p; }
+  }
+  if (best && bestScore >= 3) {
+    return {
+      text: `🗣️ برای این معنی این جمله را به کار ببر:\n${best.emoji} ${best.en}\n${best.fa}\n\n📂 دسته: ${best.cat}`,
+      speakEn: best.en,
+      link: { href: "/phrases", label: "جمله‌های کاربردی 🗣️" },
+      chips: ["🗣️ جمله‌های کاربردی", "💬 مکالمه کوتاه", "از من آزمون بگیر 📝"],
+    };
+  }
+
+  // ۳) جست‌وجو در دیکشنری با کلمهٔ فارسی
+  const w = lookupWord(q);
+  if (w) {
+    return {
+      text: `🗣️ کلمهٔ «${w.fa}» = ${w.en} ${w.emoji ?? ""}\nمثال: ${w.exEn}\n${w.exFa}\n\nبرای جملهٔ کامل‌تر، صفحهٔ جمله‌های کاربردی را ببین یا بگو «چطور بگم …».`,
+      speakEn: w.en,
+      link: { href: wLink(w).href, label: wLink(w).label },
+      chips: ["🗣️ جمله‌های کاربردی", "📖 دیکشنری تصویری", "از من آزمون بگیر 📝"],
+    };
+  }
+  return null;
+}
+
+// ── عدد، ساعت و تاریخ ────────────────────────────────────────────────────
+const NUM_SECTIONS: { re: RegExp; text: string; link: string; label: string; emoji: string }[] = [
+  {
+    re: /ساعت|وقت|زمان/,
+    emoji: "🕒",
+    text: `🕒 گفتن ساعت در انگلیسی:
+• ۷:۱۰ → ten past seven
+• ۷:۵۰ → ten to eight
+• ۷:۱۵ → a quarter past seven
+• ۷:۳۰ → half past seven (یا seven thirty)
+• ۷:۴۵ → a quarter to eight
+
+📌 a.m. از نیمه‌شب تا ظهر و p.m. از ظهر تا نیمه‌شب است. برای جلوگیری از اشتباه بگو seven in the evening.`,
+    link: "/numbers",
+    label: "عدد و ساعت 🔢",
+  },
+  {
+    re: /تاریخ|ماه|روز|سال/,
+    emoji: "🗓️",
+    text: `🗓️ تاریخ در انگلیسی:
+• آمریکا: March 5, 2025 (ماه/روز/سال)
+• بریتانیا: 5 March 2025 (روز/ماه/سال)
+• سال: 1998 → nineteen ninety-eight / 2025 → twenty twenty-five
+• ترتیبی: 1st first، 2nd second، 3rd third، 4th fourth
+
+📌 در مکاتبهٔ رسمی ماه را با حروف بنویس تا ابهام نماند: Monday, 5 May 2025.`,
+    link: "/numbers",
+    label: "روز و ماه 🗓️",
+  },
+  {
+    re: /تلفن|شماره|موبایل/,
+    emoji: "📞",
+    text: `📞 شمارهٔ تلفن را رقم‌به‌رقم و گروه‌گروه بخوان:
+۰۹۱۲ ۳۴۵ ۶۷۸۹ → oh nine one two, three four five, six seven eight nine.
+صفر را «oh» (یا «zero» در آمریکا) می‌گوییم. هرگز شماره را به‌صورت عدد بزرگ نخوان.`,
+    link: "/numbers",
+    label: "عدد و شماره 🔢",
+  },
+  {
+    re: /درصد|اعشار|نقطه|کسر/,
+    emoji: "💯",
+    text: `💯 درصد و اعشار:
+• 45% → forty-five percent
+• 3.5% → three point five percent
+• $12.50 → twelve dollars fifty
+نقطهٔ اعشار را «point» می‌خوانیم، نه «dot».`,
+    link: "/numbers",
+    label: "عدد و درصد 🔢",
+  },
+  {
+    re: /عدد|اعداد|ترتیبی|بشمار|شمارش/,
+    emoji: "🔢",
+    text: `🔢 عددهای بزرگ را سه‌رقمی بخوان:
+• 1,250 → one thousand two hundred and fifty
+• 2,000,000 → two million
+• ترتیبی: first, second, third, fourth, fifth…
+• 21st, 22nd, 23rd فقط همان پایانهٔ کوچک را می‌گیرند.`,
+    link: "/numbers",
+    label: "همهٔ عددها 🔢",
+  },
+];
+
+/** سؤال دربارهٔ عدد/ساعت/تاریخ → راهنمای کوتاه و لینک به صفحهٔ اعداد. */
+function numberTimeAnswer(q: string): TutorReply | null {
+  for (const s of NUM_SECTIONS) {
+    if (s.re.test(q)) {
+      return {
+        text: s.text,
+        link: { href: s.link, label: s.label },
+        chips: ["🔢 عدد و ساعت", "🗓️ تاریخ", "از من آزمون بگیر 📝"],
+      };
+    }
+  }
+  return null;
+}
+
+// ── جست‌وجوی گرامر با نام انگلیسی ─────────────────────────────────────────
+/** «گرامر have to» یا «present perfect» → برگهٔ گرامری متناظر. */
+function grammarByName(q: string): TutorReply | null {
+  const m = q.toLowerCase().match(/[a-z][a-z' -]{2,}/g) ?? [];
+  const name = m.sort((a, b) => b.length - a.length)[0]?.trim();
+  if (!name) return null;
+  const card = findGrammarCard(name);
+  if (card) {
+    const ex = card.examples.map((e) => `• ${e.en}\n  ${e.fa}`).join("\n");
+    return {
+      text: `🧠 ${card.titleFa} (${card.titleEn}) — سطح ${card.level}
+فرمول: ${card.formula}
+${card.explain}
+
+مثال‌ها:
+${ex}
+
+⚠️ اشتباه رایج: ${card.mistake}`,
+      speakEn: card.examples[0]?.en,
+      link: { href: "/grammar", label: "همهٔ گرامرها 🧠" },
+      chips: ["از من آزمون بگیر 📝", "🧠 فهرست گرامر", "📖 تدریس قدم‌به‌قدم"],
+    };
+  }
+  const t = findTense(name);
+  if (t) {
+    return {
+      text: `🧠 ${t.fa} (${t.en})
+فرمول: ${t.formula.pos}
+${t.use.join(" ")}
+
+مثال: ${t.examples[0]?.en ?? ""} — ${t.examples[0]?.fa ?? ""}`,
+      speakEn: t.examples[0]?.en,
+      link: { href: "/tenses", label: "دوازده زمان 🧠" },
+      chips: ["از من آزمون بگیر 📝", "🧠 فهرست گرامر", "📖 تدریس قدم‌به‌قدم"],
+    };
+  }
+  const p = findVerbPattern(name);
+  if (p) {
+    return {
+      text: `🧠 الگوی فعل «${p.verb}»: ${p.form}
+${p.fa}
+مثال: ${p.exEn}
+${p.exFa}`,
+      link: { href: "/verb-patterns", label: "الگوهای فعل 🧱" },
+      chips: ["از من آزمون بگیر 📝", "🧱 الگوی فعل", "📖 تدریس قدم‌به‌قدم"],
+    };
+  }
+  // جست‌وجوی نرم در عنوان انگلیسی/فارسی برگه‌های گرامری
+  const nlow = name.toLowerCase();
+  const fuzzy = GRAMMAR_CARDS.find((c) =>
+    c.titleEn.toLowerCase().includes(nlow) || c.titleEn.toLowerCase().split(/[\s/&]+/).some((w) => w.length > 2 && nlow.includes(w)) || c.titleFa.includes(name),
+  );
+  if (fuzzy) {
+    const ex = fuzzy.examples.map((e) => `• ${e.en}\n  ${e.fa}`).join("\n");
+    return {
+      text: `🧠 ${fuzzy.titleFa} (${fuzzy.titleEn}) — سطح ${fuzzy.level}
+فرمول: ${fuzzy.formula}
+${fuzzy.explain}
+
+مثال‌ها:
+${ex}
+
+⚠️ اشتباه رایج: ${fuzzy.mistake}`,
+      speakEn: fuzzy.examples[0]?.en,
+      link: { href: "/grammar", label: "همهٔ گرامرها 🧠" },
+      chips: ["از من آزمون بگیر 📝", "🧠 فهرست گرامر", "📖 تدریس قدم‌به‌قدم"],
+    };
+  }
+  return null;
+}
+
+// ── پیشنهاد تمرین بر اساس سطح ────────────────────────────────────────────
+/** بر اساس سطح و پیشرفت کاربر، سه کار پیشنهادی می‌دهد. */
+function suggestByLevel(opts: TutorOpts): TutorReply {
+  const cefr = opts.cefr ?? "";
+  const lvl = cefr.startsWith("C1") || cefr.startsWith("C2") ? 3 : cefr.startsWith("B2") ? 2 : cefr.startsWith("B1") ? 1 : cefr.startsWith("A2") ? 1 : 0;
+  const pick = recommendLesson(opts.done ?? {}, opts.cefr);
+  const packs = [
+    {
+      title: "🌱 صفر تا صد",
+      items: "۱) 🔤 صفحهٔ فونیکس: صداها را از صفر بشناس\n۲) 📖 دیکشنری تصویری: روزی ۵ کلمه با تصویر\n۳) 🗣️ جمله‌های کاربردی: ۱۰ جملهٔ سلام و آشنایی",
+      link: "/phonics",
+      label: "شروع از فونیکس 🔤",
+    },
+    {
+      title: "🌿 پایه‌ای",
+      items: "۱) 🧠 دوازده زمان: گذشتهٔ ساده و حال ساده را قفل کن\n۲) 🧩 جفت‌های اشتباه: هر روز یک جفت\n۳) ✍️ موضوع نوشتاری کوتاه: پنج جمله در روز",
+      link: "/tenses",
+      label: "تمرین زمان‌ها 🧠",
+    },
+    {
+      title: "🚀 متوسط",
+      items: "۱) 🎭 موقعیت‌ها: روزی یک موقعیت واقعی\n۲) 📚 متن خواندنی: یک متن و سؤال‌هایش\n۳) 🎙️ تلفظ پیوسته: سه قاعده در هفته",
+      link: "/situations",
+      label: "موقعیت‌های واقعی 🎭",
+    },
+    {
+      title: "🏆 پیشرفته",
+      items: "۱) ✍️ نوشتار تحلیلی: ۳۰۰ کلمه با منابع\n۲) 🎧 پادکست بدون زیرنویس: ده دقیقه در روز\n۳) 🧠 منطق گرامر: وارونگی، اسم‌سازی و التزامی",
+      link: "/writing",
+      label: "تمرین نوشتار ✍️",
+    },
+  ];
+  const p = packs[lvl];
+  return {
+    text: `🎯 پیشنهاد تمرین برای سطح تو${cefr ? ` (${cefr})` : ""}:
+
+${p.title}
+${p.items}
+
+📌 درس بعدی که برایت پیشنهاد می‌کنم: «${pick.titleFa}» از کتاب «${pick.bookFa}»${pick.review ? " (برای مرور 💪)" : ""}.`,
+    link: { href: `/learn/${pick.level * 100 + pick.pos}`, label: `شروع «${pick.titleFa}» 🚀` },
+    chips: ["📅 برنامه امروز", "🧭 مسیر صفر تا صد", "از من آزمون بگیر 📝"],
+  };
+}
+
+// ── تلفظ کلمه‌های پرکاربرد که در واژه‌نامهٔ درس‌ها نیستند ───────────────────
+const PRON_FALLBACK: Record<string, { ph: string; fa: string }> = {
+  schedule: { ph: "/ˈskedʒuːl/ (آمریکا) — /ˈʃedjuːl/ (بریتانیا)", fa: "برنامه" },
+  thorough: { ph: "/ˈθʌrə/", fa: "کامل، دقیق" },
+  busy: { ph: "/ˈbɪzi/", fa: "مشغول" },
+  comfortable: { ph: "/ˈkʌmftəbəl/", fa: "راحت" },
+  vegetable: { ph: "/ˈvedʒtəbəl/", fa: "سبزی" },
+  chocolate: { ph: "/ˈtʃɒklət/", fa: "شکلات" },
+  interesting: { ph: "/ˈɪntrəstɪŋ/", fa: "جالب" },
+  clothes: { ph: "/kləʊðz/", fa: "لباس‌ها" },
+  island: { ph: "/ˈaɪlənd/ (s خوانده نمی‌شود)", fa: "جزیره" },
+  receipt: { ph: "/rɪˈsiːt/ (p خوانده نمی‌شود)", fa: "رسید" },
+  debt: { ph: "/det/ (b خوانده نمی‌شود)", fa: "بدهی" },
+  doubt: { ph: "/daʊt/ (b خوانده نمی‌شود)", fa: "شک" },
+  knee: { ph: "/niː/ (k خوانده نمی‌شود)", fa: "زانو" },
+  knife: { ph: "/naɪf/ (k خوانده نمی‌شود)", fa: "چاقو" },
+  hour: { ph: "/ˈaʊə(r)/ (h خوانده نمی‌شود)", fa: "ساعت" },
+  honest: { ph: "/ˈɒnɪst/ (h خوانده نمی‌شود)", fa: "صادق" },
+  Wednesday: { ph: "/ˈwenzdeɪ/ (d خوانده نمی‌شود)", fa: "چهارشنبه" },
+  February: { ph: "/ˈfebruəri/ (r اول خوانده می‌شود)", fa: "فوریه" },
+  queue: { ph: "/kjuː/", fa: "صف" },
+  through: { ph: "/θruː/", fa: "از میان" },
+  thought: { ph: "/θɔːt/", fa: "فکر" },
+  though: { ph: "/ðəʊ/", fa: "اگرچه" },
+  tough: { ph: "/tʌf/", fa: "سخت" },
+  enough: { ph: "/ɪˈnʌf/", fa: "کافی" },
+  laugh: { ph: "/lɑːf/", fa: "خندیدن" },
+  cough: { ph: "/kɒf/", fa: "سرفه" },
+  women: { ph: "/ˈwɪmɪn/", fa: "زنان" },
+  woman: { ph: "/ˈwʊmən/", fa: "زن" },
+  answer: { ph: "/ˈɑːnsə(r)/ (w خوانده نمی‌شود)", fa: "پاسخ" },
+  listen: { ph: "/ˈlɪsən/ (t خوانده نمی‌شود)", fa: "گوش دادن" },
+  often: { ph: "/ˈɒfən/ (t اختیاری)", fa: "غالباً" },
+  science: { ph: "/ˈsaɪəns/", fa: "علم" },
+  recipe: { ph: "/ˈresəpi/", fa: "دستور پخت" },
+  determine: { ph: "/dɪˈtɜːmɪn/", fa: "تعیین کردن" },
+  favorite: { ph: "/ˈfeɪvərɪt/", fa: "محبوب" },
+  address: { ph: "/əˈdres/ (تکیه روی دره)", fa: "آدرس" },
+  photograph: { ph: "/ˈfəʊtəɡrɑːf/", fa: "عکس" },
+  photographer: { ph: "/fəˈtɒɡrəfə(r)/", fa: "عکاس" },
+  economic: { ph: "/ˌiːkəˈnɒmɪk/", fa: "اقتصادی" },
+  economy: { ph: "/ɪˈkɒnəmi/", fa: "اقتصاد" },
+  develop: { ph: "/dɪˈveləp/", fa: "توسعه دادن" },
+  government: { ph: "/ˈɡʌvənmənt/ (n خوانده نمی‌شود)", fa: "دولت" },
+  environment: { ph: "/ɪnˈvaɪrənmənt/", fa: "محیط زیست" },
+  phenomenon: { ph: "/fəˈnɒmɪnən/", fa: "پدیده" },
+  entrepreneur: { ph: "/ˌɒntrəprəˈnɜː(r)/", fa: "کارآفرین" },
+  specifically: { ph: "/spəˈsɪfɪkli/", fa: "به‌طور خاص" },
+  probably: { ph: "/ˈprɒbəbli/", fa: "احتمالاً" },
+  definitely: { ph: "/ˈdefɪnətli/", fa: "قطعاً" },
+  literally: { ph: "/ˈlɪtərəli/", fa: "تحت‌اللفظی" },
+  usually: { ph: "/ˈjuːʒuəli/", fa: "معمولاً" },
+  actually: { ph: "/ˈæktʃuəli/", fa: "در واقع" },
+  especially: { ph: "/ɪˈspeʃəli/", fa: "به‌ویژه" },
+  foreign: { ph: "/ˈfɒrən/ (g خوانده نمی‌شود)", fa: "خارجی" },
+  business: { ph: "/ˈbɪznəs/ (i خوانده نمی‌شود)", fa: "کسب‌وکار" },
+};
+
+/** تلفظ کلمهٔ انگلیسی از واژه‌نامهٔ درس‌ها یا جدول تلفظ پرکاربردها. */
+function pronAnswer(word: string): { ph: string; fa: string; en: string } | null {
+  const w = word.toLowerCase();
+  const hit = lookupWord(word);
+  if (hit) return { ph: hit.ph, fa: hit.fa, en: hit.en };
+  const fb = PRON_FALLBACK[w] ?? PRON_FALLBACK[word];
+  if (fb && fb.ph) return { ph: fb.ph, fa: fb.fa, en: word };
   return null;
 }

@@ -1,3 +1,4 @@
+import { CONFUSING_PAIRS_MORE } from "./confusing-words-more";
 export type ConfusingPair = {
   id: string;
   emoji: string;
@@ -14,7 +15,7 @@ const C = (
 ): ConfusingPair => ({ id, emoji, level, a, b, tip });
 
 /** ۴۸ جفت کلمهٔ گیج‌کننده که فارسی‌زبان‌ها زیاد اشتباه می‌گیرند. */
-export const CONFUSING_PAIRS: ConfusingPair[] = [
+const CONFUSING_PAIRS_BASE: ConfusingPair[] = [
   C("affect-effect", "🌧️", "متوسط",
     W("affect", "تأثیر گذاشتن (فعل)", "Cold weather can affect your health.", "هوای سرد می‌تواند روی سلامتت تأثیر بگذارد."),
     W("effect", "تأثیر (اسم)", "The medicine had a good effect.", "دارو تأثیر خوبی داشت."),
@@ -208,6 +209,8 @@ export const CONFUSING_PAIRS: ConfusingPair[] = [
     W("since", "از (نقطهٔ شروع)", "I have lived here since 2019.", "از سال ۲۰۱۹ اینجا زندگی می‌کنم."),
     "for + مدت (two years) • since + نقطهٔ شروع (2019, Monday)."),
 ];
+
+export const CONFUSING_PAIRS: ConfusingPair[] = [...CONFUSING_PAIRS_BASE, ...CONFUSING_PAIRS_MORE];
 
 /** پیدا کردن جفت کلمهٔ گیج‌کننده داخل پرسش («فرق affect و effect چیه؟») — هر دو کلمه باید در پرسش باشند. */
 export function findConfusingPair(q: string): ConfusingPair | undefined {
