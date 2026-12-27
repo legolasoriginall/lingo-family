@@ -7,6 +7,10 @@ import { CONFUSING_PAIRS } from "./confusing-words";
 import { TENSES12 } from "./tenses12";
 import { IRREGULAR_VERBS } from "./irregular-verbs";
 import { MISTAKES } from "./mistakes";
+import { COLLOCATIONS } from "./collocations";
+import { PREPOSITIONS } from "./prepositions";
+import { LINKING_WORDS } from "./linking-words";
+import { VERB_PATTERNS } from "./verb-patterns";
 import { GRAMMAR_CARDS } from "./grammar-plus";
 import { SITUATIONS } from "./situations";
 import { ESSENTIAL_PHRASES } from "./essential-phrases";
@@ -40,6 +44,10 @@ function compute() {
     tenses: TENSES12.length,
     irregular: IRREGULAR_VERBS.length,
     mistakes: MISTAKES.length,
+    collocations: COLLOCATIONS.length,
+    prepositions: PREPOSITIONS.length,
+    linkingWords: LINKING_WORDS.length,
+    verbPatterns: VERB_PATTERNS.length,
     grammarCards: GRAMMAR_CARDS.length,
     situations: SITUATIONS.length,
     situationLines: SITUATIONS.reduce((n, s) => n + s.lines.length, 0),

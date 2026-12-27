@@ -15,6 +15,10 @@ import { TENSES12, findTense, findTenses, type Tense12 } from "./tenses12";
 import { IRREGULAR_VERBS, findIrregular, type IrregularVerb } from "./irregular-verbs";
 import { MISTAKES } from "./mistakes";
 import { STATS } from "./stats";
+import { COLLOCATIONS, COLLOCATION_GROUPS, findCollocation, findCollocationByVerb, type Collocation } from "./collocations";
+import { PREPOSITIONS, PREP_CATS, findPreposition, type PrepItem } from "./prepositions";
+import { LINKING_WORDS, LINK_CATS, findLinkingWords, type LinkWord } from "./linking-words";
+import { VERB_PATTERNS, PATTERN_KINDS, findVerbPattern, type VerbPattern } from "./verb-patterns";
 
 const withCtx = (r: TutorReply, ctx: TutorOpts["ctx"]): TutorReplyFull => ({ ...r, ctx: ctx ?? null });
 
@@ -113,6 +117,43 @@ function irregularDetail(v: IrregularVerb, ctx: TutorOpts["ctx"]): TutorReplyFul
   }, ctx);
 }
 
+function collocationDetail(c: Collocation, ctx: TutorOpts["ctx"]): TutorReplyFull {
+  return withCtx({
+    text: `🧱 ${c.en} = ${c.fa}\n${c.exEn}\n${c.exFa}${c.note ? `\n\n💡 ${c.note}` : ""}`,
+    speakEn: c.en,
+    link: { href: "/collocations", label: "همهٔ هم‌نشینی‌ها 🧱" },
+    chips: ["🧱 هم‌نشینی", "از من آزمون بگیر 📝", "📍 حرف اضافه"],
+  }, ctx);
+}
+
+function prepDetail(p: PrepItem, ctx: TutorOpts["ctx"]): TutorReplyFull {
+  return withCtx({
+    text: `📍 ${p.head} = ${p.fa}\n${p.exEn}\n${p.exFa}${p.wrong ? `\n\n❌ ${p.wrong}` : ""}${p.tip ? `\n💡 ${p.tip}` : ""}`,
+    speakEn: p.exEn,
+    link: { href: "/prepositions", label: "همهٔ حرف اضافه‌ها 📍" },
+    chips: ["📍 حرف اضافه", "از من آزمون بگیر 📝", "🧱 هم‌نشینی"],
+  }, ctx);
+}
+
+function linkingDetail(l: LinkWord, ctx: TutorOpts["ctx"]): TutorReplyFull {
+  return withCtx({
+    text: `🔗 ${l.word} = ${l.fa}\nدسته: ${l.cat} • کاربرد: ${l.register}\n\n${l.exEn}\n${l.exFa}${l.tip ? `\n\n💡 ${l.tip}` : ""}`,
+    speakEn: l.exEn,
+    link: { href: "/linking-words", label: "همهٔ کلمه‌های ربط 🔗" },
+    chips: ["🔗 کلمهٔ ربط", "از من آزمون بگیر 📝", "✍️ تصحیح جمله"],
+  }, ctx);
+}
+
+function verbPatternDetail(v: VerbPattern, ctx: TutorOpts["ctx"]): TutorReplyFull {
+  const kind = PATTERN_KINDS.find((k) => k.kind === v.kind);
+  return withCtx({
+    text: `🧩 ${v.verb} — ${v.form} (${kind?.label ?? ""})\n${v.fa}\n\n✅ ${v.exEn}\n${v.exFa}${v.wrongEn ? `\n❌ ${v.wrongEn}` : ""}${v.note ? `\n\n${v.kind === "both-different" ? "⚠️" : "💡"} ${v.note}` : ""}`,
+    speakEn: v.exEn,
+    link: { href: "/verb-patterns", label: "همهٔ الگوهای فعل 🧩" },
+    chips: ["🧩 الگوی فعل", "از من آزمون بگیر 📝", "🔗 کلمهٔ ربط"],
+  }, ctx);
+}
+
 /**
  * لایهٔ هوشمند معلم: intentهای تازه‌ای که در tutor.ts نیستند.
  * اگر اینجا جوابی پیدا نشود null برمی‌گرداند تا answerQuery اصلی جواب بدهد.
@@ -161,18 +202,39 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
 🧠 گرامر: ${totalLessons()} درس کتاب + ${GRAMMAR_CARDS.length} برگهٔ تکمیلی + ${TENSES12.length} زمان با فرمول و مثال
 🧩 ${PHRASAL_VERBS.length} فعل عبارتی + ${IDIOMS.length} اصطلاح • 🔀 ${STATS.confusingPairs} جفت کلمهٔ گیج‌کننده
 🚫 ${MISTAKES.length} اشتباه رایج • 📕 ${IRREGULAR_VERBS.length} فعل بی‌قاعده
+🧱 ${COLLOCATIONS.length} هم‌نشینی • 📍 ${PREPOSITIONS.length} حرف اضافه • 🔗 ${LINKING_WORDS.length} کلمهٔ ربط • 🧩 ${VERB_PATTERNS.length} الگوی فعل
 🗣️ ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length} جملهٔ کاربردی • ${sitLines} جملهٔ موقعیتی در ${SITUATIONS.length} موقعیت
 ✍️ ${WRITING_PROMPTS.length} موضوع نوشتن • 💡 ${ALL_TIPS.length} نکتهٔ یکتای یادگیری در ${ALL_TIP_CATS.length} دسته
 🧭 مسیر صفر تا صد A1 تا C2 + چالش ۳۰ روزه
 
 📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه
 
-فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «فرق a و an»`,
+فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»`,
       link: { href: "/journey", label: "مسیر کامل صفر تا صد 🧭" },
       chips: ["🧩 فعل عبارتی", "🔀 فرق کلمات", "🕰️ ۱۲ زمان", "💡 یه نکته بگو"],
     }, ctx);
   }
 
+  if ((/\b(?:in|on|at)\b.*\b(?:in|on|at)\b/i.test(q) && /فرق|تفاوت|زمان|مکان|difference/i.test(q)) || /^in[\s,،/]+on[\s,،/]+at/i.test(q.trim())) {
+    return withCtx({
+      text: `📍 قاعدهٔ سریع in / on / at:
+
+🕰️ زمان:
+• in — ماه، فصل، سال، بخش بزرگِ روز (in July, in 2024, in the morning)
+• on — روز، تاریخ، مناسبتِ دارای day (on Monday, on June 5, on my birthday)
+• at — ساعت دقیق، شب، تعطیلات بدون day (at 7:30, at night, at Christmas)
+
+📍 مکان:
+• in — داخل فضای بسته، شهر و کشور (in the room, in Tehran)
+• on — روی سطح یا خیابان (on the table, on Main Street)
+• at — نقطهٔ دقیق (at the door, at the bus stop)
+
+💡 «صبحِ دوشنبه» می‌شود on Monday morning، چون day مشخص است.`,
+      speakEn: "in July, on Monday, at 7:30",
+      link: { href: "/prepositions", label: "همهٔ حرف اضافه‌ها 📍" },
+      chips: ["📍 حرف اضافه", "از من آزمون بگیر 📝", "🚫 اشتباه رایج"],
+    }, ctx);
+  }
   // ---- مقایسهٔ دو چیز: کلمات گیج‌کننده، دو زمان، دو فعل عبارتی، دو شکل فعل ----
   const isCompare = /فرق|تفاوت|difference/i.test(q);
   const cp = findConfusingPair(q);
@@ -304,6 +366,98 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
         }, ctx);
       }
     }
+  }
+
+  // ---- هم‌نشینی‌ها (collocations) ----
+  const colHit = findCollocation(q);
+  if (colHit) return collocationDetail(colHit, ctx);
+  if (/هم.?نشین|ترکیب.?های?|ترکیب (?:کلمه|واژه)|collocation|کالوکیشن/i.test(q)) {
+    const byVerb = findCollocationByVerb(q);
+    if (byVerb) {
+      const same = COLLOCATIONS.filter((c) => c.verb === byVerb.verb);
+      const g = COLLOCATION_GROUPS.find((x) => x.verb === byVerb.verb);
+      return withCtx({
+        text: `🧱 هم‌نشینی‌های «${byVerb.verb}» (${same.length} مورد)${g ? ` — ${g.fa}` : ""}:\n${same.slice(0, 8).map((c) => `• ${c.en} = ${c.fa} — ${c.exEn}`).join("\n")}${same.length > 8 ? "\n… و بقیه در صفحهٔ کامل" : ""}\n\n💡 ${g?.tip ?? ""}`,
+        link: { href: "/collocations", label: "همهٔ هم‌نشینی‌ها 🧱" },
+        chips: ["🧱 هم‌نشینی", "از من آزمون بگیر 📝", "📍 حرف اضافه"],
+      }, ctx);
+    }
+    const picks = pickN(COLLOCATIONS, 6);
+    return withCtx({
+      text: `🧱 ${COLLOCATIONS.length} هم‌نشینی پرکاربرد در ${COLLOCATION_GROUPS.length} فعل (make, do, take, have, get…) — چند نمونه:\n${picks.map((c) => `• ${c.en} = ${c.fa}`).join("\n")}\n\nبپرس: «ترکیب‌های make» یا «معنی make a mistake».`,
+      link: { href: "/collocations", label: "باز کردن هم‌نشینی‌ها 🧱" },
+      chips: ["🧱 هم‌نشینی", "از من آزمون بگیر 📝", "📍 حرف اضافه"],
+    }, ctx);
+  }
+
+  // ---- حرف اضافه‌ها ----
+  if (/\b(?:since|for)\b.*\b(?:for|since)\b/i.test(q) && /فرق|تفاوت|difference/i.test(q)) {
+    return withCtx({
+      text: `📍 فرق since و for:
+• since = «ازِ فلان وقت» (نقطهٔ شروع): since 2020, since Monday, since I was a child
+• for = «به مدتِ…» (طول مدت): for three years, for two hours, for a long time
+
+✅ I have lived here for five years. / I have lived here since 2021.
+❌ I have lived here since five years.
+
+💡 امتحان سریع: اگر بتوانی بگویی «چقدر طول کشید؟» → for؛ اگر «از کی؟» → since.`,
+      speakEn: "for five years, since 2021",
+      link: { href: "/prepositions", label: "همهٔ حرف اضافه‌ها 📍" },
+      chips: ["📍 حرف اضافه", "از من آزمون بگیر 📝", "🕰️ ۱۲ زمان"],
+    }, ctx);
+  }
+  const prepHit = findPreposition(q);
+  if (prepHit) return prepDetail(prepHit, ctx);
+  if (/حرف اضافه|حروف اضافه|preposition|(?:فرق|تفاوت).*\b(?:in|on|at|since|for|by|until|during|while|ago)\b|\bin\b.*\bon\b.*\bat\b/i.test(q)) {
+    const cat = /زمان|time/i.test(q) ? "زمان" : /مکان|place/i.test(q) ? "مکان" : null;
+    const asked = ["in", "on", "at", "since", "for", "by", "until", "during", "while", "ago"].filter((w) => new RegExp(`(^|[^a-z])${w}([^a-z]|$)`, "i").test(q.toLowerCase()));
+    let pool = PREPOSITIONS;
+    if (asked.length) {
+      const narrowed = PREPOSITIONS.filter((p) => asked.some((w) => p.head.toLowerCase().startsWith(`${w} `) || p.head.toLowerCase() === w));
+      if (narrowed.length) pool = narrowed;
+    } else if (cat) pool = PREPOSITIONS.filter((p) => p.cat === cat);
+    const picks = pickN(pool, 6);
+    return withCtx({
+      text: `📍 ${PREPOSITIONS.length} حرف اضافه در ${PREP_CATS.length} دسته (${PREP_CATS.join("، ")}).\n\nچند نمونه:\n${picks.map((p) => `• ${p.head} = ${p.fa} — ${p.exEn}`).join("\n")}\n\nبپرس: «حرف اضافهٔ depend» یا «good at» یا «in on at».`,
+      link: { href: "/prepositions", label: "همهٔ حرف اضافه‌ها 📍" },
+      chips: ["📍 حرف اضافه", "از من آزمون بگیر 📝", "🧱 هم‌نشینی"],
+    }, ctx);
+  }
+
+  // ---- الگوی فعل (ing یا to) ----
+  const persianQ = /[\u0600-\u06FF]/.test(q);
+  const patternCtx = /بعد از|الگوی فعل|gerund|مصدر|to do|doing|ing\b|پس از/i.test(q);
+  const vpHit = patternCtx ? findVerbPattern(q) : undefined;
+  if (vpHit) return verbPatternDetail(vpHit, ctx);
+  if (/الگوی فعل|verb pattern|gerund|افعال (?:با|بعد از) ing|فعل.?هایی که.*ing/i.test(q)) {
+    const groups = PATTERN_KINDS.map((k) => `${k.emoji} ${k.label} (${VERB_PATTERNS.filter((v) => v.kind === k.kind).length}): ${k.desc}`).join("\n");
+    const picks = pickN(VERB_PATTERNS, 5);
+    return withCtx({
+      text: `🧩 ${VERB_PATTERNS.length} الگوی فعل:\n${groups}\n\nچند نمونه:\n${picks.map((v) => `• ${v.verb} — ${v.form} (${v.fa})`).join("\n")}\n\nبپرس: «بعد از enjoy چی میاد؟» یا «فرق stop doing و stop to do».`,
+      link: { href: "/verb-patterns", label: "همهٔ الگوهای فعل 🧩" },
+      chips: ["🧩 الگوی فعل", "از من آزمون بگیر 📝", "🔗 کلمهٔ ربط"],
+    }, ctx);
+  }
+
+  // ---- کلمه‌های ربط ----
+  const lwHits = patternCtx ? [] : findLinkingWords(q);
+  if (lwHits.length >= 2) {
+    const rows = lwHits.slice(0, 3).map((l) => `• ${l.word} = ${l.fa} (${l.register})\n  ${l.exEn}\n  ${l.exFa}${l.tip ? `\n  💡 ${l.tip}` : ""}`).join("\n");
+    return withCtx({
+      text: `🔗 فرق این کلمه‌های ربط:\n${rows}`,
+      speakEn: lwHits[0].exEn,
+      link: { href: "/linking-words", label: "همهٔ کلمه‌های ربط 🔗" },
+      chips: ["🔗 کلمهٔ ربط", "از من آزمون بگیر 📝", "✍️ تصحیح جمله"],
+    }, ctx);
+  }
+  if (lwHits.length === 1) return linkingDetail(lwHits[0], ctx);
+  if (/کلمه.?های? ربط|کلمات ربط|linking|connector|پیوند دهنده|حرف ربط|کلمهٔ ربط/i.test(q)) {
+    const picks = pickN(LINKING_WORDS, 6);
+    return withCtx({
+      text: `🔗 ${LINKING_WORDS.length} کلمهٔ ربط در ${LINK_CATS.length} دسته (${LINK_CATS.join("، ")}).\n\nچند نمونه:\n${picks.map((l) => `• ${l.word} = ${l.fa} — ${l.exEn}`).join("\n")}\n\nبپرس: «فرق however و but» یا «معنی although».`,
+      link: { href: "/linking-words", label: "باز کردن کلمه‌های ربط 🔗" },
+      chips: ["🔗 کلمهٔ ربط", "از من آزمون بگیر 📝", "✍️ تصحیح جمله"],
+    }, ctx);
   }
 
   // ---- اشتباه‌های رایج ----

@@ -3,6 +3,7 @@ import { TIPS_READING_WRITING } from "./tips-reading-writing";
 import { TIPS_CULTURE_EXAM_WORK } from "./tips-culture-exam-work";
 import { TIPS_KIDS_GOALS_CORE } from "./tips-kids-goals-core";
 import { TIPS_MORE } from "./tips-more";
+import { TIPS_PRACTICE } from "./tips-practice";
 import { dailySeed, seededPick } from "./advanced";
 
 /** دسته‌های تازه‌ای که به هشت دستهٔ اصلی اضافه شده‌اند. */
@@ -17,6 +18,8 @@ export const EXTRA_TIP_CATS = [
   "🧩 فعل عبارتی و هم‌نشینی",
   "🧠 حافظه و مرور",
   "🎬 غوطه‌وری و رسانه",
+  "🧱 هم‌نشینی و حرف اضافه",
+  "🔗 پیوند و الگوی جمله",
 ] as const;
 
 export const ALL_TIP_CATS = [...TIP_CATS, ...EXTRA_TIP_CATS];
@@ -92,6 +95,7 @@ export const ALL_TIPS: StudyTip[] = uniqueTips([
   ...TIPS_READING_WRITING,
   ...TIPS_CULTURE_EXAM_WORK,
   ...TIPS_MORE,
+  ...TIPS_PRACTICE,
 ]);
 
 export function tipCountByCat(): Record<string, number> {

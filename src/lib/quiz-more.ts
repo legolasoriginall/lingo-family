@@ -4,6 +4,10 @@ import { CONFUSING_PAIRS } from "./confusing-words";
 import { TENSE_QUIZ } from "./tenses12";
 import { IRREGULAR_VERBS } from "./irregular-verbs";
 import { MISTAKES } from "./mistakes";
+import { COLLOCATIONS } from "./collocations";
+import { PREPOSITIONS } from "./prepositions";
+import { LINKING_WORDS } from "./linking-words";
+import { VERB_PATTERNS, PATTERN_KINDS } from "./verb-patterns";
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -98,6 +102,84 @@ export function mistakesQuiz(n = 5): TutorQuizQ[] {
       `❌ ${m.wrong} → ✅ ${m.right} — ${m.fa}`,
       "اشتباه‌های رایج 🚫",
       m.cat,
+    );
+  });
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** آزمون هم‌نشینی: کدام ترکیب برای این معنی درست است؟ */
+export function collocationQuiz(n = 5): TutorQuizQ[] {
+  return sample(COLLOCATIONS, n).map((c) => {
+    const wrong = sample(COLLOCATIONS.filter((x) => x.verb !== c.verb && x.fa !== c.fa), 3).map((x) => x.en);
+    const options = shuffle([c.en, ...wrong]);
+    return Q(
+      "Which collocation has this meaning?",
+      `کدام ترکیب برای «${c.fa}» درست است؟`,
+      options,
+      options.indexOf(c.en),
+      `${c.en} = ${c.fa} — ${c.exEn}`,
+      "هم‌نشینی‌ها 🧱",
+      c.verb,
+    );
+  });
+}
+
+/** آزمون حرف اضافه: کدام جمله درست است؟ */
+export function prepositionQuiz(n = 5): TutorQuizQ[] {
+  const pool = PREPOSITIONS.filter((p) => p.wrong && p.cat !== "زمان" && p.cat !== "مکان");
+  const allWrong = PREPOSITIONS.filter((p) => p.wrong).map((p) => p.wrong as string);
+  return sample(pool, n).map((p) => {
+    const wrong = sample(allWrong.filter((w) => w !== p.wrong && w !== p.exEn), 3);
+    const options = shuffle([p.exEn, ...wrong]);
+    return Q(
+      "Which sentence is correct?",
+      "کدام جمله درست است؟",
+      options,
+      options.indexOf(p.exEn),
+      `✅ ${p.exEn}\n❌ ${p.wrong}\n${p.tip ?? ""}`,
+      "حرف اضافه 📍",
+      p.cat,
+    );
+  });
+}
+
+/** آزمون کلمات ربط: جای خالی را با پیوند درست پر کن. */
+export function linkingQuiz(n = 5): TutorQuizQ[] {
+  const pool = LINKING_WORDS.map((l) => ({
+    l,
+    cloze: l.exEn.replace(new RegExp(`(^|[^a-z])${escapeRe(l.word)}([^a-z]|$)`, "i"), "$1___$2"),
+  })).filter((x) => x.cloze.includes("___"));
+  return sample(pool, n).map(({ l, cloze }) => {
+    const wrong = sample(LINKING_WORDS.filter((x) => x.cat !== l.cat && x.word !== l.word), 3).map((x) => x.word);
+    const options = shuffle([l.word, ...wrong]);
+    return Q(
+      cloze,
+      "کدام کلمهٔ ربط در جای خالی درست است؟",
+      options,
+      options.indexOf(l.word),
+      `${l.word} = ${l.fa} — ${l.exEn} (${l.exFa})`,
+      "کلمات ربط 🔗",
+      l.cat,
+    );
+  });
+}
+
+/** آزمون الگوی فعل: کدام جمله درست است؟ */
+export function verbPatternQuiz(n = 5): TutorQuizQ[] {
+  const pool = VERB_PATTERNS.filter((v) => v.wrongEn);
+  const wrongPool = pool.map((v) => v.wrongEn as string);
+  return sample(pool, n).map((v) => {
+    const wrong = sample(wrongPool.filter((w) => w !== v.wrongEn && w !== v.exEn), 3);
+    const options = shuffle([v.exEn, ...wrong]);
+    return Q(
+      "Which sentence is correct?",
+      `کدام جمله با «${v.verb}» درست است؟`,
+      options,
+      options.indexOf(v.exEn),
+      `✅ ${v.exEn}\n❌ ${v.wrongEn}\n${v.note ?? v.form}`,
+      "الگوی فعل 🧩",
+      PATTERN_KINDS.find((k) => k.kind === v.kind)?.label ?? "",
     );
   });
 }
