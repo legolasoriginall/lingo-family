@@ -2,10 +2,11 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { lintWriting, type LintCat, type LintResult } from "@/lib/writing-lint";
-import { useStoredValue, writeStored } from "@/lib/browser";
+import { useStoredValue, writeStored, readStored } from "@/lib/browser";
 import { SpeakButtons } from "@/components/speak";
 import { addXP } from "@/lib/client";
 import { faNum } from "@/lib/stats";
+import { ERROR_LOG_KEY, readErrorLog, upsertErrors } from "@/lib/error-log";
 
 const SAMPLE =
   "I am agree with you about this topic. Yesterday I go to the park with my freind and we was very happy. He don't like football, but he can plays very well. I have 20 years old and i want go to england for learn english. There is two reasons for this: I very like the language and I want that you help me.";
@@ -22,6 +23,7 @@ export default function WritingCheckPage() {
   const [text, setText] = useState("");
   const [result, setResult] = useState<LintResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
   const bestRaw = useStoredValue("lf_writingcheck_best");
   const best = Number(bestRaw || 0);
 
@@ -32,6 +34,7 @@ export default function WritingCheckPage() {
     if (!r.corrected) return;
     setResult(r);
     setCopied(false);
+    setSaved(false);
     if (r.stats.words >= 3) {
       addXP(3, "writing-check");
       if (r.score > best) writeStored("lf_writingcheck_best", String(r.score));
@@ -50,6 +53,19 @@ export default function WritingCheckPage() {
   };
 
   const issueCount = result?.issues.length ?? 0;
+
+  const saveErrors = () => {
+    if (!result) return;
+    const seeds = result.issues
+      .filter((it) => it.right && it.wrong)
+      .map((it) => ({ wrong: it.wrong, right: it.right!, note: it.note, cat: it.cat }));
+    if (!seeds.length) return;
+    const existing = readErrorLog(readStored(ERROR_LOG_KEY));
+    const next = upsertErrors(existing, seeds);
+    writeStored(ERROR_LOG_KEY, JSON.stringify(next));
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2400);
+  };
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
@@ -123,7 +139,12 @@ export default function WritingCheckPage() {
 
           {result.issues.length > 0 && (
             <div className="mt-4 bg-white rounded-3xl border shadow p-5">
-              <div className="font-black mb-3">🔎 نکته‌های تصحیح</div>
+              <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+                <div className="font-black">🔎 نکته‌های تصحیح</div>
+                <button type="button" onClick={saveErrors} className="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-black">
+                  {saved ? "✓ ذخیره شد" : "📓 ذخیره در دفتر اشتباهات"}
+                </button>
+              </div>
               <div className="space-y-2.5">
                 {result.issues.map((it, idx) => (
                   <div key={idx} className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3">
@@ -179,6 +200,7 @@ export default function WritingCheckPage() {
       </div>
 
       <div className="mt-6 text-center flex gap-2 justify-center flex-wrap">
+        <Link href="/error-log" className="px-6 py-3 rounded-2xl bg-white border font-black">📓 دفتر اشتباهاتم</Link>
         <Link href="/mistakes" className="px-6 py-3 rounded-2xl bg-white border font-black">🚫 اشتباه‌های رایج</Link>
         <Link href="/grammar" className="px-6 py-3 rounded-2xl bg-white border font-black">🧠 مرجع گرامر</Link>
         <Link href="/tips" className="px-6 py-3 rounded-2xl bg-white border font-black">💡 نکته‌های طلایی</Link>

@@ -5,6 +5,7 @@ import { lintWriting } from "./writing-lint";
 import { findGrammarCard } from "./grammar-plus";
 import { MISTAKES } from "./mistakes";
 import { buildWeeklyPlan, GOAL_LABEL, MINUTES_LABEL, type PlanGoal, type PlanMinutes } from "./study-planner";
+import { pendingErrorCount } from "./tutor-round5";
 
 /**
  * توانایی‌های تکمیلی «استاد هوهو» (دور چهارم):
@@ -75,6 +76,7 @@ function progressReport(raw: string, opts: TutorOpts): TutorReplyFull | null {
     `📚 ${faNum(done)} از ${faNum(STATS.lessons)} درس (${faNum(pct)}٪)`,
     `💎 ${faNum(s.known.size)} از ${faNum(CORE_WORDS.length)} واژهٔ طلایی (${faNum(corePct)}٪)`,
     `🃏 ${faNum(s.leitner)} کارت وارد چرخهٔ لایتنر شده است`,
+    `📓 ${faNum(pendingErrorCount(opts))} اشتباه در دفتر تو امروز آمادهٔ مرور است`,
   ];
   if (weak && strong) {
     lines.push(`📈 قوی‌ترین مهارت: ${SKILL_FA[strong.k] ?? strong.k} (${faNum(strong.pct)}٪)`);
@@ -86,7 +88,7 @@ function progressReport(raw: string, opts: TutorOpts): TutorReplyFull | null {
   return {
     text: lines.join("\n"),
     link: { href: "/progress", label: "داشبورد کامل پیشرفت 📊" },
-    chips: ["📅 مرور امروز", "🧭 من کجای مسیرم؟", "🧭 برنامه هفتگی بساز"],
+    chips: ["📅 مرور امروز", "📓 دفتر اشتباهاتم را مرور کن", "🧭 برنامه هفتگی بساز"],
     ctx: null,
   };
 }

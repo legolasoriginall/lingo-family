@@ -30,6 +30,7 @@ import { ROLEPLAYS } from "./roleplay";
 import { DICTATION_SENTENCES, PRACTICE_SENTENCES, TRANSLATE_SENTENCES, WORKSHEET_SOURCES } from "./practice-data";
 import { CORE_WORDS } from "./core-words";
 import { EXAM_LEVELS } from "./mock-exams";
+import { TRANSFORM_ITEMS } from "./transform";
 
 function compute() {
   let bookWords = 0;
@@ -86,6 +87,7 @@ function compute() {
     coreWords: CORE_WORDS.length,
     speakingSentences: PRACTICE_SENTENCES.length,
     examLevels: EXAM_LEVELS.length,
+    transformItems: TRANSFORM_ITEMS.length,
   };
 }
 

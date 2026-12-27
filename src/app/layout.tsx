@@ -63,9 +63,11 @@ function Nav() {
             <div className="absolute left-0 top-full pt-2 hidden group-hover:block group-focus-within:block z-50">
               <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-[27rem] text-right grid grid-cols-2 gap-0.5">
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/daily">🗓️ مأموریت روزانه</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/core-words">💎 ۴۰۰ واژهٔ طلایی</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/core-words">💎 ۵۰۰ واژهٔ طلایی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/gap-fill">🕳️ تمرین جای خالی</Link>
-                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/study-planner">🧭 برنامه‌ساز هفتگی</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/transform">🔄 تبدیل جمله</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/error-log">📓 دفتر اشتباهاتم</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/study-planner">🧭programme</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/speaking">🎤 تمرین صحبت (تشخیص گفتار)</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/listening-comprehension">🎧 درک مطلب شنیداری</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/mock-exam">📋 آزمون آزمایشی CEFR</Link>
@@ -125,8 +127,10 @@ function Nav() {
         <div className="flex gap-1 px-3 py-2 text-[13px] font-bold whitespace-nowrap">
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/">خانه</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/daily">🗓️ مأموریت روزانه</Link>
-          <Link className="px-3 py-1.5 rounded-lg bg-violet-50" href="/core-words">💎 ۴۰۰ واژه</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-violet-50" href="/core-words">💎 ۵۰۰ واژه</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/gap-fill">🕳️ جای خالی</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-violet-50" href="/transform">🔄 تبدیل جمله</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-rose-50" href="/error-log">📓 اشتباهاتم</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/study-planner">🧭 برنامه‌ساز</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-rose-50" href="/speaking">🎤 صحبت</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-cyan-50" href="/listening-comprehension">🎧 درک شنیداری</Link>
@@ -231,8 +235,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
                 <li><Link href="/plan">برنامه ۳۰ روزه صفر تا صد 🗓️</Link></li>
                 <li><Link href="/daily">مأموریت روزانه 🗓️</Link></li>
-                <li><Link href="/core-words">۴۰۰ واژهٔ طلایی از صفر 💎</Link></li>
+                <li><Link href="/core-words">۵۰۰ واژهٔ طلایی از صفر 💎</Link></li>
                 <li><Link href="/gap-fill">تمرین جای خالی (Cloze) 🕳️</Link></li>
+                <li><Link href="/transform">آزمایشگاه تبدیل جمله ({faNum(STATS.transformItems)} تمرین) 🔄</Link></li>
+                <li><Link href="/error-log">دفتر اشتباهات شخصی 📓</Link></li>
                 <li><Link href="/study-planner">برنامه‌ساز هفتگی شخصی 🧭</Link></li>
                 <li><Link href="/speaking">تمرین صحبت با تشخیص گفتار ({faNum(STATS.speakingSentences)} جمله) 🎤</Link></li>
                 <li><Link href="/listening-comprehension">درک مطلب شنیداری A1–C2 🎧</Link></li>

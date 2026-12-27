@@ -937,6 +937,80 @@ RULES.push({
   to: (m, g) => `${/^No\b/i.test(m) ? "No" : "no"} sooner ${g[0].trim()} than`,
 });
 
+/* ---------- قواعد تکمیلی دور پنجم (محافظه‌کارانه و پرکاربرد) ---------- */
+
+RULES.push({
+  cat: "واژه و حرف اضافه", note: "فعل «discuss» حرف اضافه نمی‌خواهد: discuss the plan (نه discuss about the plan).",
+  re: /\b(discuss(?:ed|es|ing)?)\s+about\b/gi,
+  to: (m, g) => g[0],
+});
+
+RULES.push({
+  cat: "واژه و حرف اضافه", note: "برای رسیدن به یک مکان از «arrive at» (یا arrive in برای شهر/کشور) استفاده می‌شود، نه «arrive to».",
+  re: /\b(arrive(?:d|s)?)\s+to\s+(the|a|an|my|his|her|our|their|this|that)\b/gi,
+  to: (m, g) => `${g[0]} at ${g[1]}`,
+});
+
+RULES.push({
+  cat: "واژه و حرف اضافه", note: "وقتی توضیحی را مستقیم به کسی می‌دهی، «to» لازم است: explain it to me / describe it to him.",
+  re: /\b(explain|explained|explains|describe|described|describes)\s+(me|him|her|us|them|you)\b/gi,
+  to: (m, g) => `${g[0]} to ${g[1]}`,
+});
+
+RULES.push({
+  cat: "واژه و حرف اضافه", note: "درست «married to» است (نه «married with»): She is married to a doctor.",
+  re: /\bmarried\s+with\b/gi,
+  to: (m) => /^Married/i.test(m) ? "Married to" : "married to",
+});
+
+RULES.push({
+  cat: "واژه و حرف اضافه", note: "«Progress» غیرقابل شمارش است و a/an نمی‌گیرد: make progress (نه make a progress).",
+  re: /\bmake(?:s|ing)?\s+(?:a|an)\s+progress\b/gi,
+  to: (m) => m.replace(/\s+(?:a|an)\s+progress\b/i, " progress"),
+});
+
+RULES.push({
+  cat: "گرامر", note: "بعد از فعل‌های وجهی (can / could / must / should …) «able to» تکراری است: I can swim (نه I can able to swim).",
+  re: /\b(can|could|must|should|may|might|would)\s+able\s+to\b/gi,
+  to: (m, g) => g[0],
+});
+
+RULES.push({
+  cat: "گرامر", note: "بعد از فعل‌های وجهی (must / should / can / could / may / might / would) فعل ساده می‌آید، بدون «to».",
+  re: /\b(must|should|can|could|may|might|would)\s+to\s+([a-z]+)\b/gi,
+  to: (m, g) => `${g[0]} ${g[1]}`,
+});
+
+RULES.push({
+  cat: "گرامر", note: "صفت مقایسه‌ای/عالی دو بخش نمی‌خواهد: better / worse / best / worst (نه more better یا most best).",
+  re: /\b(more|most)\s+(better|worse|best|worst)\b/gi,
+  to: (m, g) => g[1],
+});
+
+RULES.push({
+  cat: "واژه و حرف اضافه", note: "بعد از prefer از «to» برای مقایسه استفاده می‌شود: I prefer tea to coffee (نه prefer tea than coffee).",
+  re: /\b(prefer(?:s|red|ring)?)\s+([^.!?;]{2,60}?)\s+than\s+([^.!?;]{2,60})/gi,
+  to: (m, g) => `${g[0]} ${g[1].trim()} to ${g[2].trim()}`,
+});
+
+RULES.push({
+  cat: "گرامر", note: "«Because of» فقط پیش از اسم می‌آید؛ پیش از جملهٔ کامل «because» لازم است: because I was tired.",
+  re: /\bbecause of\s+(I|you|he|she|it|we|they|there)\s+(am|is|are|was|were|have|has|had|do|does|did|will|would|can|could)\b/gi,
+  to: (m, g) => `because ${g[0]} ${g[1]}`,
+});
+
+RULES.push({
+  cat: "واژه و حرف اضافه", note: "برای گوش دادن به چیزی «listen to» لازم است: listen to music / listen to me.",
+  re: /\b(listen(?:ed|s|ing)?)\s+(?!(?:to|for|at|in|out)\b)(music|radio|podcasts?|songs?|me|him|her|us|them|you|the\s+teacher|the\s+speaker|english)\b/gi,
+  to: (m, g) => `${g[0]} to ${g[1]}`,
+});
+
+RULES.push({
+  cat: "واژه و حرف اضافه", note: "«Wait» وقتی منتظر کسی/چیزی هستی «for» می‌خواهد: wait for me / wait for the bus.",
+  re: /\b(wait(?:ed|s|ing)?)\s+(me|him|her|us|them|you|the\s+bus|the\s+train|the\s+result|my\s+friend)\b/gi,
+  to: (m, g) => `${g[0]} for ${g[1]}`,
+});
+
 /* ------------------------------------------------------------------ */
 /* سبک و ساختار (بدون اصلاح خودکار)                                     */
 /* ------------------------------------------------------------------ */

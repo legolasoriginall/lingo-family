@@ -1,27 +1,30 @@
 /**
- * ۴۰۰ واژهٔ طلایی از صفر تا صد.
+ * ۵۰۰ واژهٔ طلایی از صفر تا صد.
  * باند ۱: واژه‌های پایه (ضمیرها، فعل‌های کمکی، پرسش‌ها، عددها، صفت‌ها، فعل‌های روزمره)
  * باند ۲: زندگی روزمره (خانواده، خانه، غذا، زمان، مدرسه، کار، بدن، لباس، مکان، طبیعت، حمل‌ونقل)
  * باند ۳: گسترش واژگان (احساس‌ها، نظر و پیوندها، جامعه، فعل‌ها، صفت‌ها، طبیعت، کار و درس)
  * باند ۴: واژه‌های قدرت C1/C2 (تحلیل، استدلال، نوشتار رسمی و انگلیسی حرفه‌ای)
+ * باند ۵: روانی و تعامل (مذاکره، محیط دیجیتال، احساس دقیق، فعل‌های دقیق و قیدهای لحن)
  */
 import { CORE_WORDS_BAND4 } from "./core-words-more";
+import { CORE_WORDS_BAND5 } from "./core-words-fluency";
 
 export type CoreWord = {
   en: string;
   fa: string;
   ph: string;
   exEn: string;
-  band: 1 | 2 | 3 | 4;
+  band: 1 | 2 | 3 | 4 | 5;
 };
 
-const W = (en: string, fa: string, ph: string, exEn: string, band: 1 | 2 | 3): CoreWord => ({ en, fa, ph, exEn, band });
+const W = (en: string, fa: string, ph: string, exEn: string, band: 1 | 2 | 3 | 4 | 5): CoreWord => ({ en, fa, ph, exEn, band });
 
-export const CORE_BANDS: { id: 1 | 2 | 3 | 4; label: string; descFa: string }[] = [
+export const CORE_BANDS: { id: 1 | 2 | 3 | 4 | 5; label: string; descFa: string }[] = [
   { id: 1, label: "۱۰۰ واژهٔ پایه", descFa: "ضمیرها، فعل‌های کمکی، پرسش‌ها، عددها و فعل‌های اولیه" },
   { id: 2, label: "۱۰۰ واژهٔ زندگی روزمره", descFa: "خانواده، خانه، غذا، زمان، مدرسه، کار، بدن، لباس و مکان‌ها" },
   { id: 3, label: "۱۰۰ واژهٔ گسترش", descFa: "احساس‌ها، صفت‌ها، فعل‌های پرکاربرد و واژه‌های انتزاعی" },
   { id: 4, label: "۱۰۰ واژهٔ قدرت (C1/C2)", descFa: "تحلیل، استدلال، پیونددهنده‌های رسمی و انگلیسی حرفه‌ای" },
+  { id: 5, label: "۱۰۰ واژهٔ روانی و تعامل", descFa: "مذاکره، ایمیل و ابزار دیجیتال، احساس دقیق، فعل‌های کاربردی و قیدهای لحن" },
 ];
 
 export const CORE_WORDS: CoreWord[] = [
@@ -329,4 +332,5 @@ export const CORE_WORDS: CoreWord[] = [
   W("travel", "سفر کردن", "/ˈtrævl/", "I want to travel to Japan.", 3),
   W("visit", "دیدن، بازدید کردن", "/ˈvɪzɪt/", "We visit our grandparents.", 3),
   ...CORE_WORDS_BAND4,
+  ...CORE_WORDS_BAND5,
 ];

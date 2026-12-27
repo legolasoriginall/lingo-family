@@ -78,7 +78,7 @@ export function buildWeeklyPlan(opts: {
   const band = known < 100 ? 1 : known < 200 ? 2 : known < 300 ? 3 : 4;
   const wordFocus = known >= CORE_WORDS.length
     ? "واژه‌های قدرت C1/C2 و باند ۴ را مرور کن"
-    : `۱۰ واژه از باند ${band} «۴۰۰ واژهٔ طلایی» + تیک «بلدم»`;
+    : `۱۰ واژه از باند ${band} «۵۰۰ واژهٔ طلایی» + تیک «بلدم»`;
   const lessonHint = done < 10
     ? `درس «${done + 1}» از مسیر ${STATS.lessons} درسه را شروع کن`
     : `یک درس تازه یا مرور کارت‌های سررسیدهٔ لایتنر`;

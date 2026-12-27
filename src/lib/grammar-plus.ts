@@ -1,5 +1,6 @@
 import { GRAMMAR_CARDS_MORE } from "./grammar-cards-more";
 import { GRAMMAR_CARDS_ADVANCED } from "./grammar-cards-advanced";
+import { GRAMMAR_CARDS_BRIDGE } from "./grammar-cards-bridge";
 
 export type GrammarCard = {
   id: string;
@@ -258,7 +259,7 @@ const GRAMMAR_CARDS_BASE: GrammarCard[] = [
 ];
 
 /** همهٔ برگه‌های گرامری: ۱۶ برگهٔ اصلی + ۳۴ برگهٔ تکمیلی + ۱۶ برگهٔ پیشرفتهٔ C1/C2. */
-export const GRAMMAR_CARDS: GrammarCard[] = [...GRAMMAR_CARDS_BASE, ...GRAMMAR_CARDS_MORE, ...GRAMMAR_CARDS_ADVANCED];
+export const GRAMMAR_CARDS: GrammarCard[] = [...GRAMMAR_CARDS_BASE, ...GRAMMAR_CARDS_MORE, ...GRAMMAR_CARDS_ADVANCED, ...GRAMMAR_CARDS_BRIDGE];
 
 /** پیدا کردن برگهٔ گرامری مناسب برای سوال کاربر (فقط وقتی دربارهٔ معنی/ترجمهٔ یک کلمه نیست). */
 export function findGrammarCard(raw: string): GrammarCard | null {

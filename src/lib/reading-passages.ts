@@ -1,5 +1,6 @@
 import { READING_PASSAGES_MORE } from "./reading-passages-more";
 import { READING_PASSAGES_ADVANCED } from "./reading-passages-advanced";
+import { READING_PASSAGES_BRIDGE } from "./reading-passages-bridge";
 export type ReadingLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 
 export type ReadingQ = {
@@ -186,8 +187,8 @@ const READING_PASSAGES_BASE: ReadingPassage[] = [
     ]),
 ];
 
-/** ۱۸ متن اصلی + ۱۶ متن تازه + ۴ متن پیشرفتهٔ C2 = ۳۸ متن از A1 تا C2. */
-export const READING_PASSAGES: ReadingPassage[] = [...READING_PASSAGES_BASE, ...READING_PASSAGES_MORE, ...READING_PASSAGES_ADVANCED];
+/** ۱۸ متن اصلی + ۱۶ متن تازه + ۴ متن پیشرفتهٔ C2 = ۴۲ متن از A1 تا C2. */
+export const READING_PASSAGES: ReadingPassage[] = [...READING_PASSAGES_BASE, ...READING_PASSAGES_MORE, ...READING_PASSAGES_ADVANCED, ...READING_PASSAGES_BRIDGE];
 
 export function readingByLevel(level: ReadingLevel | "همه" = "همه"): ReadingPassage[] {
   return level === "همه" ? READING_PASSAGES : READING_PASSAGES.filter((p) => p.level === level);

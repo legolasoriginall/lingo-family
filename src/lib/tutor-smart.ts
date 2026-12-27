@@ -1,3 +1,4 @@
+import { round5Answer } from "./tutor-round5";
 import { lookupWord, recommendLesson, type TutorOpts, type TutorReplyFull, type TutorReply, type TutorCtx, type TutorQuizQ } from "./tutor";
 import { sentenceQuiz, wordFormQuiz, phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz, spellingQuiz, minimalPairQuiz, writingTemplateQuiz, readingQuiz } from "./quiz-more";
 import { ALL_TIPS, ALL_TIP_CATS, randomTipAll } from "./study-tips-all";
@@ -359,6 +360,12 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   const ctx = opts.ctx ?? null;
   if (!q) return null;
 
+  // ---- پیگیری تمرین‌های تعاملی دور پنجم (تبدیل جمله / دفتر اشتباهات / چالش واژه) ----
+  if (ctx?.kind === "transform" || ctx?.kind === "error-review" || ctx?.kind === "word-drill") {
+    const r5 = round5Answer(q, opts);
+    if (r5) return r5;
+  }
+
   // ---- پیگیری هوشمند موضوعِ پیشین (حافظهٔ مکالمه) ----
   if (ctx?.kind === "topic") {
     const t = ctx as TopicCtx;
@@ -476,11 +483,11 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
 🪄 «این متن را تصحیح کن: …»: ${faNum(LINT_RULES)} قاعده برای گرامر، حرف اضافه، املا و نقطه‌گذاری + نسخهٔ درست
 📅 «مرور امروز»: کارت‌های سررسیده + ضعیف‌ترین مهارت + برنامهٔ ۱۰ دقیقه‌ای
 🚀 «از صفر شروع کن»: نقشهٔ ۴ ایستگاهه از الفبا تا روانی + وضعیت فعلی تو
-💎 ${faNum(STATS.coreWords)} واژهٔ طلایی در ۴ باند • 🎤 صحبت با تشخیص گفتار (${faNum(STATS.speakingSentences)} جمله) • 🎧 درک مطلب شنیداری • 📋 آزمون آزمایشی ${faNum(STATS.examLevels)} سطحی CEFR
+💎 ${faNum(STATS.coreWords)} واژهٔ طلایی در ۵ باند • 🎤 صحبت با تشخیص گفتار (${faNum(STATS.speakingSentences)} جمله) • 🎧 درک مطلب شنیداری • 📋 آزمون آزمایشی ${faNum(STATS.examLevels)} سطحی CEFR
 
 📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه
 
-فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»، «از صفر شروع کن»، «آزمون آزمایشی»، «گزارش پیشرفتم»، «چرا اشتباه کردم: I have 20 years old.»، «برنامه هفتگی ۳۰ دقیقه بساز»، «این جمله را حرفه‌ای‌تر کن: I want to talk to you.»، «یک واژه پیشرفته یادم بده»`,
+فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»، «از صفر شروع کن»، «آزمون آزمایشی»، «گزارش پیشرفتم»، «چرا اشتباه کردم: I have 20 years old.»، «برنامه هفتگی ۳۰ دقیقه بساز»، «این جمله را حرفه‌ای‌تر کن: I want to talk to you.»، «یک واژه پیشرفته یادم بده»، «دفتر اشتباهاتم را مرور کن»، «مجهول‌سازی تمرین کن»، «چالش واژهٔ امروز»`,
       link: { href: "/journey", label: "مسیر کامل صفر تا صد 🧭" },
       chips: ["🧩 فعل عبارتی", "🔀 فرق کلمات", "🕰️ ۱۲ زمان", "💡 یه نکته بگو"],
     }, ctx);

@@ -159,16 +159,17 @@ function glossVocabQuestions(levels: ReadingLevel[], n: number): ExamQ[] {
   });
 }
 
-/** سؤال واژگان از باند ۴ «۱۰۰ واژهٔ قدرت» (C1/C2). */
-function coreBand4VocabQuestions(n: number): ExamQ[] {
-  const words = CORE_WORDS.filter((w) => w.band === 4).map((w) => ({ en: w.en, fa: w.fa, source: "۱۰۰ واژهٔ قدرت (باند ۴)" }));
+/** سؤال واژگان از باندهای پیشرفتهٔ «واژه‌های طلایی» (باند ۴ قدرت + باند ۵ روانی). */
+function coreVocabQuestions(bands: number[], n: number): ExamQ[] {
+  const label = bands.includes(5) ? "باند ۴ قدرت + باند ۵ روانی" : "۱۰۰ واژهٔ قدرت (باند ۴)";
+  const words = CORE_WORDS.filter((w) => bands.includes(w.band)).map((w) => ({ en: w.en, fa: w.fa, source: label }));
   const picked = sample(words, n);
   const faPool = Array.from(new Set(words.map((w) => w.fa)));
   return picked.map((w, i) => {
     const wrong = sample(faPool.filter((fa) => fa !== w.fa), 3);
     const options = shuffle([w.fa, ...wrong]);
     return {
-      id: `core4-${i}-${w.en}`,
+      id: `core${bands.join("")}-${i}-${w.en}`,
       skill: "vocab" as ExamSkill,
       qEn: `What does "${w.en}" mean?`,
       qFa: `«${w.en}» یعنی چه؟`,
@@ -223,7 +224,7 @@ export function buildExam(level: ExamLevel, count = EXAM_QUESTION_COUNT): ExamQ[
     parts.push(...sample(readingQuestions(info.readingLevels), Math.max(0, info.mix.reading - readFromBooks.length)));
   } else {
     if (info.id === "C2") {
-      parts.push(...coreBand4VocabQuestions(info.mix.vocab));
+      parts.push(...coreVocabQuestions([4, 5], info.mix.vocab));
       parts.push(...grammarCardQuestions(["C1", "C2"], info.mix.grammar));
     } else {
       parts.push(...glossVocabQuestions(info.readingLevels, info.mix.vocab));
@@ -245,7 +246,7 @@ export function buildExam(level: ExamLevel, count = EXAM_QUESTION_COUNT): ExamQ[
       ? [...bookQuestions(info.bookLevels), ...readingQuestions(info.readingLevels)]
       : [
         ...readingQuestions(info.readingLevels),
-        ...(info.id === "C2" ? coreBand4VocabQuestions(12) : glossVocabQuestions(info.readingLevels, 10)),
+        ...(info.id === "C2" ? coreVocabQuestions([4, 5], 12) : glossVocabQuestions(info.readingLevels, 10)),
         ...grammarCardQuestions(info.id === "C2" ? ["C1", "C2"] : info.readingLevels, 10),
       ];
     for (const q of sample(extra, extra.length)) {

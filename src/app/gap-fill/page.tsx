@@ -111,7 +111,7 @@ export default function GapFillPage() {
           <div className="text-6xl">{score >= 8 ? "🏆" : score >= 5 ? "💪" : "📚"}</div>
           <h2 className="text-2xl font-black mt-3">نمرهٔ تو: {faNum(score)} از {faNum(list.length)} ({faNum(pct)}٪)</h2>
           <p className="text-sm text-slate-600 mt-2">
-            {score >= 8 ? "عالی! کلمه‌ها را در متن به خوبی تشخیص می‌دهی." : score >= 5 ? "خوب پیش می‌روی؛ یک دورهٔ تازه بگیر تا محکم‌تر شود." : "طبیعی است؛ واژه‌های تازه را اول در صفحهٔ ۴۰۰ واژهٔ طلایی مرور کن."}
+            {score >= 8 ? "عالی! کلمه‌ها را در متن به خوبی تشخیص می‌دهی." : score >= 5 ? "خوب پیش می‌روی؛ یک دورهٔ تازه بگیر تا محکم‌تر شود." : "طبیعی است؛ واژه‌های تازه را اول در صفحهٔ ۵۰۰ واژهٔ طلایی مرور کن."}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => restart(source, band, offset + 10)} className="px-6 py-3 rounded-2xl btn-magic text-white font-black">۱۰ سؤال تازه ⟳</button>

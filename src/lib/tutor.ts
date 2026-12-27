@@ -148,6 +148,9 @@ export type TutorCtx =
       link?: TutorLink;
       quiz?: TutorQuizQ[];
     }
+  | { kind: "transform"; id: string; sourceEn: string; promptFa: string; answerEn: string; alternatives?: string[] }
+  | { kind: "error-review"; id: string; wrong: string; right: string; note: string }
+  | { kind: "word-drill"; en: string; fa: string; exEn: string }
   | null;
 
 export type TutorOpts = {
