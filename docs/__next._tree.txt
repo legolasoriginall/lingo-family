@@ -10,8 +10,4 @@
 :HL["/lingo-family/images/book-4.jpg","image"]
 :HL["/lingo-family/images/book-5.jpg","image"]
 1:[["children",{"s":"__PAGE__","h":128}]]
-<<<<<<< HEAD
-0:{"b":"Q8yClM_DGapEaUJnPFLBk","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
-=======
-0:{"b":"y6cNejWYKNi8ViJYtGAqA","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
->>>>>>> 7c5e497 (feat: 100 learning strategies (5 categories), 22 roleplays, 38 situations, 36 writing prompts, 30 templates)
+0:{"b":"hwHbf3JnrrX0d8lzD2rWu","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
