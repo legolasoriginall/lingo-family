@@ -1,0 +1,53 @@
+import { IDIOMS } from "../src/lib/idioms";
+import { PHRASAL_VERBS } from "../src/lib/phrasal-verbs";
+import { SITUATIONS } from "../src/lib/situations";
+import { ROLEPLAYS_ALL } from "../src/lib/roleplay";
+import { READING_PASSAGES } from "../src/lib/reading-passages";
+import { WRITING_PROMPTS } from "../src/lib/writing";
+import { ALL_TIPS } from "../src/lib/study-tips-all";
+import { WORD_PACKS, ALL_PACK_WORDS } from "../src/lib/word-packs";
+import { SEED_BOOKS } from "../src/lib/family-data";
+
+const issues: string[] = [];
+const dup = (label: string, values: string[]) => {
+  const seen = new Map<string, number>();
+  for (const v of values) seen.set(v, (seen.get(v) ?? 0) + 1);
+  for (const [v, n] of seen) if (n > 1) issues.push(`${label}: «${v}» ×${n}`);
+};
+
+dup("idiom", IDIOMS.map((i) => i.en));
+dup("phrasal", PHRASAL_VERBS.map((p) => p.en));
+dup("situation id", SITUATIONS.map((s) => s.id));
+dup("roleplay id", ROLEPLAYS_ALL.map((r) => r.id));
+dup("reading id", READING_PASSAGES.map((p) => p.id));
+dup("writing id", WRITING_PROMPTS.map((w) => w.id));
+dup("tip", ALL_TIPS.map((t) => t.t));
+dup("pack id", WORD_PACKS.map((p) => p.id));
+dup("pack word", ALL_PACK_WORDS.map((w) => w.en));
+for (const s of SITUATIONS) dup(`situation ${s.id}`, s.lines.map((l) => l.en));
+for (const p of READING_PASSAGES) dup(`reading ${p.id}`, p.questions.map((q) => q.qEn));
+for (const b of SEED_BOOKS) for (const u of b.units) {
+  dup(`unit ${b.slug}-${u.position} vocab`, u.vocab.map((v) => v.en));
+  dup(`unit ${b.slug}-${u.position} quiz`, u.questions.map((q) => q.qEn));
+}
+
+const stats = {
+  idioms: IDIOMS.length,
+  phrasal: PHRASAL_VERBS.length,
+  situations: SITUATIONS.length,
+  situationLines: SITUATIONS.reduce((n, s) => n + s.lines.length, 0),
+  roleplays: ROLEPLAYS_ALL.length,
+  readings: READING_PASSAGES.length,
+  readingQuestions: READING_PASSAGES.reduce((n, p) => n + p.questions.length, 0),
+  writingPrompts: WRITING_PROMPTS.length,
+  tips: ALL_TIPS.length,
+  packs: WORD_PACKS.length,
+  packWords: ALL_PACK_WORDS.length,
+};
+console.log(JSON.stringify(stats, null, 2));
+if (issues.length) {
+  console.error(`❌ ${issues.length} duplicate(s):`);
+  for (const i of issues.slice(0, 40)) console.error(" •", i);
+  process.exit(1);
+}
+console.log("✅ no duplicates");

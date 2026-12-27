@@ -1,3 +1,5 @@
+import { PHRASAL_VERBS_MORE } from "./phrasal-verbs-more";
+
 export type PhrasalVerb = {
   en: string;
   fa: string;
@@ -20,7 +22,7 @@ export const PHRASAL_LEVELS = ["همه", "پایه", "متوسط", "پیشرفت
  * ۱۲۸ فعل عبارتی پرکاربرد که در صفحهٔ اصطلاح‌ها (۳۲ فعل عبارتی) وجود ندارند.
  * هر کدام: معنی، توضیح کوتاه، مثال انگلیسی و فارسی.
  */
-export const PHRASAL_VERBS: PhrasalVerb[] = [
+const PHRASAL_VERBS_BASE: PhrasalVerb[] = [
   // get
   P("get on", "سوار شدن", "سوار اتوبوس، قطار یا هواپیما شدن", "Get on the bus, it's leaving!", "سوار اتوبوس شو، دارد می‌رود!", "🚌", "پایه"),
   P("get off", "پیاده شدن", "از وسیلهٔ نقلیه پیاده شدن", "We get off at the next stop.", "ایستگاه بعد پیاده می‌شویم.", "🚏", "پایه"),
@@ -182,6 +184,8 @@ export const PHRASAL_VERBS: PhrasalVerb[] = [
   P("work on", "کار کردن روی چیزی", "روی پروژه‌ای تلاش کردن", "I'm working on my project.", "من روی پروژه‌ام کار می‌کنم.", "🛠️", "پایه"),
 ];
 
+export const PHRASAL_VERBS: PhrasalVerb[] = [...PHRASAL_VERBS_BASE, ...PHRASAL_VERBS_MORE];
+
 /** جست‌وجو در فعل‌های عبارتی با متن انگلیسی یا فارسی. */
 export function searchPhrasalVerbs(q: string): PhrasalVerb[] {
   const s = q.trim().toLowerCase();
@@ -212,3 +216,4 @@ export function findPhrasalByBase(q: string): PhrasalVerb | undefined {
 }
 
 export const PHRASAL_BASES: string[] = [...new Set(PHRASAL_VERBS.map((p) => p.base))];
+

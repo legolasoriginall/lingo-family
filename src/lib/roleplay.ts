@@ -1,6 +1,7 @@
 import { faNum } from "./fa-num";
 import { ROLEPLAYS_MORE } from "./roleplay-more";
 import { ROLEPLAYS_MORE2 } from "./roleplay-more2";
+import { ROLEPLAYS_MORE3 } from "./roleplay-more3";
 import type { Roleplay, RoleplayTurn } from "./roleplay-types";
 
 export type { Roleplay, RoleplayTurn };
@@ -130,7 +131,7 @@ export const ROLEPLAYS: Roleplay[] = [
 ];
 
 /** ۱۲ نقش‌آفرینی پایه + ۱۰ نقش‌آفرینی تازه = ۲۲ موقعیت مکالمه. */
-export const ROLEPLAYS_ALL: Roleplay[] = [...ROLEPLAYS, ...ROLEPLAYS_MORE, ...ROLEPLAYS_MORE2];
+export const ROLEPLAYS_ALL: Roleplay[] = [...ROLEPLAYS, ...ROLEPLAYS_MORE, ...ROLEPLAYS_MORE2, ...ROLEPLAYS_MORE3];
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z' -]/g, " ").replace(/\s+/g, " ").trim();
 
@@ -139,6 +140,7 @@ export function pickRoleplay(q = ""): Roleplay {
   const s = q.toLowerCase();
   const found = ROLEPLAYS_ALL.find((r) =>
     s.includes(r.titleFa.replace(/^در |^نزد /, "")) || s.includes(r.titleEn.toLowerCase()) ||
+    r.titleFa.split(" ").some((w) => w.length > 3 && s.includes(w)) ||
     (s.includes("مصاحبه") && r.id === "interview") || (s.includes("کافه") && r.id === "cafe") ||
     (s.includes("پزشک") && r.id === "doctor") || (s.includes("فرودگاه") && r.id === "travel") ||
     (s.includes("مسیر") && r.id === "directions") || (s.includes("اجاره") && r.id === "apartment") ||

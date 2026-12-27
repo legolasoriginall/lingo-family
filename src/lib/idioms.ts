@@ -1,4 +1,5 @@
 import { seededPick, dailySeed } from "./advanced";
+import { IDIOMS_EXTRA } from "./idioms-extra";
 
 export type Idiom = {
   en: string;
@@ -19,7 +20,7 @@ const I = (
   emoji: string, level: Idiom["level"], kind: Idiom["kind"] = "اصطلاح",
 ): Idiom => ({ en, fa, literal, exEn, exFa, emoji, level, kind });
 
-export const IDIOMS: Idiom[] = [
+const IDIOMS_BASE: Idiom[] = [
   I("a piece of cake", "خیلی آسان", "یک تکه کیک", "This test is a piece of cake.", "این آزمون خیلی آسان است.", "🍰", "پایه"),
   I("break a leg", "موفق باشی", "پا را بشکن", "Break a leg in your exam!", "در امتحانت موفق باشی!", "🎭", "پایه"),
   I("under the weather", "کسل یا بیمار", "زیر هوا", "I feel under the weather today.", "امروز حالم خوب نیست.", "🤒", "متوسط"),
@@ -108,6 +109,8 @@ export const IDIOMS: Idiom[] = [
   I("in the end", "در نهایت", "در پایان", "In the end, we won the game.", "در نهایت بازی را بردیم.", "🏁", "پایه"),
   I("so far", "تا به حال", "تا دور", "So far I have read three books.", "تا به حال سه کتاب خوانده‌ام.", "📈", "متوسط"),
 ];
+
+export const IDIOMS: Idiom[] = [...IDIOMS_BASE, ...IDIOMS_EXTRA];
 
 export function idiomOfDay(): Idiom {
   const list = seededPick(IDIOMS, 1, dailySeed() + "-idiom");
