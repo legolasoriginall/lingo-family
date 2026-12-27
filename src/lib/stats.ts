@@ -22,6 +22,11 @@ import { SITUATIONS } from "./situations";
 import { ESSENTIAL_PHRASES } from "./essential-phrases";
 import { MORE_PHRASES } from "./essential-phrases-more";
 import { WRITING_PROMPTS } from "./writing";
+import { US_UK_ITEMS } from "./us-vs-uk";
+import { CONNECTED_ITEMS } from "./connected-speech";
+import { ACADEMIC_WORDS } from "./academic-words";
+import { CAN_DO_MISSIONS } from "./can-do";
+import { ROLEPLAYS } from "./roleplay";
 
 function compute() {
   let bookWords = 0;
@@ -66,6 +71,11 @@ function compute() {
     situationLines: SITUATIONS.reduce((n, s) => n + s.lines.length, 0),
     phrases: ESSENTIAL_PHRASES.length + MORE_PHRASES.length,
     writing: WRITING_PROMPTS.length,
+    usUk: US_UK_ITEMS.length,
+    connectedSpeech: CONNECTED_ITEMS.length,
+    academicWords: ACADEMIC_WORDS.length,
+    missions: CAN_DO_MISSIONS.length,
+    roleplays: ROLEPLAYS.length,
   };
 }
 

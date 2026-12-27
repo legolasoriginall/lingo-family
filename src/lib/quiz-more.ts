@@ -14,6 +14,9 @@ import { SPELLING_ITEMS } from "./spelling";
 import { MINIMAL_PAIRS } from "./minimal-pairs";
 import { WRITING_TEMPLATES } from "./writing-templates";
 import { READING_PASSAGES, type ReadingLevel } from "./reading-passages";
+import { usUkQuiz } from "./us-vs-uk";
+import { academicQuiz } from "./academic-words";
+import { connectedQuiz } from "./connected-speech";
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -322,11 +325,11 @@ export function readingQuiz(n = 5, level?: ReadingLevel): TutorQuizQ[] {
     ));
 }
 
-/** آزمون ترکیبی تطبیقی: یکی از ۱۷ دستهٔ موجود. */
+/** آزمون ترکیبی تطبیقی: یکی از ۲۰ دستهٔ موجود. */
 export function mixedQuiz(n = 5): TutorQuizQ[] {
   const gens = [phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz,
     prepositionQuiz, linkingQuiz, verbPatternQuiz, sentenceQuiz, wordFormQuiz, spellingQuiz,
-    minimalPairQuiz, writingTemplateQuiz, readingQuiz];
+    minimalPairQuiz, writingTemplateQuiz, readingQuiz, usUkQuiz, academicQuiz, connectedQuiz];
   return sample(gens, Math.min(n, gens.length)).flatMap((g) => {
     if (g !== confusingQuiz) return g(1);
     const q = confusingQuiz(5)[0];
