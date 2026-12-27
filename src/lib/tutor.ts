@@ -382,6 +382,52 @@ function findPair(w: string): string[] | null {
   return null;
 }
 
+export type RpTurn = { say: string; fa: string };
+export type RoleplayKey = "shop" | "school" | "restaurant";
+
+export const ROLEPLAYS: Record<RoleplayKey, { title: string; role: string; turns: RpTurn[] }> = {
+  shop: {
+    title: "🛍️ در فروشگاه (تو خریداری، من فروشنده‌ام)",
+    role: "فروشنده",
+    turns: [
+      { say: "Hello! Welcome to our shop!", fa: "سلام! به مغازه ما خوش آمدی!" },
+      { say: "How much is this apple?", fa: "این سیب چند است؟" },
+      { say: "Here you are. Thank you!", fa: "بفرما. ممنون!" },
+      { say: "Goodbye! Have a nice day!", fa: "خداحافظ! روز خوبی داشته باشی!" },
+    ],
+  },
+  school: {
+    title: "🏫 در مدرسه (تو دانش‌آموزی، من معلمم)",
+    role: "معلم",
+    turns: [
+      { say: "Good morning, class!", fa: "صبح بخیر کلاس!" },
+      { say: "Please open your books.", fa: "لطفاً کتاب‌هایتان را باز کنید." },
+      { say: "Very good! Excellent!", fa: "آفرین! عالی!" },
+      { say: "See you tomorrow!", fa: "فردا می‌بینمت!" },
+    ],
+  },
+  restaurant: {
+    title: "🍕 در رستوران (تو مشتری‌ای، من گارسونم)",
+    role: "گارسون",
+    turns: [
+      { say: "Hello! A table for you?", fa: "سلام! یک میز برای شما؟" },
+      { say: "Some pizza, please.", fa: "کمی پیتزا لطفاً." },
+      { say: "Mmm, delicious!", fa: "ممم، خوشمزه!" },
+      { say: "The bill, please. Goodbye!", fa: "صورتحساب لطفاً. خداحافظ!" },
+    ],
+  },
+};
+
+export function matchRoleplay(q: string): RoleplayKey | null {
+  if (/بازی نقش|نقش.*بازی|roleplay/i.test(q)) {
+    if (/مدرسه|school|کلاس/.test(q)) return "school";
+    if (/رستوران|غذا|restaurant|pizza/.test(q)) return "restaurant";
+    if (/فروشگاه|خرید|مغازه|shop|store/.test(q)) return "shop";
+    return "shop";
+  }
+  return null;
+}
+
 export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   const q = raw.trim();
   const ctx = opts.ctx ?? null;

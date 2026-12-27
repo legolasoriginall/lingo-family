@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { answerQuery, randomQuiz, quizForLevel, timeGreeting, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
+import { answerQuery, randomQuiz, quizForLevel, timeGreeting, TUTOR_CHIPS, recommendLesson, getUnitData, matchRoleplay, ROLEPLAYS, type RoleplayKey, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { speak, addXP, getDone, getProfile, shuffle } from "@/lib/client";
 import { ShareButton } from "@/components/extras";
@@ -226,12 +226,54 @@ export default function TutorPage() {
     setDictRes(ok);
     if (ok) addXP(20, "tutor");
   };
+  const [rp, setRp] = useState<{ key: RoleplayKey; step: number } | null>(null);
+
+  const rpSay = (turn: { say: string; fa: string }) => {
+    push({ role: "tutor", text: `${turn.say}\n(${turn.fa})`, speakEn: turn.say });
+    speak(turn.say);
+  };
+
+  const startRp = (key: RoleplayKey) => {
+    const rp0 = ROLEPLAYS[key];
+    setRp({ key, step: 0 });
+    push({ role: "tutor", text: `${rp0.title}\nمن «${rp0.role}» هستم، تو خودت باش! بعد از هر جمله من، تو هم بلند تکرار کن بعد بنویس «بعدی» 🗣️` });
+    rpSay(rp0.turns[0]);
+    setChips(["بعدی ▶", "تمام ⏹"]);
+  };
+
+  const advanceRp = (text: string) => {
+    if (!rp) return;
+    if (/تمام|توقف|بسه|پایان/.test(text)) {
+      setRp(null);
+      push({ role: "tutor", text: "آفرین بازیگر! 🎭 کارت عالی بود. فردا یک نقش تازه؟" });
+      setChips(["بازی نقش 🎭", "از من آزمون بگیر 📝", "یه داستان بگو 📖"]);
+      return;
+    }
+    const rp0 = ROLEPLAYS[rp.key];
+    const next = rp.step + 1;
+    if (next >= rp0.turns.length) {
+      setRp(null);
+      addXP(15, "tutor");
+      push({ role: "tutor", text: "👏 bravo! نمایش تمام شد! +۱۵ XP گرفتی. حالا همین مکالمه را با یک دوست واقعی اجرا کن!", link: { href: "/dialogues", label: "مکالمه‌های بیشتر 💬" } });
+      setChips(["بازی نقش 🎭", "از من آزمون بگیر 📝", "📖 تدریس قدم‌به‌قدم"]);
+      return;
+    }
+    setRp({ ...rp, step: next });
+    rpSay(rp0.turns[next]);
+    setChips(next + 1 >= rp0.turns.length ? ["پایان 🎬"] : ["بعدی ▶", "تمام ⏹"]);
+  };
+
   const send = (raw: string) => {
     const text = raw.trim();
     if (!text) return;
     push({ role: "user", text });
     setInput("");
     if (/دیکته|املا بگیر|گوش بده و بنویس/.test(text)) { startDict(); return; }
+    if (rp) { advanceRp(text); return; }
+    {
+      const rk = matchRoleplay(text);
+      if (rk) { startRp(rk); return; }
+    }
     if (/تدریس|قدم.?به.?قدم|درس بده/.test(text)) { startLesson(); return; }
     if (/آزمون|تست|کوییز|سوال بپرس|امتحان/.test(text)) {
       const lv = quizForLevel(text);

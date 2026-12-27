@@ -60,6 +60,7 @@ function Nav() {
             <button className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700">✨ بیشتر ▾</button>
             <div className="absolute left-0 top-full pt-2 hidden group-hover:block group-focus-within:block z-50">
               <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-48 text-right">
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/plan">🗓️ برنامه ۳۰ روزه</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/roadmap">🗺️ نقشه راه صفر تا صد</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phrases">💬 عبارت‌های کاربردی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/grammar">🧠 مرجع گرامر</Link>
@@ -86,6 +87,7 @@ function Nav() {
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/dictionary">📖 دیکشنری</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/placement">🎯 تعیین سطح</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/progress">📊 پیشرفت</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-emerald-100" href="/plan">🗓️ برنامه ۳۰ روزه</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/roadmap">🗺️ نقشه راه</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/phrases">💬 عبارت‌ها</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/grammar">🧠 گرامر</Link>
@@ -152,6 +154,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/placement">آزمون تعیین سطح رایگان</Link></li>
                 <li><Link href="/dictionary">دیکشنری تصویری ۷۲۰ واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
+                <li><Link href="/plan">برنامه ۳۰ روزه صفر تا صد 🗓️</Link></li>
                 <li><Link href="/roadmap">نقشه راه صفر تا صد 🗺️</Link></li>
                 <li><Link href="/tips">۱۱۰ نکته یادگیری زبان 💡</Link></li>
                 <li><Link href="/phrases">کتابچه جمله‌های کاربردی 🗣️</Link></li>

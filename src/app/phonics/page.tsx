@@ -103,6 +103,33 @@ export default function Phonics() {
         ))}
       </div>
 
+      <h2 className="mt-10 font-black text-xl">😜 تله‌های تلفظی (جفت‌های گیج‌کننده!)</h2>
+      <p className="text-xs text-slate-500 mt-1">این جفت‌ها فقط در یک صدا فرق دارند — گوش بده، تکرار کن، بعد حدس بزن کدام است!</p>
+      <div className="mt-3 grid sm:grid-cols-2 gap-3">
+        {[
+          ["sit", "seat", "💺", "نشستن", "صندلی"], ["live", "leave", "🏠", "زندگی کردن", "ترک کردن"],
+          ["ship", "sheep", "🚢", "کشتی", "گوسفند"], ["chip", "cheap", "🍟", "چیپس", "ارزان"],
+          ["fill", "feel", "🥛", "پر کردن", "احساس کردن"], ["pull", "pool", "🪢", "کشیدن", "استخر"],
+          ["bit", "beat", "🍰", "گاز گرفتن", "ضربان"], ["pen", "pan", "🖊️", "خودکار", "ماهیتابه"],
+          ["bed", "bad", "🛏️", "تخت", "بد"], ["man", "men", "👨", "مرد", "مردان"],
+        ].map(([a, b, e, fa, fb]) => (
+          <div key={a} className="bg-white rounded-3xl p-4 border shadow card-hover">
+            <div className="flex items-center gap-2">
+              <span className="text-3xl">{e}</span>
+              <div className="flex-1">
+                <div className="font-en font-black" dir="ltr" style={{ textAlign: "left" }}>
+                  <button onClick={() => speak(a)} className="text-indigo-700 hover:underline">{a}</button>
+                  <span className="text-slate-300 mx-1.5">/</span>
+                  <button onClick={() => speak(b)} className="text-fuchsia-600 hover:underline">{b}</button>
+                </div>
+                <div className="text-[11px] text-slate-500 font-bold">{fa} ↔ {fb} • اولی کوتاه، دومی کشیده 👂</div>
+              </div>
+              <button onClick={() => speak(`${a}. ${b}.`)} className="px-3 py-2 rounded-xl bg-violet-50 text-xs font-black shrink-0">🔊 جفت</button>
+            </div>
+          </div>
+        ))}
+      </div>
+
       <h2 className="mt-10 font-black text-xl">🎵 آهنگ هر کتاب (بخوان و برقص!)</h2>
       <div className="mt-3 grid md:grid-cols-2 gap-4">
         {CHANTS.map((c) => (
