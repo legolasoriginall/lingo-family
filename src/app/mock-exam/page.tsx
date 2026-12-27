@@ -12,6 +12,7 @@ const LEVEL_STYLE: Record<ExamLevel, string> = {
   B1: "from-violet-400 to-purple-600",
   B2: "from-amber-400 to-orange-600",
   C1: "from-rose-400 to-pink-600",
+  C2: "from-slate-700 to-indigo-900",
 };
 
 const SKILLS: ExamSkill[] = ["vocab", "grammar", "reading"];

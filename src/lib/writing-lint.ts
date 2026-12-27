@@ -859,6 +859,84 @@ RULES.push({
   check: (g) => COMPARATIVES.has(g[0].toLowerCase()),
 });
 
+/* ---------- قواعد تکمیلی دور چهارم (محافظه‌کارانه و پرکاربرد) ---------- */
+
+RULES.push({
+  cat: "گرامر", note: "با although / even though / though نباید «but» هم آورد؛ یکی از دو پیونددهنده کافی است.",
+  re: /\b(although|even though|though)\s+([^.!?]*?),\s*but\b/gi,
+  to: (m, g) => `${g[0]} ${g[1].trim()},`,
+});
+
+RULES.push({
+  cat: "واژه و حرف اضافه", note: "درست «despite» است (یا «in spite of»)； «despite of» غلط است.",
+  re: /\bdespite\s+of\b/gi,
+  to: (m) => /^Despite/i.test(m) ? "Despite" : "despite",
+});
+
+RULES.push({
+  cat: "گرامر", note: "بعد از make / let + فاعل، فعل ساده می‌آید بدون to: make me smile / let him go.",
+  re: /\b(make|made|let)\s+(me|you|him|her|us|them|it)\s+to\s+([a-z]+)\b/gi,
+  to: (m, g) => `${g[0]} ${g[1]} ${g[2]}`,
+});
+
+RULES.push({
+  cat: "گرامر", note: "بعد از افعالی چون avoid / enjoy / mind / finish / suggest / consider فعل به شکل ing می‌آید، نه to + فعل.",
+  re: /\b(avoid|mind|enjoy|finish|practise|practice|suggest|consider|keep|miss|risk|deny)\s+to\s+([a-z]+)\b/gi,
+  to: (m, g) => `${g[0]} ${ingOf(g[1])}`,
+});
+
+RULES.push({
+  cat: "واژه و حرف اضافه", note: "بعد از worth فعل ing می‌آید: worth reading / worth visiting.",
+  re: /\bworth\s+to\s+([a-z]+)\b/gi,
+  to: (m, g) => `worth ${ingOf(g[0])}`,
+});
+
+RULES.push({
+  cat: "گرامر", note: "در ساختار «should have / would have» از have استفاده می‌شود، نه of: should have gone.",
+  re: /\b(would|could|should|must|might)\s+of\s+([a-z]+)\b/gi,
+  to: (m, g) => `${g[0]} have ${g[1]}`,
+});
+
+RULES.push({
+  cat: "گرامر", note: "بعد از don't / doesn't / didn't فعل «have» به شکل ساده می‌ماند: didn't have / doesn't have.",
+  re: /\b(don['’]t|doesn['’]t|didn['’]t)\s+(has|had|having)\b/gi,
+  to: (m, g) => `${g[0]} have`,
+});
+
+RULES.push({
+  cat: "واژه و حرف اضافه", note: "عبارت درست «in my opinion» است (نه «on my opinion»).",
+  re: /\bon\s+(my|his|her|our|their)\s+opinion\b/gi,
+  to: (m, g) => `${/^On\b/.test(m) ? "In" : "in"} ${g[0]} opinion`,
+});
+
+RULES.push({
+  cat: "سبک", note: "برای بیان نظر از «In my opinion» یا «I think» استفاده کن؛ «According to me» طبیعی نیست.",
+  re: /\baccording\s+to\s+me\b/gi,
+  to: (m) => /^According/i.test(m) ? "In my opinion" : "in my opinion",
+});
+
+RULES.push({
+  cat: "گرامر", note: "سن را با فعل to be می‌گویند، نه have: I am 20 years old / She is 20 years old.",
+  re: /\b(I|you|we|they|he|she)\s+(have|has)\s+(\d{1,2}|twenty|thirty|forty|fifty|sixty|seventy|eighteen|nineteen)\s+years?\s+old\b/gi,
+  to: (m, g) => {
+    const s = g[0].toLowerCase();
+    const be = s === "i" ? "am" : (s === "he" || s === "she") ? "is" : "are";
+    return `${g[0]} ${be} ${g[2]} years old`;
+  },
+});
+
+RULES.push({
+  cat: "گرامر", note: "بعد از hardly / scarcely / barely از when استفاده می‌شود، نه than: Hardly had I arrived when…",
+  re: /\b(hardly|scarcely|barely)\s+([^.!?]*?),?\s+than\b/gi,
+  to: (m, g) => `${g[0]} ${g[1].trim()} when`,
+});
+
+RULES.push({
+  cat: "گرامر", note: "بعد از no sooner از than استفاده می‌شود، نه when: No sooner had I left than…",
+  re: /\bno sooner\s+([^.!?]*?),?\s+when\b/gi,
+  to: (m, g) => `${/^No\b/i.test(m) ? "No" : "no"} sooner ${g[0].trim()} than`,
+});
+
 /* ------------------------------------------------------------------ */
 /* سبک و ساختار (بدون اصلاح خودکار)                                     */
 /* ------------------------------------------------------------------ */

@@ -1,8 +1,9 @@
 import { SEED_BOOKS } from "./family-data";
 import { READING_PASSAGES, type ReadingLevel } from "./reading-passages";
 import { GRAMMAR_CARDS } from "./grammar-plus";
+import { CORE_WORDS } from "./core-words";
 
-export type ExamLevel = "A1" | "A2" | "B1" | "B2" | "C1";
+export type ExamLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 export type ExamSkill = "vocab" | "grammar" | "reading";
 
 export type ExamQ = {
@@ -32,6 +33,7 @@ export const EXAM_LEVELS: ExamLevelInfo[] = [
   { id: "B1", titleFa: "B1 — گفت‌وگو", descFa: "حال کامل، شرطی‌ها، نظر دادن و متن‌های بلندتر", bookLevels: [4, 5], readingLevels: ["B1"], mix: { vocab: 8, grammar: 7, reading: 5 } },
   { id: "B2", titleFa: "B2 — روانی", descFa: "درک متن‌های بلند، واژه‌های دقیق‌تر و ساختارهای پیچیده", bookLevels: [], readingLevels: ["B2"], mix: { vocab: 6, grammar: 6, reading: 8 } },
   { id: "C1", titleFa: "C1 — پیشرفته", descFa: "متون انتزاعی، لحن رسمی و واژه‌های سطح بالا", bookLevels: [], readingLevels: ["C1"], mix: { vocab: 6, grammar: 6, reading: 8 } },
+  { id: "C2", titleFa: "C2 — تسلط", descFa: "معماری زبان، ظرافت‌های سبک، واژه‌های دقیق و متون عمیق", bookLevels: [], readingLevels: ["C2"], mix: { vocab: 6, grammar: 6, reading: 8 } },
 ];
 
 export const EXAM_QUESTION_COUNT = 20;
@@ -157,6 +159,27 @@ function glossVocabQuestions(levels: ReadingLevel[], n: number): ExamQ[] {
   });
 }
 
+/** سؤال واژگان از باند ۴ «۱۰۰ واژهٔ قدرت» (C1/C2). */
+function coreBand4VocabQuestions(n: number): ExamQ[] {
+  const words = CORE_WORDS.filter((w) => w.band === 4).map((w) => ({ en: w.en, fa: w.fa, source: "۱۰۰ واژهٔ قدرت (باند ۴)" }));
+  const picked = sample(words, n);
+  const faPool = Array.from(new Set(words.map((w) => w.fa)));
+  return picked.map((w, i) => {
+    const wrong = sample(faPool.filter((fa) => fa !== w.fa), 3);
+    const options = shuffle([w.fa, ...wrong]);
+    return {
+      id: `core4-${i}-${w.en}`,
+      skill: "vocab" as ExamSkill,
+      qEn: `What does "${w.en}" mean?`,
+      qFa: `«${w.en}» یعنی چه؟`,
+      options,
+      answer: options.indexOf(w.fa),
+      explainFa: `${w.en} = ${w.fa} — منبع: ${w.source}`,
+      source: w.source,
+    };
+  });
+}
+
 /** سؤال تصحیح غلط از برگه‌های گرامر A1–C2 (مخصوص سطوحی که کتاب ندارند). */
 function grammarCardQuestions(levels: string[], n: number): ExamQ[] {
   const re = /❌\s*(.+?)\s*→\s*✅\s*(.+?)(?:\s*\(|$)/;
@@ -199,8 +222,13 @@ export function buildExam(level: ExamLevel, count = EXAM_QUESTION_COUNT): ExamQ[
     parts.push(...readFromBooks);
     parts.push(...sample(readingQuestions(info.readingLevels), Math.max(0, info.mix.reading - readFromBooks.length)));
   } else {
-    parts.push(...glossVocabQuestions(info.readingLevels, info.mix.vocab));
-    parts.push(...grammarCardQuestions(info.id === "C1" ? [...info.readingLevels, "C2"] : info.readingLevels, info.mix.grammar));
+    if (info.id === "C2") {
+      parts.push(...coreBand4VocabQuestions(info.mix.vocab));
+      parts.push(...grammarCardQuestions(["C1", "C2"], info.mix.grammar));
+    } else {
+      parts.push(...glossVocabQuestions(info.readingLevels, info.mix.vocab));
+      parts.push(...grammarCardQuestions(info.id === "C1" ? [...info.readingLevels, "C2"] : info.readingLevels, info.mix.grammar));
+    }
     parts.push(...sample(readingQuestions(info.readingLevels), info.mix.reading));
   }
 
@@ -215,7 +243,11 @@ export function buildExam(level: ExamLevel, count = EXAM_QUESTION_COUNT): ExamQ[
   if (uniq.length < count) {
     const extra = info.bookLevels.length
       ? [...bookQuestions(info.bookLevels), ...readingQuestions(info.readingLevels)]
-      : [...readingQuestions(info.readingLevels), ...glossVocabQuestions(info.readingLevels, 10), ...grammarCardQuestions(info.readingLevels, 7)];
+      : [
+        ...readingQuestions(info.readingLevels),
+        ...(info.id === "C2" ? coreBand4VocabQuestions(12) : glossVocabQuestions(info.readingLevels, 10)),
+        ...grammarCardQuestions(info.id === "C2" ? ["C1", "C2"] : info.readingLevels, 10),
+      ];
     for (const q of sample(extra, extra.length)) {
       if (uniq.length >= count) break;
       if (seen.has(q.id)) continue;

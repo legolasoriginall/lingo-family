@@ -133,7 +133,7 @@ function GramStep({ pick, onNext }: { pick: LessonPick; onNext: () => void }) {
 export default function TutorPage() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
-  const [chips, setChips] = useState<string[]>(["🗣️ «ممنون» به انگلیسی چی میشه؟", "🪄 این متن را تصحیح کن: I am agree with you and I have 20 years old.", "🚀 از صفر شروع کن", "📅 مرور امروز", "🧭 من کجای مسیرم؟", ...TUTOR_CHIPS, "🧭 مسیر صفر تا صد", "📅 چالش ۳۰ روزه", "🧩 فعل عبارتی", "🔀 فرق کلمات", "🚫 اشتباه رایج", "🧱 هم‌نشینی", "📍 حرف اضافه", "🏗️ ساختار جمله", "🧬 ساخت واژه", "✍️ تمرین جمله‌سازی", "🔤 املا", "🎧 تلفظ مشابه", "✉️ الگوی نوشتاری", "📖 متن بخوان", "🎭 نقش‌آفرینی", "📊 پروفایلم رو تحلیل کن", "🎯 آزمون تطبیقی", "🇺🇸🇬🇧 آزمون US/UK", "🎓 آزمون آکادمیک", "🎙️ آزمون گفتار پیوسته"]);
+  const [chips, setChips] = useState<string[]>(["🗣️ «ممنون» به انگلیسی چی میشه؟", "📊 گزارش پیشرفتم", "🪄 این متن را تصحیح کن: I am agree with you and I have 20 years old.", "🚀 از صفر شروع کن", "📅 مرور امروز", "🧭 من کجای مسیرم؟", "🔍 چرا اشتباه کردم: I have 20 years old.", "🧭 برنامه هفتگی بساز", "✍️ این جمله را حرفه‌ای‌تر کن: I want to talk to you.", "🎓 یک واژه پیشرفته یادم بده", ...TUTOR_CHIPS, "🧭 مسیر صفر تا صد", "📅 چالش ۳۰ روزه", "🧩 فعل عبارتی", "🔀 فرق کلمات", "🚫 اشتباه رایج", "🧱 هم‌نشینی", "📍 حرف اضافه", "🏗️ ساختار جمله", "🧬 ساخت واژه", "✍️ تمرین جمله‌سازی", "🔤 املا", "🎧 تلفظ مشابه", "✉️ الگوی نوشتاری", "📖 متن بخوان", "🎭 نقش‌آفرینی", "📊 پروفایلم رو تحلیل کن", "🎯 آزمون تطبیقی", "🇺🇸🇬🇧 آزمون US/UK", "🎓 آزمون آکادمیک", "🎙️ آزمون گفتار پیوسته"]);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [drill, setDrill] = useState<Drill | null>(null);

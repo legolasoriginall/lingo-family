@@ -9,6 +9,7 @@ import { TIPS_DIAGNOSTICS } from "./tips-diagnostics";
 import { NEW_TIP_CATS, TIPS_ZERO_TO_HERO } from "./tips-zero-to-hero";
 import { LEVEL_TIP_CATS, TIPS_LEVELS } from "./tips-levels";
 import { EXTRA_TIP_CATS_2, TIPS_EXTRA } from "./tips-extra";
+import { MASTERY_TIP_CATS, TIPS_MASTERY } from "./tips-mastery";
 import { dailySeed, seededPick } from "./advanced";
 
 /** دسته‌های تازه‌ای که به هشت دستهٔ اصلی اضافه شده‌اند. */
@@ -32,6 +33,7 @@ export const EXTRA_TIP_CATS = [
   ...NEW_TIP_CATS,
   ...LEVEL_TIP_CATS,
   ...EXTRA_TIP_CATS_2,
+  ...MASTERY_TIP_CATS,
 ] as const;
 
 export const ALL_TIP_CATS = [...TIP_CATS, ...EXTRA_TIP_CATS];
@@ -83,6 +85,11 @@ const DROP_TITLES = new Set([
   "تمرین بدون گوشی",
   "مرور ۱-۳-۷",
   "مرور سه‌مرحله‌ای",
+  // نزدیک‌به‌تکراری‌های بازبینی دور چهارم (نسخهٔ کامل‌تر نگه داشته شد)
+  "اول آهسته، بعد تند",
+  "نمره‌ات را ثبت کن",
+  "آهنگ الفبای روزانه",
+  "دو جمله را با یک ربط وصل کن",
 ]);
 
 /** یکسان‌سازی تیتر برای تشخیص تکراری‌ها (حذف نیم‌فاصله، اعراب و تفاوت ی/ک). */
@@ -126,6 +133,7 @@ export const ALL_TIPS: StudyTip[] = uniqueTips([
   ...TIPS_ZERO_TO_HERO,
   ...TIPS_LEVELS,
   ...TIPS_EXTRA,
+  ...TIPS_MASTERY,
 ]);
 
 export function tipCountByCat(): Record<string, number> {

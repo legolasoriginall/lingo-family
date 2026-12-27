@@ -13,6 +13,7 @@ import { EXAM_LEVELS } from "./mock-exams";
 import { lintWriting } from "./writing-lint";
 import { WORD_PACKS } from "./word-packs";
 import { recommendLesson, type TutorOpts, type TutorReplyFull } from "./tutor";
+import { tutorMastery } from "./tutor-mastery";
 
 /**
  * توانایی‌های تکمیلی «استاد هوهو»:
@@ -159,12 +160,21 @@ function phraseReply(raw: string): TutorReplyFull | null {
   if (ranked.length) {
     const top = ranked[0].e;
     const lines = ranked.map((x, i) => `${faNum(i + 1)}) ${x.e.en}\n   ${x.e.fa}`).join("\n");
+    const link = { href: top.href, label: `${top.label} 🔗` };
     return {
       text: `🗣️ برای «${target}» این جمله‌ها را پیدا کردم:\n${lines}\n\n💡 ${ranked.length > 1 ? "نزدیک‌ترین را انتخاب کن؛ " : ""}جمله را ۵ بار بلند تکرار کن تا در ذهنت قفل شود.`,
       speakEn: top.en,
-      link: { href: top.href, label: `${top.label} 🔗` },
-      chips: ["🔁 تمرین ترجمه", "📖 دیکشنری تصویری", "🗣️ «ممنون» به انگلیسی چی میشه؟"],
-      ctx: null,
+      link,
+      chips: ["مثال بده 📚", "🗣️ جمله بساز", "🔁 تمرین ترجمه"],
+      ctx: {
+        kind: "topic",
+        label: `${target} به انگلیسی`,
+        summary: `🗣️ برای «${target}»:\n${lines}`,
+        examples: ranked.map((x) => x.e.en),
+        tip: "نزدیک‌ترین جمله را ۵ بار بلند تکرار کن تا در ذهنت قفل شود.",
+        speakEn: top.en,
+        link,
+      },
     };
   }
 
@@ -343,20 +353,22 @@ function sentenceLab(raw: string): TutorReplyFull | null {
   const tense = guessTense(t);
   const wordCount = sentence.split(/\s+/).filter(Boolean).length;
 
+  const summary = `🔬 «${sentence}»\n📏 ${faNum(wordCount)} کلمه • نوع: ${type} • زمان حدسی: ${tense}\n\n🧩 کلمه‌به‌کلمه:\n${lines.join("\n") || "—"}${unknown.length ? `\n❓ ناشناس: ${unknown.join("، ")}` : ""}${notes.length ? `\n\n🔎 نشانه‌های گرامری:\n${notes.map((n) => `• ${n}`).join("\n")}` : ""}`;
+  const link = { href: "/sentence-builders", label: "الگوهای جمله‌سازی 🏗️" };
   return {
-    text: `🔬 کالبدشکافی جمله:
-«${sentence}»
-📏 ${faNum(wordCount)} کلمه • نوع: ${type} • زمان حدسی: ${tense}
-
-🧩 کلمه‌به‌کلمه:
-${lines.join("\n") || "—"}${unknown.length ? `\n❓ ناشناس: ${unknown.join("، ")}` : ""}
-${notes.length ? `\n🔎 نشانه‌های گرامری:\n${notes.map((n) => `• ${n}`).join("\n")}` : ""}
-
-💡 حالا همین جمله را با فاعل خودت بازنویسی کن (مثلاً I / My friend) و بلند بگو.`,
+    text: `${summary}\n\n💡 حالا همین جمله را با فاعل خودت بازنویسی کن (مثلاً I / My friend) و بلند بگو.`,
     speakEn: sentence,
-    link: { href: "/sentence-builders", label: "الگوهای جمله‌سازی 🏗️" },
-    chips: ["🏗️ ساختار جمله", "🕰️ ۱۲ زمان", "از من آزمون بگیر 📝"],
-    ctx: null,
+    link,
+    chips: ["مثال بده 📚", "🗣️ جمله بساز", "🏗️ ساختار جمله"],
+    ctx: {
+      kind: "topic",
+      label: `ساختار ${sentence}`,
+      summary,
+      examples: [sentence],
+      tip: "همان الگو را با فاعل خودت (I / My friend) بازنویسی کن.",
+      speakEn: sentence,
+      link,
+    },
   };
 }
 
@@ -536,7 +548,7 @@ function zeroToHero(raw: string, opts: TutorOpts): TutorReplyFull | null {
     const level = opts.cefr ?? "A1";
     const known = EXAM_LEVELS.some((e) => e.id === level) ? level : "A1";
     return {
-      text: `📋 آزمون آزمایشی ۲۰ سوالی (واژگان، گرامر، درک مطلب) در پنج سطح A1–C1 آمده است.\n🎯 با سطح ثبت‌شدهٔ تو (${known}) شروع کن؛ نمرهٔ بالای ۶۰٪ یعنی آمادهٔ گام بعدی هستی.\n💡 پیشنهاد: هر دو هفته یک بار امتحان بده تا پیشرفتت را ببینی.`,
+      text: `📋 آزمون آزمایشی ۲۰ سوالی (واژگان، گرامر، درک مطلب) در شش سطح A1–C2 آمده است.\n🎯 با سطح ثبت‌شدهٔ تو (${known}) شروع کن؛ نمرهٔ بالای ۶۰٪ یعنی آمادهٔ گام بعدی هستی.\n💡 پیشنهاد: هر دو هفته یک بار امتحان بده تا پیشرفتت را ببینی.`,
       link: { href: "/mock-exam", label: "شروع آزمون آزمایشی 📋" },
       chips: ["🎯 تعیین سطح", "🧭 من کجای مسیرم؟", "📅 مرور امروز"],
       ctx: null,
@@ -566,7 +578,7 @@ function zeroToHero(raw: string, opts: TutorOpts): TutorReplyFull | null {
     `📊 وضعیت فعلی: ${faNum(knownWords)} از ${faNum(CORE_WORDS.length)} واژهٔ طلایی بلدی • ${faNum(done)} از ${faNum(STATS.lessons)} درس خوانده‌ای• سطح: ${opts.cefr || "تعیین‌نشده"}`,
     ``,
     `🟢 ایستگاه ۱ (هفتهٔ ۱–۲) • الفبا، صداها و ۱۰۰ واژهٔ پایه`,
-    `• روزانه ۱۰ واژه از باند ۱ «۳۰۰ واژهٔ طلایی» + فونیکس و تلفظ.`,
+    `• روزانه ۱۰ واژه از باند ۱ «۴۰۰ واژهٔ طلایی» + فونیکس و تلفظ.`,
     `• هدف: بتوانی خودت را معرفی کنی، بپرسی و جواب ساده بدهی.`,
     ``,
     `🔵 ایستگاه ۲ (هفتهٔ ۳–۸) • زندگی روزمره و جمله‌سازی`,
@@ -578,7 +590,7 @@ function zeroToHero(raw: string, opts: TutorOpts): TutorReplyFull | null {
     `• هدف: روایت گذشته، توضیح نظر و شرکت در جلسهٔ ساده.`,
     ``,
     `🟠 ایستگاه ۴ (ماه ۷ به بعد) • روانی و حرفه‌ای شدن`,
-    `• آزمون آزمایشی CEFR، تصحیح‌گر نوشته، متن‌های B2–C2 و نکته‌های پیشرفته.`,
+    `• آزمون آزمایشی CEFR تا C2، باند ۴ واژه‌های قدرت، تصحیح‌گر نوشته و متن‌های B2–C2.`,
     `• هدف: نوشتن ایمیل، بحث دربارهٔ موضوعات روز و آمادگی آزمون.`,
     ``,
     `⏱️ فرمول روزانهٔ ۱۵ دقیقه: ۵ واژهٔ تازه + ۵ دقیقه گوش دادن + ۱ جملهٔ نوشته‌شده + تیک مأموریت روزانه.`,
@@ -587,7 +599,7 @@ function zeroToHero(raw: string, opts: TutorOpts): TutorReplyFull | null {
 
   return {
     text: lines.join("\n"),
-    link: { href: "/core-words", label: "شروع با ۳۰۰ واژهٔ طلایی 💎" },
+    link: { href: "/core-words", label: "شروع با ۴۰۰ واژهٔ طلایی 💎" },
     chips: ["🎯 تعیین سطح", "🗓️ مأموریت روزانه", "📋 آزمون آزمایشی"],
     ctx: null,
   };
@@ -596,6 +608,12 @@ function zeroToHero(raw: string, opts: TutorOpts): TutorReplyFull | null {
 /* ---------------- نقطهٔ ورود ---------------- */
 
 export function tutorPlus(raw: string, opts: TutorOpts = {}): TutorReplyFull | null {
-  return phraseReply(raw) ?? textFix(raw) ?? reviewToday(raw) ?? sentenceLab(raw) ?? zeroToHero(raw, opts) ?? whereAmI(raw, opts);
+  return tutorMastery(raw, opts)
+    ?? phraseReply(raw)
+    ?? textFix(raw)
+    ?? reviewToday(raw)
+    ?? sentenceLab(raw)
+    ?? zeroToHero(raw, opts)
+    ?? whereAmI(raw, opts);
 }
 
