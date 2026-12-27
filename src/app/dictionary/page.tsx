@@ -57,8 +57,8 @@ export default function Dictionary() {
             <div className="mt-2 text-[12px] bg-slate-50 rounded-2xl p-2.5 leading-6"><span className="font-en" dir="ltr">“{r.exampleEn}”</span><br /><span className="text-slate-500">{r.exampleFa}</span></div>
             <div className="text-[10px] text-slate-400 font-bold mt-2">📚 {r.unitTitle}</div>
             <div className="mt-2 flex flex-col gap-1.5">
-                          <SpeakButtons text={r.wordEn} btnClass="flex-1 py-1.5 rounded-xl text-[11px] font-black" />
-                          <SpeakButtons text={r.exampleEn} btnClass="flex-1 py-1.5 rounded-xl text-[11px] font-black" usLabel="🇺🇸 مثال" gbLabel="🇬🇧 مثال" />
+                          <SpeakButtons text={r.wordEn} className="w-full" btnClass="flex-1 py-1.5 rounded-xl text-[11px] font-black" />
+                          <SpeakButtons text={r.exampleEn} className="w-full" btnClass="flex-1 py-1.5 rounded-xl text-[11px] font-black" usLabel="🇺🇸 مثال" gbLabel="🇬🇧 مثال" />
                         </div>
           </div>
         ))}

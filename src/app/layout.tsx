@@ -43,14 +43,14 @@ function Nav() {
     <header className="sticky top-0 z-50 glass border-b border-white/60 shadow-[0_8px_30px_-12px_rgba(79,70,229,.25)]">
       <div className="h-1 bg-gradient-to-l from-orange-400 via-fuchsia-500 to-indigo-600" />
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-3 group">
-          <span className="w-11 h-11 rounded-2xl btn-magic grid place-items-center text-2xl shadow-lg ring-2 ring-white/60 group-hover:scale-110 group-hover:rotate-6 transition-transform">🦊</span>
-          <span className="leading-tight">
-            <span className="block font-black text-lg">لینگو فمیلی</span>
-            <span className="block text-[11px] text-indigo-600 font-bold font-en tracking-wide">LINGO FAMILY • Family and Friends</span>
+        <Link href="/" className="flex items-center gap-3 group min-w-0">
+          <span className="w-11 h-11 rounded-2xl btn-magic grid place-items-center text-2xl shadow-lg ring-2 ring-white/60 group-hover:scale-110 group-hover:rotate-6 transition-transform shrink-0">🦊</span>
+          <span className="leading-tight min-w-0">
+            <span className="block font-black text-lg whitespace-nowrap">لینگو فمیلی</span>
+            <span className="hidden sm:block text-[11px] text-indigo-600 font-bold font-en tracking-wide whitespace-nowrap">LINGO FAMILY • Family and Friends</span>
           </span>
         </Link>
-        <nav className="hidden md:flex items-center gap-1 text-sm font-bold">
+        <nav className="hidden md:flex items-center gap-1 text-sm font-bold whitespace-nowrap overflow-x-auto scrollbar-cute min-w-0 [&>*]:shrink-0">
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/">خانه</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/books">📚 کتاب‌ها</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/flashcards">🃏 فلش‌کارت</Link>
@@ -102,7 +102,7 @@ function Nav() {
           <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/pronunciation">🔊 تلفظ</Link>
           <Link className="px-3 py-2 rounded-xl hover:bg-gradient-to-l hover:from-amber-100 hover:to-orange-100 hover:text-orange-700" href="/tutor">🦉 معلم هوشمند</Link>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <AccentToggle />
           <ThemeToggle />
           <Link href="/leaderboard" className="hidden lg:inline-flex px-3 py-2 rounded-xl bg-amber-100 text-amber-800 text-sm font-black">🏆 رتبه</Link>

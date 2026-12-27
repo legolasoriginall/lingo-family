@@ -494,7 +494,7 @@ export default function TutorPage() {
             <div className="bg-white border-2 border-teal-300 rounded-2xl p-4 shadow anim-pop">
               <div className="text-[11px] font-black text-slate-500">🎧 دیکته • {dict.src}</div>
               <div className="mt-2 flex gap-2">
-                <SpeakButtons text={dict.en} className="flex-1" btnClass="py-2.5 rounded-2xl text-sm font-black" usLabel="🇺🇸 گوش بده" gbLabel="🇬🇧 گوش بده" />
+                <SpeakButtons text={dict.en} className="flex-1" btnClass="flex-1 py-2.5 rounded-2xl text-sm font-black" usLabel="🇺🇸 گوش بده" gbLabel="🇬🇧 گوش بده" />
                 <button onClick={startDict} className="px-4 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔀 جمله جدید</button>
               </div>
               <div className="mt-2 flex gap-2">

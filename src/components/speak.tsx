@@ -1,5 +1,5 @@
 "use client";
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { ACCENT_KEY, setAccent, speak, type Accent, type SpeakOptions } from "@/lib/client";
 import { useStoredValue } from "@/lib/browser";
 
@@ -7,6 +7,54 @@ import { useStoredValue } from "@/lib/browser";
 export function useAccent(): Accent {
   const v = useStoredValue(ACCENT_KEY);
   return v === "en-GB" ? "en-GB" : "en-US";
+}
+
+/** Crisp vector flags — independent of the user's emoji font, so 🇺🇸/🇬🇧 never turn into tofu or "US" letters. */
+export function AccentFlag({ accent, className = "" }: { accent: Accent; className?: string }) {
+  if (accent === "en-US") {
+    return (
+      <svg viewBox="0 0 24 16" className={`w-[18px] h-3 rounded-[3px] ring-1 ring-black/10 shrink-0 ${className}`} aria-hidden="true">
+        <rect width="24" height="16" fill="#ffffff" />
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <rect key={i} y={i * (16 / 6.5)} width="24" height={16 / 13} fill="#b22234" />
+        ))}
+        <rect width="10.5" height={16 * (7 / 13)} fill="#3c3b6e" />
+        {[2.2, 5.2, 8.2, 3.7, 6.7].map((x, i) => (
+          <circle key={i} cx={x} cy={i < 3 ? 2.2 : 5.1} r="0.55" fill="#ffffff" />
+        ))}
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 16" className={`w-[18px] h-3 rounded-[3px] ring-1 ring-black/10 shrink-0 ${className}`} aria-hidden="true">
+      <rect width="24" height="16" fill="#012169" />
+      <path d="M0 0 L24 16 M24 0 L0 16" stroke="#ffffff" strokeWidth="3.4" />
+      <path d="M0 0 L24 16 M24 0 L0 16" stroke="#c8102e" strokeWidth="1.8" />
+      <path d="M12 0 V16 M0 8 H24" stroke="#ffffff" strokeWidth="5" />
+      <path d="M12 0 V16 M0 8 H24" stroke="#c8102e" strokeWidth="3" />
+    </svg>
+  );
+}
+
+function SpeakerIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" className={`w-3.5 h-3.5 shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 7.5h3l4-3v11l-4-3H3z" />
+      <path d="M13.5 7a4.5 4.5 0 010 6M15.8 4.8a7.5 7.5 0 010 10.4" />
+    </svg>
+  );
+}
+
+const ACCENT_NAME: Record<Accent, string> = { "en-US": "آمریکایی", "en-GB": "بریتانیایی" };
+const ACCENT_CODE: Record<Accent, string> = { "en-US": "US", "en-GB": "UK" };
+const FLAG_EMOJI = /[\u{1F1FA}\u{1F1F8}\u{1F1EC}\u{1F1E7}\u{200D}\u{FE0F}]/gu;
+
+/** Removes paired flag emoji from legacy call-site labels; the vector flag is rendered instead. */
+function cleanLabel(raw: string | undefined, accent: Accent, iconOnly: boolean): ReactNode {
+  if (iconOnly) return <AccentFlag accent={accent} />;
+  const text = (raw ?? "").replace(FLAG_EMOJI, "").trim();
+  if (!raw) return <><SpeakerIcon /><span>{ACCENT_CODE[accent]}</span></>;
+  return <><AccentFlag accent={accent} /><span>{text || ACCENT_CODE[accent]}</span></>;
 }
 
 /** Global header switch for automatic pronunciation (games, tutor, listening, stories). */
@@ -18,21 +66,20 @@ export function AccentToggle({ showLabel = false }: { showLabel?: boolean }) {
     speak("Hello", a);
   };
   return (
-    <div className="flex items-center rounded-2xl bg-white border border-indigo-100 shadow p-1 gap-0.5" role="group" aria-label="لحجه تلفظ">
+    <div className="flex items-center h-10 rounded-2xl bg-indigo-50/80 border border-indigo-100 p-1 gap-0.5 shrink-0 whitespace-nowrap" role="group" aria-label="لحجه تلفظ">
       {(["en-US", "en-GB"] as Accent[]).map((a) => {
         const active = accent === a;
-        const flag = a === "en-US" ? "🇺🇸" : "🇬🇧";
-        const name = a === "en-US" ? "آمریکایی" : "بریتانیایی";
         return (
           <button
             key={a}
             type="button"
             onClick={() => set(a)}
             aria-pressed={active}
-            title={`لحجه ${name} (${a})`}
-            className={`px-2 py-1 rounded-xl text-xs font-black transition ${active ? "bg-indigo-600 text-white shadow-sm" : "text-slate-500 hover:bg-indigo-50"}`}
+            title={`لحجه ${ACCENT_NAME[a]} (${a})`}
+            className={`inline-flex items-center gap-1 h-full px-2 rounded-xl text-xs font-black transition whitespace-nowrap shrink-0 ${active ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
           >
-            {flag}{showLabel ? ` ${name}` : ""}
+            <AccentFlag accent={a} />
+            <span className={showLabel ? "" : "hidden sm:inline"}>{showLabel ? ACCENT_NAME[a] : ACCENT_CODE[a]}</span>
           </button>
         );
       })}
@@ -42,36 +89,32 @@ export function AccentToggle({ showLabel = false }: { showLabel?: boolean }) {
 
 export type SpeakVariant = "chips" | "icon" | "labeled" | "ghost" | "plain";
 
-const VARIANTS: Record<SpeakVariant, { wrap: string; us: string; gb: string; usLabel: string; gbLabel: string }> = {
+const VARIANTS: Record<SpeakVariant, { wrap: string; us: string; gb: string; usLabel?: string; gbLabel?: string }> = {
   chips: {
-    wrap: "inline-flex items-center gap-1",
-    us: "px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-black",
-    gb: "px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-xs font-black",
-    usLabel: "🇺🇸", gbLabel: "🇬🇧",
+    wrap: "inline-flex items-center gap-1 flex-wrap align-middle",
+    us: "inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-black",
+    gb: "inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black",
   },
   icon: {
-    wrap: "inline-flex items-center gap-1 shrink-0",
-    us: "w-8 h-8 rounded-xl bg-blue-50 hover:bg-blue-100 text-sm grid place-items-center",
-    gb: "w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-sm grid place-items-center",
-    usLabel: "🇺🇸", gbLabel: "🇬🇧",
+    wrap: "inline-flex items-center gap-1 shrink-0 align-middle",
+    us: "inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 w-9 h-9 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-black",
+    gb: "inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black",
   },
   labeled: {
-    wrap: "inline-flex items-center gap-1.5 flex-wrap",
-    us: "px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-black",
-    gb: "px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-xs font-black",
-    usLabel: "🇺🇸 تلفظ آمریکایی", gbLabel: "🇬🇧 تلفظ بریتانیایی",
+    wrap: "inline-flex items-center gap-1.5 flex-wrap align-middle",
+    us: "inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-black",
+    gb: "inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black",
+    usLabel: "آمریکایی", gbLabel: "بریتانیایی",
   },
   ghost: {
-    wrap: "inline-flex items-center gap-1",
-    us: "px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-black",
-    gb: "px-3 py-1.5 rounded-xl bg-black/20 hover:bg-black/30 text-white text-xs font-black",
-    usLabel: "🇺🇸", gbLabel: "🇬🇧",
+    wrap: "inline-flex items-center gap-1 align-middle",
+    us: "inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-black",
+    gb: "inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-black/20 hover:bg-black/30 text-white text-xs font-black",
   },
   plain: {
-    wrap: "inline-flex items-center gap-1",
-    us: "px-1 py-0.5 rounded-lg hover:bg-blue-50 text-xs font-bold",
-    gb: "px-1 py-0.5 rounded-lg hover:bg-emerald-50 text-xs font-bold",
-    usLabel: "🔊🇺🇸", gbLabel: "🔊🇬🇧",
+    wrap: "inline-flex items-center gap-1 flex-wrap align-middle",
+    us: "inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-1.5 py-0.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-black",
+    gb: "inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-1.5 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-black",
   },
 };
 
@@ -88,7 +131,7 @@ export type SpeakButtonsProps = SpeakOptions & {
   onPlay?: (accent: Accent) => void;
 };
 
-/** Two accent buttons (American 🇺🇸 / British 🇬🇧) for any pronunciation spot. */
+/** Two accent buttons (American US / British UK) for any pronunciation spot. */
 export function SpeakButtons({
   text,
   variant = "chips",
@@ -113,22 +156,19 @@ export function SpeakButtons({
   };
   return (
     <span className={`${v.wrap} ${className}`} onClick={stop}>
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={(e) => play(e, "en-US")}
-        title={title || "تلفظ آمریکایی (en-US)"}
-        aria-label={`تلفظ آمریکایی: ${text}`}
-        className={`${v.us} ${btnClass} disabled:opacity-40 transition`}
-      >{usLabel ?? v.usLabel}</button>
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={(e) => play(e, "en-GB")}
-        title={title || "تلفظ بریتانیایی (en-GB)"}
-        aria-label={`تلفظ بریتانیایی: ${text}`}
-        className={`${v.gb} ${btnClass} disabled:opacity-40 transition`}
-      >{gbLabel ?? v.gbLabel}</button>
+      {(["en-US", "en-GB"] as Accent[]).map((accent) => (
+        <button
+          key={accent}
+          type="button"
+          disabled={disabled}
+          onClick={(e) => play(e, accent)}
+          title={`${title ? title + " • " : ""}تلفظ ${ACCENT_NAME[accent]} (${accent})`}
+          aria-label={`${title ? title + " • " : ""}تلفظ ${ACCENT_NAME[accent]}: ${text}`}
+          className={`${accent === "en-US" ? v.us : v.gb} ${btnClass} disabled:opacity-40 transition`}
+        >
+          {cleanLabel(accent === "en-US" ? usLabel ?? v.usLabel : gbLabel ?? v.gbLabel, accent, variant === "icon")}
+        </button>
+      ))}
     </span>
   );
 }
