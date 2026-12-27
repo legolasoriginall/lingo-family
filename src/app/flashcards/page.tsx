@@ -1,17 +1,50 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { SEED_BOOKS } from "@/lib/family-data";
+import { WORD_PACKS, PACK_LEVELS } from "@/lib/word-packs";
 import { getLeitner, leitnerReview, isDue, LEITNER_GAPS } from "@/lib/advanced";
 
 import { SpeakButtons } from "@/components/speak";
 import { addXP, shuffle, syncWord } from "@/lib/client";
-type Card = { key: string; en: string; fa: string; ph: string; exEn: string; emoji: string; book: string };
+
+type Card = { key: string; en: string; fa: string; ph: string; exEn: string; emoji: string; label: string; kind: "book" | "pack" };
+type Source = "books" | "packs" | "both";
 
 const BOX_NAMES = ["🆕 جدید", "📦 جعبه ۱", "📦 جعبه ۲", "📦 جعبه ۳", "📦 جعبه ۴", "🏆 حفظ شده"];
 type Dir = "en2fa" | "fa2en";
 
+function bookCards(slug: string): Card[] {
+  const out: Card[] = [];
+  SEED_BOOKS.forEach((b) => {
+    if (slug !== "all" && b.slug !== slug) return;
+    b.units.forEach((u) => u.vocab.forEach((v) => out.push({
+      key: `${b.slug}:${v.en}`, en: v.en, fa: v.fa, ph: v.ph, exEn: v.exEn, emoji: v.emoji, label: b.titleFa, kind: "book",
+    })));
+  });
+  return out;
+}
+
+function packCards(level: string): Card[] {
+  const out: Card[] = [];
+  WORD_PACKS.forEach((p) => {
+    if (level !== "همه" && p.level !== level) return;
+    p.words.forEach((v) => out.push({
+      key: `pack:${p.id}:${v.en}`, en: v.en, fa: v.fa, ph: v.ph, exEn: v.exEn, emoji: v.emoji, label: p.titleFa, kind: "pack",
+    }));
+  });
+  return out;
+}
+
+function pool(source: Source, book: string, packLevel: string): Card[] {
+  if (source === "books") return bookCards(book);
+  if (source === "packs") return packCards(packLevel);
+  return [...bookCards("all"), ...packCards("all")];
+}
+
 export default function Flashcards() {
+  const [source, setSource] = useState<Source>("books");
   const [level, setLevel] = useState("all");
+  const [packLevel, setPackLevel] = useState("همه");
   const [mode, setMode] = useState<"due" | "all">("due");
   const [cards, setCards] = useState<Card[]>([]);
   const [i, setI] = useState(0);
@@ -20,12 +53,8 @@ export default function Flashcards() {
   const [ver, setVer] = useState(0);
   const [dir, setDir] = useState<Dir>("en2fa");
 
-  const build = (lv: string, m: string) => {
-    const all: Card[] = [];
-    SEED_BOOKS.forEach((b) => {
-      if (lv !== "all" && b.slug !== lv) return;
-      b.units.forEach((u) => u.vocab.forEach((v) => all.push({ key: `${b.slug}:${v.en}`, en: v.en, fa: v.fa, ph: v.ph, exEn: v.exEn, emoji: v.emoji, book: b.titleFa })));
-    });
+  const build = (src: Source, lv: string, pl: string, m: string) => {
+    const all = pool(src, lv, pl);
     const leit = getLeitner();
     const withDue = all.map((c) => ({ c, due: !leit[c.key] || Date.now() >= (leit[c.key]?.next ?? 0), box: leit[c.key]?.box ?? 0 }));
     const filtered = m === "due" ? withDue.filter((x) => x.due) : withDue;
@@ -34,15 +63,18 @@ export default function Flashcards() {
     setI(0); setFlipped(false);
   };
 
-  useEffect(() => { build(level, mode); }, [ver, level, mode]);
+  useEffect(() => { build(source, level, packLevel, mode); }, [ver, source, level, packLevel, mode]);
 
   const c = cards[i % (cards.length || 1)];
   const leit = useMemo(() => getLeitner(), [ver, i]);
+
+  const selection = useMemo(() => pool(source, level, packLevel), [source, level, packLevel]);
+
   const dueCount = useMemo(() => {
     let n = 0;
-    SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => { if (isDue(`${b.slug}:${v.en}`)) n++; })));
+    for (const x of selection) if (isDue(x.key)) n++;
     return n;
-  }, [ver]);
+  }, [selection, ver]);
 
   const mark = (ok: boolean) => {
     if (!c) return;
@@ -66,25 +98,33 @@ export default function Flashcards() {
   const boxCounts = useMemo(() => {
     const counts = [0, 0, 0, 0, 0, 0];
     const l = getLeitner();
-    SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => {
-      if (level !== "all" && b.slug !== level) return;
-      counts[l[`${b.slug}:${v.en}`]?.box ?? 0]++;
-    })));
+    for (const x of selection) counts[l[x.key]?.box ?? 0]++;
     return counts;
-  }, [ver, level]);
+  }, [selection, ver]);
+
+  const totalCards = selection.length;
+  const sourceLabel = source === "books" ? "کتاب‌ها" : source === "packs" ? "بسته‌های موضوعی" : "کتاب‌ها + بسته‌ها";
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🃏 فلش‌کارت هوشمند لایتنر</h1>
-      <p className="text-center text-slate-500 text-sm mt-1">۵ جعبه واقعی با فاصله‌گذاری هوشمند • ⏳ {dueCount} کارت سررسیده امروز • کلید Space برای چرخش، ← → برای نمره</p>
-      <div className="mt-4 flex gap-2 justify-center">
+      <p className="text-center text-slate-500 text-sm mt-1">۵ جعبه واقعی با فاصله‌گذاری هوشمند • ⏳ {dueCount} کارت سررسیده امروز از {totalCards} کارت ({sourceLabel}) • کلید Space برای چرخش، ← → برای نمره</p>
+
+      <div className="mt-4 flex gap-2 justify-center flex-wrap">
+        <button onClick={() => setSource("books")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "books" ? "btn-magic text-white" : "bg-white"}`}>📚 کتاب‌ها</button>
+        <button onClick={() => setSource("packs")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "packs" ? "btn-magic text-white" : "bg-white"}`}>🗂️ بسته‌های موضوعی</button>
+        <button onClick={() => setSource("both")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "both" ? "btn-magic text-white" : "bg-white"}`}>🌍 هر دو</button>
+      </div>
+
+      <div className="mt-3 flex gap-2 justify-center">
         <button onClick={() => { setMode("due"); setVer((v) => v + 1); }} className={`px-5 py-2 rounded-full text-xs font-black border ${mode === "due" ? "btn-magic text-white" : "bg-white"}`}>⏳ فقط سررسیده‌ها</button>
-        <button onClick={() => setMode("all")} className={`px-5 py-2 rounded-full text-xs font-black border ${mode === "all" ? "btn-magic text-white" : "bg-white"}`}>🌍 همه کارت‌ها</button>
+        <button onClick={() => { setMode("all"); setVer((v) => v + 1); }} className={`px-5 py-2 rounded-full text-xs font-black border ${mode === "all" ? "btn-magic text-white" : "bg-white"}`}>🌍 همه کارت‌ها</button>
       </div>
       <div className="mt-2 flex gap-2 justify-center">
         <button onClick={() => setDir("en2fa")} className={`px-5 py-2 rounded-full text-xs font-black border ${dir === "en2fa" ? "bg-indigo-600 text-white" : "bg-white"}`}>🔤 انگلیسی → فارسی</button>
         <button onClick={() => setDir("fa2en")} className={`px-5 py-2 rounded-full text-xs font-black border ${dir === "fa2en" ? "bg-indigo-600 text-white" : "bg-white"}`}>🔤 فارسی → انگلیسی (سخت‌تر!)</button>
       </div>
+
       <div className="mt-3 flex gap-1.5 justify-center flex-wrap">
         {boxCounts.map((n, b) => (
           <span key={b} className="text-[10px] font-black bg-white border rounded-full px-2.5 py-1">{BOX_NAMES[b]}: {n}</span>
@@ -105,12 +145,28 @@ export default function Flashcards() {
           })}
         </div>
       </div>
+
       <div className="mt-3 flex gap-2 justify-center flex-wrap text-xs font-black">
-        <button onClick={() => setLevel("all")} className={`px-4 py-2 rounded-full border ${level === "all" ? "btn-magic text-white" : "bg-white"}`}>🌍 همه</button>
-        {SEED_BOOKS.map((b) => (
-          <button key={b.slug} onClick={() => setLevel(b.slug)} className={`px-4 py-2 rounded-full border ${level === b.slug ? "btn-magic text-white" : "bg-white"}`}>{b.titleFa}</button>
-        ))}
+        {source === "books" && (
+          <>
+            <button onClick={() => setLevel("all")} className={`px-4 py-2 rounded-full border ${level === "all" ? "btn-magic text-white" : "bg-white"}`}>🌍 همه</button>
+            {SEED_BOOKS.map((b) => (
+              <button key={b.slug} onClick={() => setLevel(b.slug)} className={`px-4 py-2 rounded-full border ${level === b.slug ? "btn-magic text-white" : "bg-white"}`}>{b.titleFa}</button>
+            ))}
+          </>
+        )}
+        {source === "packs" && (
+          <>
+            {PACK_LEVELS.map((l) => (
+              <button key={l} onClick={() => setPackLevel(l)} className={`px-4 py-2 rounded-full border ${packLevel === l ? "btn-magic text-white" : "bg-white"}`}>{l === "همه" ? "🌍 همه" : l}</button>
+            ))}
+          </>
+        )}
+        {source === "both" && (
+          <span className="px-4 py-2 rounded-full border bg-white text-slate-500">{WORD_PACKS.length} بستهٔ موضوعی + {SEED_BOOKS.length} کتاب — همه در یک صف مرور</span>
+        )}
       </div>
+
       {!cards.length ? (
         <div className="mt-8 bg-emerald-50 border border-emerald-200 rounded-3xl p-8 text-center">
           <div className="text-5xl">🎉</div>
@@ -132,9 +188,9 @@ export default function Flashcards() {
                     <><div className="font-black text-4xl mt-3">{c.fa}</div><div className="text-white/60 text-xs mt-1 font-bold">به انگلیسی بگو! 🗣️</div></>
                   )}
                   <div className="mt-3 inline-flex">
-                                      <SpeakButtons text={c.en} variant="ghost" stopPropagation usLabel="🇺🇸 پخش" gbLabel="🇬🇧 پخش" />
-                                    </div>
-                  <div className="text-[11px] mt-3 text-white/60">Space بزن 👆 • {c.book}</div>
+                    <SpeakButtons text={c.en} variant="ghost" stopPropagation usLabel="🇺🇸 پخش" gbLabel="🇬🇧 پخش" />
+                  </div>
+                  <div className="text-[11px] mt-3 text-white/60">{c.kind === "pack" ? "🗂️ " : "📚 "}{c.label} • Space بزن 👆</div>
                 </div>
               </div>
               <div className="flip-face flip-back absolute inset-0 rounded-[2rem] bg-white border-4 border-amber-200 grid place-items-center cursor-pointer shadow-2xl">
@@ -153,7 +209,7 @@ export default function Flashcards() {
             <button onClick={() => mark(false)} className="py-3.5 rounded-2xl bg-rose-100 text-rose-700 font-black">😅 سخته → جعبه ۰</button>
             <button onClick={() => mark(true)} className="py-3.5 rounded-2xl bg-emerald-500 text-white font-black shadow-lg">😎 بلدم! → جعبه بعد (+۵)</button>
           </div>
-          <div className="mt-4 rounded-2xl bg-indigo-50 border border-indigo-100 p-4 text-[13px] leading-7">💡 <b>روش لایتنر:</b> کارت درست → جعبه بالاتر و دیرتر برمی‌گردد (۱، ۳، ۷، ۱۴، ۳۰ روز). کارت غلط → برمی‌گردد جعبه صفر و فردا دوباره می‌بینی!</div>
+          <div className="mt-4 rounded-2xl bg-indigo-50 border border-indigo-100 p-4 text-[13px] leading-7">💡 <b>روش لایتنر:</b> کارت درست → جعبه بالاتر و دیرتر برمی‌گردد (۱، ۳، ۷، ۱۴، ۳۰ روز). کارت غلط → برمی‌گردد جعبه صفر و فردا دوباره می‌بینی! واژه‌های کتاب‌ها و بسته‌های موضوعی هر کدام صف خودشان را دارند و در حالت «هر دو» با هم مرور می‌شوند.</div>
         </div>
       )}
     </div>

@@ -7,6 +7,8 @@ import { IDIOMS } from "./idioms";
 import { TRANSLATE_SENTENCES } from "./practice-data";
 import { IRREGULAR_VERBS } from "./irregular-verbs";
 import { STATS, faNum } from "./stats";
+import { lintWriting } from "./writing-lint";
+import { WORD_PACKS } from "./word-packs";
 import { recommendLesson, type TutorOpts, type TutorReplyFull } from "./tutor";
 
 /**
@@ -384,8 +386,145 @@ ${steps.join("\n")}${!opts.cefr && done === 0 ? "\n\n💡 اگر سطحت را �
   };
 }
 
+
+/* ---------------- ۴) تصحیح نوشته ---------------- */
+
+const FIX_TRIGGER =
+  /(?:تصحیح|ویرایش|غلط.?یابی|غلط.?گیری)\s*(?:کن|کنید|کنم)?|چک\s*(?:کن|کنید)|متنم\s*را|نوشته.?ام\s*را|متن زیر|grammar check|check (?:my|this) (?:text|writing|english)/i;
+
+function extractFixText(raw: string): string {
+  const colon = raw.search(/[:：]/);
+  let s = colon >= 0 ? raw.slice(colon + 1) : raw;
+  if (colon < 0) {
+    s = s
+      .replace(/(?:لطفا|لطفاً)?\s*(?:تصحیح|ویرایش|غلط.?یابی|غلط.?گیری)\s*(?:کن|کنید|کنم)?/g, " ")
+      .replace(/چک\s*(?:کن|کنید)/g, " ")
+      .replace(/(?:این|یه)\s*(?:متن|نوشته|پاراگراف)\s*(?:را|رو)?/g, " ")
+      .replace(/متنم\s*را|نوشته.?ام\s*را/g, " ")
+      .replace(/متن زیر|grammar check|check (?:my|this) (?:text|writing|english)/gi, " ");
+  }
+  return s.replace(/[«»"]/g, " ").replace(/^(?:که|را|رو)\s+/, "").trim();
+}
+
+function textFix(raw: string): TutorReplyFull | null {
+  if (!FIX_TRIGGER.test(raw)) return null;
+  const text = extractFixText(raw);
+  const latinWords = text.match(/[A-Za-z][A-Za-z'-]*/g) ?? [];
+  if (latinWords.length < 3) {
+    return {
+      text: "🪄 آماده‌ام نوشته‌ات را تصحیح کنم! متن انگلیسی را بعد از دونقطه بنویس؛ مثلاً:\n«این متن را تصحیح کن: I am agree with you and I have 20 years old.»\nیا در صفحهٔ تصحیح‌گر، متن بلندت را پیست کن تا امتیاز، همهٔ نکته‌ها و نسخهٔ اصلاح‌شده را ببینی.",
+      link: { href: "/writing-check", label: "تصحیح‌گر هوشمند نوشته 🪄" },
+      chips: ["✍️ تمرین نوشتن", "🚫 اشتباه‌های رایج", "🧠 مرجع گرامر"],
+      ctx: null,
+    };
+  }
+  const r = lintWriting(text);
+  const top = r.issues.slice(0, 4);
+  const lines = top.map((i, n) => `${faNum(n + 1)}) ${i.right ? `❌ ${i.wrong} → ✅ ${i.right}` : `⚠️ ${i.wrong}`}\n   ${i.note}`);
+  const more = r.issues.length > top.length ? `\n… و ${faNum(r.issues.length - top.length)} نکتهٔ دیگر در صفحهٔ تصحیح‌گر.` : "";
+  const corrected = r.corrected.length > 320 ? r.corrected.slice(0, 320) + "…" : r.corrected;
+  const head = r.issues.length
+    ? `🪄 نوشته‌ات را بررسی کردم: امتیاز ${faNum(r.score)} از ۱۰۰ • ${faNum(r.issues.length)} نکته`
+    : `🪄 نوشته‌ات را بررسی کردم: امتیاز ${faNum(r.score)} از ۱۰۰ • غلط واضحی پیدا نکردم! آفرین ✨`;
+  return {
+    text: `${head}\n\n${lines.join("\n")}${more}\n\n✅ نسخهٔ اصلاح‌شده:\n${corrected}\n\n💡 برای دیدن همهٔ نکته‌ها، کپی و شنیدن نسخهٔ درست، صفحهٔ تصحیح‌گر را باز کن.`,
+    speakEn: r.corrected.slice(0, 400),
+    link: { href: "/writing-check", label: "تصحیح‌گر هوشمند نوشته 🪄" },
+    chips: ["✍️ تمرین نوشتن", "🚫 اشتباه‌های رایج", "🔁 تمرین ترجمه"],
+    ctx: null,
+  };
+}
+
+/* ---------------- ۵) مرور امروز ---------------- */
+
+const SKILL_FA: Record<string, string> = {
+  vocab: "واژگان و فعل‌های عبارتی",
+  grammar: "گرامر و ساختار جمله",
+  spelling: "املای دشوار",
+  pronunciation: "تلفظ و جفت صداها",
+  listening: "شنیداری و هم‌نشینی",
+  reading: "درک مطلب",
+  writing: "نوشتار و الگوها",
+  usUk: "تفاوت آمریکایی/بریتانیایی",
+  academic: "واژگان آکادمیک",
+  connected: "گفتار پیوسته و آهنگ",
+};
+const SKILL_LINK: Record<string, string> = {
+  vocab: "/phrasal-verbs", grammar: "/sentence-builders", spelling: "/spelling",
+  pronunciation: "/minimal-pairs", listening: "/listening", reading: "/reading",
+  writing: "/writing-templates", usUk: "/us-vs-uk", academic: "/academic-words", connected: "/connected-speech",
+};
+
+const REVIEW_TRIGGER =
+  /(?:مرور|فلش.?کارت|کارت.?ها|لایتنر).{0,20}(?:امروز|سررسید|چی|کنم)|چی(?: رو| را)? مرور کنم|برنامهٔ? مرور|مرور هوشمند|due cards?/i;
+
+function reviewToday(raw: string): TutorReplyFull | null {
+  if (!REVIEW_TRIGGER.test(raw)) return null;
+
+  let bookDue = 0, packDue = 0, bookTotal = 0, packTotal = 0, box0 = 0, tracked = 0;
+  try {
+    const l = JSON.parse(localStorage.getItem("lf_leitner") || "{}") as Record<string, { box?: number; next?: number }>;
+    tracked = Object.keys(l).length;
+    const now = Date.now();
+    SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => {
+      bookTotal++;
+      const e = l[`${b.slug}:${v.en}`];
+      if (!e || now >= (e.next ?? 0)) bookDue++;
+      if (e && e.box === 0) box0++;
+    })));
+    WORD_PACKS.forEach((p) => p.words.forEach((v) => {
+      packTotal++;
+      const e = l[`pack:${p.id}:${v.en}`];
+      if (!e || now >= (e.next ?? 0)) packDue++;
+      if (e && e.box === 0) box0++;
+    }));
+  } catch { /* در سرور localStorage نیست */ }
+
+  let weak: { key: string; pct: number; total: number } | null = null;
+  try {
+    const p = JSON.parse(localStorage.getItem("lf_learner_profile") || "{}") as { skills?: Record<string, { total?: number; correct?: number }> };
+    for (const [k, v] of Object.entries(p.skills ?? {})) {
+      const total = v.total ?? 0;
+      if (total < 3) continue;
+      const pct = Math.round(((v.correct ?? 0) / total) * 100);
+      if (!weak || pct < weak.pct) weak = { key: k, pct, total };
+    }
+  } catch { /* ignore */ }
+
+  const total = bookTotal + packTotal;
+  const lines: string[] = [
+    `📅 برنامهٔ مرور امروز (۱۰ دقیقه):`,
+    `🃏 کارت‌های آمادهٔ مرور: ${faNum(bookDue)} از کتاب‌ها + ${faNum(packDue)} از بسته‌های موضوعی (از مجموع ${faNum(total)} کارت)`,
+    tracked === 0
+      ? `✨ هنوز هیچ کارتی مرور نکرده‌ای؛ امروز با ۱۰ کارت اول شروع کن تا موتور لایتنر راه بیفتد.`
+      : `📦 ${faNum(box0)} کارت در جعبهٔ ۰ = یادت رفته؛ آن‌ها را اول مرور کن.`,
+  ];
+  if (weak) {
+    const name = SKILL_FA[weak.key] ?? weak.key;
+    lines.push(`🎯 ضعیف‌ترین مهارت ثبت‌شده: ${name} (${faNum(weak.pct)}٪ در ${faNum(weak.total)} سؤال)`);
+    lines.push(`\nقدم‌ها:`);
+    lines.push(`۱) ۳ دقیقه فلش‌کارت: دکمهٔ «فقط سررسیده‌ها» را بزن؛ هر کارت درست = یک جعبه بالاتر.`);
+    lines.push(`۲) ۴ دقیقه: ۵ سؤال از «${name}» بزن تا همان ضعف کوچک‌تر شود.`);
+    lines.push(`۳) ۳ دقیقه: یک دیکته یا ترجمهٔ کوتاه + یک نکتهٔ تازه.`);
+  } else {
+    lines.push(`🎯 هنوز آزمونی ثبت نشده تا ضعیف‌ترین مهارتت را بشناسم.`);
+    lines.push(`\nقدم‌ها:`);
+    lines.push(`۱) ۳ دقیقه فلش‌کارت: دکمهٔ «فقط سررسیده‌ها» را بزن.`);
+    lines.push(`۲) ۴ دقیقه: «آزمون تطبیقی» ۵ سؤالی بده تا پروفایلت ساخته شود.`);
+    lines.push(`۳) ۳ دقیقه: یک دیکتهٔ کوتاه از صفحهٔ دیکته.`);
+  }
+
+  return {
+    text: lines.join("\n"),
+    link: { href: "/flashcards", label: "شروع مرور کارت‌ها 🃏" },
+    chips: ["آزمون تطبیقی 🎯", "📅 برنامه امروز", "💡 یه نکته بگو"],
+    ctx: null,
+  };
+}
+
 /* ---------------- نقطهٔ ورود ---------------- */
 
 export function tutorPlus(raw: string, opts: TutorOpts = {}): TutorReplyFull | null {
-  return phraseReply(raw) ?? sentenceLab(raw) ?? whereAmI(raw, opts);
+  return phraseReply(raw) ?? textFix(raw) ?? reviewToday(raw) ?? sentenceLab(raw) ?? whereAmI(raw, opts);
 }
+

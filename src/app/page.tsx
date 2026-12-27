@@ -225,6 +225,7 @@ export default function Home() {
             { e: "🗂️", t: "واژه‌نامهٔ موضوعی", d: `${ALL_PACK_WORDS.length} واژه در ${WORD_PACKS.length} بسته`, href: "/vocabulary", c: "from-lime-400 to-emerald-600" },
             { e: "🗣️", t: "جمله‌های موقعیتی", d: `${SITUATIONS.length} موقعیت روزمره`, href: "/situations", c: "from-teal-400 to-cyan-600" },
             { e: "✍️", t: "تمرین نوشتن", d: `${WRITING_PROMPTS.length} موضوع + تصحیح فوری`, href: "/writing", c: "from-amber-400 to-orange-600" },
+            { e: "🪄", t: "تصحیح‌گر نوشته", d: "متن آزاد بنویس؛ گرامر، املا و نقطه‌گذاری را تصحیح می‌کند", href: "/writing-check", c: "from-violet-500 to-fuchsia-600" },
             { e: "🎧", t: "تمرین شنیداری", d: "گوش کن و واژه را پیدا کن", href: "/listening", c: "from-indigo-400 to-blue-700" },
             { e: "🧩", t: "فعل‌های عبارتی", d: `${STATS.phrasalVerbs} فعل + مثال`, href: "/phrasal-verbs", c: "from-fuchsia-400 to-purple-600" },
             { e: "🔀", t: "کلمات گیج‌کننده", d: `${STATS.confusingPairs} جفت کلمه`, href: "/confusing-words", c: "from-rose-400 to-pink-600" },

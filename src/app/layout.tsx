@@ -96,6 +96,7 @@ function Nav() {
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/vocabulary">🗂️ واژه‌نامهٔ موضوعی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/situations">🗣️ جمله‌های موقعیتی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/writing">✍️ تمرین نوشتن</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/writing-check">🪄 تصحیح‌گر نوشته</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/listening">🎧 تمرین شنیداری</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/review">📝 آزمون جامع</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/parents">👪 راهنمای والدین</Link>
@@ -154,6 +155,7 @@ function Nav() {
           <Link className="px-3 py-1.5 rounded-lg bg-lime-50" href="/vocabulary">🗂️ واژه‌نامه</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/situations">🗣️ موقعیت‌ها</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-yellow-50" href="/writing">✍️ نوشتن</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-yellow-50" href="/writing-check">🪄 تصحیح‌گر</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/listening">🎧 شنیداری</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/search">🔍 جست‌وجو</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/phonics">🔤 فونیکس</Link>
@@ -240,11 +242,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/spelling">املای دشوار و قواعد هجی ({faNum(STATS.spelling)}) 🔤</Link></li>
                 <li><Link href="/minimal-pairs">حداقل جفت‌های تلفظ ({faNum(STATS.minimalPairs)}) 🎧</Link></li>
                 <li><Link href="/writing-templates">الگوهای نوشتاری ({faNum(STATS.writingTemplates)}) ✉️</Link></li>
-                <li><Link href="/reading">متن‌های خواندنی A1–C1 ({faNum(STATS.readingPassages)}) 📖</Link></li>
+                <li><Link href="/reading">متن‌های خواندنی A1–C2 ({faNum(STATS.readingPassages)}) 📖</Link></li>
                 <li><Link href="/review">آزمون جامع و مرور 📝</Link></li>
                 <li><Link href="/vocabulary">واژه‌نامهٔ موضوعی {faNum(STATS.packWords)} واژه 🗂️</Link></li>
                 <li><Link href="/situations">جمله‌های موقعیتی روزمره 🗣️</Link></li>
                 <li><Link href="/writing">تمرین نوشتن با تصحیح فوری ✍️</Link></li>
+                <li><Link href="/writing-check">تصحیح‌گر هوشمند نوشته 🪄</Link></li>
                 <li><Link href="/listening">تمرین شنیداری 🎧</Link></li>
                 <li><Link href="/grammar">فهرست گرامر {faNum(STATS.lessons)} درس 🧠</Link></li>
                 <li><Link href="/mistakes">{faNum(STATS.mistakes)} اشتباه رایج 🚫</Link></li>

@@ -43,6 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + "/vocabulary", changeFrequency: "monthly", priority: 0.85 },
     { url: base + "/situations", changeFrequency: "monthly", priority: 0.85 },
     { url: base + "/writing", changeFrequency: "weekly", priority: 0.8 },
+    { url: base + "/writing-check", changeFrequency: "weekly", priority: 0.85 },
     { url: base + "/listening", changeFrequency: "weekly", priority: 0.8 },
     { url: base + "/grammar", changeFrequency: "monthly", priority: 0.8 },
     { url: base + "/tips", changeFrequency: "weekly", priority: 0.8 },

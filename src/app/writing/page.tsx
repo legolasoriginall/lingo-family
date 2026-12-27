@@ -2,9 +2,11 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { WRITING_PROMPTS, WRITING_LEVELS, promptOfDay, checkWriting, type WritingPrompt, type WritingCheck } from "@/lib/writing";
+import { LINT_RULES } from "@/lib/writing-lint";
 import { useStoredValue, writeStored } from "@/lib/browser";
 import { SpeakButtons } from "@/components/speak";
 import { addXP } from "@/lib/client";
+import { faNum } from "@/lib/stats";
 export default function WritingPage() {
   const [level, setLevel] = useState<string>("همه");
   const [prompt, setPrompt] = useState<WritingPrompt>(() => promptOfDay());
@@ -43,6 +45,13 @@ export default function WritingPage() {
         {WRITING_PROMPTS.length} موضوع از سطح پایه تا پیشرفته — بنویس، همان لحظه بازخورد بگیر
         {best > 0 && <span className="font-black text-indigo-600"> • رکورد تو: {best} از ۱۰۰</span>}
       </p>
+
+      <div className="mt-4 flex items-center justify-between gap-3 flex-wrap bg-gradient-to-l from-violet-50 to-fuchsia-50 border border-violet-100 rounded-2xl px-4 py-3">
+        <div className="text-[13px] text-slate-600">
+          <b className="text-violet-700">متن آزاد داری؟</b> جمله‌های خودت را در <b>تصحیح‌گر هوشمند</b> بگذار؛ {faNum(LINT_RULES)} قاعدهٔ گرامر، حرف اضافه، املا و نقطه‌گذاری را بررسی می‌کند.
+        </div>
+        <Link href="/writing-check" className="px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-black whitespace-nowrap">🪄 امتحان کن</Link>
+      </div>
 
       <div className="mt-4 flex gap-2 justify-center flex-wrap text-sm font-black">
         {WRITING_LEVELS.map((l) => (

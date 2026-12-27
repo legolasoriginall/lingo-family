@@ -15,7 +15,8 @@ import { findConfusingPair } from "./confusing-words";
 import { TENSES12, findTense, findTenses, type Tense12 } from "./tenses12";
 import { IRREGULAR_VERBS, findIrregular, type IrregularVerb } from "./irregular-verbs";
 import { MISTAKES } from "./mistakes";
-import { STATS } from "./stats";
+import { STATS, faNum } from "./stats";
+import { LINT_RULES } from "./writing-lint";
 import { COLLOCATIONS, COLLOCATION_GROUPS, findCollocation, findCollocationByVerb, type Collocation } from "./collocations";
 import { PREPOSITIONS, PREP_CATS, findPreposition, type PrepItem } from "./prepositions";
 import { LINKING_WORDS, LINK_CATS, findLinkingWords, type LinkWord } from "./linking-words";
@@ -472,10 +473,12 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
 🗣️ «چطور بگم …؟»: ترجمهٔ فارسی ← انگلیسی با جست‌وجو در ${STATS.translateSentences} جملهٔ آماده
 🔬 کالبدشکافی جمله: معنی کلمه‌به‌کلمه + نوع جمله + زمان حدسی
 🧭 «من کجای مسیرم؟»: موقعیت دقیق تو + قدم بعدی + سه کار مشخص
+🪄 «این متن را تصحیح کن: …»: ${faNum(LINT_RULES)} قاعده برای گرامر، حرف اضافه، املا و نقطه‌گذاری + نسخهٔ درست
+📅 «مرور امروز»: کارت‌های سررسیده + ضعیف‌ترین مهارت + برنامهٔ ۱۰ دقیقه‌ای
 
 📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه
 
-فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»`,
+فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»`,
       link: { href: "/journey", label: "مسیر کامل صفر تا صد 🧭" },
       chips: ["🧩 فعل عبارتی", "🔀 فرق کلمات", "🕰️ ۱۲ زمان", "💡 یه نکته بگو"],
     }, ctx);
