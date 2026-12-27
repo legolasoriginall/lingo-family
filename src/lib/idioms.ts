@@ -93,6 +93,20 @@ export const IDIOMS: Idiom[] = [
   I("figure out", "سر در آوردن", "بیرون شکل دادن", "I can't figure out this puzzle.", "نمی‌توانم این پازل را حل کنم.", "🧩", "پیشرفته", "فعل عبارتی"),
   I("hang out", "وقت گذراندن", "بیرون آویزان بودن", "Let's hang out after school.", "بیا بعد از مدرسه وقت بگذرانیم.", "🎈", "متوسط", "فعل عبارتی"),
   I("set up", "راه‌اندازی کردن", "بالا گذاشتن", "Set up the tent.", "چادر را برپا کن.", "⛺", "متوسط", "فعل عبارتی"),
+  I("hit the road", "راه افتادن", "به جاده زدن", "It is late; let's hit the road.", "دیر شده؛ بیا راه بیفتیم.", "🚗", "پایه"),
+  I("by the way", "راستی؛ ضمناً", "از راه", "By the way, I found your pen.", "راستی، خودکارت را پیدا کردم.", "💬", "پایه"),
+  I("keep in touch", "در ارتباط ماندن", "در تماس بمان", "Let's keep in touch after the trip.", "بیا بعد از سفر در ارتباط بمانیم.", "📱", "متوسط"),
+  I("make up your mind", "تصمیم گرفتن", "ذهنت را بساز", "Make up your mind: juice or milk?", "تصمیم بگیر: آب‌میوه یا شیر؟", "🤔", "متوسط"),
+  I("as soon as possible", "هرچه زودتر", "به‌زودیِ ممکن", "Please call me as soon as possible.", "لطفاً هرچه زودتر به من زنگ بزن.", "⏱️", "متوسط"),
+  I("long time no see", "خیلی وقت است ندیدمت", "زمان طولانی، ندیدن", "Long time no see, my friend!", "خیلی وقت است ندیدمت، دوستم!", "🙋", "پایه"),
+  I("never mind", "مهم نیست؛ فراموشش کن", "هرگز ذهن", "Never mind, we can try again.", "مهم نیست، می‌توانیم دوباره تلاش کنیم.", "🤷", "پایه"),
+  I("a piece of advice", "یک نصیحت", "یک تکه نصیحت", "Here is a piece of advice: sleep early.", "یک نصیحت: زود بخواب.", "💡", "متوسط"),
+  I("be proud of", "افتخار کردن به", "مغرور بودن از", "I am proud of my sister.", "به خواهرم افتخار می‌کنم.", "🏅", "پایه"),
+  I("be afraid of", "ترسیدن از", "ترسیده از", "My brother is afraid of the dark.", "برادرم از تاریکی می‌ترسد.", "😨", "پایه"),
+  I("be good at", "در چیزی خوب بودن", "خوب در", "She is good at drawing.", "او در نقاشی خوب است.", "🎨", "پایه"),
+  I("at least", "حداقل", "در کمترین", "At least say thank you.", "حداقل بگو متشکرم.", "🙏", "پایه"),
+  I("in the end", "در نهایت", "در پایان", "In the end, we won the game.", "در نهایت بازی را بردیم.", "🏁", "پایه"),
+  I("so far", "تا به حال", "تا دور", "So far I have read three books.", "تا به حال سه کتاب خوانده‌ام.", "📈", "متوسط"),
 ];
 
 export function idiomOfDay(): Idiom {
