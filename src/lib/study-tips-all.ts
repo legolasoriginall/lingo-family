@@ -5,6 +5,7 @@ import { TIPS_KIDS_GOALS_CORE } from "./tips-kids-goals-core";
 import { TIPS_MORE } from "./tips-more";
 import { TIPS_PRACTICE } from "./tips-practice";
 import { TIPS_TOOLS_FLUENCY } from "./tips-tools-fluency";
+import { TIPS_DIAGNOSTICS } from "./tips-diagnostics";
 import { dailySeed, seededPick } from "./advanced";
 
 /** دسته‌های تازه‌ای که به هشت دستهٔ اصلی اضافه شده‌اند. */
@@ -23,6 +24,8 @@ export const EXTRA_TIP_CATS = [
   "🔗 پیوند و الگوی جمله",
   "🛠️ ابزار، منابع و محیط یادگیری",
   "🌊 روانی، لحن و ارتباط",
+  "🧪 تشخیص و رفع اشتباه",
+  "📏 سنجش و بازخورد",
 ] as const;
 
 export const ALL_TIP_CATS = [...TIP_CATS, ...EXTRA_TIP_CATS];
@@ -100,6 +103,7 @@ export const ALL_TIPS: StudyTip[] = uniqueTips([
   ...TIPS_MORE,
   ...TIPS_PRACTICE,
   ...TIPS_TOOLS_FLUENCY,
+  ...TIPS_DIAGNOSTICS,
 ]);
 
 export function tipCountByCat(): Record<string, number> {

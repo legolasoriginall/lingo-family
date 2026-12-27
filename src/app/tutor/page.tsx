@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { answerQuery, randomQuiz, quizForLevel, antonymQuiz, timeGreeting, TUTOR_CHIPS, recommendLesson, getUnitData, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
 import { smartAnswer } from "@/lib/tutor-smart";
-import { phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz, sentenceQuiz, wordFormQuiz } from "@/lib/quiz-more";
+import { phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz, sentenceQuiz, wordFormQuiz, spellingQuiz, minimalPairQuiz, writingTemplateQuiz, readingQuiz, mixedQuiz } from "@/lib/quiz-more";
 import { SENTENCE_BUILDERS } from "@/lib/sentence-builders";
 import { STATS, faNum } from "@/lib/stats";
 import { ALL_TIPS } from "@/lib/study-tips-all";
@@ -124,10 +124,12 @@ function GramStep({ pick, onNext, onSpeak }: { pick: LessonPick; onNext: () => v
 export default function TutorPage() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
-  const [chips, setChips] = useState<string[]>([...TUTOR_CHIPS, "🧭 مسیر صفر تا صد", "📅 چالش ۳۰ روزه", "🧩 فعل عبارتی", "🔀 فرق کلمات", "🚫 اشتباه رایج", "🧱 هم‌نشینی", "📍 حرف اضافه", "🏗️ ساختار جمله", "🧬 ساخت واژه", "✍️ تمرین جمله‌سازی"]);
+  const [chips, setChips] = useState<string[]>([...TUTOR_CHIPS, "🧭 مسیر صفر تا صد", "📅 چالش ۳۰ روزه", "🧩 فعل عبارتی", "🔀 فرق کلمات", "🚫 اشتباه رایج", "🧱 هم‌نشینی", "📍 حرف اضافه", "🏗️ ساختار جمله", "🧬 ساخت واژه", "✍️ تمرین جمله‌سازی", "🔤 املا", "🎧 تلفظ مشابه", "✉️ الگوی نوشتاری", "📖 متن بخوان"]);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [drill, setDrill] = useState<Drill | null>(null);
+  const [quizTopic, setQuizTopic] = useState("");
+  const [missed, setMissed] = useState<string[]>([]);
   const [dict, setDict] = useState<{ en: string; src: string } | null>(null);
   const [dictIn, setDictIn] = useState("");
   const [dictRes, setDictRes] = useState<boolean | null>(null);
@@ -140,7 +142,7 @@ export default function TutorPage() {
     try { const pf = getProfile(); if (pf.name && pf.name !== "زبان‌آموز") nm = ` ${pf.name}`; } catch {}
     setMsgs([{
       role: "tutor",
-      text: `${timeGreeting()}${nm}! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو که ${faNum(STATS.lessons)} درس، ${faNum(STATS.words)} واژه، ${faNum(STATS.tenses)} زمان، ${faNum(STATS.phrasalAll)} فعل عبارتی، ${faNum(STATS.confusingPairs)} جفت کلمهٔ گیج‌کننده، ${faNum(STATS.mistakes)} اشتباه رایج، ${faNum(STATS.collocations)} هم‌نشینی، ${faNum(STATS.prepositions)} حرف اضافه، ${faNum(STATS.linkingWords)} کلمهٔ ربط، ${faNum(STATS.verbPatterns)} الگوی فعل، ${faNum(STATS.sentenceBuilders)} الگوی جمله، ${faNum(STATS.wordForms)} پیشوند/پسوند/ریشه و ${faNum(ALL_TIPS.length)} نکتهٔ یکتا را بلدم!\nمی‌توانم از صفر شروع کنم، تلفظ را یاد بدهم، معنی هر فعل عبارتی را بگویم، خودت را معرفی کنی، یا آزمون بگیرم. بپرس، می‌خواهی چه چیزی یاد بگیری؟`,
+      text: `${timeGreeting()}${nm}! 🦉 من «استاد هوهو» هستم؛ معلم هوشمند انگلیسی تو که ${faNum(STATS.lessons)} درس، ${faNum(STATS.words)} واژه، ${faNum(STATS.tenses)} زمان، ${faNum(STATS.phrasalAll)} فعل عبارتی، ${faNum(STATS.confusingPairs)} جفت کلمهٔ گیج‌کننده، ${faNum(STATS.mistakes)} اشتباه رایج، ${faNum(STATS.collocations)} هم‌نشینی، ${faNum(STATS.prepositions)} حرف اضافه، ${faNum(STATS.linkingWords)} کلمهٔ ربط، ${faNum(STATS.verbPatterns)} الگوی فعل، ${faNum(STATS.sentenceBuilders)} الگوی جمله، ${faNum(STATS.wordForms)} پیشوند/پسوند/ریشه، ${faNum(STATS.spelling)} قاعدهٔ املا، ${faNum(STATS.minimalPairs)} جفت صدا، ${faNum(STATS.writingTemplates)} قالب نوشتاری، ${faNum(STATS.readingPassages)} متن خواندنی و ${faNum(ALL_TIPS.length)} نکتهٔ یکتا را بلدم!\nمی‌توانم از صفر شروع کنم، تلفظ را یاد بدهم، معنی هر فعل عبارتی را بگویم، خودت را معرفی کنی، یا آزمون بگیرم. بپرس، می‌خواهی چه چیزی یاد بگیری؟`,
     }]);
     fetch("/api/achievements").then((r) => r.json()).then((d) => { if (d?.placed?.cefr) setCefr(d.placed.cefr); }).catch(() => {});
     try {
@@ -162,6 +164,8 @@ export default function TutorPage() {
 
   const startQuiz = (pool?: TutorQuizQ[], intro?: string) => {
     const list = pool ?? randomQuiz(5);
+    setQuizTopic(list[0]?.bookFa ?? "");
+    setMissed([]);
     setQuiz({ list, i: 0, picked: null, score: 0, fin: false });
     push({ role: "tutor", text: intro ?? "باشه! 🎯 ۵ سوال از همه کتاب‌ها می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده. بزن بریم!" });
   };
@@ -240,6 +244,11 @@ export default function TutorPage() {
     if (!text) return;
     push({ role: "user", text });
     setInput("");
+    if (/رها کن|انصراف/.test(text) && drill) { setDrill(null); push({ role: "tutor", text: "باشه، تمرین را رها کردیم. هر وقت خواستی دوباره بگیر! 😊" }); return; }
+    if (/مرور غلط‌ها|غلط‌های آزمون/.test(text) && missed.length) {
+      push({ role: "tutor", text: `📌 نکته‌هایی که در آزمون آخر لغزید:\n${missed.slice(0, 5).map((m, i) => `${i + 1}) ${m}`).join("\n")}\n\nهر یک را یک بار بلند بخوان، بعد دوباره آزمون بده! 💪` });
+      return;
+    }
     if (drill) {
       const norm = (x: string) => x.toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
       const want = norm(drill.en).split(" ").filter(Boolean);
@@ -274,7 +283,6 @@ export default function TutorPage() {
       push({ role: "tutor", text: `✍️ تمرین جمله‌سازی (${b.level}):\nاین فکر را به انگلیسی بساز:\n«${b.exFa}»\n\nیادآوری: ${b.formula}\nفقط جملهٔ انگلیسی را بنویس، من تصحیح می‌کنم! 🎯` });
       return;
     }
-    if (/رها کن|انصراف/.test(text) && drill) { setDrill(null); push({ role: "tutor", text: "باشه، تمرین را رها کردیم. هر وقت خواستی دوباره بگیر! 😊" }); return; }
     if (/دیکته|املا بگیر|گوش بده و بنویس/.test(text)) { startDict(); return; }
     if (/تدریس|قدم.?به.?قدم|درس بده/.test(text)) { startLesson(); return; }
     if (/آزمون متضاد|تست متضاد|کوییز متضاد|متضاد.*آزمون/.test(text)) { startQuiz(antonymQuiz(5), "باشه! 🎯 ۵ سوال متضاد می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده!"); return; }
@@ -289,6 +297,11 @@ export default function TutorPage() {
     if (/آزمون (?:الگوی فعل|مصدر|gerund)|تست (?:الگوی فعل|مصدر)|کوییز (?:الگوی فعل|ing)/.test(text)) { startQuiz(verbPatternQuiz(5), "باشه! 🧩 ۵ سوال الگوی فعل می‌پرسم. جملهٔ درست را انتخاب کن!"); return; }
     if (/آزمون (?:ساختار جمله|ترتیب کلمات|جمله.?سازی)|تست (?:ساختار جمله|جمله.?سازی)|کوییز (?:ساختار جمله|جمله.?سازی)/.test(text)) { startQuiz(sentenceQuiz(5), "باشه! 🏗️ ۵ سوال ساختار جمله می‌پرسم. جملهٔ درست را انتخاب کن!"); return; }
     if (/آزمون (?:ساخت واژه|پیشوند|پسوند|ریشه)|تست (?:ساخت واژه|پیشوند|پسوند|ریشه)|کوییز (?:ساخت واژه|پیشوند|پسوند|ریشه)/.test(text)) { startQuiz(wordFormQuiz(5), "باشه! 🧬 ۵ سوال ساخت واژه می‌پرسم. معنی درست را انتخاب کن!"); return; }
+    if (/آزمون (?:امل|هجی)|تست (?:امل|هجی)|کوییز (?:امل|هجی)/.test(text)) { startQuiz(spellingQuiz(5), "باشه! 🔤 ۵ سوال املا می\u200cپرسم. شکل درست را انتخاب کن!"); return; }
+    if (/آزمون (?:تلفظ|جفت صدا)|تست (?:تلفظ|جفت صدا)|کوییز (?:تلفظ|جفت صدا)/.test(text)) { startQuiz(minimalPairQuiz(5), "باشه! 🎧 ۵ سوال تلفظ مقایسه‌ای می\u200cپرسم. معنی درست را انتخاب کن!"); return; }
+    if (/آزمون (?:نوشتار|کلمات کلیدی)|تست نوشتار|کوییز نوشتار/.test(text)) { startQuiz(writingTemplateQuiz(5), "باشه! ✉️ ۵ سوال عبارت‌های نوشتاری می\u200cپرسم. عبارت مناسب را انتخاب کن!"); return; }
+    if (/آزمون (?:درک مطلب|خواندن|متن)|تست (?:درک مطلب|خواندن)|کوییز (?:درک مطلب|خواندن)/.test(text)) { startQuiz(readingQuiz(5), "باشه! 📖 ۵ سوال درک مطلب از متن‌های درجه\u200cبندی‌شده می\u200cپرسم!"); return; }
+    if (/آزمون ترکیبی|آزمون جامع|تست ترکیبی/.test(text)) { startQuiz(mixedQuiz(5), "باشه! 🎯 ۵ سوال ترکیبی از موضوعات گوناگون می\u200cپرسم!"); return; }
     if (/آزمون|تست|کوییز|امتحان|از من (?:یک )?سوال بپرس/.test(text)) {
       const lv = quizForLevel(text);
       if (lv) { startQuiz(lv.list, `باشه! 🎯 ۵ سوال ${lv.label} می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده. بزن بریم!`); return; }
@@ -310,6 +323,7 @@ export default function TutorPage() {
     const q = quiz.list[quiz.i];
     const ok = idx === q.answer;
     if (ok) { addXP(10, "tutor"); }
+    else setMissed((m) => [...m, `${q.qFa} → ${q.explainFa.split("\n")[0]}`]);
     setQuiz({ ...quiz, picked: idx, score: ok ? quiz.score + 1 : quiz.score });
   };
 
@@ -318,8 +332,18 @@ export default function TutorPage() {
     if (quiz.i + 1 >= quiz.list.length) {
       setQuiz({ ...quiz, fin: true });
       addXP(30, "tutor");
-      push({ role: "tutor", text: `🏁 آزمون تمام شد! نمره‌ات: ${quiz.score} از ${quiz.list.length}\n${quiz.score >= 4 ? "فوق‌العاده‌ای ستاره من! 🌟" : quiz.score >= 2 ? "خوب بود! یه کم مرور و دوباره! 💪" : "اشکالی ندارد! با هم مرور می‌کنیم 📚"}` });
-      setChips(["دوباره آزمون بگیر 📝", "یه کلمه یادم بده 🎲", "یه داستان بگو 📖"]);
+      const topicLink: Record<string, { href: string; label: string }> = {
+        "املای دشوار 🔤": { href: "/spelling", label: "مرور قواعد املا 🔤" },
+        "تلفظ مقایسه‌ای 🎧": { href: "/minimal-pairs", label: "مرور حداقل جفت‌ها 🎧" },
+        "الگوی نوشتاری ✉️": { href: "/writing-templates", label: "مرور الگوهای نوشتاری ✉️" },
+        "درک مطلب 📖": { href: "/reading", label: "مرور متن‌های خواندنی 📖" },
+        "هم‌نشینی‌ها 🧱": { href: "/collocations", label: "مرور هم‌نشینی‌ها 🧱" },
+        "حرف اضافه 📍": { href: "/prepositions", label: "مرور حرف اضافه‌ها 📍" },
+      };
+      const advice = quiz.score >= 4 ? "فوق‌العاده‌ای ستاره من! 🌟" : quiz.score >= 2 ? "خوب بود! یه کم مرور و دوباره! 💪" : "اشکالی ندارد! با هم مرور می‌کنیم 📚";
+      const reviewTip = missed.length ? `\n\n📌 ${missed.length} نکته برای مرور: بگو «مرور غلط‌ها» تا تک‌تکشان را ببینی.` : "";
+      push({ role: "tutor", text: `🏁 آزمون${quizTopic ? ` «${quizTopic}»` : ""} تمام شد! نمره‌ات: ${quiz.score} از ${quiz.list.length}\n${advice}${reviewTip}${quiz.score < 4 ? "\n\nقدم بعدی: یک بار مرور، سپس آزمون دوباره." : ""}`, link: topicLink[quizTopic] });
+      setChips(missed.length ? ["مرور غلط‌ها 📌", "دوباره آزمون بگیر 📝", "آزمون ترکیبی 🎯"] : ["دوباره آزمون بگیر 📝", "آزمون ترکیبی 🎯", "یه داستان بگو 📖"]);
     } else setQuiz({ ...quiz, i: quiz.i + 1, picked: null });
   };
 
@@ -349,7 +373,7 @@ export default function TutorPage() {
           <span className="text-4xl anim-wiggle inline-block">🦉</span>
           <div>
             <div className="font-black text-lg">استاد هوهو — معلم هوشمند تو</div>
-            <div className="text-[11px] text-white/75 font-bold">{faNum(STATS.words)} واژه • {faNum(STATS.lessons)} درس • {faNum(STATS.tenses)} زمان • {faNum(STATS.phrasalAll)} فعل عبارتی • {faNum(STATS.collocations)} هم‌نشینی • {faNum(STATS.sentenceBuilders)} الگوی جمله • {faNum(STATS.wordForms)} ریشه و پسوند • تصحیح جمله ✍️</div>
+            <div className="text-[11px] text-white/75 font-bold">{faNum(STATS.words)} واژه • {faNum(STATS.lessons)} درس • {faNum(STATS.tenses)} زمان • {faNum(STATS.phrasalAll)} فعل عبارتی • {faNum(STATS.collocations)} هم‌نشینی • {faNum(STATS.sentenceBuilders)} الگوی جمله • {faNum(STATS.spelling)} املا • {faNum(STATS.readingPassages)} متن • تصحیح جمله ✍️</div>
           </div>
           <span className="mr-auto text-[11px] font-black bg-white/20 px-3 py-1 rounded-full">● آنلاین</span>
         </div>

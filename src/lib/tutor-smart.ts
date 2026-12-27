@@ -1,5 +1,5 @@
 import { lookupWord, recommendLesson, type TutorOpts, type TutorReplyFull, type TutorReply, type TutorCtx, type TutorQuizQ } from "./tutor";
-import { sentenceQuiz, wordFormQuiz, phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz } from "./quiz-more";
+import { sentenceQuiz, wordFormQuiz, phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz, spellingQuiz, minimalPairQuiz, writingTemplateQuiz, readingQuiz } from "./quiz-more";
 import { ALL_TIPS, ALL_TIP_CATS, randomTipAll } from "./study-tips-all";
 import { GRAMMAR_CARDS, findGrammarCard } from "./grammar-plus";
 import { JOURNEY_STAGES, THIRTY_DAYS } from "./journey";
@@ -22,6 +22,10 @@ import { LINKING_WORDS, LINK_CATS, findLinkingWords, type LinkWord } from "./lin
 import { VERB_PATTERNS, PATTERN_KINDS, findVerbPattern, type VerbPattern } from "./verb-patterns";
 import { SENTENCE_BUILDERS, SENTENCE_CATS, findSentenceBuilder, type SentenceBuilder } from "./sentence-builders";
 import { WORD_FORMS, WORD_FORM_KINDS, findWordForm, type WordForm } from "./word-formation";
+import { SPELLING_ITEMS, SPELLING_KINDS, findSpelling, type SpellingItem } from "./spelling";
+import { MINIMAL_PAIRS, findMinimalPair, type MinimalPair } from "./minimal-pairs";
+import { WRITING_TEMPLATES, WRITING_CATS, findTemplate, type WritingTemplate } from "./writing-templates";
+import { READING_PASSAGES, READING_LEVELS, findPassage, type ReadingPassage, type ReadingLevel } from "./reading-passages";
 
 const withCtx = (r: TutorReply, ctx: TutorOpts["ctx"]): TutorReplyFull => ({ ...r, ctx: ctx ?? null });
 
@@ -36,6 +40,10 @@ function quizForTopic(label: string): TutorQuizQ[] {
   if (/الگوی فعل/.test(label)) return verbPatternQuiz(5);
   if (/ساختار جمله/.test(label)) return sentenceQuiz(5);
   if (/ساخت واژه/.test(label)) return wordFormQuiz(5);
+  if (/امل|هجی/.test(label)) return spellingQuiz(5);
+  if (/تلفظ|صدای/.test(label)) return minimalPairQuiz(5);
+  if (/نوشتاری/.test(label)) return writingTemplateQuiz(5);
+  if (/درک مطلب|متن/.test(label)) return readingQuiz(5);
   if (/فعل عبارتی/.test(label)) return phrasalQuiz(5);
   if (/زمان/.test(label)) return tenseQuiz(5);
   if (/بی.?قاعده/.test(label)) return irregularQuiz(5);
@@ -259,6 +267,90 @@ function personalPlan(q: string, ctx: TutorOpts["ctx"]): TutorReplyFull {
  * لایهٔ هوشمند معلم: intentهای تازه‌ای که در tutor.ts نیستند.
  * اگر اینجا جوابی پیدا نشود null برمی‌گرداند تا answerQuery اصلی جواب بدهد.
  */
+function spellingDetail(sp: SpellingItem): TutorReplyFull {
+  const topic: TopicCtx = {
+    kind: "topic", label: `املای ${sp.right}`, summary: `🔤 ${sp.right} (درست) ❌ ${sp.wrong}\n${sp.fa}: ${sp.rule}`,
+    examples: [sp.exEn], tip: sp.tip, speakEn: sp.exEn,
+    link: { href: "/spelling", label: "همهٔ قواعد املا 🔤" },
+  };
+  return withTopic({
+    text: `🔤 ${sp.head} — ${sp.fa}\n✅ درست: ${sp.right}\n❌ غلط رایج: ${sp.wrong}\n\n${sp.rule}\n\n${sp.exEn}\n${sp.exFa}${sp.tip ? `\n\n💡 ${sp.tip}` : ""}`,
+    speakEn: sp.exEn, link: topic.link,
+    chips: ["مثال بده 📚", "ساده‌تر بگو ✨", "آزمونش بگیر 📝"],
+  }, topic);
+}
+
+function pairDetail(p: MinimalPair): TutorReplyFull {
+  const topic: TopicCtx = {
+    kind: "topic", label: `تلفظ ${p.a} در برابر ${p.b}`,
+    summary: `🎧 ${p.a} در برابر ${p.b} — ${p.title}\n👄 ${p.mouth}`,
+    examples: p.pairs.map((w) => `${w.a} = ${w.aFa}  ↔  ${w.b} = ${w.bFa}`),
+    tip: p.l1Tip, speakEn: p.pairs[0]?.a,
+    link: { href: "/minimal-pairs", label: "همهٔ حداقل جفت‌ها 🎧" },
+  };
+  return withTopic({
+    text: `🎧 ${p.a} در برابر ${p.b} — ${p.title}\n👄 ${p.mouth}\n\n${p.pairs.map((w) => `• ${w.a} (${w.aFa})  ↔  ${w.b} (${w.bFa})`).join("\n")}\n\n⚠️ ${p.l1Tip}\n\n${p.sentence}\n${p.sentenceFa}`,
+    speakEn: `${p.pairs[0]?.a}, ${p.pairs[0]?.b}`, link: topic.link,
+    chips: ["مثال بده 📚", "ساده‌تر بگو ✨", "آزمونش بگیر 📝"],
+  }, topic);
+}
+
+function templateDetail(t: WritingTemplate): TutorReplyFull {
+  const topic: TopicCtx = {
+    kind: "topic", label: `الگوی نوشتاری ${t.fa}`,
+    summary: `✉️ ${t.fa} (${t.title}) — ${t.when}`,
+    examples: t.phrases.slice(0, 4),
+    tip: t.checklist[0], speakEn: t.phrases[0],
+    link: { href: "/writing-templates", label: "همهٔ الگوهای نوشتاری ✉️" },
+  };
+  return withTopic({
+    text: `✉️ ${t.fa} — ${t.title} (${t.level})\n🕰️ ${t.when}\n\n🧱 مراحل:\n${t.structure.map((x, i) => `${i + 1}) ${x}`).join("\n")}\n\n📝 قالب:\n${t.template}\n\n🔑 عبارت‌های کلیدی:\n${t.phrases.slice(0, 5).map((p) => `• ${p}`).join("\n")}\n\n✅ ${t.checklist.join(" | ")}`,
+    speakEn: t.phrases[0], link: topic.link,
+    chips: ["مثال بده 📚", "ساده‌تر بگو ✨", "آزمونش بگیر 📝"],
+  }, topic);
+}
+
+function passageDetail(p: ReadingPassage, withQuestions = false): TutorReplyFull {
+  const topic: TopicCtx = {
+    kind: "topic", label: `متن ${p.titleFa}`,
+    summary: `📖 ${p.titleFa} (${p.level}): ${p.text.slice(0, 220)}…`,
+    examples: p.gloss.map((g) => `${g.en} = ${g.fa}`),
+    tip: p.titleFa,
+    speakEn: p.text,
+    link: { href: "/reading", label: "همهٔ متن‌های خواندنی 📖" },
+  };
+  return withTopic({
+    text: `📖 ${p.titleFa} (${p.level} • ${p.topic})\n${p.title}\n\n${p.text}\n\n🇮🇷 ترجمه:\n${p.textFa}\n\n📕 واژه‌های کلیدی:\n${p.gloss.map((g) => `• ${g.en} = ${g.fa}`).join("\n")}`,
+    speakEn: p.text, link: topic.link,
+    startQuiz: withQuestions ? p.questions.map((q) => ({
+      ...q, bookFa: "درک مطلب 📖", unitFa: `${p.level} • ${p.titleFa}`, level: 0, pos: 0,
+    })) : undefined,
+    chips: ["آزمون درک مطلب 📝", "ساده‌تر بگو ✨", "مثال بده 📚"],
+  }, topic);
+}
+
+/** ساخت ۳ جمله با واژه یا ترکیبِ پرسیده‌شده. */
+function sentencesWith(q: string): TutorReplyFull | null {
+  const low = q.toLowerCase();
+  const key = low.replace(/.*(?:با|برای|درباره)\s+/, "").replace(/[؟?!.]/g, "").trim();
+  if (key.length < 2) return null;
+  const cols = COLLOCATIONS.filter((c) => c.en.toLowerCase().includes(key) || c.fa.includes(key));
+  const pvs = PHRASAL_VERBS.filter((p) => p.en.toLowerCase().includes(key) || p.fa.includes(key));
+  const lws = LINKING_WORDS.filter((l) => l.word.toLowerCase() === key || l.fa.includes(key));
+  const lines = [
+    ...cols.slice(0, 2).map((c) => `🧱 ${c.en} = ${c.fa}\n${c.exEn}\n${c.exFa}`),
+    ...pvs.slice(0, 2).map((p) => `🧩 ${p.en} = ${p.fa}\n${p.exEn}`),
+    ...lws.slice(0, 1).map((l) => `🔗 ${l.word} = ${l.fa}\n${l.exEn}\n${l.exFa}`),
+  ];
+  if (!lines.length) return null;
+  return withCtx({
+    text: `✍️ جمله‌هایی با «${key}»:\n\n${lines.join("\n\n")}\n\nیکی را انتخاب کن، با فاعلِ خودت دوباره بساز! 💪`,
+    speakEn: lines[0].split("\n")[1] ?? key,
+    link: { href: "/sentence-builders", label: "الگوهای جمله 🏗️" },
+    chips: ["تمرین جمله‌سازی", "🏗️ ساختار جمله", "آزمونش بگیر 📝"],
+  }, null);
+}
+
 export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull | null {
   const q = raw.trim();
   const ctx = opts.ctx ?? null;
@@ -292,6 +384,30 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
         text: `🎯 باشه! ۵ سوال دقیقاً دربارهٔ «${t.label}» می‌پرسم. با دکمه یا کلید ۱ تا ۴ جواب بده!`,
         startQuiz: list,
         chips: ["مثال بده 📚", "ساده‌تر بگو ✨", "دوباره بگو 🔁"],
+      }, t);
+    }
+    if (/سطحش|چه سطح|سطح.*(?:چیه|چیست|کدام)|سختی اش/i.test(q)) {
+      return withTopic({
+        text: `📊 سطح «${t.label}»:\n${t.summary}\n\nاگر تمرینش سخت بود، بگو «ساده‌تر بگو ✨»؛ اگر راحت بود، بگو «آزمونش بگیر 📝».`,
+        link: t.link,
+        chips: ["ساده‌تر بگو ✨", "آزمونش بگیر 📝", "مثال بده 📚"],
+      }, t);
+    }
+    if (/جمله بساز|جمله‌ای بساز|با.*جمله/i.test(q)) {
+      const ex = t.examples[0] ?? t.speakEn ?? "";
+      return withTopic({
+        text: `✍️ با «${t.label}» چنین جمله‌ای بساز:\n${ex}\n\nالان همان ساختار را با فاعل خودت (I / My friend / She) دوباره بنویس! 💪`,
+        speakEn: ex || t.speakEn,
+        link: t.link,
+        chips: ["مثال بده 📚", "آزمونش بگیر 📝", "ساده‌تر بگو ✨"],
+      }, t);
+    }
+    if (/کاربردش|چه وقتی|کی (?:از|استفاده)|کجا (?:از|استفاده)/i.test(q)) {
+      return withTopic({
+        text: `🧭 کاربرد «${t.label}»:\n${t.summary}${t.tip ? `\n\n💡 ${t.tip}` : ""}\n\n${t.examples[0] ?? ""}`,
+        speakEn: t.examples[0] ?? t.speakEn,
+        link: t.link,
+        chips: ["مثال بده 📚", "آزمونش بگیر 📝", "ساده‌تر بگو ✨"],
       }, t);
     }
     if (/دوباره|تکرار کن|بازگو|از اول/.test(q)) {
@@ -343,14 +459,14 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
 🧠 گرامر: ${totalLessons()} درس کتاب + ${GRAMMAR_CARDS.length} برگهٔ تکمیلی + ${TENSES12.length} زمان با فرمول و مثال
 🧩 ${PHRASAL_VERBS.length} فعل عبارتی + ${IDIOMS.length} اصطلاح • 🔀 ${STATS.confusingPairs} جفت کلمهٔ گیج‌کننده
 🚫 ${MISTAKES.length} اشتباه رایج • 📕 ${IRREGULAR_VERBS.length} فعل بی‌قاعده
-🧱 ${COLLOCATIONS.length} هم‌نشینی • 📍 ${PREPOSITIONS.length} حرف اضافه • 🔗 ${LINKING_WORDS.length} کلمهٔ ربط • 🧩 ${VERB_PATTERNS.length} الگوی فعل\n🏗️ ${SENTENCE_BUILDERS.length} الگوی جمله • 🧬 ${WORD_FORMS.length} پیشوند/پسوند/ریشه
+🧱 ${COLLOCATIONS.length} هم‌نشینی • 📍 ${PREPOSITIONS.length} حرف اضافه • 🔗 ${LINKING_WORDS.length} کلمهٔ ربط • 🧩 ${VERB_PATTERNS.length} الگوی فعل\n🏗️ ${SENTENCE_BUILDERS.length} الگوی جمله • 🧬 ${WORD_FORMS.length} پیشوند/پسوند/ریشه\n🔤 ${SPELLING_ITEMS.length} قاعدهٔ املا • 🎧 ${MINIMAL_PAIRS.length} جفت صدا • ✉️ ${WRITING_TEMPLATES.length} قالب نوشتاری • 📖 ${READING_PASSAGES.length} متن خواندنی (${STATS.readingQuestions} سؤال)
 🗣️ ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length} جملهٔ کاربردی • ${sitLines} جملهٔ موقعیتی در ${SITUATIONS.length} موقعیت
 ✍️ ${WRITING_PROMPTS.length} موضوع نوشتن • 💡 ${ALL_TIPS.length} نکتهٔ یکتای یادگیری در ${ALL_TIP_CATS.length} دسته
 🧭 مسیر صفر تا صد A1 تا C2 + چالش ۳۰ روزه
 
 📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه
 
-فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «برنامه ۲۰ دقیقه برای مکالمه»`,
+فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»`,
       link: { href: "/journey", label: "مسیر کامل صفر تا صد 🧭" },
       chips: ["🧩 فعل عبارتی", "🔀 فرق کلمات", "🕰️ ۱۲ زمان", "💡 یه نکته بگو"],
     }, ctx);
@@ -401,6 +517,77 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
       link: { href: "/word-formation", label: "همهٔ پیشوندها و ریشه‌ها 🧬" },
       chips: ["مثال بده 📚", "ساده‌تر بگو ✨", "آزمونش بگیر 📝"],
     }, { kind: "topic", label: "ساخت واژه", summary: `🧬 ${WORD_FORMS.length} پیشوند، پسوند و ریشه`, examples: WORD_FORMS.slice(0, 3).map((w) => `${w.en} = ${w.fa} (${w.base} → ${w.derived})`), link: { href: "/word-formation", label: "همهٔ پیشوندها و ریشه‌ها 🧬" } });
+  }
+
+  // ---- املا و هجی ----
+  const spellExplicit = /(?:^|[\s،«»])امل(?:ای|ا|ی|\s|$)|هجی|چگونه نوشته|چطوری نوشته|نوشته می.?شود|غلط املای|اشتباه املای|درست نوشتن|جمع اسم|انگلیسی.*آمریکایی|بریتانیایی.*آمریکایی|spelling|correct spelling/i.test(q);
+  const wrongSpell = SPELLING_ITEMS.find((x) => x.wrong && x.wrong.length >= 6 &&
+    new RegExp(`(^|[^a-z])${x.wrong.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i").test(q));
+  const pluralHit = /^(?:جمع|plural)\s+[a-z]+/i.test(q.trim())
+    ? SPELLING_ITEMS.find((x) => x.head === (/y\b/i.test(q) ? "y → ies" : /[xschz]\b/i.test(q) ? "plural +es" : /f\b/i.test(q) ? "f / fe → ves" : "plural +s"))
+    : undefined;
+  const usUk = SPELLING_ITEMS.find((x) => x.kind === "انگلیسی / آمریکایی" && (q.toLowerCase().includes(x.head.toLowerCase()) || (q.toLowerCase().includes(x.right.toLowerCase()) && q.toLowerCase().includes(x.wrong.toLowerCase()))));
+  const spHit = pluralHit ?? usUk ?? (spellExplicit ? findSpelling(q) : wrongSpell);
+  if (spHit) return spellingDetail(spHit);
+  if (spellExplicit) {
+    const picks = pickN(SPELLING_ITEMS, 6);
+    return withCtx({
+      text: `🔤 ${SPELLING_ITEMS.length} قاعده و واژهٔ املایی در ${SPELLING_KINDS.length} دسته (${SPELLING_KINDS.join("، ")}).\n\nچند نمونه:\n${picks.map((x) => `• ${x.right} ❌ ${x.wrong} — ${x.fa}`).join("\n")}\n\nبپرس: «املای because»، «جمع city»، «پسوند -able» یا «colour یا color».`,
+      link: { href: "/spelling", label: "همهٔ قواعد املا 🔤" },
+      chips: ["🔤 املا", "آزمون املا 📝", "🎧 تلفظ مشابه"],
+    }, ctx);
+  }
+
+  // ---- حداقل جفت‌ها و تلفظ مقایسه‌ای ----
+  const pronCtx = /تلفظ|فرق|تفاوت|چطوری.*(?:بگم|تلفظ)|چگونه.*(?:بگم|تلفظ)|جفت صدا|minimal pair|pronounce/i.test(q);
+  const pairHit = pronCtx ? findMinimalPair(q) : undefined;
+  if (pairHit) return pairDetail(pairHit);
+  if (/حداقل جفت|جفت.?های? صدا|صداهای? مشابه|تلفظ فارسی.?زبان/i.test(q)) {
+    const picks = pickN(MINIMAL_PAIRS, 4);
+    return withCtx({
+      text: `🎧 ${MINIMAL_PAIRS.length} جفت صدای پراشتباه برای فارسی‌زبانان:\n${picks.map((p) => `• ${p.a} / ${p.b} — ${p.title}`).join("\n")}\n\nبپرس: «فرق v و w»، «تلفظ th»، «فرق ship و sheep» یا «تلفظ p و b».`,
+      link: { href: "/minimal-pairs", label: "همهٔ حداقل جفت‌ها 🎧" },
+      chips: ["🎧 تلفظ مشابه", "آزمون تلفظ 📝", "🔤 املا"],
+    }, ctx);
+  }
+
+  // ---- الگوهای نوشتاری ----
+  const writeExplicit = /قالب|الگوی نوشت|الگوی ایمیل|چطور.*(?:ایمیل|نامه|انشا|پاراگراف|رزومه).*نویس|چگونه.*(?:ایمیل|نامه|انشا|رزومه).*نویس|نوشتن (?:ایمیل|نامه|انشا|رزومه|خلاصه)|آیلتس.*(?:انشا|task|نوشت)|انشا.*آیلتس|cover letter|writing template|\bcv\b|رزومه/i.test(q);
+  const tpl = writeExplicit ? findTemplate(q) : undefined;
+  if (tpl) return templateDetail(tpl);
+  if (writeExplicit) {
+    const picks = pickN(WRITING_TEMPLATES, 6);
+    return withCtx({
+      text: `✉️ ${WRITING_TEMPLATES.length} قالب آماده در ${WRITING_CATS.length} دسته (${WRITING_CATS.join("، ")}):\n${picks.map((t) => `• ${t.fa} (${t.level}) — ${t.title}`).join("\n")}\n\nبپرس: «قالب ایمیل رسمی»، «انشای آیلتس opinion»، «قالب رزومه» یا «چطور نامهٔ شکایت بنویسم؟».`,
+      link: { href: "/writing-templates", label: "همهٔ الگوهای نوشتاری ✉️" },
+      chips: ["✉️ الگوی نوشتاری", "آزمون نوشتار 📝", "✍️ تصحیح جمله"],
+    }, ctx);
+  }
+
+  // ---- خواندن درجه‌بندی‌شده ----
+  if (/متن|خواندن.*متن|درک مطلب|یک داستان.*سطح|reading passage/i.test(q)) {
+    const lv = READING_LEVELS.find((l) => new RegExp(`\\b${l}\\b`, "i").test(q));
+    const named = findPassage(q);
+    const found = named ?? pickN(READING_PASSAGES.filter((p) => !lv || p.level === lv), 1)[0];
+    if (found && (named || /بخوان|بده|درجه|سطح|درک مطلب|خواندن|reading/i.test(q))) {
+      return passageDetail(found, /سؤال|آزمون|تست/.test(q));
+    }
+  }
+
+  // ---- جمله‌سازی با یک واژه یا ترکیب ----
+  if (/جمله.{0,4}ساز.*(?:با|برای|درباره)|با.*(?:کلمه|واژه|ترکیب|فعل).*جمله/i.test(q)) {
+    const made = sentencesWith(q);
+    if (made) return made;
+  }
+
+  // ---- ادامهٔ یادگیری و مرور ----
+  if (/^(?:ادامه بده|درس بعدی|بعدی|مرور کن|یه درس بده)$/i.test(q)) {
+    const pick = recommendLesson(opts.done ?? {}, opts.cefr);
+    return withCtx({
+      text: `📚 ${/مرور/.test(q) ? "مرورِ امروز" : "قدم بعدی تو"}: درس «${pick.titleFa}» از ${pick.bookFa}${pick.review ? " (مرور)" : ""}.\n\nپس از خواندن، بگو «تدریس قدم‌به‌قدم» تا با هم تمرین کنیم یا «از من آزمون بگیر 📝» تا بسنجیم.`,
+      link: { href: `/learn/${pick.level * 100 + pick.pos}`, label: `رفتن به درس «${pick.titleFa}» 📖` },
+      chips: ["تدریس قدم‌به‌قدم", "از من آزمون بگیر 📝", "💡 یه نکته بگو"],
+    }, ctx);
   }
 
   // ---- مقایسهٔ دو چیز: کلمات گیج‌کننده، دو زمان، دو فعل عبارتی، دو شکل فعل ----

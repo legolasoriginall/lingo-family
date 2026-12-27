@@ -13,6 +13,10 @@ import { LINKING_WORDS } from "./linking-words";
 import { VERB_PATTERNS } from "./verb-patterns";
 import { SENTENCE_BUILDERS } from "./sentence-builders";
 import { WORD_FORMS } from "./word-formation";
+import { SPELLING_ITEMS } from "./spelling";
+import { MINIMAL_PAIRS } from "./minimal-pairs";
+import { WRITING_TEMPLATES } from "./writing-templates";
+import { READING_PASSAGES } from "./reading-passages";
 import { GRAMMAR_CARDS } from "./grammar-plus";
 import { SITUATIONS } from "./situations";
 import { ESSENTIAL_PHRASES } from "./essential-phrases";
@@ -52,6 +56,11 @@ function compute() {
     verbPatterns: VERB_PATTERNS.length,
     sentenceBuilders: SENTENCE_BUILDERS.length,
     wordForms: WORD_FORMS.length,
+    spelling: SPELLING_ITEMS.length,
+    minimalPairs: MINIMAL_PAIRS.length,
+    writingTemplates: WRITING_TEMPLATES.length,
+    readingPassages: READING_PASSAGES.length,
+    readingQuestions: READING_PASSAGES.reduce((n, p) => n + p.questions.length, 0),
     grammarCards: GRAMMAR_CARDS.length,
     situations: SITUATIONS.length,
     situationLines: SITUATIONS.reduce((n, s) => n + s.lines.length, 0),
