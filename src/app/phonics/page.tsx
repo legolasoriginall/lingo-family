@@ -35,6 +35,43 @@ const SILENT: { t: string; fa: string; ex: [string, string][] }[] = [
   { t: "gn", fa: "«g» خوانده نمی‌شود", ex: [["sign", "🪧"], ["foreign", "🌍"], ["design", "🎨"]] },
 ];
 
+const SHORT_VOWELS: { t: string; fa: string; tip: string; ex: [string, string, string][] }[] = [
+  { t: "a", fa: "صدای کوتاه /æ/ — مثل «اَ»", tip: "دهان باز و زبان پایین", ex: [["cat", "🐱", "گربه"], ["bag", "🎒", "کیف"], ["map", "🗺️", "نقشه"]] },
+  { t: "e", fa: "صدای کوتاه /e/ — مثل «اِ»", tip: "لب‌ها کمی کشیده", ex: [["bed", "🛏️", "تخت"], ["pen", "🖊️", "خودکار"], ["red", "🔴", "قرمز"]] },
+  { t: "i", fa: "صدای کوتاه /ɪ/ — مثل «ای» کوتاه", tip: "بین «ای» و «اِ»", ex: [["sit", "🪑", "نشستن"], ["fish", "🐟", "ماهی"], ["milk", "🥛", "شیر"]] },
+  { t: "o", fa: "صدای کوتاه /ɒ/ — مثل «اُ»", tip: "لب‌ها گرد، دهان باز", ex: [["hot", "🔥", "داغ"], ["dog", "🐶", "سگ"], ["box", "📦", "جعبه"]] },
+  { t: "u", fa: "صدای کوتاه /ʌ/ — مثل «آ» کوتاه", tip: "دهان شل و کوتاه", ex: [["cup", "☕", "فنجان"], ["bus", "🚌", "اتوبوس"], ["sun", "☀️", "خورشید"]] },
+];
+
+const LONG_VOWELS: { t: string; fa: string; tip: string; ex: [string, string, string][] }[] = [
+  { t: "a_e", fa: "صدای بلند /eɪ/ — مثل «اِی»", tip: "e آخر خوانده نمی‌شود ولی مصوت را بلند می‌کند", ex: [["cake", "🎂", "کیک"], ["name", "🏷️", "اسم"], ["game", "🎮", "بازی"]] },
+  { t: "e_e", fa: "صدای بلند /iː/ — مثل «ای» کشیده", tip: "e آخر جادویی", ex: [["these", "👉", "این‌ها"], ["scene", "🎬", "صحنه"], ["theme", "🎨", "مضمون"]] },
+  { t: "i_e", fa: "صدای بلند /aɪ/ — مثل «آی»", tip: "i + صامت + e", ex: [["bike", "🚲", "دوچرخه"], ["kite", "🪁", "بادبادک"], ["time", "⏰", "زمان"]] },
+  { t: "o_e", fa: "صدای بلند /əʊ/ — مثل «اُو»", tip: "o + صامت + e", ex: [["home", "🏠", "خانه"], ["nose", "👃", "بینی"], ["stone", "🪨", "سنگ"]] },
+  { t: "u_e", fa: "صدای بلند /juː/ — مثل «یو»", tip: "u + صامت + e", ex: [["cube", "🧊", "مکعب"], ["tube", "🧪", "لوله"], ["cute", "🥰", "بانمک"]] },
+];
+
+const ED_SOUNDS: { t: string; when: string; ex: [string, string][] }[] = [
+  { t: "/ɪd/ «اید»", when: "بعد از صدای t یا d", ex: [["wanted", "خواست"], ["needed", "نیاز داشت"], ["visited", "دیدار کرد"]] },
+  { t: "/t/ «ت»", when: "بعد از صداهای بی‌واک مثل p, k, f, s, sh, ch", ex: [["worked", "کار کرد"], ["watched", "تماشا کرد"], ["stopped", "ایستاد"]] },
+  { t: "/d/ «د»", when: "بعد از صداهای واک‌دار و همهٔ مصوت‌ها", ex: [["played", "بازی کرد"], ["opened", "باز کرد"], ["called", "زنگ زد"]] },
+];
+
+const S_SOUNDS: { t: string; when: string; ex: [string, string][] }[] = [
+  { t: "/ɪz/ «ایز»", when: "بعد از s, z, sh, ch, x, ge/ce", ex: [["buses", "اتوبوس‌ها"], ["watches", "ساعت‌ها"], ["boxes", "جعبه‌ها"]] },
+  { t: "/s/ «س»", when: "بعد از صداهای بی‌واک مثل p, t, k, f", ex: [["books", "کتاب‌ها"], ["cats", "گربه‌ها"], ["cups", "فنجان‌ها"]] },
+  { t: "/z/ «ز»", when: "بعد از صداهای واک‌دار و مصوت‌ها", ex: [["dogs", "سگ‌ها"], ["plays", "بازی‌ها"], ["keys", "کلیدها"]] },
+];
+
+const STRESS: { word: string; fa: string; tip: string }[] = [
+  { word: "REcord / reCORD", fa: "اسم: ضبط — فعل: ضبط کردن", tip: "اسم تکیه روی هجای اول، فعل روی هجای دوم" },
+  { word: "PREsent / preSENT", fa: "اسم: هدیه، حال — فعل: ارائه دادن", tip: "جابه‌جایی تکیه، نقش کلمه را عوض می‌کند" },
+  { word: "PROtest / proTEST", fa: "اسم: اعتراض — فعل: اعتراض کردن", tip: "همان الگوی اسم-فعل" },
+  { word: "IMport / imPORT", fa: "اسم: واردات — فعل: وارد کردن", tip: "با جمله‌های واقعی تمرین کن" },
+  { word: "PHOtograph / phoTOgraphy", fa: "عکس — عکاسی", tip: "پسوند -y تکیه را جابه‌جا می‌کند" },
+  { word: "COMfortable", fa: "راحت", tip: "سه هجا و تکیه روی اول: KUMF-ta-bəl" },
+];
+
 const CHANTS: { book: string; color: string; lines: string[]; fa: string }[] = [
   { book: "استارتر", color: "#f97316", fa: "سلام و رنگ‌ها", lines: ["Hello, hello, clap your hands!", "Red and yellow, touch your toes!", "One little monkey, two little cats!", "Colours are fun for girls and boys!"] },
   { book: "سطح ۱", color: "#2563eb", fa: "مدرسه و غذا", lines: ["Pen and pencil, book and bag!", "Apples, pizza in my lunchbox!", "Run and jump and swim and play!", "School is fun, hip hip hooray!"] },
@@ -104,6 +141,120 @@ export default function Phonics() {
                 </div>
               ))}
             </div>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="mt-10 font-black text-xl">🅰️ مصوت‌های کوتاه (پنج صدای پایه)</h2>
+      <p className="text-xs text-slate-500 mt-1">پنج مصوت کوتاه را با مثال گوش بده و بلند تکرار کن؛ پایهٔ خواندن و تلفظ همین‌جاست.</p>
+      <div className="mt-3 grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        {SHORT_VOWELS.map((v) => (
+          <div key={v.t} className="bg-white rounded-3xl p-4 border shadow">
+            <div className="flex items-center justify-between">
+              <span className="font-en font-black text-3xl text-emerald-600" dir="ltr">{v.t}</span>
+              <SpeakButtons text={v.ex.map(([w]) => w).join(", ")} variant="icon" />
+            </div>
+            <div className="text-[11px] font-bold text-slate-500 mt-1">{v.fa}</div>
+            <div className="text-[10px] text-slate-400 font-bold mt-0.5">👄 {v.tip}</div>
+            <div className="mt-2 space-y-1.5">
+              {v.ex.map(([w, e, fa]) => (
+                <div key={w} className="flex items-center justify-between gap-1 bg-slate-50 border rounded-xl px-2 py-1.5">
+                  <span className="text-lg">{e}</span>
+                  <span className="font-en font-bold text-[12px]" dir="ltr">{w}</span>
+                  <span className="text-[10px] text-slate-500">{fa}</span>
+                  <SpeakButtons text={w} variant="icon" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="mt-10 font-black text-xl">🪄 مصوت‌های بلند با e جادویی</h2>
+      <p className="text-xs text-slate-500 mt-1">e آخر خوانده نمی‌شود، ولی مصوت قبلش را از کوتاه به بلند تبدیل می‌کند: cap → cape.</p>
+      <div className="mt-3 grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        {LONG_VOWELS.map((v) => (
+          <div key={v.t} className="bg-white rounded-3xl p-4 border shadow">
+            <div className="flex items-center justify-between">
+              <span className="font-en font-black text-2xl text-fuchsia-600" dir="ltr">{v.t}</span>
+              <SpeakButtons text={v.ex.map(([w]) => w).join(", ")} variant="icon" />
+            </div>
+            <div className="text-[11px] font-bold text-slate-500 mt-1">{v.fa}</div>
+            <div className="text-[10px] text-slate-400 font-bold mt-0.5">💡 {v.tip}</div>
+            <div className="mt-2 space-y-1.5">
+              {v.ex.map(([w, e, fa]) => (
+                <div key={w} className="flex items-center justify-between gap-1 bg-slate-50 border rounded-xl px-2 py-1.5">
+                  <span className="text-lg">{e}</span>
+                  <span className="font-en font-bold text-[12px]" dir="ltr">{w}</span>
+                  <span className="text-[10px] text-slate-500">{fa}</span>
+                  <SpeakButtons text={w} variant="icon" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="mt-10 font-black text-xl">✂️ تلفظ پایانه‌های -ed و -s</h2>
+      <p className="text-xs text-slate-500 mt-1">این دو پسوند پرتکرارترین تلفظ‌های اشتباه را می‌سازند؛ سه حالت هر کدام را با مثال بشنو.</p>
+      <div className="mt-3 grid md:grid-cols-2 gap-4">
+        <div className="bg-white rounded-3xl p-5 border shadow">
+          <div className="font-black">🔹 پایانهٔ -ed (گذشته)</div>
+          <div className="mt-3 space-y-3">
+            {ED_SOUNDS.map((x) => (
+              <div key={x.t} className="rounded-2xl bg-slate-50 border p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-en font-black text-lg text-indigo-700" dir="ltr">{x.t}</span>
+                  <span className="text-[10px] font-bold text-slate-500">{x.when}</span>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {x.ex.map(([w, fa]) => (
+                    <span key={w} className="inline-flex items-center gap-1 bg-white border rounded-xl px-2 py-1">
+                      <span className="font-en font-bold text-[12px]" dir="ltr">{w}</span>
+                      <span className="text-[10px] text-slate-500">{fa}</span>
+                      <SpeakButtons text={w} variant="icon" />
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="bg-white rounded-3xl p-5 border shadow">
+          <div className="font-black">🔹 پایانهٔ -s (جمع و سوم شخص)</div>
+          <div className="mt-3 space-y-3">
+            {S_SOUNDS.map((x) => (
+              <div key={x.t} className="rounded-2xl bg-slate-50 border p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-en font-black text-lg text-teal-700" dir="ltr">{x.t}</span>
+                  <span className="text-[10px] font-bold text-slate-500">{x.when}</span>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {x.ex.map(([w, fa]) => (
+                    <span key={w} className="inline-flex items-center gap-1 bg-white border rounded-xl px-2 py-1">
+                      <span className="font-en font-bold text-[12px]" dir="ltr">{w}</span>
+                      <span className="text-[10px] text-slate-500">{fa}</span>
+                      <SpeakButtons text={w} variant="icon" />
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <h2 className="mt-10 font-black text-xl">🎯 تکیهٔ واژه (کدام هجا بلندتر؟)</h2>
+      <p className="text-xs text-slate-500 mt-1">در انگلیسی هر واژه یک هجای تکیه‌دار دارد؛ جابه‌جایی تکیه، معنا یا نقش کلمه را عوض می‌کند.</p>
+      <div className="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {STRESS.map((x) => (
+          <div key={x.word} className="bg-white rounded-2xl p-4 border shadow">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-en font-black text-[15px] text-indigo-700" dir="ltr">{x.word}</span>
+              <SpeakButtons text={x.word.replace(" / ", ", ")} variant="icon" />
+            </div>
+            <div className="text-[12px] font-black mt-1">{x.fa}</div>
+            <div className="text-[11px] text-slate-500 leading-5 mt-0.5">{x.tip}</div>
           </div>
         ))}
       </div>

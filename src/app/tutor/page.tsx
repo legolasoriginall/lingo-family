@@ -133,7 +133,7 @@ function GramStep({ pick, onNext }: { pick: LessonPick; onNext: () => void }) {
 export default function TutorPage() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
-  const [chips, setChips] = useState<string[]>([...TUTOR_CHIPS, "🧭 مسیر صفر تا صد", "📅 چالش ۳۰ روزه", "🧩 فعل عبارتی", "🔀 فرق کلمات", "🚫 اشتباه رایج", "🧱 هم‌نشینی", "📍 حرف اضافه", "🏗️ ساختار جمله", "🧬 ساخت واژه", "✍️ تمرین جمله‌سازی", "🔤 املا", "🎧 تلفظ مشابه", "✉️ الگوی نوشتاری", "📖 متن بخوان", "🎭 نقش‌آفرینی", "📊 پروفایلم رو تحلیل کن", "🎯 آزمون تطبیقی", "🇺🇸🇬🇧 آزمون US/UK", "🎓 آزمون آکادمیک", "🎙️ آزمون گفتار پیوسته"]);
+  const [chips, setChips] = useState<string[]>(["🗣️ «ممنون» به انگلیسی چی میشه؟", "🔬 این جمله را تحلیل کن: I have a red car.", "🧭 من کجای مسیرم؟", ...TUTOR_CHIPS, "🧭 مسیر صفر تا صد", "📅 چالش ۳۰ روزه", "🧩 فعل عبارتی", "🔀 فرق کلمات", "🚫 اشتباه رایج", "🧱 هم‌نشینی", "📍 حرف اضافه", "🏗️ ساختار جمله", "🧬 ساخت واژه", "✍️ تمرین جمله‌سازی", "🔤 املا", "🎧 تلفظ مشابه", "✉️ الگوی نوشتاری", "📖 متن بخوان", "🎭 نقش‌آفرینی", "📊 پروفایلم رو تحلیل کن", "🎯 آزمون تطبیقی", "🇺🇸🇬🇧 آزمون US/UK", "🎓 آزمون آکادمیک", "🎙️ آزمون گفتار پیوسته"]);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [drill, setDrill] = useState<Drill | null>(null);
@@ -562,7 +562,7 @@ export default function TutorPage() {
           </div>
           <div className="flex gap-2">
             <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(input)}
-              placeholder="...از استاد بپرس (مثل: apple یعنی چی؟)" className="flex-1 px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold text-sm" />
+              placeholder="...از استاد بپرس (مثل: apple یعنی چی؟ / قبض آب را چطور بگم؟)" className="flex-1 px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold text-sm" />
             <button onClick={() => send(input)} className="px-5 py-3 rounded-2xl btn-magic text-white font-black">➤</button>
           </div>
         </div>

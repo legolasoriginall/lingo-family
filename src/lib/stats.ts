@@ -27,6 +27,7 @@ import { CONNECTED_ITEMS } from "./connected-speech";
 import { ACADEMIC_WORDS } from "./academic-words";
 import { CAN_DO_MISSIONS } from "./can-do";
 import { ROLEPLAYS } from "./roleplay";
+import { DICTATION_SENTENCES, PRACTICE_SENTENCES, TRANSLATE_SENTENCES, WORKSHEET_SOURCES } from "./practice-data";
 
 function compute() {
   let bookWords = 0;
@@ -76,6 +77,10 @@ function compute() {
     academicWords: ACADEMIC_WORDS.length,
     missions: CAN_DO_MISSIONS.length,
     roleplays: ROLEPLAYS.length,
+    practiceSentences: PRACTICE_SENTENCES.length,
+    dictationSentences: DICTATION_SENTENCES.length,
+    translateSentences: TRANSLATE_SENTENCES.length,
+    worksheetSources: WORKSHEET_SOURCES.length,
   };
 }
 

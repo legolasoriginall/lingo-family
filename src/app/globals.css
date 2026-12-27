@@ -149,6 +149,53 @@ img { user-select: none; }
 .print-sheet th, .print-sheet td { border: 1px solid #999; padding: 6px 8px; text-align: right; }
 .print-sheet h2 { font-size: 20px; font-weight: 900; margin: 12px 0 6px; }
 
+/* ---------- printable worksheets ---------- */
+@page { size: A4; margin: 12mm; }
+.ws-page {
+  background: #fff; color: #0f172a;
+  border: 1px solid #e2e8f0; border-radius: 1.5rem; padding: 1.75rem;
+  box-shadow: 0 10px 30px -18px rgba(79, 70, 229, .35);
+}
+.ws-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; border-bottom: 2px solid #c7d2fe; padding-bottom: .6rem; margin-bottom: 1rem; }
+.ws-title { font-size: 1.15rem; font-weight: 900; color: #312e81; }
+.ws-sub { font-size: 12px; font-weight: 800; color: #4f46e5; margin-top: 2px; }
+.ws-meta { font-size: 12px; font-weight: 700; color: #475569; line-height: 2; white-space: nowrap; }
+.ws-sheet { margin-top: 1rem; }
+.ws-sheet h2 { font-size: 1rem; font-weight: 900; color: #1e1b4b; margin: 0 0 .25rem; }
+.ws-note { font-size: 11px; color: #64748b; margin-bottom: .5rem; }
+.ws-num { font-family: "Nunito", sans-serif; font-weight: 900; color: #4f46e5; min-width: 1.4rem; display: inline-block; }
+.ws-en { font-family: "Nunito", "Vazirmatn", sans-serif; font-weight: 800; direction: ltr; unicode-bidi: isolate; }
+.ws-trace-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #cbd5e1; }
+.ws-word-info { width: 105px; flex-shrink: 0; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; }
+.ws-trace-lines { flex: 1; display: flex; align-items: center; gap: 16px; direction: ltr; }
+.ws-trace { font-family: "Nunito", sans-serif; font-weight: 800; font-size: 21px; letter-spacing: .12em; color: #cbd5e1; white-space: nowrap; }
+.ws-line { flex: 1; min-width: 80px; border-bottom: 1.5px solid #94a3b8; height: 28px; }
+.ws-match { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; }
+.ws-match-col { display: flex; flex-direction: column; }
+.ws-match-item { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: 1px dotted #cbd5e1; font-size: 15px; font-weight: 700; }
+.ws-match-item .ws-en { font-size: 16px; }
+.ws-blank { margin-inline-start: auto; color: #94a3b8; font-family: "Nunito", sans-serif; font-size: 12px; }
+.ws-bank { display: flex; flex-wrap: wrap; gap: 6px; border: 1.5px dashed #a5b4fc; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; background: #f8fafc; }
+.ws-bank span { font-family: "Nunito", sans-serif; font-weight: 800; font-size: 13px; background: #eef2ff; color: #3730a3; border-radius: 6px; padding: 2px 9px; }
+.ws-fill-item { display: flex; gap: 6px; align-items: baseline; padding: 6px 0; border-bottom: 1px dotted #cbd5e1; font-size: 15px; }
+.ws-dict-item { display: flex; gap: 6px; padding: 8px 0; }
+.ws-dict-body { flex: 1; }
+.ws-dict-fa { font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 6px; }
+.ws-dict-line { border-bottom: 1.5px solid #94a3b8; height: 30px; }
+.ws-key { margin-top: 1.25rem; padding-top: .75rem; border-top: 2px dashed #fbbf24; }
+.ws-key h2 { font-size: .95rem; font-weight: 900; color: #92400e; margin: 0 0 .4rem; }
+.ws-key-block { margin-bottom: .5rem; }
+.ws-key-title { font-size: 12px; font-weight: 900; color: #475569; margin-bottom: 2px; }
+.ws-key-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; font-size: 12px; color: #334155; }
+.dark .ws-page { background: #fff !important; color: #0f172a !important; border-color: #e2e8f0 !important; }
+.dark .ws-page h2 { color: #1e1b4b !important; }
+@media print {
+  .ws-page { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+  .ws-sheet + .ws-sheet, .ws-key { break-before: page; }
+  .ws-sheet { break-inside: avoid; }
+  .ws-key { border-top: 0; }
+}
+
 /* ---------- certificate ---------- */
 .cert-frame { border: 6px double #f59e0b; background: linear-gradient(180deg,#fffdf5,#fef9c3); }
 .dark .cert-frame { background: linear-gradient(180deg,#1a1440,#141c3f); border-color: #f59e0b; }

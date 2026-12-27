@@ -1361,7 +1361,7 @@ ${fa}
     }, ctx);
   }
   // ---- grammar: passive voice ----
-  if (/مجهول|passive|被動|معلوم/.test(q)) {
+  if (/مجهول|passive|معلوم/.test(q)) {
     return withCtx({
       text: `🕰️ مجهول (Passive Voice):
 فرمول: be + V3 (past participle)
@@ -1462,7 +1462,7 @@ ${fa}
   if (/سوال پرسیدن|چطور سوال|سوال بپرسم|پرسش/.test(q)) {
     return withCtx({
       text: `❓ سوال پرسیدن (بسیار مهم!):
-کلمات پرسشی: who (کی), what (چه), where (کجا), when (کогда), why (چرا), how (چطور)
+کلمات پرسشی: who (کی), what (چه), where (کجا), when (کی), why (چرا), how (چطور)
 • Who is he? (او کیست؟)
 • What is this? (این چیست؟)
 • Where do you live? (کجا زندگی می‌کنی؟)

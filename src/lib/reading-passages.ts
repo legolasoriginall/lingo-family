@@ -1,4 +1,5 @@
-export type ReadingLevel = "A1" | "A2" | "B1" | "B2" | "C1";
+import { READING_PASSAGES_MORE } from "./reading-passages-more";
+export type ReadingLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 
 export type ReadingQ = {
   qEn: string;
@@ -25,9 +26,9 @@ const R = (
   text: string, textFa: string, gloss: [string, string][], questions: ReadingQ[],
 ): ReadingPassage => ({ id, level, topic, title, titleFa, text, textFa, gloss: gloss.map(([en, fa]) => ({ en, fa })), questions });
 
-export const READING_LEVELS: ReadingLevel[] = ["A1", "A2", "B1", "B2", "C1"];
+export const READING_LEVELS: ReadingLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
-export const READING_PASSAGES: ReadingPassage[] = [
+const READING_PASSAGES_BASE: ReadingPassage[] = [
   // ───────────────── A1 ─────────────────
   R("r-a1-morning", "A1", "زندگی روزمره", "My Morning", "صبح من",
     "I get up at seven o'clock. I drink a glass of water and brush my teeth. Then I have bread and tea for breakfast. I leave home at eight and take the bus to school. My first lesson starts at eight thirty. I like Monday because I have English.",
@@ -183,6 +184,9 @@ export const READING_PASSAGES: ReadingPassage[] = [
       { qEn: "How does the author define critical reading?", qFa: "نویسنده خواندن انتقادی را چگونه تعریف می‌کند؟", options: ["Rejecting every claim", "Asking what must be true for a claim to deserve trust", "Reading only academic books", "Memorising statistics"], answer: 1, explainFa: "«asking what would have to be true for a statement to deserve our trust»." },
     ]),
 ];
+
+/** ۱۵ متن اصلی + ۱۶ متن تازه = ۳۱ متن از A1 تا C2. */
+export const READING_PASSAGES: ReadingPassage[] = [...READING_PASSAGES_BASE, ...READING_PASSAGES_MORE];
 
 export function readingByLevel(level: ReadingLevel | "همه" = "همه"): ReadingPassage[] {
   return level === "همه" ? READING_PASSAGES : READING_PASSAGES.filter((p) => p.level === level);

@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { READING_LEVELS, READING_PASSAGES, readingByLevel, type ReadingPassage } from "@/lib/reading-passages";
+import { READING_LEVELS, READING_PASSAGES, readingByLevel, type ReadingPassage, type ReadingLevel } from "@/lib/reading-passages";
 import { faNum } from "@/lib/stats";
 
 import { SpeakButtons } from "@/components/speak";
@@ -13,7 +13,7 @@ export default function ReadingPage() {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [checked, setChecked] = useState(false);
 
-  const list = useMemo(() => readingByLevel(level as "همه" | "A1" | "A2" | "B1" | "B2" | "C1"), [level]);
+  const list = useMemo(() => readingByLevel(level as ReadingLevel | "همه"), [level]);
   const score = sel.questions.filter((q, i) => answers[i] === q.answer).length;
 
   const choose = (p: ReadingPassage) => {
@@ -23,10 +23,10 @@ export default function ReadingPage() {
   return (
     <div className="space-y-4">
       <div className="bg-gradient-to-l from-teal-600 via-emerald-600 to-green-600 text-white rounded-3xl p-5 shadow-lg">
-        <div className="text-xs font-black opacity-80">ورودی واقعی، از A1 تا C1</div>
+        <div className="text-xs font-black opacity-80">ورودی واقعی، از A1 تا C2</div>
         <h1 className="text-2xl font-black mt-1">📖 خواندن درجه‌بندی‌شده با درک مطلب</h1>
         <p className="text-sm opacity-90 mt-1 leading-6">
-          {faNum(READING_PASSAGES.length)} متن کوتاه و اصیل در ۵ سطح CEFR، با ترجمهٔ فارسی، واژه‌های کلیدی و {faNum(READING_PASSAGES.reduce((n, p) => n + p.questions.length, 0))} پرسش درک مطلب.
+          {faNum(READING_PASSAGES.length)} متن کوتاه و اصیل در ۶ سطح CEFR (A1 تا C2)، با ترجمهٔ فارسی، واژه‌های کلیدی و {faNum(READING_PASSAGES.reduce((n, p) => n + p.questions.length, 0))} پرسش درک مطلب.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href="/tutor" className="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-black hover:bg-white/30">🦉 آزمون درک مطلب بگیر</Link>

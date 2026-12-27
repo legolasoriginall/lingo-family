@@ -1,3 +1,4 @@
+import { WORD_PACKS_MORE } from "./word-packs-more";
 import { SEED_BOOKS } from "./family-data";
 
 export type PackWord = {
@@ -17,7 +18,7 @@ const W = (en: string, fa: string, ph: string, emoji: string, exEn: string, exFa
 
 export const PACK_LEVELS = ["همه", "پایه", "متوسط", "پیشرفته"] as const;
 
-export const WORD_PACKS: WordPack[] = [
+const WORD_PACKS_BASE: WordPack[] = [
   { id: "wild-animals", titleFa: "حیوانات وحش و باغ‌وحش", emoji: "🦁", level: "پایه", words: [
     W("lion", "شیر", "/ˈlaɪ.ən/", "🦁", "The lion is the king of the jungle.", "شیر پادشاه جنگل است.", "noun"),
     W("tiger", "ببر", "/ˈtaɪ.ɡər/", "🐯", "A tiger has orange fur and black stripes.", "ببر موی نارنجی و خط‌های سیاه دارد.", "noun"),
@@ -451,6 +452,9 @@ export const WORD_PACKS: WordPack[] = [
     W("hang out", "وقت گذراندن", "/hæŋ aʊt/", "🧑‍🤝‍🧑", "We hang out at the park.", "ما در پارک وقت می‌گذرانیم.", "phrase"),
   ] },
 ];
+
+/** ۲۴ بستهٔ اصلی + ۵ بستهٔ تازه = ۲۹ بستهٔ موضوعی. */
+export const WORD_PACKS: WordPack[] = [...WORD_PACKS_BASE, ...WORD_PACKS_MORE];
 
 const SEED_WORD_SET = new Set<string>();
 SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => SEED_WORD_SET.add(v.en.toLowerCase()))));

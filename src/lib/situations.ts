@@ -1,3 +1,4 @@
+import { SITUATIONS_MORE } from "./situations-more";
 export type SituationLine = { en: string; fa: string; note?: string };
 
 export type Situation = {
@@ -9,7 +10,7 @@ const P = (en: string, fa: string, note?: string): SituationLine => ({ en, fa, n
 
 export const SITUATION_LEVELS = ["همه", "پایه", "متوسط", "پیشرفته"] as const;
 
-export const SITUATIONS: Situation[] = [
+const SITUATIONS_BASE: Situation[] = [
   { id: "greeting", titleFa: "سلام و معرفی خود", emoji: "👋", level: "پایه", tags: ["سلام", "معرفی", "اسم", "احوال‌پرسی"], lines: [
     P("Hi! My name is Sara.", "سلام! اسم من ساراست.", "اسم خودت را جای Sara بگذار."),
     P("Nice to meet you.", "از آشنایی با تو خوشحالم.", "پاسخ: Nice to meet you too."),
@@ -211,6 +212,9 @@ export const SITUATIONS: Situation[] = [
     P("Good night! Sweet dreams.", "شب بخیر! خواب‌های شیرین."),
   ] },
 ];
+
+/** ۲۰ موقعیت اصلی + ۸ موقعیت تازه = ۲۸ موقعیت روزمره. */
+export const SITUATIONS: Situation[] = [...SITUATIONS_BASE, ...SITUATIONS_MORE];
 
 export function situationOfDay(): Situation {
   const day = Math.floor(Date.now() / 86_400_000);

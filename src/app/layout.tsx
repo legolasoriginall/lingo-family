@@ -62,6 +62,10 @@ function Nav() {
             <button className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700">✨ بیشتر ▾</button>
             <div className="absolute left-0 top-full pt-2 hidden group-hover:block group-focus-within:block z-50">
               <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-[27rem] text-right grid grid-cols-2 gap-0.5">
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/daily">🗓️ مأموریت روزانه</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/dictation">🎧 تمرین دیکته</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/translate">🔁 تمرین ترجمه</Link>
+                <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/worksheets">🖨️ کاربرگ چاپی</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/plan">🗓️ برنامه ۳۰ روزه</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/journey">🧭 مسیر A1 تا C2</Link>
                 <Link className="block px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/beginner">🚀 راهنمای صفر تا صد</Link>
@@ -113,6 +117,10 @@ function Nav() {
       <div className="md:hidden border-t border-indigo-50 overflow-x-auto scrollbar-cute">
         <div className="flex gap-1 px-3 py-2 text-[13px] font-bold whitespace-nowrap">
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/">خانه</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-amber-100" href="/daily">🗓️ مأموریت روزانه</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-sky-50" href="/dictation">🎧 دیکته</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-teal-50" href="/translate">🔁 ترجمه</Link>
+          <Link className="px-3 py-1.5 rounded-lg bg-orange-50" href="/worksheets">🖨️ کاربرگ</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/books">📚 کتاب‌ها</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/flashcards">🃏 فلش‌کارت</Link>
           <Link className="px-3 py-1.5 rounded-lg bg-indigo-50" href="/games">🎮 بازی</Link>
@@ -208,6 +216,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/dictionary">دیکشنری تصویری {faNum(STATS.words)} واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
                 <li><Link href="/plan">برنامه ۳۰ روزه صفر تا صد 🗓️</Link></li>
+                <li><Link href="/daily">مأموریت روزانه 🗓️</Link></li>
+                <li><Link href="/dictation">تمرین دیکته ({faNum(STATS.dictationSentences)}) 🎧</Link></li>
+                <li><Link href="/translate">تمرین ترجمه ({faNum(STATS.translateSentences)}) 🔁</Link></li>
+                <li><Link href="/worksheets">کاربرگ چاپی ({faNum(STATS.worksheetSources)} درس و بسته) 🖨️</Link></li>
                 <li><Link href="/roadmap">نقشه راه صفر تا صد 🗺️</Link></li>
                 <li><Link href="/journey">مسیر کامل A1 تا C2 🧭</Link></li>
                 <li><Link href="/can-do">{faNum(STATS.missions)} مأموریت «من می‌توانم» A1–C2 ✅</Link></li>

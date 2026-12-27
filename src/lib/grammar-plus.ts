@@ -1,3 +1,5 @@
+import { GRAMMAR_CARDS_MORE } from "./grammar-cards-more";
+
 export type GrammarCard = {
   id: string;
   titleFa: string;
@@ -11,7 +13,7 @@ export type GrammarCard = {
 };
 
 /** برگه‌های گرامری تکمیلی که در ۹۰ درس کتاب‌ها کامل پوشش داده نشده‌اند. */
-export const GRAMMAR_CARDS: GrammarCard[] = [
+const GRAMMAR_CARDS_BASE: GrammarCard[] = [
   {
     id: "articles",
     titleFa: "حرف تعریف a / an / the",
@@ -253,6 +255,9 @@ export const GRAMMAR_CARDS: GrammarCard[] = [
     pattern: /will.*going to|going to.*will|فرق will|will یا going/i,
   },
 ];
+
+/** همهٔ برگه‌های گرامری: ۱۶ برگهٔ اصلی + ۳۴ برگهٔ تکمیلی مسیر A1 تا C2. */
+export const GRAMMAR_CARDS: GrammarCard[] = [...GRAMMAR_CARDS_BASE, ...GRAMMAR_CARDS_MORE];
 
 /** پیدا کردن برگهٔ گرامری مناسب برای سوال کاربر (فقط وقتی دربارهٔ معنی/ترجمهٔ یک کلمه نیست). */
 export function findGrammarCard(raw: string): GrammarCard | null {

@@ -86,6 +86,10 @@ const FEATURES = [
   { e: "🗣️", t: "جمله‌های موقعیتی", d: `${SITUATIONS.length} موقعیت واقعی (رستوران، فرودگاه، دکتر، خرید…) با جمله‌های انگلیسی + فارسی و پخش صدا.` },
   { e: "✍️", t: "تمرین نوشتن با تصحیح فوری", d: `${WRITING_PROMPTS.length} موضوع از پایه تا پیشرفته؛ اشتباه‌هایت را همان لحظه می‌بینی و امتیاز می‌گیری.` },
   { e: "🎧", t: "تمرین شنیداری", d: "جمله را می‌شنوی و واژهٔ درست را انتخاب می‌کنی؛ سه سطح و سه سرعت پخش." },
+  { e: "🗓️", t: "مأموریت روزانهٔ هوشمند", d: "واژه، جملهٔ کاربردی، اصطلاح، نکته و چالش ۵ سوالی هر روز — با تیک پیشرفت و جایزهٔ ۳۰ XP برای تکمیل همه." },
+  { e: "🎧", t: "دیکتهٔ شنیداری با تصحیح کلمه‌به‌کلمه", d: `${faNum(STATS.dictationSentences)} جمله از کتاب‌ها و واژه‌نامه؛ دو لحجه، سه سرعت و نمایش دقیق کلمه‌های درست، اشتباه و جاافتاده.` },
+  { e: "🔁", t: "ترجمهٔ فارسی ← انگلیسی", d: `${faNum(STATS.translateSentences)} جمله با تصحیح فوری، راهنمای حرف اول و بازخورد کلمه‌به‌کلمه.` },
+  { e: "🖨️", t: "کاربرگ چاپی A4", d: `از هر درس یا بستهٔ واژه‌نامه: رونویسی، وصل‌کردن، جای خالی و دیکته + پاسخ‌نامه در صفحهٔ جدا.` },
 ];
 
 const STEPS = [
@@ -226,6 +230,10 @@ export default function Home() {
             { e: "🔀", t: "کلمات گیج‌کننده", d: `${STATS.confusingPairs} جفت کلمه`, href: "/confusing-words", c: "from-rose-400 to-pink-600" },
             { e: "🕰️", t: "۱۲ زمان انگلیسی", d: "فرمول + مثال + اشتباه", href: "/tenses", c: "from-orange-400 to-red-600" },
             { e: "🚫", t: "اشتباه‌های رایج", d: `${STATS.mistakes} غلط پرتکرار`, href: "/mistakes", c: "from-slate-500 to-slate-700" },
+            { e: "🗓️", t: "مأموریت روزانه", d: "واژه، اصطلاح، نکته و چالش ۵ سوالی هر روز", href: "/daily", c: "from-amber-400 to-orange-600" },
+            { e: "🎧", t: "تمرین دیکته", d: `${STATS.dictationSentences} جمله با تصحیح کلمه‌به‌کلمه`, href: "/dictation", c: "from-sky-400 to-indigo-600" },
+            { e: "🔁", t: "تمرین ترجمه", d: `${STATS.translateSentences} جملهٔ فارسی ← انگلیسی`, href: "/translate", c: "from-teal-400 to-emerald-600" },
+            { e: "🖨️", t: "کاربرگ چاپی", d: `${STATS.worksheetSources} درس و بسته + پاسخ‌نامه`, href: "/worksheets", c: "from-orange-400 to-rose-600" },
           ].map((x) => (
             <Link key={x.t} href={x.href} className="bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover">
               <div className={`w-14 h-14 rounded-2xl grid place-items-center text-3xl text-white shadow-lg bg-gradient-to-br ${x.c}`}>{x.e}</div>

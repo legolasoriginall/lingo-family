@@ -26,6 +26,8 @@ import { SPELLING_ITEMS, SPELLING_KINDS, findSpelling, type SpellingItem } from 
 import { MINIMAL_PAIRS, findMinimalPair, type MinimalPair } from "./minimal-pairs";
 import { WRITING_TEMPLATES, WRITING_CATS, findTemplate, type WritingTemplate } from "./writing-templates";
 import { READING_PASSAGES, READING_LEVELS, findPassage, type ReadingPassage, type ReadingLevel } from "./reading-passages";
+import { tutorPlus } from "./tutor-plus";
+import { TIP_A1, TIP_A2, TIP_B1, TIP_B2, TIP_C1C2, TIP_PHONICS, TIPS_LEVELS } from "./tips-levels";
 
 const withCtx = (r: TutorReply, ctx: TutorOpts["ctx"]): TutorReplyFull => ({ ...r, ctx: ctx ?? null });
 
@@ -420,6 +422,10 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
     }
   }
 
+  // ---- توانایی‌های تکمیلی (زودهنگام، چون درخواست صریح‌اند): «چطور بگم…»، کالبدشکافی جمله، «من کجای مسیرم؟» ----
+  const plus = tutorPlus(q, opts);
+  if (plus) return plus;
+
   // ---- راهنمای والدین (قبل از intent عمومی «راهنما» تا سایه نشود) ----
   if (/والدین|والد|پدر و مادر|پدرمادر|برای والد|راهنمای والد/.test(q)) {
     return withCtx({
@@ -463,10 +469,13 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
 🗣️ ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length} جملهٔ کاربردی • ${sitLines} جملهٔ موقعیتی در ${SITUATIONS.length} موقعیت
 ✍️ ${WRITING_PROMPTS.length} موضوع نوشتن • 💡 ${ALL_TIPS.length} نکتهٔ یکتای یادگیری در ${ALL_TIP_CATS.length} دسته
 🧭 مسیر صفر تا صد A1 تا C2 + چالش ۳۰ روزه
+🗣️ «چطور بگم …؟»: ترجمهٔ فارسی ← انگلیسی با جست‌وجو در ${STATS.translateSentences} جملهٔ آماده
+🔬 کالبدشکافی جمله: معنی کلمه‌به‌کلمه + نوع جمله + زمان حدسی
+🧭 «من کجای مسیرم؟»: موقعیت دقیق تو + قدم بعدی + سه کار مشخص
 
 📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه
 
-فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»`,
+فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»`,
       link: { href: "/journey", label: "مسیر کامل صفر تا صد 🧭" },
       chips: ["🧩 فعل عبارتی", "🔀 فرق کلمات", "🕰️ ۱۲ زمان", "💡 یه نکته بگو"],
     }, ctx);
@@ -855,6 +864,22 @@ ${picks.map((m) => `❌ ${m.wrong}\n✅ ${m.right}\nچرا؟ ${m.fa}`).join("\n\
       link: { href: "/progress", label: "داشبورد پیشرفت 📊" },
       chips: ["📅 برنامه امروز", "از من آزمون بگیر 📝", "🧭 مسیر صفر تا صد"],
     }, ctx);
+  }
+
+  // ---- نکتهٔ سطح‌دار (A1 تا C2 و فونیکس) ----
+  if (/نکته/.test(q) && /(?:A1|A2|B1|B2|C1|C2|فونیکس|املا|سطح)/i.test(q) && !/آزمون|تلفظ/.test(q)) {
+    const lv = (q.match(/\b(A1|A2|B1|B2|C1|C2)\b/i)?.[1] ?? "").toUpperCase();
+    const cat = lv === "A1" ? TIP_A1 : lv === "A2" ? TIP_A2 : lv === "B1" ? TIP_B1 : lv === "B2" ? TIP_B2
+      : lv === "C1" || lv === "C2" ? TIP_C1C2 : TIP_PHONICS;
+    const pool = TIPS_LEVELS.filter((t) => t.cat === cat);
+    if (pool.length) {
+      const t = pool[Math.floor(Math.random() * pool.length)];
+      return withCtx({
+        text: `${t.e} ${t.t}\n${t.d}\n\n📂 دسته: ${t.cat} • ${pool.length} نکته در این سطح`,
+        link: { href: "/tips", label: `همهٔ ${ALL_TIPS.length} نکته 💡` },
+        chips: ["یه نکته دیگه 💡", "🧭 من کجای مسیرم؟", "📅 برنامه امروز"],
+      }, ctx);
+    }
   }
 
   // ---- نکتهٔ یکتای روز (نکتهٔ تلفظ را به tutor.ts واگذار می‌کنیم) ----
