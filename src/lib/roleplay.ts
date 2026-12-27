@@ -1,26 +1,8 @@
-import { faNum } from "./stats";
+import { faNum } from "./fa-num";
+import { ROLEPLAYS_MORE } from "./roleplay-more";
+import type { Roleplay, RoleplayTurn } from "./roleplay-types";
 
-export type RoleplayTurn = {
-  tutor: string;
-  tutorFa: string;
-  hint: string;
-  keywords: string[];
-  model: string;
-  modelFa: string;
-};
-
-export type Roleplay = {
-  id: string;
-  titleFa: string;
-  titleEn: string;
-  level: "A1" | "A2" | "B1" | "B2" | "C1";
-  setting: string;
-  role: string;
-  goal: string;
-  turns: RoleplayTurn[];
-  tip: string;
-  link: string;
-};
+export type { Roleplay, RoleplayTurn };
 
 /** شبیه‌ساز مکالمهٔ نقش‌آفرینی: هر نوبت بازخورد و جملهٔ نمونه دارد. */
 export const ROLEPLAYS: Roleplay[] = [
@@ -146,21 +128,29 @@ export const ROLEPLAYS: Roleplay[] = [
   },
 ];
 
+/** ۱۲ نقش‌آفرینی پایه + ۱۰ نقش‌آفرینی تازه = ۲۲ موقعیت مکالمه. */
+export const ROLEPLAYS_ALL: Roleplay[] = [...ROLEPLAYS, ...ROLEPLAYS_MORE];
+
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z' -]/g, " ").replace(/\s+/g, " ").trim();
 
 /** انتخاب سناریو بر اساس نام یا سطح؛ در نبودِ تطابق، تصادفی. */
 export function pickRoleplay(q = ""): Roleplay {
   const s = q.toLowerCase();
-  const found = ROLEPLAYS.find((r) =>
+  const found = ROLEPLAYS_ALL.find((r) =>
     s.includes(r.titleFa.replace(/^در |^نزد /, "")) || s.includes(r.titleEn.toLowerCase()) ||
     (s.includes("مصاحبه") && r.id === "interview") || (s.includes("کافه") && r.id === "cafe") ||
     (s.includes("پزشک") && r.id === "doctor") || (s.includes("فرودگاه") && r.id === "travel") ||
     (s.includes("مسیر") && r.id === "directions") || (s.includes("اجاره") && r.id === "apartment") ||
     (s.includes("ارائه") && r.id === "presentation") || (s.includes("آکادمیک") && r.id === "academic") ||
     (s.includes("تلفن") && r.id === "phone") || (s.includes("خرید") && r.id === "shopping") ||
-    (s.includes("سوءتفاهم") && r.id === "conflict") || (s.includes("دوست") && r.id === "friendship"));
+    (s.includes("سوءتفاهم") && r.id === "conflict") || (s.includes("دوست") && r.id === "friendship") ||
+    (s.includes("آشنایی") && r.id === "meet") || (s.includes("نانوایی") && r.id === "bakery") ||
+    (s.includes("کتابخانه") && r.id === "library") || (s.includes("تاکسی") && r.id === "taxi") ||
+    (s.includes("رستوران") && r.id === "restaurant") || (s.includes("هتل") && r.id === "hotel-checkin") ||
+    (s.includes("بانک") && r.id === "bank") || (s.includes("باشگاه") && r.id === "gym") ||
+    (s.includes("گم") && r.id === "lost") || (s.includes("آخر هفته") && r.id === "weekend-chat"));
   if (found) return found;
-  return ROLEPLAYS[Math.floor(Math.random() * ROLEPLAYS.length)];
+  return ROLEPLAYS_ALL[Math.floor(Math.random() * ROLEPLAYS_ALL.length)];
 }
 
 /** ارزیابیِ پاسخِ کاربر در یک نوبتِ نقش‌آفرینی. */

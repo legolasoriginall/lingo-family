@@ -1,0 +1,20 @@
+import type { WritingPrompt } from "./writing";
+
+/** ۱۲ موضوع نوشتاری تازه (۴ پایه، ۴ متوسط، ۴ پیشرفته) — مکمل ۲۴ موضوع فعلی. */
+export const WRITING_PROMPTS_MORE: WritingPrompt[] = [
+  // ── پایه ────────────────────────────────────────────────────────────────
+  { id: "w-pet", level: "پایه", titleFa: "حیوان خانگی من", promptEn: "Write about your pet or a pet you want: what it is, what it looks like and what it likes to eat.", tips: ["با I have a ... شروع کن", "صفت‌های ساده: cute, small, fluffy"], words: ["pet", "cat", "dog", "cute", "feed"] },
+  { id: "w-color", level: "پایه", titleFa: "رنگ مورد علاقه‌ام", promptEn: "Write about your favorite color: what things in your room are that color.", tips: ["از My favorite color is ... استفاده کن", "چند چیز را نام ببر: bag, shirt, wall"], words: ["favorite", "color", "blue", "red", "room"] },
+  { id: "w-toy", level: "پایه", titleFa: "اسباب‌بازی محبوبم", promptEn: "Describe your favorite toy: what it is, who gave it to you and how you play with it.", tips: ["از This is my ... استفاده کن", "بگو چه کسی آن را داده: My aunt gave it to me"], words: ["toy", "play", "gave", "favorite", "fun"] },
+  { id: "w-lunch", level: "پایه", titleFa: "ناهار مدرسه", promptEn: "Write about what you eat for lunch at school and what you like or don't like.", tips: ["از I eat ... / I don't like ... استفاده کن", "غذاها را با a / an یا جمع بنویس"], words: ["lunch", "rice", "chicken", "like", "sandwich"] },
+  // ── متوسط ───────────────────────────────────────────────────────────────
+  { id: "w-hobby", level: "متوسط", titleFa: "سرگرمی من", promptEn: "Write about a hobby you enjoy: how you started it, how often you do it and why you like it.", tips: ["از I started ... when I was ... استفاده کن", "قید تکرار: twice a week, every day"], words: ["hobby", "started", "often", "enjoy", "free time"] },
+  { id: "w-festival", level: "متوسط", titleFa: "یک جشن سنتی", promptEn: "Describe a traditional festival in your country: when it happens, what people do and what you eat.", tips: ["از It is celebrated in ... استفاده کن", "سه کار رایج مردم را بگو"], words: ["festival", "celebrate", "family", "food", "traditional"] },
+  { id: "w-phone-app", level: "متوسط", titleFa: "اپلیکیشن مورد علاقه‌ام", promptEn: "Write about an app you use every day: what it does, how it helps you and one problem with it.", tips: ["از I use ... every day استفاده کن", "مزیت و یک ایراد را بگو"], words: ["app", "use", "help", "useful", "problem"] },
+  { id: "w-neighborhood", level: "متوسط", titleFa: "محلهٔ من", promptEn: "Describe your neighborhood: what places are near your house and what you like about it.", tips: ["از There is / There are استفاده کن", "مکان‌ها: park, bakery, library, bus stop"], words: ["neighborhood", "near", "park", "shop", "quiet"] },
+  // ── پیشرفته ─────────────────────────────────────────────────────────────
+  { id: "w-social-media", level: "پیشرفته", titleFa: "شبکه‌های اجتماعی و نوجوانان", promptEn: "Do social media help or hurt teenagers? Give your opinion with two arguments and one example.", tips: ["از On the one hand ... on the other hand استفاده کن", "یک مثال واقعی بیاور"], words: ["social media", "teenagers", "advantage", "disadvantage", "example"] },
+  { id: "w-success", level: "پیشرفته", titleFa: "موفقیت یعنی چه؟", promptEn: "What does success mean to you? Explain how your idea of success changed over time.", tips: ["از I used to think ... but now ... استفاده کن", "دلیلت را با because توضیح بده"], words: ["success", "mean", "changed", "goal", "happiness"] },
+  { id: "w-environment", level: "پیشرفته", titleFa: "شهر سبز", promptEn: "What can your city do to become greener? Write three practical suggestions.", tips: ["از should / could برای پیشنهاد استفاده کن", "برای هر پیشنهاد یک نتیجه بگو"], words: ["environment", "green", "recycle", "suggestion", "city"] },
+  { id: "w-book-movie", level: "پیشرفته", titleFa: "کتاب یا فیلم، کدام بهتر؟", promptEn: "Compare a book and its movie. Which one is better and why?", tips: ["مقایسه کن: more detailed, more exciting", "نظرت را با I prefer ... بگو"], words: ["compare", "book", "movie", "prefer", "detail"] },
+];

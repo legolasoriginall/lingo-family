@@ -26,11 +26,12 @@ import { US_UK_ITEMS } from "./us-vs-uk";
 import { CONNECTED_ITEMS } from "./connected-speech";
 import { ACADEMIC_WORDS } from "./academic-words";
 import { CAN_DO_MISSIONS } from "./can-do";
-import { ROLEPLAYS } from "./roleplay";
+import { ROLEPLAYS_ALL } from "./roleplay";
 import { DICTATION_SENTENCES, PRACTICE_SENTENCES, TRANSLATE_SENTENCES, WORKSHEET_SOURCES } from "./practice-data";
 import { CORE_WORDS } from "./core-words";
 import { EXAM_LEVELS } from "./mock-exams";
 import { TRANSFORM_ITEMS } from "./transform";
+import { TIPS_STRATEGIES } from "./tips-strategies";
 
 function compute() {
   let bookWords = 0;
@@ -51,6 +52,7 @@ function compute() {
     questions,
     tips: ALL_TIPS.length,
     tipCats: ALL_TIP_CATS.length,
+    strategies: TIPS_STRATEGIES.length,
     idioms: IDIOMS.length,
     idiomsPhrasal: IDIOMS.filter((i) => i.kind === "فعل عبارتی").length,
     phrasalVerbs: PHRASAL_VERBS.length,
@@ -79,7 +81,7 @@ function compute() {
     connectedSpeech: CONNECTED_ITEMS.length,
     academicWords: ACADEMIC_WORDS.length,
     missions: CAN_DO_MISSIONS.length,
-    roleplays: ROLEPLAYS.length,
+    roleplays: ROLEPLAYS_ALL.length,
     practiceSentences: PRACTICE_SENTENCES.length,
     dictationSentences: DICTATION_SENTENCES.length,
     translateSentences: TRANSLATE_SENTENCES.length,
@@ -94,5 +96,4 @@ function compute() {
 /** آمار پویای همهٔ بخش‌های اپ — یک منبع واحد تا هیچ عددی در متن‌ها قدیمی نشود. */
 export const STATS = compute();
 
-/** تبدیل عدد انگلیسی به ارقام فارسی. */
-export const faNum = (n: number): string => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+export { faNum } from "./fa-num";

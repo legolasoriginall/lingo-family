@@ -13,7 +13,7 @@ export default function TipsPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">💡 {ALL_TIPS.length} نکته طلایی یادگیری زبان</h1>
-      <p className="text-center text-slate-500 text-sm mt-1">از صفر تا صد، بدون تکرار: مکالمه، شنیداری، واژه، خواندن، نوشتن، گرامر، تلفظ، آزمون، فرهنگ، انگلیسی کاری، کودکان، فعل عبارتی، حافظه و غوطه‌وری — روزی یکی را اجرا کن!</p>
+      <p className="text-center text-slate-500 text-sm mt-1">از صفر تا صد، بدون تکرار: مکالمه، شنیداری، واژه، خواندن، نوشتن، گرامر، تلفظ، آزمون، فرهنگ، انگلیسی کاری، کودکان، فعل عبارتی، حافظه و غوطه‌وری، راهبرد شنیداری و گفتاری، راهبرد آزمون، راهبرد واژگان و منطق گرامر — روزی یکی را اجرا کن!</p>
 
       <div className="mt-5 max-w-2xl mx-auto rounded-3xl btn-magic text-white p-5 flex gap-3 items-center">
         <span className="text-4xl">{today.e}</span>
@@ -42,7 +42,8 @@ export default function TipsPage() {
       {list.length === 0 && <p className="text-center text-slate-400 font-bold mt-8">نکته‌ای پیدا نشد 🔍</p>}
 
       <div className="mt-8 text-center flex gap-2 justify-center flex-wrap">
-        <Link href="/journey" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🧭 مسیر کامل صفر تا صد (A1 تا C2)</Link>
+        <Link href="/strategies" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🎯 ۱۰۰ راهبرد یادگیری</Link>
+        <Link href="/journey" className="px-6 py-3 rounded-2xl bg-white border font-black">🧭 مسیر کامل صفر تا صد (A1 تا C2)</Link>
         <Link href="/roadmap" className="px-6 py-3 rounded-2xl bg-white border font-black">🗺️ نقشه راه</Link>
         <Link href="/tutor" className="px-6 py-3 rounded-2xl bg-white border font-black">از معلم بپرس 🦉</Link>
         <Link href="/pronunciation" className="px-6 py-3 rounded-2xl bg-white border font-black">🔊 تلفظ کامل</Link>

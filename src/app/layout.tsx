@@ -80,6 +80,7 @@ const MORE_MENU_ITEMS = [
   { href: "/idioms", label: "🧩 اصطلاح‌ها" },
   { href: "/grammar", label: "🧠 مرجع گرامر" },
   { href: "/tips", label: "💡 نکته‌های طلایی" },
+  { href: "/strategies", label: "🎯 راهبردهای یادگیری" },
   { href: "/vocabulary", label: "🗂️ واژه‌نامهٔ موضوعی" },
   { href: "/situations", label: "🗣️ جمله‌های موقعیتی" },
   { href: "/writing", label: "✍️ تمرین نوشتن" },
@@ -253,6 +254,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/connected-speech">{faNum(STATS.connectedSpeech)} قاعدهٔ گفتار پیوسته 🎙️</Link></li>
                 <li><Link href="/academic-words">{faNum(STATS.academicWords)} واژهٔ آکادمیک 🎓</Link></li>
                 <li><Link href="/tips">{faNum(STATS.tips)} نکته یادگیری زبان 💡</Link></li>
+                <li><Link href="/strategies">{faNum(STATS.strategies)} راهبرد یادگیری 🎯</Link></li>
                 <li><Link href="/phrases">کتابچه جمله‌های کاربردی 🗣️</Link></li>
                 <li><Link href="/idioms">اصطلاح‌ها و فعل‌های عبارتی 🧩</Link></li>
                 <li><Link href="/phrasal-verbs">فعل‌های عبارتی ({faNum(STATS.phrasalAll)}) 🧩</Link></li>

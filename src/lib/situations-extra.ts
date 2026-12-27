@@ -1,0 +1,111 @@
+import type { Situation, SituationLine } from "./situations";
+
+const P = (en: string, fa: string, note?: string): SituationLine => ({ en, fa, note });
+
+/**
+ * ۱۰ موقعیت تازهٔ دیگر که در ۲۸ موقعیت قبلی نبودند:
+ * پستخانه، دندان‌پزشکی، آرایشگاه مردانه، بلیت اتوبوس، پلیس، دفتر اداری،
+ * دعوت به مهمانی، کلاس آنلاین، خرید آنلاین، و گپ با همسایه.
+ */
+export const SITUATIONS_EXTRA: Situation[] = [
+  { id: "post-office", titleFa: "در پستخانه", emoji: "📮", level: "پایه", tags: ["پست", "نامه", "بسته", "تمبر", "ارسال"], lines: [
+    P("I'd like to send this letter to Canada.", "می‌خواهم این نامه را به کانادا بفرستم."),
+    P("How much does it cost to send a parcel?", "فرستادن یک بسته چقدر می‌شود؟"),
+    P("Do you need stamps?", "تمبر لازم دارید؟"),
+    P("How long will it take to arrive?", "چقدر طول می‌کشد برسد؟"),
+    P("It should arrive in about a week.", "حدود یک هفته دیگر می‌رسد."),
+    P("Could you weigh this package, please?", "می‌شود لطفاً این بسته را وزن کنید؟"),
+    P("Please write the address clearly here.", "لطفاً آدرس را واضح اینجا بنویسید."),
+    P("Thank you. Have a good day!", "ممنون. روز خوبی داشته باشید!"),
+  ] },
+  { id: "dentist", titleFa: "نزد دندان‌پزشک", emoji: "🦷", level: "متوسط", tags: ["دندان", "دندان‌پزشک", "درد", "معاینه", "قرار"], lines: [
+    P("I have a toothache. It hurts when I eat.", "دندانم درد می‌کند. وقتی غذا می‌خورم درد می‌گیرد."),
+    P("Which tooth is giving you trouble?", "کدام دندان اذیت‌تان می‌کند؟"),
+    P("Open wide, please. Let me have a look.", "لطفاً دهانتان را باز کنید. بگذارید نگاه کنم."),
+    P("You need a filling in this tooth.", "این دندان پرکردن لازم دارد."),
+    P("Will it hurt? I'm a bit nervous.", "درد دارد؟ کمی نگرانم."),
+    P("We'll use some gel to make it numb.", "کمی ژل می‌زنیم تا بی‌حس شود."),
+    P("How much will it cost?", "چقدر هزینه دارد؟"),
+    P("Come back in a week for a check-up.", "هفتهٔ دیگر برای معاینه برگردید."),
+  ] },
+  { id: "barber", titleFa: "آرایشگاه", emoji: "💈", level: "پایه", tags: ["آرایشگاه", "مو", "کوتاه", "اصلاح", "قیچی"], lines: [
+    P("How would you like your hair cut?", "موهایتان را چطور کوتاه کنم؟"),
+    P("Short on the sides, please.", "از بغل‌ها کوتاه، لطفاً."),
+    P("A little shorter on top, please.", "از بالا کمی کوتاه‌تر، لطفاً."),
+    P("Not too short, please.", "لطفاً خیلی کوتاه نه."),
+    P("Just a trim, please.", "فقط مرتب‌سازی، لطفاً."),
+    P("Would you like a shave too?", "اصلاح هم می‌خواهید؟"),
+    P("No, thanks. That's all.", "نه، ممنون. همین کافی است."),
+    P("How does it look? — Looks great!", "چطور شد؟ — عالی است!"),
+  ] },
+  { id: "bus-ticket", titleFa: "خرید بلیت اتوبوس", emoji: "🚌", level: "پایه", tags: ["اتوبوس", "بلیت", "سفر", "کرایه", "مقصد"], lines: [
+    P("One ticket to Yazd, please.", "یک بلیت به یزد، لطفاً."),
+    P("Single or return?", "یک‌طرفه یا رفت‌وبرگشت؟"),
+    P("Return, please. I'm coming back on Friday.", "رفت‌وبرگشت لطفاً. جمعه برمی‌گردم."),
+    P("What time does the next bus leave?", "اتوبوس بعدی چه ساعتی حرکت می‌کند؟"),
+    P("It leaves at 8:30 from platform 2.", "ساعت ۸:۳۰ از سکوی ۲ حرکت می‌کند."),
+    P("How much is it?", "چقدر می‌شود؟"),
+    P("Would you like a window seat?", "صندلی کنار پنجره می‌خواهید؟"),
+    P("Yes, please. Here's my ID card.", "بله لطفاً. این کارت شناسایی من است."),
+  ] },
+  { id: "police", titleFa: "گزارش به پلیس", emoji: "👮", level: "متوسط", tags: ["پلیس", "گزارش", "گم‌شده", "دزد", "کمک"], lines: [
+    P("Excuse me, I'd like to report a theft.", "ببخشید، می‌خواهم یک سرقت گزارش کنم."),
+    P("My wallet was stolen this morning.", "کیف پولم امروز صبح دزدیده شد."),
+    P("Where did it happen?", "کجا اتفاق افتاد؟"),
+    P("I think it happened on the bus.", "فکر می‌کنم در اتوبوس اتفاق افتاد."),
+    P("Could you describe the wallet?", "می‌شود کیف پول را توصیف کنید؟"),
+    P("It was brown leather with a small pocket.", "قهوه‌ای چرمی با یک جیب کوچک بود."),
+    P("What time did you notice it was gone?", "چه ساعتی متوجه گم شدنش شدید؟"),
+    P("We'll write a report and call you if we find it.", "گزارش می‌نویسیم و اگر پیدا شد با شما تماس می‌گیریم."),
+  ] },
+  { id: "office", titleFa: "در دفتر اداری", emoji: "🏢", level: "متوسط", tags: ["دفتر", "اداری", "فرم", "امضا", "نوبت"], lines: [
+    P("I have an appointment at ten o'clock.", "ساعت ده نوبت دارم."),
+    P("Please take a number and wait here.", "لطفاً شماره بگیرید و اینجا منتظر بمانید."),
+    P("I need to fill in this form.", "باید این فرم را پر کنم."),
+    P("Could you help me with this section?", "می‌شود در این بخش کمکم کنید؟"),
+    P("Please sign here and write the date.", "لطفاً اینجا امضا کنید و تاریخ را بنویسید."),
+    P("How long will it take to process?", "چقدر طول می‌کشد تا انجام شود؟"),
+    P("It usually takes three working days.", "معمولاً سه روز کاری طول می‌کشد."),
+    P("Thank you for your patience.", "ممنون از صبرتان."),
+  ] },
+  { id: "invitation", titleFa: "دعوت به مهمانی", emoji: "🎉", level: "پایه", tags: ["مهمانی", "دعوت", "تولد", "آدرس", "زمان"], lines: [
+    P("Would you like to come to my birthday party?", "دوست داری به جشن تولد من بیایی؟"),
+    P("Of course! When is it?", "حتماً! کِی است؟"),
+    P("It's on Saturday at six o'clock.", "شنبه ساعت شش است."),
+    P("Where is the party?", "مهمانی کجاست؟"),
+    P("At my house, 12 Oak Street.", "در خانهٔ من، خیابان اوک، شمارهٔ ۱۲."),
+    P("Can I bring a friend?", "می‌توانم یک دوست هم بیاورم؟"),
+    P("Sure, you're both welcome.", "حتماً، هر دو خوش آمدید."),
+    P("Thanks for inviting me!", "ممنون که دعوتم کردی!"),
+  ] },
+  { id: "online-class", titleFa: "کلاس آنلاین", emoji: "💻", level: "متوسط", tags: ["آنلاین", "کلاس", "میکروفون", "دوربین", "اینترنت"], lines: [
+    P("Can you hear me and see my screen?", "صدایم را می‌شنوید و صفحه‌ام را می‌بینید؟"),
+    P("Sorry, your microphone is muted.", "ببخشید، میکروفون‌تان قطع است."),
+    P("Let me share my screen.", "بگذارید صفحه‌ام را به اشتراک بگذارم."),
+    P("I'm having connection problems.", "مشکل اتصال دارم."),
+    P("Could you repeat that, please?", "می‌شود لطفاً تکرار کنید؟"),
+    P("Are there any questions so far?", "تا اینجا سوالی هست؟"),
+    P("The meeting will be recorded.", "جلسه ضبط می‌شود."),
+    P("See you in the next session!", "در جلسهٔ بعد می‌بینمتان!"),
+  ] },
+  { id: "online-shopping", titleFa: "خرید اینترنتی", emoji: "🛒", level: "متوسط", tags: ["خرید", "اینترنتی", "سفارش", "ارسال", "مرجوعی"], lines: [
+    P("I'd like to order this online.", "می‌خواهم این را اینترنتی سفارش بدهم."),
+    P("Do you have this in size medium?", "این را سایز متوسط دارید؟"),
+    P("It's out of stock at the moment.", "فعلاً موجود نیست."),
+    P("How long will delivery take?", "ارسال چقدر طول می‌کشد؟"),
+    P("Delivery takes two to three days.", "ارسال دو تا سه روز طول می‌کشد."),
+    P("Is shipping free?", "هزینهٔ ارسال رایگان است؟"),
+    P("Can I return it if it doesn't fit?", "اگر اندازه‌اش نخورد می‌توانم مرجوع کنم؟"),
+    P("Yes, you have 14 days to return it.", "بله، ۱۴ روز برای مرجوعی وقت دارید."),
+  ] },
+  { id: "neighbor", titleFa: "گپ با همسایه", emoji: "🏘️", level: "پایه", tags: ["همسایه", "گپ", "ساختمان", "آسانسور", "سگ"], lines: [
+    P("Good evening! How are you today?", "عصر بخیر! امروز چطورید؟"),
+    P("We're new in this building.", "ما تازه‌وارد این ساختمان هستیم."),
+    P("Welcome to the neighborhood!", "به این محله خوش آمدید!"),
+    P("The elevator is out of order today.", "آسانسور امروز خراب است."),
+    P("Thanks for letting me know.", "ممنون که خبر دادید."),
+    P("Could you keep the noise down at night?", "می‌شود شب‌ها صدا را کم کنید؟"),
+    P("Sure, sorry about that.", "حتماً، ببخشید."),
+    P("Have a nice evening!", "عصر خوبی داشته باشید!"),
+  ] },
+];

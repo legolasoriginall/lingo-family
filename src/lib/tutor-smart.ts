@@ -30,6 +30,8 @@ import { WRITING_TEMPLATES, WRITING_CATS, findTemplate, type WritingTemplate } f
 import { READING_PASSAGES, READING_LEVELS, findPassage, type ReadingPassage, type ReadingLevel } from "./reading-passages";
 import { tutorPlus } from "./tutor-plus";
 import { TIP_A1, TIP_A2, TIP_B1, TIP_B2, TIP_C1C2, TIP_PHONICS, TIPS_LEVELS } from "./tips-levels";
+import { TIPS_STRATEGIES, TIP_LISTEN, TIP_SPEAK, TIP_EXAM, TIP_VOCAB, TIP_GRAMMAR } from "./tips-strategies";
+import type { StudyTip } from "./study-tips";
 
 const withCtx = (r: TutorReply, ctx: TutorOpts["ctx"]): TutorReplyFull => ({ ...r, ctx: ctx ?? null });
 
@@ -1052,5 +1054,48 @@ ${g.known === g.total ? "همهٔ کلمه‌ها را می‌شناسم! حال
     }, ctx);
   }
 
+  // ---- راهبردهای یادگیری (پنج دستهٔ تازهٔ نکته‌ها) ----
+  const strat = pickStrategyIntent(q);
+  if (strat) {
+    const list = STRATEGY_POOLS[strat];
+    const t = list[Math.floor(Math.random() * list.length)] ?? list[0];
+    const label = STRATEGY_LABELS[strat];
+    return withCtx({
+      text: `${t.e} ${t.t}\n${t.d}\n\n📂 دسته: ${label} • ${list.length} راهبرد در این دسته • در کل ${TIPS_STRATEGIES.length} راهبرد تازه`,
+      link: { href: "/strategies", label: `همهٔ راهبردهای یادگیری ${list.length} نکته ${t.e}` },
+      chips: ["یه راهبرد دیگه 🎯", "راهبرد شنیداری 🎧", "راهبرد گفتاری 🗣️", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+
+  return null;
+}
+
+// ── راهبردهای یادگیری: تشخیص قصد کاربر و استخر نکته‌ها ────────────────────
+type StrategyKey = "listen" | "speak" | "exam" | "vocab" | "grammar";
+
+const STRATEGY_LABELS: Record<StrategyKey, string> = {
+  listen: TIP_LISTEN,
+  speak: TIP_SPEAK,
+  exam: TIP_EXAM,
+  vocab: TIP_VOCAB,
+  grammar: TIP_GRAMMAR,
+};
+
+const STRATEGY_POOLS: Record<StrategyKey, StudyTip[]> = {
+  listen: TIPS_STRATEGIES.filter((t) => t.cat === TIP_LISTEN),
+  speak: TIPS_STRATEGIES.filter((t) => t.cat === TIP_SPEAK),
+  exam: TIPS_STRATEGIES.filter((t) => t.cat === TIP_EXAM),
+  vocab: TIPS_STRATEGIES.filter((t) => t.cat === TIP_VOCAB),
+  grammar: TIPS_STRATEGIES.filter((t) => t.cat === TIP_GRAMMAR),
+};
+
+/** آیا کاربر دربارهٔ یک راهبرد یادگیری مشخص می‌پرسد؟ */
+function pickStrategyIntent(q: string): StrategyKey | null {
+  if (/راهبرد.{0,12}(?:شنید|گوش|listening)|چطور (?:بهتر )?(?:گوش|بشنو)|تمرین شنیداری چطور|گوش دادن بهتر|مهارت شنیداری/.test(q)) return "listen";
+  if (/راهبرد.{0,12}(?:گفتار|صحبت|مکالمه|speaking)|چطور (?:بهتر )?(?:حرف بزنم|صحبت کنم|مکالمه کنم)|روان(?:ی|انه|ا)? (?:در صحبت|حرف زدن|صحبت|مکالمه|حرف بزنم)|(?:بهتر|روان(?:تر)?) صحبت کنم|تمرین گفتاری چطور|چطور (?:بهتر )?صحبت/.test(q)) return "speak";
+  if (/راهبرد.{0,12}(?:آزمون|تست|امتحان|exam)|چطور (?:برای )?(?:آزمون|امتحان|تست) (?:آماده|بخونم)|آماده شدن برای آزمون|تکنیک آزمون|مهارت آزمون/.test(q)) return "exam";
+  if (/راهبرد.{0,12}(?:واژگان|واژه|کلمه|لغت|vocab)|(?:کلمه|واژه|لغت)(?:ها|هاي|های|ی)?.{0,20}(?:چطور|چگونه).{0,12}(?:حفظ|یاد|به ?خاطر)|حفظ (?:واژگان|کلمه|واژه|لغت)|واژه.?سازی ذهنی|(?:یادگیری|حفظ) (?:کلمه|واژه)/.test(q)) return "vocab";
+  if (/راهبرد.{0,12}(?:گرامر|دستور|grammar)|منطق گرامر|چطور گرامر بخونم|گرامر را چطور (?:بفهمم|یاد بگیرم)|فهم گرامر/.test(q)) return "grammar";
+  if (/راهبرد(?:های)? (?:یادگیری|مطالعه)|روش (?:یادگیری|مطالعه) بهتر|چطور بهتر یاد بگیرم|بهترین روش یادگیری/.test(q)) return "listen";
   return null;
 }

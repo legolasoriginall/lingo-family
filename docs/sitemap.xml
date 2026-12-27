@@ -206,6 +206,11 @@
 <priority>0.8</priority>
 </url>
 <url>
+<loc>https://legolasoriginall.github.io/lingo-family/strategies</loc>
+<changefreq>weekly</changefreq>
+<priority>0.85</priority>
+</url>
+<url>
 <loc>https://legolasoriginall.github.io/lingo-family/leaderboard</loc>
 <changefreq>weekly</changefreq>
 <priority>0.6</priority>

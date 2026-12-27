@@ -1,4 +1,5 @@
 import { SITUATIONS_MORE } from "./situations-more";
+import { SITUATIONS_EXTRA } from "./situations-extra";
 export type SituationLine = { en: string; fa: string; note?: string };
 
 export type Situation = {
@@ -213,8 +214,8 @@ const SITUATIONS_BASE: Situation[] = [
   ] },
 ];
 
-/** ۲۰ موقعیت اصلی + ۸ موقعیت تازه = ۲۸ موقعیت روزمره. */
-export const SITUATIONS: Situation[] = [...SITUATIONS_BASE, ...SITUATIONS_MORE];
+/** ۲۰ موقعیت اصلی + ۸ موقعیت تازه + ۱۰ موقعیت تکمیلی = ۳۸ موقعیت روزمره. */
+export const SITUATIONS: Situation[] = [...SITUATIONS_BASE, ...SITUATIONS_MORE, ...SITUATIONS_EXTRA];
 
 export function situationOfDay(): Situation {
   const day = Math.floor(Date.now() / 86_400_000);

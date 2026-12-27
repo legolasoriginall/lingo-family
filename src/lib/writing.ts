@@ -1,3 +1,4 @@
+import { WRITING_PROMPTS_MORE } from "./writing-more";
 export type WritingLevel = "پایه" | "متوسط" | "پیشرفته";
 
 export type WritingPrompt = {
@@ -36,6 +37,7 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
   { id: "w-future", level: "پیشرفته", titleFa: "نامه به خودِ آینده", promptEn: "Write a letter to yourself in 10 years.", tips: ["آرزوها و اهدافت را بنویس", "از will و hope استفاده کن"], words: ["future", "hope", "dream", "will", "remember"] },
   { id: "w-english", level: "پیشرفته", titleFa: "چرا انگلیسی مهم است؟", promptEn: "Why is learning English important for you? Give examples.", tips: ["دلیل + مثال", "از that's why استفاده کن"], words: ["English", "important", "world", "opportunity", "learn"] },
   { id: "w-invention", level: "پیشرفته", titleFa: "اختراع من", promptEn: "Invent a machine that helps people. What does it do?", tips: ["برای کارکردش توضیح بده", "از it can ... استفاده کن"], words: ["invention", "machine", "help", "design", "idea"] },
+  ...WRITING_PROMPTS_MORE,
 ];
 
 export type WritingCheck = {
