@@ -40,3 +40,14 @@
   `prebuild` and inside `scripts/export-pages.sh`.
 - After adding content, run `npx tsx scripts/validate-content.ts` (no duplicate ids/options)
   and the export script before pushing.
+
+## Content modules added (round 6)
+
+- `src/lib/small-talk.ts` — 120 daily-conversation Q&A pairs (12 categories × 10, A1–B2).
+- `src/lib/functions.ts` — 48 language functions × 3 registers (formal / neutral / casual).
+- `src/lib/stress-rules.ts` — 33 word-stress and intonation rules with marked examples.
+- `src/lib/tutor-extra6.ts` — tutor intents for the three modules above, wired at the very top of
+  `answerQuery` (explicit requests only, so existing intents are untouched).
+- Pages: `/small-talk`, `/functions`, `/stress`; linked from the header "بیشتر" menu, the mobile
+  drawer, the roadmap library grid, the global search and the sitemap.
+- Counts flow through `STATS` → `npm run counts` → `counts.ts`.

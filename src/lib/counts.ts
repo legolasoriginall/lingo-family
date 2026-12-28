@@ -46,5 +46,8 @@ export const COUNTS = {
   "coreWords": 612,
   "speakingSentences": 2040,
   "examLevels": 6,
-  "transformItems": 60
+  "transformItems": 60,
+  "smallTalk": 120,
+  "functions": 48,
+  "stressRules": 33
 } as const;

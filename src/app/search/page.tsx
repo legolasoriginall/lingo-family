@@ -14,6 +14,9 @@ import { COLLOCATIONS } from "@/lib/collocations";
 import { PREPOSITIONS } from "@/lib/prepositions";
 import { PHRASAL_VERBS } from "@/lib/phrasal-verbs";
 import { MINIMAL_PAIRS } from "@/lib/minimal-pairs";
+import { SMALL_TALK } from "@/lib/small-talk";
+import { FUNCTIONS } from "@/lib/functions";
+import { STRESS_RULES } from "@/lib/stress-rules";
 import { SpeakButtons } from "@/components/speak";
 const SUGGESTIONS = ["apple", "خانواده", "گذشته", "سفر", "رنگ", "غذا", "مدرسه", "باران"];
 
@@ -32,7 +35,7 @@ export default function SearchPage() {
   const [q, setQ] = useState("");
   const res = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (needle.length < 2) return { words: [], units: [], grams: [], tips: [], phrases: [], idioms: [], packs: [], situations: [], core: [], reading: [], linking: [], collocations: [], prepositions: [], phrasals: [], minPairs: [] };
+    if (needle.length < 2) return { words: [], units: [], grams: [], tips: [], phrases: [], idioms: [], packs: [], situations: [], core: [], reading: [], linking: [], collocations: [], prepositions: [], phrasals: [], minPairs: [], smallTalk: [], functions: [], stress: [] };
     const words: { en: string; fa: string; emoji: string; book: string; unit: string; level: number; pos: number }[] = [];
     const units: { titleFa: string; titleEn: string; book: string; slug: string; level: number; pos: number }[] = [];
     const grams: { gFa: string; gEn: string; unitFa: string; book: string; level: number; pos: number }[] = [];
@@ -59,6 +62,9 @@ export default function SearchPage() {
       prepositions: PREPOSITIONS.filter((p) => p.head.toLowerCase().includes(needle) || p.fa.includes(q.trim())).slice(0, 8),
       phrasals: PHRASAL_VERBS.filter((p) => p.en.toLowerCase().includes(needle) || p.fa.includes(q.trim())).slice(0, 8),
       minPairs: MINIMAL_PAIRS.filter((m) => m.a.toLowerCase().includes(needle) || m.b.toLowerCase().includes(needle)).slice(0, 6),
+      smallTalk: SMALL_TALK.filter((s) => s.qEn.toLowerCase().includes(needle) || s.aEn.toLowerCase().includes(needle) || s.qFa.includes(q.trim()) || s.aFa.includes(q.trim())).slice(0, 8),
+      functions: FUNCTIONS.filter((f) => f.fa.includes(q.trim()) || f.formal.toLowerCase().includes(needle) || f.neutral.toLowerCase().includes(needle) || f.casual.toLowerCase().includes(needle)).slice(0, 8),
+      stress: STRESS_RULES.filter((r) => r.title.toLowerCase().includes(needle) || r.ruleFa.includes(q.trim()) || r.examples.some((e) => e.en.toLowerCase().includes(needle))).slice(0, 6),
     };
   }, [q]);
 
@@ -130,6 +136,33 @@ export default function SearchPage() {
                   <Link key={i} href="/tips" className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-sm font-bold">{t.e} {t.t}<div className="text-[11px] text-slate-500 font-normal mt-1">{t.d}</div></Link>
                 ))}</div></div>
             )}
+            {res.smallTalk.length > 0 && (
+              <div><div className="font-black mb-2">💬 گفت‌وگوی روزمره ({res.smallTalk.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.smallTalk.map((s) => (
+                  <Link key={s.id} href="/small-talk" className="bg-teal-50 border border-teal-200 rounded-2xl p-3 text-sm font-bold">
+                    <span className="font-en" dir="ltr">{s.qEn}</span>
+                    <div className="text-[11px] text-slate-500 font-normal mt-1">{s.qFa}</div>
+                  </Link>
+                ))}</div></div>
+            )}
+            {res.functions.length > 0 && (
+              <div><div className="font-black mb-2">🎭 کارکرد زبان ({res.functions.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.functions.map((f) => (
+                  <Link key={f.id} href="/functions" className="bg-violet-50 border border-violet-200 rounded-2xl p-3 text-sm font-bold">
+                    {f.fa}
+                    <div className="text-[11px] text-slate-500 font-normal mt-1 font-en" dir="ltr">{f.neutral}</div>
+                  </Link>
+                ))}</div></div>
+            )}
+            {res.stress.length > 0 && (
+              <div><div className="font-black mb-2">🎵 تکیه و آهنگ ({res.stress.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.stress.map((r) => (
+                  <Link key={r.id} href="/stress" className="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-sm font-bold">
+                    <span className="font-en" dir="ltr">{r.title}</span>
+                    <div className="text-[11px] text-slate-500 font-normal mt-1">{r.ruleFa}</div>
+                  </Link>
+                ))}</div></div>
+            )}
             {res.core.length > 0 && (
               <div><div className="font-black mb-2">💎 واژه‌های طلایی ({res.core.length})</div>
                 <div className="grid sm:grid-cols-3 gap-2">{res.core.map((w) => (
@@ -185,7 +218,7 @@ export default function SearchPage() {
                 </div>
               ))}</div></div>
           )}
-                      {res.words.length === 0 && res.units.length === 0 && res.grams.length === 0 && res.tips.length === 0 && res.phrases.length === 0 && res.idioms.length === 0 && res.packs.length === 0 && res.situations.length === 0 && res.core.length === 0 && res.reading.length === 0 && res.linking.length === 0 && res.collocations.length === 0 && res.prepositions.length === 0 && res.phrasals.length === 0 && res.minPairs.length === 0 && (
+                      {res.words.length === 0 && res.units.length === 0 && res.grams.length === 0 && res.tips.length === 0 && res.phrases.length === 0 && res.idioms.length === 0 && res.packs.length === 0 && res.situations.length === 0 && res.core.length === 0 && res.reading.length === 0 && res.linking.length === 0 && res.collocations.length === 0 && res.prepositions.length === 0 && res.phrasals.length === 0 && res.minPairs.length === 0 && res.smallTalk.length === 0 && res.functions.length === 0 && res.stress.length === 0 && (
             <div className="text-center text-slate-400 font-bold py-10">چیزی پیدا نشد 😢 — املای دیگری را امتحان کن</div>
           )}
         </div>

@@ -70,6 +70,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + "/study-planner", changeFrequency: "weekly", priority: 0.9 },
     { url: base + "/transform", changeFrequency: "weekly", priority: 0.9 },
     { url: base + "/error-log", changeFrequency: "weekly", priority: 0.9 },
+    { url: base + "/small-talk", changeFrequency: "weekly", priority: 0.9 },
+    { url: base + "/functions", changeFrequency: "weekly", priority: 0.9 },
+    { url: base + "/stress", changeFrequency: "monthly", priority: 0.85 },
   ];
   SEED_BOOKS.forEach((b) => {
     urls.push({ url: `${base}/books/${b.slug}`, changeFrequency: "monthly", priority: 0.85 });

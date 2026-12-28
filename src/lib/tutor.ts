@@ -6,6 +6,7 @@ import { IDIOMS } from "./idioms";
 import { ALL_PACK_WORDS, WORD_PACKS } from "./word-packs";
 import { SITUATIONS, findSituation, situationOfDay } from "./situations";
 import { WRITING_PROMPTS } from "./writing";
+import { tutorExtra6 } from "./tutor-extra6";
 
 export type TutorQuizQ = {
   qEn: string; qFa: string; options: string[];
@@ -112,6 +113,9 @@ export const TUTOR_CHIPS = [
   "یه کلمه یادم بده 🎲",
   "از من آزمون بگیر 📝",
   "🗣️ تو رستوران چی بگم؟",
+  "💬 با من small talk تمرین کن",
+  "🎭 مؤدبانه چطور بگم؟",
+  "🎵 تکیهٔ کلمه‌ها را یادم بده",
   "🗂️ واژه‌های موضوعی",
   "📅 برنامه امروز",
   "📅 برنامه هفتگی",
@@ -511,6 +515,10 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   const ctx = opts.ctx ?? null;
   const withCtx = (r: TutorReply, c: TutorCtx): TutorReplyFull => ({ ...r, ctx: c });
   if (!q) return withCtx({ text: "یه چیزی بنویس تا کمکت کنم! 😊", chips: TUTOR_CHIPS }, ctx);
+
+  // درخواست‌های صریح مهارت‌های تازه (تکیه/لحن/گفت‌وگوی روزمره) پیش از intentهای عمومی.
+  const extra6 = tutorExtra6(q);
+  if (extra6) return withCtx(extra6, ctx);
 
   // ---- follow-ups using conversation memory ----
   if (ctx?.kind === "word") {

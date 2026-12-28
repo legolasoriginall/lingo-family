@@ -1,4 +1,5 @@
 import { round5Answer } from "./tutor-round5";
+import { tutorExtra6 } from "./tutor-extra6";
 import { lookupWord, recommendLesson, type TutorOpts, type TutorReplyFull, type TutorReply, type TutorCtx, type TutorQuizQ } from "./tutor";
 import { sentenceQuiz, wordFormQuiz, phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz, spellingQuiz, minimalPairQuiz, writingTemplateQuiz, readingQuiz } from "./quiz-more";
 import { ALL_TIPS, ALL_TIP_CATS, randomTipAll } from "./study-tips-all";
@@ -369,6 +370,10 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   const ctx = opts.ctx ?? null;
   if (!q) return null;
 
+  // ---- مهارت‌های تازه (تکیه/لحن/گفت‌وگوی روزمره): درخواست صریح، پس اول از همه ----
+  const extra6 = tutorExtra6(q);
+  if (extra6) return withCtx(extra6, ctx);
+
   // ---- مربی تمرین: برنامهٔ ۷ روزه و آزمون ۵ سؤالی سریع ----
   const coach = tutorCoach(q, opts);
   if (coach) return coach;
@@ -513,7 +518,7 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
 
 📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه
 
-فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»، «از صفر شروع کن»، «آزمون آزمایشی»، «گزارش پیشرفتم»، «چرا اشتباه کردم: I have 20 years old.»، «برنامه هفتگی ۳۰ دقیقه بساز»، «این جمله را حرفه‌ای‌تر کن: I want to talk to you.»، «یک واژه پیشرفته یادم بده»، «دفتر اشتباهاتم را مرور کن»، «مجهول‌سازی تمرین کن»، «چالش واژهٔ امروز»`,
+فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»، «از صفر شروع کن»، «آزمون آزمایشی»، «گزارش پیشرفتم»، «چرا اشتباه کردم: I have 20 years old.»، «برنامه هفتگی ۳۰ دقیقه بساز»، «این جمله را حرفه‌ای‌تر کن: I want to talk to you.»، «یک واژه پیشرفته یادم بده»، «دفتر اشتباهاتم را مرور کن»، «مجهول‌سازی تمرین کن»، «چالش واژهٔ امروز»، «تکیهٔ education»، «عذرخواهی مؤدبانه»، «small talk»، «فرق however و but»`,
       link: { href: "/journey", label: "مسیر کامل صفر تا صد 🧭" },
       chips: ["🧩 فعل عبارتی", "🔀 فرق کلمات", "🕰️ ۱۲ زمان", "💡 یه نکته بگو"],
     }, ctx);

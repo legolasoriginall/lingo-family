@@ -27,6 +27,9 @@ import { CONNECTED_ITEMS } from "./connected-speech";
 import { ACADEMIC_WORDS } from "./academic-words";
 import { CAN_DO_MISSIONS } from "./can-do";
 import { ROLEPLAYS_ALL } from "./roleplay";
+import { SMALL_TALK } from "./small-talk";
+import { FUNCTIONS } from "./functions";
+import { STRESS_RULES } from "./stress-rules";
 import { DICTATION_SENTENCES, PRACTICE_SENTENCES, TRANSLATE_SENTENCES, WORKSHEET_SOURCES } from "./practice-data";
 import { CORE_WORDS } from "./core-words";
 import { EXAM_LEVELS } from "./mock-exams";
@@ -90,6 +93,9 @@ function compute() {
     speakingSentences: PRACTICE_SENTENCES.length,
     examLevels: EXAM_LEVELS.length,
     transformItems: TRANSFORM_ITEMS.length,
+    smallTalk: SMALL_TALK.length,
+    functions: FUNCTIONS.length,
+    stressRules: STRESS_RULES.length,
   };
 }
 
