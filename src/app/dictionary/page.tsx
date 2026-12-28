@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ALL_PACK_WORDS } from "@/lib/word-packs";
+import { faNum } from "@/lib/fa-num";
 import Link from "next/link";
 
 import { SpeakButtons } from "@/components/speak";
@@ -38,7 +39,7 @@ export default function Dictionary() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">📖 دیکشنری تصویری فمیلی</h1>
-      <p className="text-center text-slate-500 text-sm mt-1">۷۲۰ واژه کتاب‌ها + {ALL_PACK_WORDS.length} واژهٔ موضوعی با تلفظ، مثال و ترجمه — فارسی یا انگلیسی جست‌وجو کن</p>
+      <p className="text-center text-slate-500 text-sm mt-1">۷۲۰ واژه کتاب‌ها + {faNum(ALL_PACK_WORDS.length)} واژهٔ موضوعی با تلفظ، مثال و ترجمه — فارسی یا انگلیسی جست‌وجو کن</p>
       <div className="mt-5 max-w-2xl mx-auto flex gap-2">
         <input value={q} onChange={(e) => { setQ(e.target.value); setLoading(true); search(e.target.value); }} placeholder="...مثل apple یا سیب جست‌وجو کن" className="flex-1 min-w-0 px-5 py-3.5 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold shadow" />
         <button onClick={() => { setLoading(true); search(q); }} className="px-6 py-3.5 rounded-2xl btn-magic text-white font-black">🔍</button>

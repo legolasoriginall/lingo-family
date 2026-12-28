@@ -1,13 +1,26 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
+import { COUNTS } from "@/lib/counts";
+import { faNum } from "@/lib/fa-num";
 import { OfflineDownload } from "@/components/offline-download";
+import { ResponsiveImg } from "@/components/responsive-img";
+
+const TITLE = "کتابخانه Family and Friends";
+const DESCRIPTION = `شش کتاب Family and Friends از استارتر تا سطح ۵: ${faNum(COUNTS.lessons)} درس با داستان مصور، ${faNum(COUNTS.bookWords)} واژهٔ تصویری و ${faNum(COUNTS.questions)} آزمون.`;
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: `${TITLE} | لینگو فمیلی`, description: DESCRIPTION },
+};
 
 export default function BooksPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="text-center">
-        <h1 className="text-3xl md:text-4xl font-black">📚 کتابخانه Family and Friends</h1>
-        <p className="text-slate-500 mt-2 text-sm md:text-base">۶ سطح کامل • ۹۰ درس تصویری • ۷۲۰ واژه • ۴۵۰ آزمون — سطحت را انتخاب کن و وارد ماجرا شو</p>
+        <h1 className="text-3xl md:text-4xl font-black">📚 {TITLE}</h1>
+        <p className="text-slate-500 mt-2 text-sm md:text-base">۶ سطح کامل • {faNum(COUNTS.lessons)} درس تصویری • {faNum(COUNTS.bookWords)} واژهٔ کتاب • {faNum(COUNTS.questions)} آزمون — سطحت را انتخاب کن و وارد ماجرا شو</p>
         <div className="mt-4 inline-flex gap-2 text-xs font-black flex-wrap justify-center">
           <Link href="/placement" className="px-4 py-2 rounded-full bg-indigo-600 text-white">🎯 نمی‌دانی از کجا؟ تعیین سطح</Link>
           <Link href="/dictionary" className="px-4 py-2 rounded-full bg-white border">📖 جست‌وجو در واژه‌ها</Link>
@@ -18,16 +31,16 @@ export default function BooksPage() {
         {SEED_BOOKS.map((b, i) => (
           <div key={b.slug} className="shine bg-white rounded-[1.8rem] overflow-hidden border shadow-lg card-hover grid sm:grid-cols-[220px_1fr]">
             <div className="relative">
-              <img src={b.cover} alt={b.titleFa} loading="lazy" className="w-full h-full min-h-[200px] object-cover" />
-              <span className="absolute top-3 right-3 text-xs font-black px-3 py-1 rounded-full text-white" style={{ background: b.color }}>سطح {i} • {b.cefr}</span>
+              <ResponsiveImg src={b.cover} alt={b.titleFa} variant="cover" sizes="(min-width: 640px) 220px, 100vw" className="w-full h-full min-h-[200px] object-cover" />
+                                <span className="absolute top-3 right-3 text-xs font-black px-3 py-1 rounded-full text-white" style={{ background: b.color }}>سطح {faNum(i)} • {b.cefr}</span>
             </div>
             <div className="p-6">
               <div className="font-black text-xl">{b.titleFa}</div>
               <div className="font-en text-xs text-slate-400 font-bold">{b.titleEn}</div>
               <p className="mt-2 text-[13px] text-slate-600 leading-7">{b.descFa}</p>
               <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-black">
-                <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">📖 {b.units.length} درس</span>
-                <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">🔤 {b.units.length * 8} واژه</span>
+                <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">📖 {faNum(b.units.length)} درس</span>
+                <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">🔤 {faNum(b.units.length * 8)} واژه</span>
                 <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800">🎂 {b.age}</span>
               </div>
               <div className="mt-3 text-[12px] text-slate-500 font-bold">شامل: {b.units.slice(0, 3).map((u) => u.titleFa).join(" • ")} و...</div>

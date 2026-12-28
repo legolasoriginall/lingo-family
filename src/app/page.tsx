@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
-import { asset } from "@/lib/asset";
 import { InstallPwa } from "@/components/pwa";
+import { ResponsiveImg } from "@/components/responsive-img";
 import { WordOfDay } from "@/components/extras";
 import { tipOfDay } from "@/lib/study-tips";
 import { idiomOfDay } from "@/lib/idioms";
@@ -130,14 +130,14 @@ export default function Home() {
               یاد بگیر 🦊
             </h1>
             <p className="mt-5 text-slate-600 leading-8 text-[15px] md:text-lg">
-              از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، {totalWords + ALL_PACK_WORDS.length} واژهٔ تصویری با تلفظ، گرامر ساده فارسی، {totalQ} آزمون، فلش‌کارت هوشمند، تمرین نوشتن و شنیداری — همه در یک وب‌اپ پرسرعت.
+              از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، {faNum(totalWords + ALL_PACK_WORDS.length)} واژه ({faNum(totalWords)} واژهٔ کتاب + {faNum(ALL_PACK_WORDS.length)} واژهٔ موضوعی) با تلفظ، گرامر ساده فارسی، {faNum(totalQ)} آزمون، فلش‌کارت هوشمند، تمرین نوشتن و شنیداری — همه در یک وب‌اپ پرسرعت.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/books" className="px-7 py-3.5 rounded-2xl btn-magic text-white font-black text-lg">📚 شروع رایگان</Link>
               <Link href="/placement" className="px-7 py-3.5 rounded-2xl bg-white font-black text-lg border-2 border-indigo-100 hover:border-indigo-400 shadow">🎯 تعیین سطح ۳ دقیقه‌ای</Link>
             </div>
             <div className="mt-7 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-md">
-              {[["۶", "کتاب کامل", "from-orange-400 to-pink-500"], [`${totalWords}`, "واژه تصویری", "from-blue-500 to-indigo-600"], [`${totalQ}`, "سوال تعاملی", "from-emerald-400 to-teal-600"], ["۹۰", "داستان مصور", "from-fuchsia-500 to-purple-600"]].map(([n, l, g]) => (
+              {[[faNum(SEED_BOOKS.length), "کتاب کامل", "from-orange-400 to-pink-500"], [faNum(totalWords), "واژهٔ کتاب‌ها", "from-blue-500 to-indigo-600"], [faNum(totalQ), "سوال تعاملی", "from-emerald-400 to-teal-600"], [faNum(STATS.lessons), "داستان مصور", "from-fuchsia-500 to-purple-600"]].map(([n, l, g]) => (
                 <div key={l} className="glass-strong rounded-2xl p-3 text-center card-hover">
                   <div className={`text-2xl font-black font-en bg-gradient-to-l ${g} bg-clip-text text-transparent`}>{n}</div>
                   <div className="text-[11px] font-bold text-slate-500">{l}</div>
@@ -147,7 +147,7 @@ export default function Home() {
           </div>
           <div className="relative">
             <div className="absolute -inset-4 bg-gradient-to-tr from-orange-300/40 via-fuchsia-300/40 to-indigo-300/40 blur-3xl rounded-full" />
-            <img src={asset("/images/hero-kids.jpg")} alt="کودکان در حال یادگیری انگلیسی" className="relative rounded-[2rem] shadow-2xl border-8 border-white rotate-1 w-full object-cover aspect-[4/3]" />
+            <ResponsiveImg src="/images/hero-kids.jpg" alt="کودکان در حال یادگیری انگلیسی" variant="photo" priority sizes="(min-width: 1024px) 600px, 100vw" className="relative rounded-[2rem] shadow-2xl border-8 border-white rotate-1 w-full object-cover aspect-[4/3]" />
             <div className="absolute -bottom-5 -right-2 bg-white rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3 anim-floaty border border-amber-100">
               <span className="text-3xl">🔥</span>
               <div><div className="font-black text-sm">استریک روزانه</div><div className="text-xs text-slate-500">هر روز ۱۵ دقیقه = جایزه!</div></div>
@@ -179,7 +179,7 @@ export default function Home() {
           {SEED_BOOKS.map((b) => (
             <Link key={b.slug} href={`/books/${b.slug}`} className="card-hover bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-lg group">
               <div className="relative">
-                <img src={b.cover} alt={b.titleFa} className="h-44 w-full object-cover group-hover:scale-105 transition duration-500" />
+                <ResponsiveImg src={b.cover} alt={b.titleFa} variant="cover" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="h-44 w-full object-cover group-hover:scale-105 transition duration-500" />
                 <span className="absolute top-3 right-3 text-xs font-black px-3 py-1 rounded-full text-white shadow" style={{ background: b.color }}>{b.cefr}</span>
                 <span className="absolute bottom-3 right-3 text-xs font-black px-3 py-1 rounded-full bg-white/90">🎂 {b.age}</span>
               </div>
@@ -188,9 +188,9 @@ export default function Home() {
                 <div className="font-en text-xs text-slate-400 font-bold">{b.titleEn}</div>
                 <p className="mt-2 text-[13px] text-slate-500 leading-6">{b.tagline}</p>
                 <div className="mt-3 flex items-center gap-2 text-[12px] font-bold">
-                  <span className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">📖 {b.units.length} درس</span>
-                  <span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">🔤 {b.units.length * 8} واژه</span>
-                  <span className="bg-amber-50 text-amber-700 px-3 py-1 rounded-full">📝 {b.units.length * 5} تست</span>
+                  <span className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">📖 {faNum(b.units.length)} درس</span>
+                  <span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">🔤 {faNum(b.units.length * 8)} واژه</span>
+                  <span className="bg-amber-50 text-amber-700 px-3 py-1 rounded-full">📝 {faNum(b.units.length * 5)} تست</span>
                 </div>
               </div>
             </Link>
@@ -231,26 +231,26 @@ export default function Home() {
         <p className="text-center text-slate-500 text-sm mt-2">برای هر مهارت یک تمرین جدا: واژه، موقعیت، نوشتن، شنیدن</p>
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { e: "🗂️", t: "واژه‌نامهٔ موضوعی", d: `${ALL_PACK_WORDS.length} واژه در ${WORD_PACKS.length} بسته`, href: "/vocabulary", c: "from-lime-400 to-emerald-600" },
-            { e: "🗣️", t: "جمله‌های موقعیتی", d: `${SITUATIONS.length} موقعیت روزمره`, href: "/situations", c: "from-teal-400 to-cyan-600" },
-            { e: "✍️", t: "تمرین نوشتن", d: `${WRITING_PROMPTS.length} موضوع + تصحیح فوری`, href: "/writing", c: "from-amber-400 to-orange-600" },
+            { e: "🗂️", t: "واژه‌نامهٔ موضوعی", d: `${faNum(ALL_PACK_WORDS.length)} واژه در ${faNum(WORD_PACKS.length)} بسته`, href: "/vocabulary", c: "from-lime-400 to-emerald-600" },
+            { e: "🗣️", t: "جمله‌های موقعیتی", d: `${faNum(SITUATIONS.length)} موقعیت روزمره`, href: "/situations", c: "from-teal-400 to-cyan-600" },
+            { e: "✍️", t: "تمرین نوشتن", d: `${faNum(WRITING_PROMPTS.length)} موضوع + تصحیح فوری`, href: "/writing", c: "from-amber-400 to-orange-600" },
             { e: "🪄", t: "تصحیح‌گر نوشته", d: "متن آزاد بنویس؛ گرامر، املا و نقطه‌گذاری را تصحیح می‌کند", href: "/writing-check", c: "from-violet-500 to-fuchsia-600" },
             { e: "🎧", t: "تمرین شنیداری", d: "گوش کن و واژه را پیدا کن", href: "/listening", c: "from-indigo-400 to-blue-700" },
-            { e: "🧩", t: "فعل‌های عبارتی", d: `${STATS.phrasalVerbs} فعل + مثال`, href: "/phrasal-verbs", c: "from-fuchsia-400 to-purple-600" },
-            { e: "🔀", t: "کلمات گیج‌کننده", d: `${STATS.confusingPairs} جفت کلمه`, href: "/confusing-words", c: "from-rose-400 to-pink-600" },
+            { e: "🧩", t: "فعل‌های عبارتی", d: `${faNum(STATS.phrasalVerbs)} فعل + مثال`, href: "/phrasal-verbs", c: "from-fuchsia-400 to-purple-600" },
+            { e: "🔀", t: "کلمات گیج‌کننده", d: `${faNum(STATS.confusingPairs)} جفت کلمه`, href: "/confusing-words", c: "from-rose-400 to-pink-600" },
             { e: "🕰️", t: "۱۲ زمان انگلیسی", d: "فرمول + مثال + اشتباه", href: "/tenses", c: "from-orange-400 to-red-600" },
-            { e: "🚫", t: "اشتباه‌های رایج", d: `${STATS.mistakes} غلط پرتکرار`, href: "/mistakes", c: "from-slate-500 to-slate-700" },
+            { e: "🚫", t: "اشتباه‌های رایج", d: `${faNum(STATS.mistakes)} غلط پرتکرار`, href: "/mistakes", c: "from-slate-500 to-slate-700" },
             { e: "🗓️", t: "مأموریت روزانه", d: "واژه، اصطلاح، نکته و چالش ۵ سوالی هر روز", href: "/daily", c: "from-amber-400 to-orange-600" },
-            { e: "🎧", t: "تمرین دیکته", d: `${STATS.dictationSentences} جمله با تصحیح کلمه‌به‌کلمه`, href: "/dictation", c: "from-sky-400 to-indigo-600" },
-            { e: "🔁", t: "تمرین ترجمه", d: `${STATS.translateSentences} جملهٔ فارسی ← انگلیسی`, href: "/translate", c: "from-teal-400 to-emerald-600" },
-            { e: "🖨️", t: "کاربرگ چاپی", d: `${STATS.worksheetSources} درس و بسته + پاسخ‌نامه`, href: "/worksheets", c: "from-orange-400 to-rose-600" },
+            { e: "🎧", t: "تمرین دیکته", d: `${faNum(STATS.dictationSentences)} جمله با تصحیح کلمه‌به‌کلمه`, href: "/dictation", c: "from-sky-400 to-indigo-600" },
+            { e: "🔁", t: "تمرین ترجمه", d: `${faNum(STATS.translateSentences)} جملهٔ فارسی ← انگلیسی`, href: "/translate", c: "from-teal-400 to-emerald-600" },
+            { e: "🖨️", t: "کاربرگ چاپی", d: `${faNum(STATS.worksheetSources)} درس و بسته + پاسخ‌نامه`, href: "/worksheets", c: "from-orange-400 to-rose-600" },
             { e: "💎", t: `${faNum(STATS.coreWords)} واژهٔ طلایی`, d: "شش باند + برنامهٔ ۷۰ روزه", href: "/core-words", c: "from-violet-500 to-indigo-600" },
             { e: "🎤", t: "تمرین صحبت", d: "تشخیص گفتار و تصحیح کلمه‌به‌کلمه", href: "/speaking", c: "from-rose-400 to-red-600" },
             { e: "🎧", t: "درک شنیداری", d: "متن گوش کن، سؤال‌ها را جواب بده", href: "/listening-comprehension", c: "from-cyan-400 to-blue-600" },
             { e: "📋", t: "آزمون آزمایشی", d: `۲۰ سؤال در ${faNum(STATS.examLevels)} سطح CEFR`, href: "/mock-exam", c: "from-emerald-400 to-teal-600" },
             { e: "🕳️", t: "تمرین جای خالی", d: "واژه را در بافت جمله پیدا کن", href: "/gap-fill", c: "from-teal-500 to-emerald-700" },
             { e: "🧭", t: "برنامه‌ساز شخصی", d: "برنامهٔ ۷ روزه بر اساس وقت و هدف تو", href: "/study-planner", c: "from-indigo-500 to-violet-700" },
-            { e: "🔄", t: "تبدیل جمله", d: `${STATS.transformItems} تمرین ساختار پیشرفته`, href: "/transform", c: "from-purple-500 to-violet-700" },
+            { e: "🔄", t: "تبدیل جمله", d: `${faNum(STATS.transformItems)} تمرین ساختار پیشرفته`, href: "/transform", c: "from-purple-500 to-violet-700" },
             { e: "📓", t: "دفتر اشتباهاتم", d: "مرور فاصله‌دار غلط‌های خودت", href: "/error-log", c: "from-pink-500 to-rose-700" },
           ].map((x) => (
             <Link key={x.t} href={x.href} className="bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover">
@@ -265,7 +265,7 @@ export default function Home() {
       {/* FEATURES */}
       <section className="max-w-7xl mx-auto px-4 mt-14">
         <h2 className="text-2xl md:text-3xl font-black text-center">⚡ چرا لینگو فمیلی پیشرفته‌ترین است؟</h2>
-        <p className="text-center text-slate-500 text-sm mt-2">{FEATURES.length} قابلیت که همه پیشنهادها را یکجا اجرا می‌کند</p>
+        <p className="text-center text-slate-500 text-sm mt-2">{faNum(FEATURES.length)} قابلیت که همه پیشنهادها را یکجا اجرا می‌کند</p>
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {FEATURES.map((f, i) => (
             <div key={f.t} className="shine bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover group">
@@ -295,7 +295,7 @@ export default function Home() {
             </div>
           </div>
           <div className="relative min-h-[280px]">
-            <img src={asset("/images/story-family.jpg")} className="absolute inset-0 w-full h-full object-cover" alt="خانواده در حال مطالعه" />
+            <ResponsiveImg src="/images/story-family.jpg" variant="photo" sizes="(min-width: 1024px) 640px, 100vw" className="absolute inset-0 w-full h-full object-cover" alt="خانواده در حال مطالعه" />
             <div className="absolute inset-0 bg-gradient-to-l from-slate-900 via-slate-900/30 to-transparent" />
           </div>
         </div>

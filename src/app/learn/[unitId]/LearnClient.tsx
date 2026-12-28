@@ -11,6 +11,8 @@ import type { LessonData } from "@/lib/lesson";
 import { fastReady, isFast, wfScore } from "@/lib/fast-engine";
 import { allLessonIds } from "@/lib/lesson";
 import { PAGES_EXPORT } from "@/lib/asset";
+import { ResponsiveImg } from "@/components/responsive-img";
+import { faNum } from "@/lib/fa-num";
 
 type V = { id: number; wordEn: string; fa: string; phonetic: string; exampleEn: string; exampleFa: string; emoji: string; pos: string };
 type Q = { id: number; kind: string; qEn: string; qFa: string; options: string[]; answer: number; explainFa: string };
@@ -179,40 +181,43 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
     <div className="max-w-6xl mx-auto px-4 py-6">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <Link href={book ? `/books/${book.slug}` : "/books"} className="text-xs font-bold text-indigo-600">← بازگشت به کتاب {book?.titleFa}</Link>
+          <Link href={book ? `/books/${book.slug}` : "/books"} className="inline-flex min-h-11 items-center text-xs font-bold text-indigo-600">← بازگشت به کتاب {book?.titleFa}</Link>
           <h1 className="text-2xl md:text-3xl font-black mt-1">{u.titleFa} <span className="font-en text-base text-slate-400">{u.titleEn}</span></h1>
-          <div className="text-xs font-bold text-slate-500 mt-1">🎯 موضوع: {u.themeFa} • {vocab.length} واژه • {questions.length} تست</div>
+          <div className="text-xs font-bold text-slate-500 mt-1">🎯 موضوع: {u.themeFa} • {faNum(vocab.length)} واژه • {faNum(questions.length)} تست</div>
         </div>
         <div className="flex gap-2 text-xs font-black flex-wrap no-print">
-          <button onClick={() => setShowFa(!showFa)} className="px-4 py-2 rounded-full bg-white border shadow">{showFa ? "🙈 مخفی کردن ترجمه" : "🐵 نمایش ترجمه"}</button>
-          <button onClick={() => setSlow((s) => !s)} className="px-4 py-2 rounded-full bg-white border shadow">{slow ? "⚡ سرعت عادی" : "🐢 پخش شمرده"}</button>
+          <button onClick={() => setShowFa(!showFa)} className="min-h-11 px-4 py-2 rounded-full bg-white border shadow">{showFa ? "🙈 مخفی کردن ترجمه" : "🐵 نمایش ترجمه"}</button>
+          <button onClick={() => setSlow((s) => !s)} className="min-h-11 px-4 py-2 rounded-full bg-white border shadow">{slow ? "⚡ سرعت عادی" : "🐢 پخش شمرده"}</button>
           <SpeakButtons text={u.storyEn} rate={slow ? 1 : 0.55} usLabel="🇺🇸 پخش کل داستان" gbLabel="🇬🇧 پخش کل داستان" />
-          <button onClick={() => window.print()} className="px-4 py-2 rounded-full bg-white border shadow">🖨️ کاربرگ</button>
+          <button onClick={() => window.print()} className="min-h-11 px-4 py-2 rounded-full bg-white border shadow">🖨️ کاربرگ</button>
           {fast && <span className="px-4 py-2 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">⚡ پرسرعت</span>}
         </div>
       </div>
       <div className="mt-3 flex gap-2 text-xs font-black">
-        {(seedNav?.prev ?? prevId) && <Link href={`/learn/${seedNav?.prev ?? prevId}`} className="px-4 py-2 rounded-full bg-white border shadow">→ درس قبلی</Link>}
-        {(seedNav?.next ?? nextId) && <Link href={`/learn/${seedNav?.next ?? nextId}`} className="px-4 py-2 rounded-full bg-white border shadow">درس بعدی ←</Link>}
-        {book && <Link href={`/books/${book.slug}`} className="px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700">🗺️ نقشه کتاب</Link>}
+        {(seedNav?.prev ?? prevId) && <Link href={`/learn/${seedNav?.prev ?? prevId}`} className="min-h-11 px-4 py-2 rounded-full bg-white border shadow">→ درس قبلی</Link>}
+        {(seedNav?.next ?? nextId) && <Link href={`/learn/${seedNav?.next ?? nextId}`} className="min-h-11 px-4 py-2 rounded-full bg-white border shadow">درس بعدی ←</Link>}
+        {book && <Link href={`/books/${book.slug}`} className="min-h-11 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700">🗺️ نقشه کتاب</Link>}
       </div>
 
       <div className="mt-4 rounded-3xl glass-strong p-3 no-print">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="font-black text-sm">🗺️ مسیر تدریس استاد هوهو {teachBonus || taught.length >= TEACH_ORDER.length ? "🏆 کامل شد! +۲۰ XP" : `(${taught.length} از ${TEACH_ORDER.length})`}</div>
-          {(() => { const idx = TEACH_ORDER.indexOf(tab as (typeof TEACH_ORDER)[number]); const last = idx >= TEACH_ORDER.length - 1; return !last ? <button onClick={nextTeach} className="px-4 py-1.5 rounded-xl btn-magic text-white text-xs font-black">قدم بعد: {TEACH_LABEL[TEACH_ORDER[idx + 1]]} ←</button> : <span className="text-xs font-black text-emerald-600">🎉 رسیدی به آخر مسیر!</span>; })()}
+          <div className="font-black text-sm">🗺️ مسیر تدریس استاد هوهو {teachBonus || taught.length >= TEACH_ORDER.length ? "🏆 کامل شد! +۲۰ XP" : `(${faNum(taught.length)} از ${faNum(TEACH_ORDER.length)})`}</div>
+          {(() => { const idx = TEACH_ORDER.indexOf(tab as (typeof TEACH_ORDER)[number]); const last = idx >= TEACH_ORDER.length - 1; return !last ? <button onClick={nextTeach} className="min-h-11 px-4 py-1.5 rounded-xl btn-magic text-white text-xs font-black">قدم بعد: {TEACH_LABEL[TEACH_ORDER[idx + 1]]} ←</button> : <span className="text-xs font-black text-emerald-600">🎉 رسیدی به آخر مسیر!</span>; })()}
         </div>
-        <div className="mt-2 flex gap-1.5 overflow-x-auto scrollbar-cute">
+        <div className="hidden sm:flex items-center justify-end mt-2">
+          <div className="text-[11px] font-black text-slate-500 bg-white border rounded-full px-3 py-1">✅ {faNum(taught.length)} از {faNum(TEACH_ORDER.length)}</div>
+        </div>
+        <div className="mt-2 flex sm:hidden gap-1.5 overflow-x-auto scrollbar-cute pb-1">
           {TEACH_ORDER.map((k) => (
-            <button key={k} onClick={() => goTeach(k)} className={`whitespace-nowrap px-3 py-1.5 rounded-xl text-[11px] font-black border ${taught.includes(k) ? "bg-emerald-100 border-emerald-300 text-emerald-800" : tab === k ? "bg-indigo-600 text-white border-transparent" : "bg-slate-50"}`}>
-              {taught.includes(k) ? "✅" : `${TEACH_ORDER.indexOf(k) + 1}.`} {TEACH_LABEL[k]}
+            <button key={k} onClick={() => goTeach(k)} className={`min-h-11 whitespace-nowrap px-3 py-1.5 rounded-xl text-[11px] font-black border ${taught.includes(k) ? "bg-emerald-100 border-emerald-300 text-emerald-800" : tab === k ? "bg-indigo-600 text-white border-transparent" : "bg-slate-50"}`}>
+              {taught.includes(k) ? "✅" : `${faNum(TEACH_ORDER.indexOf(k) + 1)}.`} {TEACH_LABEL[k]}
             </button>
           ))}
         </div>
       </div>
-      <div className="mt-3 flex gap-2 overflow-x-auto scrollbar-cute pb-1">
+      <div className="hidden sm:flex mt-3 gap-2 overflow-x-auto scrollbar-cute pb-1">
         {tabs.map(([k, label]) => (
-          <button key={k} onClick={() => selectTab(k)} className={`whitespace-nowrap px-5 py-2.5 rounded-2xl font-black text-sm border ${tab === k ? "btn-magic text-white border-transparent" : "bg-white hover:bg-indigo-50"}`}>{label}</button>
+          <button key={k} onClick={() => selectTab(k)} className={`min-h-11 whitespace-nowrap px-5 py-2.5 rounded-2xl font-black text-sm border ${tab === k ? "btn-magic text-white border-transparent" : "bg-white hover:bg-indigo-50"}`}>{label}</button>
         ))}
       </div>
 
@@ -236,7 +241,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
           ))}
           <div className="sm:col-span-2 lg:col-span-4 rounded-3xl bg-gradient-to-l from-indigo-600 to-fuchsia-600 text-white p-5 flex items-center justify-between flex-wrap gap-3">
             <div className="font-black">همه را حفظ شدی؟ برو سراغ داستان! 👇</div>
-            <button onClick={() => selectTab("story")} className="px-6 py-2.5 rounded-2xl bg-white text-indigo-700 font-black">خواندن داستان 📖</button>
+            <button onClick={() => selectTab("story")} className="min-h-11 px-6 py-2.5 rounded-2xl bg-white text-indigo-700 font-black">خواندن داستان 📖</button>
           </div>
         </div>
       )}
@@ -244,7 +249,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
       {tab === "story" && (
         <div className="mt-5 grid lg:grid-cols-2 gap-5">
           <div className="rounded-3xl overflow-hidden shadow border bg-white">
-            <img src={u.storyImage as string} alt={u.storyTitleFa} className="w-full h-64 object-cover" />
+            <ResponsiveImg src={u.storyImage as string} alt={u.storyTitleFa} variant="photo" sizes="(min-width: 1024px) 640px, 100vw" className="w-full h-64 object-cover" />
             <div className="p-6 story-paper prose-story">
               <h3 className="font-black text-xl">{u.storyTitleFa} <span className="font-en text-sm text-slate-400">• {u.storyTitleEn}</span></h3>
               <p className="mt-3 font-en text-[15px] leading-8 text-slate-800" dir="ltr" style={{ textAlign: "left" }}>{u.storyEn}</p>
@@ -272,7 +277,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
                 <li>سعی کن با همان آهنگ و سرعت بخوانی 🎵</li>
                 <li>در بخش «مکالمه» صدایت را ضبط و مقایسه کن 🎤</li>
               </ol>
-              <button onClick={() => selectTab("speak")} className="mt-3 px-5 py-2 rounded-2xl bg-emerald-500 text-white text-sm font-black">رفتن به تمرین مکالمه 🎤</button>
+              <button onClick={() => selectTab("speak")} className="mt-3 min-h-11 px-5 py-2 rounded-2xl bg-emerald-500 text-white text-sm font-black">رفتن به تمرین مکالمه 🎤</button>
             </div>
           </div>
         </div>
@@ -308,7 +313,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
           {!finished ? (
             <div className="bg-white rounded-3xl p-6 md:p-8 border shadow">
               <div className="flex items-center justify-between text-xs font-black">
-                <span>سوال {qi + 1} از {questions.length}</span>
+                <span>سوال {faNum(qi + 1)} از {faNum(questions.length)}</span>
                 <span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">⭐ {score} درست</span>
               </div>
               <div className="mt-2 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-indigo-500 to-fuchsia-500 transition-all" style={{ width: `${((qi + 1) / questions.length) * 100}%` }} /></div>
@@ -327,17 +332,17 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
                 })}
               </div>
               {picked !== null && <div className="mt-3 text-[13px] bg-amber-50 border border-amber-200 rounded-2xl p-3">💡 {questions[qi].explainFa}</div>}
-              <button disabled={picked === null} onClick={nextQ} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{qi + 1 >= questions.length ? "دیدن نتیجه 🏁" : "سوال بعد ←"}</button>
+              <button disabled={picked === null} onClick={nextQ} className="mt-4 min-h-11 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{qi + 1 >= questions.length ? "دیدن نتیجه 🏁" : "سوال بعد ←"}</button>
             </div>
           ) : (
             <div className="bg-white rounded-3xl p-8 border shadow text-center anim-pop">
               <div className="text-6xl">{score >= questions.length * 0.8 ? "🏆" : score >= questions.length * 0.5 ? "🎉" : "💪"}</div>
-              <h3 className="mt-3 font-black text-2xl">نمره‌ات: {score} از {questions.length}</h3>
+              <h3 className="mt-3 font-black text-2xl">نمره‌ات: {faNum(score)} از {faNum(questions.length)}</h3>
               <p className="text-sm text-slate-500 mt-1">{score >= questions.length * 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : score >= questions.length * 0.5 ? "خوب پیش می‌روی! یک بار دیگر داستان را بخوان 📖" : "اشکالی ندارد! اول فلش‌کارت‌ها را مرور کن 🃏"}</p>
               <div className="mt-4 flex justify-center gap-2 flex-wrap items-center">
-                <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFinished(false); setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} }} className="px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 تلاش دوباره</button>
-                <button onClick={() => selectTab("vocab")} className="px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-sm">مرور واژه‌ها 🔤</button>
-                {book && <Link href={`/books/${book.slug}`} className="px-6 py-2.5 rounded-2xl btn-magic text-white font-black text-sm">درس بعد ←</Link>}
+                <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFinished(false); setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} }} className="min-h-11 px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 تلاش دوباره</button>
+                <button onClick={() => selectTab("vocab")} className="min-h-11 px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-sm">مرور واژه‌ها 🔤</button>
+                {book && <Link href={`/books/${book.slug}`} className="min-h-11 px-6 py-2.5 rounded-2xl btn-magic text-white font-black text-sm">درس بعد ←</Link>}
                 <ShareButton text={`🦊 نمره من در «${u.titleFa}»: ${score} از ${questions.length} 🏆 تو هم بیا بازی کن!`} />
               </div>
               <p className="text-[11px] text-slate-400 font-bold mt-3">💡 با کلیدهای ۱ تا ۴ هم می‌توانی جواب بدهی ⌨️</p>
@@ -354,7 +359,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
                       </div>
                     ))}
                   </div>
-                  <button onClick={() => { setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} setQi(0); setScore(0); setPicked(null); setFinished(false); addXP(5, "lesson"); }} className="mt-3 px-5 py-2 rounded-2xl bg-rose-500 text-white text-sm font-black">🧹 پاک و تلاش دوباره</button>
+                  <button onClick={() => { setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} setQi(0); setScore(0); setPicked(null); setFinished(false); addXP(5, "lesson"); }} className="mt-3 min-h-11 px-5 py-2 rounded-2xl bg-rose-500 text-white text-sm font-black">🧹 پاک و تلاش دوباره</button>
                 </div>
               )}
             </div>
@@ -381,10 +386,10 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
               </div>
             )}
             <div className="mt-3 flex gap-2">
-              <button onClick={() => { setKnown([...known, flashI]); setFlashI((i) => i + 1); setFlipped(false); addXP(5, "lesson"); }} className="flex-1 py-2.5 rounded-2xl bg-emerald-500 text-white font-black text-sm">بلدم ✅ (+۵)</button>
-              <button onClick={() => { setFlashI((i) => i + 1); setFlipped(false); }} className="flex-1 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">هنوز نه 🔁</button>
+              <button onClick={() => { setKnown([...known, flashI]); setFlashI((i) => i + 1); setFlipped(false); addXP(5, "lesson"); }} className="flex-1 min-h-11 py-2.5 rounded-2xl bg-emerald-500 text-white font-black text-sm">بلدم ✅ (+۵)</button>
+              <button onClick={() => { setFlashI((i) => i + 1); setFlipped(false); }} className="flex-1 min-h-11 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">هنوز نه 🔁</button>
             </div>
-            <div className="mt-2 text-xs font-bold text-slate-500">یاد گرفته‌ای: {known.length} از {vocab.length}</div>
+            <div className="mt-2 text-xs font-bold text-slate-500">یاد گرفته‌ای: {faNum(known.length)} از {faNum(vocab.length)}</div>
           </div>
           <div className="bg-white rounded-3xl p-6 border shadow">
             <div className="font-black">🎤 ضبط و مقایسه تلفظ <span className="text-[10px] text-slate-400 font-bold">(کلید ۱ تا ۴ در آزمون جواب می‌دهد ⌨️)</span></div>
@@ -392,7 +397,7 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
             <div className="mt-3 bg-slate-50 rounded-2xl p-3 font-en text-sm" dir="ltr" style={{ textAlign: "left" }}>“{u.storyEn.split(".")[0]}.”</div>
             <div className="mt-3 flex gap-2">
               <SpeakButtons text={u.storyEn.split(".")[0] + "."} usLabel="🇺🇸 گوش بده" gbLabel="🇬🇧 گوش بده" />
-              <button onClick={startListen} className={`px-4 py-2 rounded-2xl text-sm font-black ${recording ? "bg-rose-500 text-white animate-pulse" : "bg-rose-100 text-rose-700"}`}>{recording ? "🎙️ در حال گوش دادن..." : "🎙️ ضبط صدای من"}</button>
+              <button onClick={startListen} className={`min-h-11 px-4 py-2 rounded-2xl text-sm font-black ${recording ? "bg-rose-500 text-white animate-pulse" : "bg-rose-100 text-rose-700"}`}>{recording ? "🎙️ در حال گوش دادن..." : "🎙️ ضبط صدای من"}</button>
             </div>
             {heard && (
               <div className="mt-3 text-sm bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
@@ -440,10 +445,10 @@ function ExtraQuiz({ vocab, unitTitle }: { vocab: V[]; unitTitle: string }) {
   if (fin) return (
     <div className="bg-white rounded-3xl p-8 border shadow text-center anim-pop">
       <div className="text-6xl">📝</div>
-      <h3 className="mt-2 font-black text-2xl">تکمیلی: {score} از {qs.length}</h3>
+      <h3 className="mt-2 font-black text-2xl">تکمیلی: {faNum(score)} از {faNum(qs.length)}</h3>
       <p className="text-sm text-slate-500 mt-1">{score >= qs.length * 0.8 ? "واژه‌ها ملکه ذهنته! 👑" : "چند واژه را در فلش‌کارت مرور کن 🃏"}</p>
       <div className="mt-4 flex justify-center gap-2 flex-wrap items-center">
-        <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFin(false); }} className="px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 دوباره</button>
+        <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFin(false); }} className="min-h-11 px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 دوباره</button>
         <ShareButton text={`📝 آزمون تکمیلی «${unitTitle}»: ${score} از ${qs.length} 🦊`} />
       </div>
     </div>
@@ -451,7 +456,7 @@ function ExtraQuiz({ vocab, unitTitle }: { vocab: V[]; unitTitle: string }) {
   const q = qs[qi];
   return (
     <div className="bg-white rounded-3xl p-6 md:p-8 border shadow">
-      <div className="flex items-center justify-between text-xs font-black"><span>تکمیلی {qi + 1} از {qs.length} (خودکار از واژه‌های همین درس ✨)</span><span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">⭐ {score}</span></div>
+      <div className="flex items-center justify-between text-xs font-black"><span>تکمیلی {faNum(qi + 1)} از {faNum(qs.length)} (خودکار از واژه‌های همین درس ✨)</span><span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">⭐ {score}</span></div>
       <div className="mt-2 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500 transition-all" style={{ width: `${((qi + 1) / qs.length) * 100}%` }} /></div>
       <div className="mt-3 font-black">{q.qFa}</div>
       <div className="mt-1 font-en font-bold" dir="ltr" style={{ textAlign: "left" }}>{q.qEn}</div>
@@ -463,7 +468,7 @@ function ExtraQuiz({ vocab, unitTitle }: { vocab: V[]; unitTitle: string }) {
         })}
       </div>
       {picked !== null && <div className="mt-3 text-[13px] bg-amber-50 border border-amber-200 rounded-2xl p-3">💡 {q.explainFa}</div>}
-      <button disabled={picked === null} onClick={() => { if (qi + 1 >= qs.length) { setFin(true); addXP(20, "lesson"); } else { setQi((i) => i + 1); setPicked(null); } }} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{qi + 1 >= qs.length ? "🏁 پایان" : "بعدی ←"}</button>
+      <button disabled={picked === null} onClick={() => { if (qi + 1 >= qs.length) { setFin(true); addXP(20, "lesson"); } else { setQi((i) => i + 1); setPicked(null); } }} className="mt-4 min-h-11 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{qi + 1 >= qs.length ? "🏁 پایان" : "بعدی ←"}</button>
     </div>
   );
 }
@@ -516,8 +521,8 @@ function SentenceTrainer({ storyEn, storyFa, slow }: { storyEn: string; storyFa:
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="font-black">🎧 مربی جمله‌به‌جمله — گوش بده، تکرار کن، مسلط شو!</div>
         {!auto
-          ? <button onClick={playAll} className="px-4 py-2 rounded-2xl btn-magic text-white text-xs font-black">▶ پخش پشت‌سرهم همه</button>
-          : <button onClick={stopAll} className="px-4 py-2 rounded-2xl bg-rose-500 text-white text-xs font-black">⏹ توقف</button>}
+          ? <button onClick={playAll} className="min-h-11 px-4 py-2 rounded-2xl btn-magic text-white text-xs font-black">▶ پخش پشت‌سرهم همه</button>
+          : <button onClick={stopAll} className="min-h-11 px-4 py-2 rounded-2xl bg-rose-500 text-white text-xs font-black">⏹ توقف</button>}
       </div>
       <div className="mt-3 space-y-2">
         {en.map((s, i) => (
@@ -545,7 +550,7 @@ function ConstructBox({ onDone }: { onDone: () => void }) {
   return (
     <div className="mt-3">
       <textarea value={v} onChange={(e) => setV(e.target.value)} rows={3} placeholder="...جمله‌ات را اینجا بنویس" className="w-full rounded-2xl p-3 text-sm text-slate-900" />
-      <button onClick={() => { if (v.trim().length > 3) { setList([...list, v.trim()]); setV(""); onDone(); } }} className="mt-2 w-full py-2.5 rounded-2xl bg-amber-400 text-slate-900 font-black text-sm">ثبت جمله (+۵ XP) ✨</button>
+      <button onClick={() => { if (v.trim().length > 3) { setList([...list, v.trim()]); setV(""); onDone(); } }} className="mt-2 w-full min-h-11 py-2.5 rounded-2xl bg-amber-400 text-slate-900 font-black text-sm">ثبت جمله (+۵ XP) ✨</button>
       <div className="mt-2 space-y-1.5">
         {list.map((s, i) => <div key={i} className="bg-white/10 rounded-xl px-3 py-2 text-sm">✅ {s}</div>)}
       </div>

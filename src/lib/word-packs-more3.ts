@@ -131,7 +131,7 @@ export const WORD_PACKS_MORE3: WordPack[] = [
     W("odd", "فرد (ناتقسیم بر دو)", "/ɒd/", "1️⃣", "Three is an odd number.", "سه عددی فرد است.", "adjective"),
     W("even", "زوج", "/ˈiː.vən/", "2️⃣", "Four is an even number.", "چهار عددی زوج است.", "adjective"),
   ] },
-  { id: "music-art", titleFa: "موسیقی و هنر", emoji: "🎵", level: "متوسط", words: [
+  { id: "music-art", titleFa: "موسیقی و آهنگ‌ها", emoji: "🎵", level: "متوسط", words: [
     W("band", "گروه موسیقی", "/bænd/", "🎸", "My favourite band is playing tonight.", "گروه موردعلاقه‌ام امشب اجرا می‌کند.", "noun"),
     W("album", "آلبوم", "/ˈæl.bəm/", "💿", "Their new album is great.", "آلبوم تازه‌شان عالی است.", "noun"),
     W("singer", "خواننده", "/ˈsɪŋ.ər/", "🎤", "She is a famous singer.", "او خوانندهٔ مشهوری است.", "noun"),

@@ -25,6 +25,11 @@ export function OfflineDownload() {
         urls.push(asset(u.image));
       });
     });
+    // Resized WebP variants that the pages actually request (by screen width).
+    const webp = (p: string, widths: number[]) =>
+      widths.forEach((w) => urls.push(asset(String(p).replace(/\.(jpe?g|png)$/i, `-${w}.webp`))));
+    SEED_BOOKS.forEach((b) => webp(b.cover, [320, 480, 720]));
+    ["hero-kids", "story-family", "story-school", "story-adventure"].forEach((n) => webp(`/images/${n}.jpg`, [480, 800, 1200]));
     urls.push(
       asset("/images/hero-kids.jpg"),
       asset("/icons/icon-192.png"), asset("/icons/icon-512.png"),

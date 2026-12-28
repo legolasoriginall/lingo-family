@@ -2,17 +2,21 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ALL_TIPS, ALL_TIP_CATS, tipOfDayAll } from "@/lib/study-tips-all";
+import { faNum } from "@/lib/fa-num";
+import { tipLevelOf, TIP_LEVELS, type TipLevel } from "@/lib/tips-level-map";
 
 export default function TipsPage() {
   const [cat, setCat] = useState<string>("همه");
   const [q, setQ] = useState("");
+  const [lvl, setLvl] = useState<TipLevel>("همه");
   const today = useMemo(() => tipOfDayAll(), []);
-  const list = ALL_TIPS.filter((t) => (cat === "همه" || t.cat === cat) && (!q.trim() || (t.t + t.d + t.cat).includes(q.trim())));
+  const list = ALL_TIPS.filter((t) => (cat === "همه" || t.cat === cat) && (lvl === "همه" || tipLevelOf(t) === lvl) && (!q.trim() || (t.t + t.d + t.cat).includes(q.trim())));
+  const levelCount = (k: TipLevel) => (k === "همه" ? ALL_TIPS.length : ALL_TIPS.filter((t) => tipLevelOf(t) === k).length);
   const countOf = (c: string) => ALL_TIPS.filter((t) => t.cat === c).length;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-black text-center">💡 {ALL_TIPS.length} نکته طلایی یادگیری زبان</h1>
+      <h1 className="text-3xl font-black text-center">💡 {faNum(ALL_TIPS.length)} نکته طلایی یادگیری زبان</h1>
       <p className="text-center text-slate-500 text-sm mt-1">از صفر تا صد، بدون تکرار: مکالمه، شنیداری، واژه، خواندن، نوشتن، گرامر، تلفظ، آزمون، فرهنگ، انگلیسی کاری، کودکان، فعل عبارتی، حافظه و غوطه‌وری، راهبرد شنیداری و گفتاری، راهبرد آزمون، راهبرد واژگان و منطق گرامر — روزی یکی را اجرا کن!</p>
 
       <div className="mt-5 max-w-2xl mx-auto rounded-3xl btn-magic text-white p-5 flex gap-3 items-center">
@@ -26,7 +30,15 @@ export default function TipsPage() {
       <div className="mt-3 flex gap-2 justify-center flex-wrap text-sm font-black">
         <button onClick={() => setCat("همه")} className={`px-4 py-2 rounded-full border ${cat === "همه" ? "btn-magic text-white" : "bg-white"}`}>همه ({ALL_TIPS.length})</button>
         {ALL_TIP_CATS.map((c) => (
-          <button key={c} onClick={() => setCat(c)} className={`px-4 py-2 rounded-full border ${cat === c ? "btn-magic text-white" : "bg-white"}`}>{c} ({countOf(c)})</button>
+          <button key={c} onClick={() => setCat(c)} className={`px-4 py-2 rounded-full border ${cat === c ? "btn-magic text-white" : "bg-white"}`}>{c} ({faNum(countOf(c))})</button>
+        ))}
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2 justify-center">
+        {TIP_LEVELS.map((l) => (
+          <button key={l.key} onClick={() => setLvl(l.key)} className={`px-4 py-2 rounded-full border text-xs font-black ${lvl === l.key ? "bg-indigo-600 text-white" : "bg-white text-slate-600"}`}>
+            {l.fa} ({faNum(levelCount(l.key))})
+          </button>
         ))}
       </div>
 

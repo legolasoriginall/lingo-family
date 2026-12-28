@@ -2,6 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
+import { faNum } from "@/lib/fa-num";
+import { ResponsiveImg } from "@/components/responsive-img";
 
 export default function StoriesIndex() {
   const [q, setQ] = useState("");
@@ -40,8 +42,8 @@ export default function StoriesIndex() {
             {b.units.map((u) => (
               <Link key={u.position} href={`/learn/${b.level * 100 + u.position}`} className="bg-white rounded-3xl overflow-hidden border shadow card-hover group">
                 <div className="relative">
-                  <img src={u.image} alt={u.titleFa} loading="lazy" className="h-32 w-full object-cover group-hover:scale-105 transition duration-500" />
-                  <span className="absolute top-2 right-2 w-8 h-8 rounded-xl grid place-items-center text-white text-sm font-black shadow" style={{ background: b.color }}>{u.position}</span>
+                  <ResponsiveImg src={u.image} alt={u.titleFa} variant="photo" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="h-32 w-full object-cover group-hover:scale-105 transition duration-500" />
+                  <span className="absolute top-2 right-2 w-8 h-8 rounded-xl grid place-items-center text-white text-sm font-black shadow" style={{ background: b.color }}>{faNum(u.position)}</span>
                 </div>
                 <div className="p-4">
                   <div className="font-black text-sm">{u.sFaTitle}</div>
@@ -54,7 +56,7 @@ export default function StoriesIndex() {
         </div>
       ))}
       {books.length === 0 && <p className="text-center text-slate-400 font-bold mt-8">داستانی پیدا نشد 🔍</p>}
-      <p className="text-center text-[11px] text-slate-400 font-bold mt-6">مجموع {total} داستان مصور با ترجمه خط‌به‌خط 📖</p>
+      <p className="text-center text-[11px] text-slate-400 font-bold mt-6">مجموع {faNum(total)} داستان مصور با ترجمه خط‌به‌خط 📖</p>
     </div>
   );
 }

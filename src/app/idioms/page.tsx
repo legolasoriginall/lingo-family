@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { IDIOMS, IDIOM_LEVELS, IDIOM_KINDS, idiomOfDay } from "@/lib/idioms";
+import { faNum } from "@/lib/fa-num";
 import { SpeakButtons } from "@/components/speak";
 const LEVEL_STYLE: Record<string, string> = {
   "پایه": "bg-emerald-50 text-emerald-700",
@@ -29,7 +30,7 @@ export default function IdiomsPage() {
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🧩 اصطلاح‌ها و فعل‌های عبارتی</h1>
       <p className="text-center text-slate-500 text-sm mt-1">
-        {IDIOMS.length} اصطلاح پرکاربرد با معنی فارسی، ترجمه کلمه‌به‌کلمه و مثال — با فیلتر سطح و جست‌وجو
+        {faNum(IDIOMS.length)} اصطلاح پرکاربرد با معنی فارسی، ترجمه کلمه‌به‌کلمه و مثال — با فیلتر سطح و جست‌وجو
       </p>
 
       <div className="mt-5 max-w-3xl mx-auto rounded-3xl btn-magic text-white p-5 flex gap-3 items-center">
@@ -65,7 +66,7 @@ export default function IdiomsPage() {
         </div>
       </div>
 
-      <div className="mt-3 text-center text-xs font-black text-slate-400">{list.length} مورد پیدا شد</div>
+      <div className="mt-3 text-center text-xs font-black text-slate-400">{faNum(list.length)} مورد پیدا شد</div>
 
       <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {list.map((x) => (

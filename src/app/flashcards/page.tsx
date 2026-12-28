@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { WORD_PACKS, PACK_LEVELS } from "@/lib/word-packs";
+import { faNum } from "@/lib/fa-num";
 import { getLeitner, leitnerReview, isDue, LEITNER_GAPS } from "@/lib/advanced";
 
 import { SpeakButtons } from "@/components/speak";
@@ -108,7 +109,7 @@ export default function Flashcards() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🃏 فلش‌کارت هوشمند لایتنر</h1>
-      <p className="text-center text-slate-500 text-sm mt-1">۵ جعبه واقعی با فاصله‌گذاری هوشمند • ⏳ {dueCount} کارت سررسیده امروز از {totalCards} کارت ({sourceLabel}) • کلید Space برای چرخش، ← → برای نمره</p>
+      <p className="text-center text-slate-500 text-sm mt-1">۵ جعبه واقعی با فاصله‌گذاری هوشمند • ⏳ {faNum(dueCount)} کارت سررسیده امروز از {faNum(totalCards)} کارت ({sourceLabel}) • کلید Space برای چرخش، ← → برای نمره</p>
 
       <div className="mt-4 flex gap-2 justify-center flex-wrap">
         <button onClick={() => setSource("books")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "books" ? "btn-magic text-white" : "bg-white"}`}>📚 کتاب‌ها</button>
@@ -127,7 +128,7 @@ export default function Flashcards() {
 
       <div className="mt-3 flex gap-1.5 justify-center flex-wrap">
         {boxCounts.map((n, b) => (
-          <span key={b} className="text-[10px] font-black bg-white border rounded-full px-2.5 py-1">{BOX_NAMES[b]}: {n}</span>
+          <span key={b} className="text-[10px] font-black bg-white border rounded-full px-2.5 py-1">{BOX_NAMES[b]}: {faNum(n)}</span>
         ))}
       </div>
       <div className="mt-3 max-w-xl mx-auto bg-white border rounded-2xl p-3 shadow">
@@ -137,9 +138,9 @@ export default function Flashcards() {
             const mx = Math.max(1, ...boxCounts);
             return (
               <div key={b} className="flex flex-col items-center gap-1 flex-1">
-                <div className="text-[10px] font-black font-en">{n}</div>
+                <div className="text-[10px] font-black">{faNum(n)}</div>
                 <div className="chart-bar w-full rounded-t-lg" style={{ height: `${Math.max(5, (n / mx) * 44)}px`, background: b === 5 ? "linear-gradient(180deg,#fbbf24,#f59e0b)" : b === 0 ? "linear-gradient(180deg,#fda4af,#f43f5e)" : "linear-gradient(180deg,#a5b4fc,#6366f1)" }} />
-                <div className="text-[9px] font-bold text-slate-400">جعبه {b}</div>
+                <div className="text-[9px] font-bold text-slate-400">جعبه {faNum(b)}</div>
               </div>
             );
           })}
@@ -163,7 +164,7 @@ export default function Flashcards() {
           </>
         )}
         {source === "both" && (
-          <span className="px-4 py-2 rounded-full border bg-white text-slate-500">{WORD_PACKS.length} بستهٔ موضوعی + {SEED_BOOKS.length} کتاب — همه در یک صف مرور</span>
+          <span className="px-4 py-2 rounded-full border bg-white text-slate-500">{faNum(WORD_PACKS.length)} بستهٔ موضوعی + {faNum(SEED_BOOKS.length)} کتاب — همه در یک صف مرور</span>
         )}
       </div>
 
@@ -171,11 +172,11 @@ export default function Flashcards() {
         <div className="mt-8 bg-emerald-50 border border-emerald-200 rounded-3xl p-8 text-center">
           <div className="text-5xl">🎉</div>
           <div className="font-black text-xl mt-2">هیچ کارت سررسیده‌ای نیست!</div>
-          <p className="text-sm text-slate-500 mt-1">مغزت استراحت می‌خواهد 🧠 — فردا برگرد یا حالت «همه کارت‌ها» را بزن. فاصله بعدی: {LEITNER_GAPS.slice(1).join("، ")} روز.</p>
+          <p className="text-sm text-slate-500 mt-1">مغزت استراحت می‌خواهد 🧠 — فردا برگرد یا حالت «همه کارت‌ها» را بزن. فاصله بعدی: {LEITNER_GAPS.slice(1).map(faNum).join("، ")} روز.</p>
         </div>
       ) : c && (
         <div className="mt-6">
-          <div className="flex justify-between text-xs font-black text-slate-500"><span>کارت {i + 1} از {cards.length} • {BOX_NAMES[leit[c.key]?.box ?? 0]}</span><span>🔥 {streak} • ⭐ XP</span></div>
+          <div className="flex justify-between text-xs font-black text-slate-500"><span>کارت {faNum(i + 1)} از {faNum(cards.length)} • {BOX_NAMES[leit[c.key]?.box ?? 0]}</span><span>🔥 {faNum(streak)} • ⭐ XP</span></div>
           <div className="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-emerald-400 to-teal-500 transition-all" style={{ width: `${((i + 1) / cards.length) * 100}%` }} /></div>
           <div className={`flip mt-4 ${flipped ? "flipped" : ""}`} onClick={() => setFlipped(!flipped)}>
             <div className="flip-inner relative h-80">

@@ -1,4 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+const TITLE = "راهنمای والدین";
+const DESCRIPTION = "نقشهٔ راه والدین برای همراهی کودک در یادگیری انگلیسی: برنامهٔ هفتگی ۱۵ دقیقه‌ای، پاسخ پرسش‌های رایج و روش تشویق.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: `${TITLE} | لینگو فمیلی`, description: DESCRIPTION },
+};
 
 const WEEK = [
   ["شنبه", "۵ واژه جدید با فلش‌کارت + تلفظ بلند", "🃏"],

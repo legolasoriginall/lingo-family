@@ -5,6 +5,8 @@ import { SEED_BOOKS } from "@/lib/family-data";
 import { getProfile, getDone } from "@/lib/client";
 import { weeklySeries, dailySeed } from "@/lib/advanced";
 import { PAGES_EXPORT } from "@/lib/asset";
+import { faNum } from "@/lib/fa-num";
+import { ResponsiveImg } from "@/components/responsive-img";
 
 const EMOJIS = ["🦊", "🐼", "🦁", "🐻", "🦄", "🐯", "🐬", "🦋", "🐸", "🐰", "🐨", "🦉"];
 
@@ -141,9 +143,9 @@ export default function Progress() {
         </div>
         <div className="bg-white rounded-3xl p-6 border shadow text-center">
           <div className="font-black text-sm text-slate-500">⭐ مجموع XP</div>
-          <div className="font-en font-black text-5xl text-indigo-600">{xp}</div>
+          <div className="font-black text-5xl text-indigo-600">{faNum(xp)}</div>
           <div className="mt-2 h-3 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${Math.min(100, (xp / 2000) * 100)}%` }} /></div>
-          <div className="text-[11px] font-bold text-slate-400 mt-1">تا قهرمان: {Math.max(0, 2000 - xp)} XP مانده</div>
+          <div className="text-[11px] font-bold text-slate-400 mt-1">تا قهرمان: {faNum(Math.max(0, 2000 - xp))} XP مانده</div>
           <button onClick={toggleReminder} className={`mt-3 px-4 py-2 rounded-2xl text-xs font-black ${reminder ? "bg-emerald-100 text-emerald-700" : "bg-slate-100"}`}>{reminder ? "🔔 یادآور روزانه فعال است" : "🔕 فعال‌سازی یادآور مطالعه"}</button>
         </div>
         <div className="bg-white rounded-3xl p-6 border shadow text-center">
@@ -151,19 +153,19 @@ export default function Progress() {
           <div className="mt-3 flex items-end justify-center gap-2 h-28">
             {week.map((d, i) => (
               <div key={i} className="flex flex-col items-center gap-1">
-                <div className="text-[10px] font-black text-indigo-600 font-en">{d.xp > 0 ? d.xp : ""}</div>
+                <div className="text-[10px] font-black text-indigo-600">{d.xp > 0 ? faNum(d.xp) : ""}</div>
                 <div className="chart-bar w-8 rounded-t-xl bg-gradient-to-t from-indigo-500 to-fuchsia-400" style={{ height: `${Math.max(6, (d.xp / maxW) * 80)}px`, opacity: d.xp ? 1 : 0.25 }} />
                 <div className="text-[10px] font-bold text-slate-400">{d.label}</div>
               </div>
             ))}
           </div>
-          <div className="mt-2 text-sm font-black">{doneCount} از {totalUnits} درس ({pct}٪) • 🔥 {profile.streak || 1} روز</div>
+          <div className="mt-2 text-sm font-black">{faNum(doneCount)} از {faNum(totalUnits)} درس ({faNum(pct)}٪) • 🔥 {faNum(profile.streak || 1)} روز</div>
         </div>
       </div>
 
-      <h2 className="mt-8 font-black text-xl">🏅 مدال‌های من {(medals ? medals.filter((m) => m.earned).length : badges.filter((b) => b.ok).length)} از {(medals ?? []).length || badges.length}</h2>
+      <h2 className="mt-8 font-black text-xl">🏅 مدال‌های من {faNum(medals ? medals.filter((m) => m.earned).length : badges.filter((b) => b.ok).length)} از {faNum((medals ?? []).length || badges.length)}</h2>
       {placed && (
-        <div className="mt-2 inline-flex items-center gap-2 text-xs font-black bg-indigo-50 text-indigo-700 px-4 py-2 rounded-full">🎯 آخرین تعیین سطح: {placed.cefr} (نمره {placed.score} از {placed.total}) <Link href="/placement" className="underline">تلاش دوباره</Link></div>
+        <div className="mt-2 inline-flex items-center gap-2 text-xs font-black bg-indigo-50 text-indigo-700 px-4 py-2 rounded-full">🎯 آخرین تعیین سطح: {placed.cefr} (نمره {faNum(placed.score)} از {faNum(placed.total)}) <Link href="/placement" className="underline">تلاش دوباره</Link></div>
       )}
       <div className="mt-3 grid grid-cols-3 md:grid-cols-6 gap-3">
         {(medals ?? badges.map((b) => ({ key: b.t, emoji: b.e, title: b.t, desc: "", earned: b.ok }))).map((b) => (
@@ -200,17 +202,17 @@ export default function Progress() {
           const complete = d === ids.length;
           return (
             <div key={b.slug} className="bg-white rounded-3xl p-4 border shadow flex gap-4 items-center">
-              <img src={b.cover} className="w-20 h-20 rounded-2xl object-cover" alt={b.titleFa} />
+              <ResponsiveImg src={b.cover} variant="cover" sizes="80px" className="w-20 h-20 rounded-2xl object-cover" alt={b.titleFa} />
               <div className="flex-1">
                 <div className="font-black text-sm">{b.titleFa} {complete && "🏆"}</div>
-                <div className="text-[11px] text-slate-500 font-bold">{d} از {ids.length} درس</div>
+                <div className="text-[11px] text-slate-500 font-bold">{faNum(d)} از {faNum(ids.length)} درس</div>
                 <div className="mt-1.5 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full" style={{ width: `${p}%`, background: b.color }} /></div>
                 <div className="mt-2 flex gap-2">
                   <Link href={`/books/${b.slug}`} className="text-[11px] font-black text-indigo-600">ادامه 📚</Link>
                   {complete && <button onClick={() => setCert(b.titleFa)} className="text-[11px] font-black text-amber-600">🎓 گرفتن گواهی</button>}
                 </div>
               </div>
-              <div className="font-en font-black text-xl" style={{ color: b.color }}>{p}٪</div>
+              <div className="font-black text-xl" style={{ color: b.color }}>{faNum(p)}٪</div>
             </div>
           );
         })}

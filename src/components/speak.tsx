@@ -66,7 +66,7 @@ export function AccentToggle({ showLabel = false }: { showLabel?: boolean }) {
     speak("Hello", a);
   };
   return (
-    <div className="flex items-center h-10 rounded-2xl bg-indigo-50/80 border border-indigo-100 p-1 gap-0.5 shrink-0 whitespace-nowrap" role="group" aria-label="لحجه تلفظ">
+    <div className="flex items-center h-11 rounded-2xl bg-indigo-50/80 border border-indigo-100 p-1 gap-0.5 shrink-0 whitespace-nowrap" role="group" aria-label="لحجه تلفظ">
       {(["en-US", "en-GB"] as Accent[]).map((a) => {
         const active = accent === a;
         return (
@@ -76,7 +76,7 @@ export function AccentToggle({ showLabel = false }: { showLabel?: boolean }) {
             onClick={() => set(a)}
             aria-pressed={active}
             title={`لحجه ${ACCENT_NAME[a]} (${a})`}
-            className={`inline-flex items-center gap-1 h-full px-2 rounded-xl text-xs font-black transition whitespace-nowrap shrink-0 ${active ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+            className={`inline-flex items-center gap-1 h-full min-w-11 justify-center px-2 rounded-xl text-xs font-black transition whitespace-nowrap shrink-0 ${active ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
           >
             <AccentFlag accent={a} />
             <span className={showLabel ? "" : "hidden sm:inline"}>{showLabel ? ACCENT_NAME[a] : ACCENT_CODE[a]}</span>
@@ -92,8 +92,8 @@ export type SpeakVariant = "chips" | "icon" | "labeled" | "ghost" | "plain";
 const VARIANTS: Record<SpeakVariant, { wrap: string; us: string; gb: string; usLabel?: string; gbLabel?: string }> = {
   chips: {
     wrap: "inline-flex items-center gap-1 flex-wrap align-middle",
-    us: "inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-black",
-    gb: "inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black",
+    us: "inline-flex items-center gap-1 whitespace-nowrap shrink-0 min-h-11 px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-black",
+    gb: "inline-flex items-center gap-1 whitespace-nowrap shrink-0 min-h-11 px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black",
   },
   icon: {
     wrap: "inline-flex items-center gap-1 shrink-0 align-middle",

@@ -19,6 +19,8 @@ function readBest(raw: string | null): number {
   }
 }
 
+const faDigits = (s: string) => s.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+
 export default function GapFillPage() {
   const [source, setSource] = useState<GapSource>("all");
   const [band, setBand] = useState<GapLevel>("all");
@@ -122,7 +124,7 @@ export default function GapFillPage() {
       ) : q ? (
         <div className="mt-6 rounded-3xl bg-white border-2 border-cyan-200 p-5 sm:p-7 shadow">
           <div className="flex items-center justify-between text-xs font-black text-slate-500">
-            <span>سؤال {faNum(i + 1)} از {faNum(list.length)} • {q.level} • {q.source}</span>
+            <span>سؤال {faNum(i + 1)} از {faNum(list.length)} • {q.level} • {faDigits(q.source)}</span>
             <span className="text-teal-700">⭐ {faNum(score)} درست</span>
           </div>
           <div className="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden">

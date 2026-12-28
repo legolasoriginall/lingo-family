@@ -1,4 +1,5 @@
 import { round5Answer } from "./tutor-round5";
+import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { tutorExtra6 } from "./tutor-extra6";
 import { lookupWord, recommendLesson, type TutorOpts, type TutorReplyFull, type TutorReply, type TutorCtx, type TutorQuizQ } from "./tutor";
 import { sentenceQuiz, wordFormQuiz, phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz, spellingQuiz, minimalPairQuiz, writingTemplateQuiz, readingQuiz } from "./quiz-more";
@@ -370,6 +371,11 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   const q = raw.trim();
   const ctx = opts.ctx ?? null;
   if (!q) return null;
+
+  // ---- مسیر «صفر تا صد»: نقشهٔ ۱۲ گامی و گام بعدی بر اساس پیشرفت کاربر ----
+  // پیش از extra6 تا «صفر تا صد» به مسیر ۱۲۰ گامی قدیمی نرود.
+  const zero = tutorZero(q, { ...opts, step: nextHeroStepNumber(opts.done ?? {}) });
+  if (zero) return zero;
 
   // ---- مهارت‌های تازه (تکیه/لحن/گفت‌وگوی روزمره): درخواست صریح، پس اول از همه ----
   const extra6 = tutorExtra6(q);

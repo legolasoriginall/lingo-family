@@ -22,7 +22,7 @@ export function ShareButton({ text, title = "لینگو فمیلی 🦊" }: { te
   };
   return (
     <span className="inline-flex flex-col items-center gap-1">
-      <button onClick={share} className="px-5 py-2.5 rounded-2xl bg-sky-500 text-white font-black text-sm shadow hover:scale-105 transition">📤 اشتراک نتیجه</button>
+      <button onClick={share} className="min-h-11 px-5 py-2.5 rounded-2xl bg-sky-500 text-white font-black text-sm shadow hover:scale-105 transition">📤 اشتراک نتیجه</button>
       {msg && <span className="text-[11px] font-bold text-slate-500">{msg}</span>}
     </span>
   );

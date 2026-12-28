@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
+import { faNum } from "@/lib/fa-num";
 import { addXP } from "@/lib/client";
 import { ShareButton } from "@/components/extras";
 import { PAGES_EXPORT } from "@/lib/asset";
@@ -81,7 +82,7 @@ export default function Placement() {
       <h1 className="text-2xl font-black text-center">🎯 آزمون تعیین سطح (۳ دقیقه)</h1>
       <p className="text-center text-xs text-slate-500 mt-1">۱۵ سوال از آسان به سخت • سطح دقیق + کتاب مناسب • کلیدهای ۱ تا ۴ ⌨️</p>
       <div className="mt-4 bg-white rounded-3xl p-6 border shadow">
-        <div className="flex justify-between text-xs font-black"><span>سوال {i + 1} از {allQ.length}</span><span>⭐ {score}</span></div>
+        <div className="flex justify-between text-xs font-black"><span>سوال {faNum(i + 1)} از {faNum(allQ.length)}</span><span>⭐ {faNum(score)}</span></div>
         <div className="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${((i + 1) / allQ.length) * 100}%` }} /></div>
         <div className="mt-3 text-[11px] font-black px-3 py-1 rounded-full bg-slate-100 inline-block">سطح سوال: {q.bookFa}</div>
         <div className="mt-2 font-black">{q.qFa}</div>

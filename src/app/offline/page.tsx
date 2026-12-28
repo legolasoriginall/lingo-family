@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "اینترنت قطع است",
+  description: "صفحه‌های ذخیره‌شده در گوشی بدون اینترنت هم باز می‌شوند.",
+};
 
 export default function Offline() {
   return (

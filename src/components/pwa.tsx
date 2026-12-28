@@ -84,8 +84,18 @@ export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }
   const { installed } = usePwaState();
   const [showHelp, setShowHelp] = useState(false);
   const [dismissedNow, setDismissedNow] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const storedDismissed = useStoredValue("lf_pwa_dismiss") === "1";
   const dismissed = dismissedNow || storedDismissed;
+
+  // The floating banner waits until the reader scrolls past the first screen,
+  // so it never covers the hero or the first lesson card on a phone.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 400);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const dismiss = () => {
     // فقط از طریق state ببند؛ React خودش گره را از DOM برمی‌دارد.
@@ -122,17 +132,19 @@ export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }
     );
   }
 
+  if (!scrolled) return null;
+
   return (
     <>
-      <div className="no-print fixed bottom-5 left-5 z-50 anim-pop">
-        <div className="glass border border-indigo-100 shadow-2xl rounded-2xl p-3 flex items-center gap-3 max-w-[290px]">
-          <span className="w-11 h-11 rounded-xl btn-magic grid place-items-center text-2xl shrink-0">📲</span>
-          <div className="flex-1">
+      <div className="no-print max-[420px]:hidden sticky bottom-3 z-40 anim-pop mx-4 mb-3 max-w-[440px] sm:ml-6 sm:mr-auto sm:w-full sm:max-w-[360px] no-print">
+        <div className="glass border border-indigo-100 shadow-2xl rounded-2xl p-3 flex items-center gap-2.5">
+          <span className="w-10 h-10 rounded-xl btn-magic grid place-items-center text-xl shrink-0">📲</span>
+          <div className="flex-1 min-w-0">
             <div className="font-black text-[13px]">نصب نسخه PWA</div>
             <div className="text-[11px] text-slate-500">آفلاین + سریع‌تر ⚡</div>
           </div>
-          <button onClick={install} className="px-3.5 py-2 rounded-xl btn-magic text-white text-xs font-black whitespace-nowrap">نصب</button>
-          <button onClick={dismiss} className="text-slate-400 text-sm px-1" aria-label="بستن">✕</button>
+          <button onClick={install} className="h-11 px-3.5 rounded-xl btn-magic text-white text-xs font-black whitespace-nowrap shrink-0">نصب</button>
+          <button onClick={dismiss} className="w-12 h-12 shrink-0 grid place-items-center rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-xl font-black shadow-sm active:scale-95 transition" aria-label="بستن اعلان نصب" title="بستن">✕</button>
         </div>
       </div>
       {showHelp && <InstallHelp onClose={() => setShowHelp(false)} />}
@@ -201,7 +213,7 @@ function InstallHelp({ onClose }: { onClose: () => void }) {
             <b>💻 کامپیوتر (Chrome/Edge){os === "pc" ? you : ":"}</b> آیکون <b>نصب (🖥️⬇)</b> کنار آدرس‌بار → <b>Install</b>
           </div>
         </div>
-        <button onClick={onClose} className="mt-4 w-full py-2.5 rounded-2xl btn-magic text-white font-black text-sm">فهمیدم! ✅</button>
+        <button onClick={onClose} className="mt-4 w-full min-h-11 py-2.5 rounded-2xl btn-magic text-white font-black text-sm">فهمیدم! ✅</button>
       </div>
     </div>
   );

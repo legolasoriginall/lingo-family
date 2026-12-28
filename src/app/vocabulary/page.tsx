@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { WORD_PACKS, ALL_PACK_WORDS, PACK_LEVELS, packOfDay } from "@/lib/word-packs";
 import { SpeakButtons } from "@/components/speak";
+import { faNum } from "@/lib/fa-num";
 const LEVEL_STYLE: Record<string, string> = {
   "پایه": "bg-emerald-50 text-emerald-700",
   "متوسط": "bg-amber-50 text-amber-700",
@@ -36,7 +37,7 @@ export default function VocabularyPage() {
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🗂️ واژه‌نامهٔ موضوعی</h1>
       <p className="text-center text-slate-500 text-sm mt-1">
-        {ALL_PACK_WORDS.length} واژهٔ تازه در {WORD_PACKS.length} بستهٔ موضوعی، جدا از ۷۲۰ واژهٔ کتاب‌ها — با تلفظ و مثال
+        {faNum(ALL_PACK_WORDS.length)} واژهٔ تازه در {faNum(WORD_PACKS.length)} بستهٔ موضوعی، جدا از ۷۲۰ واژهٔ کتاب‌ها — با تلفظ و مثال
       </p>
 
       <div className="mt-5 max-w-3xl mx-auto rounded-3xl btn-magic text-white p-5 flex gap-3 items-center">
@@ -73,16 +74,16 @@ export default function VocabularyPage() {
 
       <div className="mt-3 flex gap-2 flex-wrap justify-center text-xs font-black">
         <button onClick={() => setPack("همه")} className={`px-3 py-1.5 rounded-full border ${pack === "همه" ? "btn-magic text-white" : "bg-white"}`}>
-          همه ({ALL_PACK_WORDS.length})
+          همه ({faNum(ALL_PACK_WORDS.length)})
         </button>
         {WORD_PACKS.map((p) => (
           <button key={p.id} onClick={() => setPack(p.id)} className={`px-3 py-1.5 rounded-full border ${pack === p.id ? "btn-magic text-white" : "bg-white"}`}>
-            {p.emoji} {p.titleFa} ({counts[p.id] ?? 0})
+            {p.emoji} {p.titleFa} ({faNum(counts[p.id] ?? 0)})
           </button>
         ))}
       </div>
 
-      <div className="mt-3 text-center text-xs font-black text-slate-400">{list.length} واژه پیدا شد</div>
+      <div className="mt-3 text-center text-xs font-black text-slate-400">{faNum(list.length)} واژه پیدا شد</div>
 
       <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {list.map((w) => (

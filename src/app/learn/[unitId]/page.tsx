@@ -9,10 +9,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ unitId: string }> }) {
   const { unitId } = await params;
   const d = getLessonById(unitId);
-  if (!d) return { title: "درس پیدا نشد | لینگو فمیلی" };
+  // The root layout adds " | لینگو فمیلی" through its title template,
+  // so the page title must not repeat the site name.
+  if (!d) return { title: "درس پیدا نشد" };
+  const title = `${d.unit.titleFa} — ${d.unit.titleEn} (${d.book.titleFa})`;
+  const description = `درس «${d.unit.titleFa}» از ${d.book.titleFa}: واژه‌های تصویری، داستان مصور با ترجمه، گرامر و آزمون.`;
   return {
-    title: `${d.unit.titleFa} | لینگو فمیلی`,
-    description: `${d.unit.titleEn} — ${d.book.titleFa}: واژه، داستان مصور، گرامر و آزمون`,
+    title,
+    description,
+    openGraph: { title: `${title} | لینگو فمیلی`, description },
   };
 }
 

@@ -15,7 +15,7 @@ export function ThemeToggle() {
   return (
     <button onClick={() => writeStored("lf_theme", dark ? "light" : "dark")}
       aria-label="تغییر تم" title={dark ? "حالت روز ☀️" : "حالت شب 🌙"}
-      className="w-10 h-10 grid place-items-center rounded-2xl bg-white border border-indigo-100 shadow text-lg hover:scale-110 transition">
+      className="w-11 h-11 grid place-items-center rounded-2xl bg-white border border-indigo-100 shadow text-lg hover:scale-110 transition">
       {dark ? "☀️" : "🌙"}
     </button>
   );

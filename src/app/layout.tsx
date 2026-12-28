@@ -21,11 +21,11 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: { default: "لینگو فمیلی | آموزش حرفه‌ای زبان انگلیسی کودکان", template: "%s | لینگو فمیلی" },
-  description: `آموزش انگلیسی از صفر تا صد: ${faNum(COUNTS.lessons)} درس Family and Friends، ${faNum(COUNTS.words)} واژه، ${faNum(COUNTS.tenses)} زمان، ${faNum(COUNTS.phrasalAll)} فعل عبارتی، ${faNum(COUNTS.collocations)} هم‌نشینی، ${faNum(COUNTS.prepositions)} حرف اضافه، ${faNum(COUNTS.tips)} نکته، معلم هوشمند و آزمون تعیین سطح`,
+  description: `آموزش انگلیسی از صفر تا صد: ${faNum(COUNTS.lessons)} درس Family and Friends، ${faNum(COUNTS.words)} واژه (${faNum(COUNTS.bookWords)} واژهٔ کتاب + ${faNum(COUNTS.packWords)} واژهٔ موضوعی)، ${faNum(COUNTS.tenses)} زمان، ${faNum(COUNTS.phrasalVerbs)} فعل عبارتی، ${faNum(COUNTS.collocations)} هم‌نشینی، ${faNum(COUNTS.prepositions)} حرف اضافه، ${faNum(COUNTS.tips)} نکته، معلم هوشمند و آزمون تعیین سطح`,
   keywords: ["آموزش انگلیسی کودکان", "Family and Friends", "فمیلی فرندز", "فلش‌کارت انگلیسی", "داستان انگلیسی کودکان"],
   openGraph: {
     title: "لینگو فمیلی 🦊 — انگلیسی را مثل بازی یاد بگیر",
-    description: `${faNum(COUNTS.books)} کتاب Family and Friends • ${faNum(COUNTS.stories)} داستان • ${faNum(COUNTS.words)} واژه • ${faNum(COUNTS.tips)} نکته • ${faNum(COUNTS.phrasalAll)} فعل عبارتی • معلم هوشمند`,
+    description: `${faNum(COUNTS.books)} کتاب Family and Friends • ${faNum(COUNTS.stories)} داستان • ${faNum(COUNTS.words)} واژه • ${faNum(COUNTS.tips)} نکته • ${faNum(COUNTS.phrasalVerbs)} فعل عبارتی • معلم هوشمند`,
     type: "website",
     locale: "fa_IR",
   },
@@ -178,24 +178,24 @@ function Nav() {
           </span>
         </Link>
         <nav className="hidden md:flex items-center gap-1 text-sm font-bold whitespace-nowrap flex-wrap justify-end min-w-0 [&>*]:shrink-0">
-          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/">خانه</Link>
-          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/books">📚 کتاب‌ها</Link>
-          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/flashcards">🃏 فلش‌کارت</Link>
-          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/games">🎮 بازی</Link>
-          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/dictionary">📖 دیکشنری</Link>
-          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/placement">🎯 تعیین سطح</Link>
-          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/progress">📊 پیشرفت</Link>
+          <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/">خانه</Link>
+          <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/books">📚 کتاب‌ها</Link>
+          <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/flashcards">🃏 فلش‌کارت</Link>
+          <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/games">🎮 بازی</Link>
+          <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/dictionary">📖 دیکشنری</Link>
+          <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/placement">🎯 تعیین سطح</Link>
+          <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/progress">📊 پیشرفت</Link>
           <MoreMenu items={MORE_MENU_ITEMS} />
-          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/search">🔍 جست‌وجو</Link>
-          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phonics">🔤 فونیکس</Link>
-          <Link className="px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/pronunciation">🔊 تلفظ</Link>
-          <Link className="px-3 py-2 rounded-xl hover:bg-gradient-to-l hover:from-amber-100 hover:to-orange-100 hover:text-orange-700" href="/tutor">🦉 معلم هوشمند</Link>
+          <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/search">🔍 جست‌وجو</Link>
+          <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phonics">🔤 فونیکس</Link>
+          <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/pronunciation">🔊 تلفظ</Link>
+          <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-gradient-to-l hover:from-amber-100 hover:to-orange-100 hover:text-orange-700" href="/tutor">🦉 معلم هوشمند</Link>
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <AccentToggle />
           <ThemeToggle />
-          <Link href="/leaderboard" className="hidden lg:inline-flex px-3 py-2 rounded-xl bg-amber-100 text-amber-800 text-sm font-black">🏆 رتبه</Link>
-          <Link href="/books" className="hidden sm:inline-flex px-4 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">شروع یادگیری ✨</Link>
+          <Link href="/leaderboard" className="hidden lg:inline-flex items-center min-h-11 px-3 py-2 rounded-xl bg-amber-100 text-amber-800 text-sm font-black">🏆 رتبه</Link>
+          <Link href="/books" className="hidden sm:inline-flex items-center min-h-11 px-4 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">شروع یادگیری ✨</Link>
         </div>
       </div>
       <MobileNav items={MOBILE_NAV_ITEMS} />
@@ -269,7 +269,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/strategies">{faNum(COUNTS.strategies)} راهبرد یادگیری 🎯</Link></li>
                 <li><Link href="/phrases">کتابچه جمله‌های کاربردی 🗣️</Link></li>
                 <li><Link href="/idioms">اصطلاح‌ها و فعل‌های عبارتی 🧩</Link></li>
-                <li><Link href="/phrasal-verbs">فعل‌های عبارتی ({faNum(COUNTS.phrasalAll)}) 🧩</Link></li>
+                <li><Link href="/phrasal-verbs">فعل‌های عبارتی ({faNum(COUNTS.phrasalVerbs)}) 🧩</Link></li>
                 <li><Link href="/confusing-words">کلمات گیج‌کننده 🔀</Link></li>
                 <li><Link href="/collocations">هم‌نشینی‌ها ({faNum(COUNTS.collocations)}) 🧱</Link></li>
                 <li><Link href="/prepositions">حرف اضافه‌ها ({faNum(COUNTS.prepositions)}) 📍</Link></li>

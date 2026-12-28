@@ -51,7 +51,7 @@ export default function MobileNav({ items }: { items: Item[] }) {
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
         aria-label={open ? "بستن منو" : "باز کردن منو"}
-        className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-[13px] font-black text-indigo-700"
+        className="w-full flex items-center justify-between gap-2 min-h-11 px-4 py-2.5 text-[13px] font-black text-indigo-700"
       >
         <span className="flex items-center gap-2">
           <span aria-hidden="true" className="text-base leading-none">
@@ -76,7 +76,7 @@ export default function MobileNav({ items }: { items: Item[] }) {
                   key={it.href}
                   href={it.href}
                   onClick={() => setOpen(false)}
-                  className={`px-3 py-2.5 rounded-xl text-[13px] font-bold leading-5 ${it.tone} hover:brightness-95 active:scale-[.98] transition`}
+                  className={`min-h-11 flex items-center px-3 py-2.5 rounded-xl text-[13px] font-bold leading-5 ${it.tone} hover:brightness-95 active:scale-[.98] transition`}
                 >
                   {it.label}
                 </Link>
