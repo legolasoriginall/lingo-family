@@ -3,8 +3,4 @@
 :HL["https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"dialogues","h":64,"c":"$Q2"}]]
-<<<<<<< HEAD
-0:{"b":"4G7r-DWcTeBHzDo8LSyGN","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
-=======
-0:{"b":"HPzrn4O-GPQJ2o-AEaTQ7","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
->>>>>>> b9c994f1 (Add AI fallback for unknown tutor questions (online, graceful))
+0:{"b":"QfzVnBMi3g1U47ZLfJHtO","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
