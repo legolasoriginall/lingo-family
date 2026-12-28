@@ -1,5 +1,6 @@
 "use client";
 import { readStored, writeStored } from "@/lib/browser";
+import { COURSE_STEPS, COURSE_STAGES } from "@/lib/course";
 import { PAGES_EXPORT } from "@/lib/asset";
 
 export type Accent = "en-US" | "en-GB";
@@ -124,6 +125,18 @@ export function markUnitDone(unitId: number, score: number, total: number) {
 }
 export function getDone(): Record<string, { score: number; total: number }> {
   try { return JSON.parse(localStorage.getItem("lf_done") || "{}"); } catch { return {}; }
+}
+
+export const COURSE_PROGRESS_KEY = "lf-course-progress-v1";
+export function getCourseProgress(): Record<string, boolean> {
+  try { return JSON.parse(localStorage.getItem(COURSE_PROGRESS_KEY) || "{}"); } catch { return {}; }
+}
+export function nextCourseStageNumber(): number {
+  try {
+    const done = getCourseProgress();
+    const first = COURSE_STEPS.find((s) => !done[s.id]);
+    return first ? first.stage : COURSE_STAGES.length;
+  } catch { return 1; }
 }
 export function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];

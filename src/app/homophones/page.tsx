@@ -52,7 +52,7 @@ export default function HomophonesPage() {
         <div className="text-xs font-black opacity-80">یک صدا، چند املا</div>
         <h1 className="text-2xl font-black mt-1">🎧 هم‌آواها: کلمه‌هایی که یک‌شکل خوانده می‌شوند</h1>
         <p className="text-sm opacity-90 mt-1 leading-6">
-          {faNum(HOMOPHONES.length)} دستهٔ هم‌صد مثل two/to/too و there/their/they're — با معنی، توضیح تفاوت و جملهٔ نمونه. نوشتنِ درست را از شنیدن جدا کن تا املا غلط نشود.
+          {faNum(HOMOPHONES.length)} دستهٔ هم‌صد مثل two/to/too و there/their/they&apos;re — با معنی، توضیح تفاوت و جملهٔ نمونه. نوشتنِ درست را از شنیدن جدا کن تا املا غلط نشود.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href="/minimal-pairs" className="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-black hover:bg-white/30">🎧 جفت‌های کمینه</Link>

@@ -14,6 +14,7 @@ import { MINIMAL_PAIRS } from "../src/lib/minimal-pairs";
 import { IRREGULAR_VERBS } from "../src/lib/irregular-verbs";
 import { LINKING_WORDS } from "../src/lib/linking-words";
 import { CORE_WORDS } from "../src/lib/core-words";
+import { KIDS_ALPHABET, KIDS_NUMBERS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS, KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES, KIDS_POEMS } from "../src/lib/kids";
 import { WORD_PACKS, ALL_PACK_WORDS } from "../src/lib/word-packs";
 import { SEED_BOOKS } from "../src/lib/family-data";
 
@@ -45,6 +46,15 @@ dup("irregular verb", IRREGULAR_VERBS.map((v) => v.b));
 dup("linking id", LINKING_WORDS.map((l) => l.id));
 dup("linking word", LINKING_WORDS.map((l) => l.word));
 dup("core word", CORE_WORDS.map((c) => c.en));
+dup("kid letter", KIDS_ALPHABET.map((k) => k.letter));
+dup("kid number", KIDS_NUMBERS.map((k) => k.en));
+dup("kid color", KIDS_COLORS.map((k) => k.en));
+dup("kid day", KIDS_DAYS.map((k) => k.en));
+dup("kid month", KIDS_MONTHS.map((k) => k.en));
+dup("kid shape", KIDS_SHAPES.map((k) => k.en));
+dup("kid family", KIDS_FAMILY.map((k) => k.en));
+dup("kid phrase", KIDS_PHRASES.map((k) => k.en));
+dup("kid poem", KIDS_POEMS.map((k) => k.title));
 dup("pack word", ALL_PACK_WORDS.map((w) => w.en));
 for (const s of SITUATIONS) dup(`situation ${s.id}`, s.lines.map((l) => l.en));
 for (const p of READING_PASSAGES) dup(`reading ${p.id}`, p.questions.map((q) => q.qEn));
@@ -69,6 +79,15 @@ const stats = {
   irregularVerbs: IRREGULAR_VERBS.length,
   linkingWords: LINKING_WORDS.length,
   coreWords: CORE_WORDS.length,
+  kidsLetters: KIDS_ALPHABET.length,
+  kidsNumbers: KIDS_NUMBERS.length,
+  kidsColors: KIDS_COLORS.length,
+  kidsDays: KIDS_DAYS.length,
+  kidsMonths: KIDS_MONTHS.length,
+  kidsShapes: KIDS_SHAPES.length,
+  kidsFamily: KIDS_FAMILY.length,
+  kidsPhrases: KIDS_PHRASES.length,
+  kidsPoems: KIDS_POEMS.length,
   tips: ALL_TIPS.length,
   packs: WORD_PACKS.length,
   packWords: ALL_PACK_WORDS.length,

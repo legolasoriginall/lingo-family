@@ -53,5 +53,14 @@ export const COUNTS = {
   "stressRules": 33,
   "methods": 28,
   "courseSteps": 120,
-  "courseStages": 12
+  "courseStages": 12,
+  "kidsLetters": 26,
+  "kidsNumbers": 20,
+  "kidsColors": 11,
+  "kidsDays": 7,
+  "kidsMonths": 12,
+  "kidsShapes": 8,
+  "kidsFamily": 10,
+  "kidsPhrases": 12,
+  "kidsPoems": 4
 } as const;

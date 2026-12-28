@@ -375,7 +375,7 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
 
   // ---- مسیر «صفر تا صد»: نقشهٔ ۱۲ گامی و گام بعدی بر اساس پیشرفت کاربر ----
   // پیش از extra6 تا «صفر تا صد» به مسیر ۱۲۰ گامی قدیمی نرود.
-  const zero = tutorZero(q, { ...opts, step: nextHeroStepNumber(opts.done ?? {}) });
+  const zero = tutorZero(q, { ...opts, step: nextHeroStepNumber() });
   if (zero) return zero;
 
   // ---- مهارت‌های تازه (تکیه/لحن/گفت‌وگوی روزمره): درخواست صریح، پس اول از همه ----

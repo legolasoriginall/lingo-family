@@ -177,6 +177,7 @@ export default function BeginnerPage() {
 
       {/* Links */}
       <div className="mt-10 text-center flex gap-2 justify-center flex-wrap">
+        <Link href="/course" className="px-6 py-3 rounded-2xl bg-white border font-black">🗺️ دورهٔ ۱۲۰ گامی (تیک پیشرفت)</Link>
         <Link href="/journey" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🧭 مسیر کامل A1 تا C2</Link>
         <Link href="/roadmap" className="px-6 py-3 rounded-2xl bg-white border font-black">🗺️ نقشه راه صفر تا صد</Link>
         <Link href="/tutor" className="px-6 py-3 rounded-2xl bg-white border font-black">از معلم بپرس 🦉</Link>
