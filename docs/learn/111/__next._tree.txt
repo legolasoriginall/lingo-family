@@ -4,8 +4,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"unitId","t":"d","k":"111","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"learn","h":64,"c":"$Q2"}]]
-<<<<<<< HEAD
-0:{"b":"TutVXhx19uQ_R_z5wNLIL","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
-=======
-0:{"b":"ves9iR4Z5sTW6XGw_GIMk","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
->>>>>>> 5277670a (Add optional autoplay audio mode with play, pause, repeat controls on kids page)
+0:{"b":"Z2MbZJtYp1YhtvCPxBYK-","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
