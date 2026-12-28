@@ -1,6 +1,10 @@
-:HL["/lingo-family/_next/static/chunks/2nf15b_vs_czr.css","style"]
+:HL["/lingo-family/_next/static/chunks/3mai8m17nyr-7.css","style"]
 :HL["https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"linking-words","h":64,"c":"$Q2"}]]
+<<<<<<< HEAD
 0:{"b":"TutVXhx19uQ_R_z5wNLIL","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+=======
+0:{"b":"ves9iR4Z5sTW6XGw_GIMk","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+>>>>>>> 5277670a (Add optional autoplay audio mode with play, pause, repeat controls on kids page)
