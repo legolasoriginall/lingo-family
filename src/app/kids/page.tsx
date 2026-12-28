@@ -40,7 +40,7 @@ export default function KidsPage() {
       } else { setMcIndex((i) => i + 1); setMcSelected(null); setMcHint(false); }
     }, 700);
   };
-  const resetMc = () => { setMcIndex(0); setMcScore(0); setMcSelected(null); setMcDone(false); };
+  const resetMc = () => { setMcIndex(0); setMcScore(0); setMcSelected(null); setMcDone(false); setMcAwarded(false); };
 
   // ----- Matching quiz (colors / shapes / numbers / family) -----
   const [matchTopic, setMatchTopic] = useState("colors");
@@ -49,8 +49,8 @@ export default function KidsPage() {
     matchTopic === "numbers" ? KIDS_NUMBERS :
     matchTopic === "family" ? KIDS_FAMILY : KIDS_COLORS;
   const matchItems = matchPool.slice(0, 6);
-  const leftOrder = useMemo(() => shuffle(matchItems.map((x) => x.en)), [matchItems]);
-  const rightOrder = useMemo(() => shuffle(matchItems.map((x) => x.fa)), [matchItems]);
+  const leftOrder = useMemo(() => shuffle(matchItems.map((x) => x.en)), [matchTopic]);
+  const rightOrder = useMemo(() => shuffle(matchItems.map((x) => x.fa)), [matchTopic]);
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matched, setMatched] = useState<Record<string, string>>({});
   const matchScore = Object.keys(matched).length;
@@ -74,7 +74,7 @@ export default function KidsPage() {
     if (!selectedLeft) return;
     tryMatch(selectedLeft, fa);
   };
-  const resetMatch = () => { setSelectedLeft(null); setMatched({}); };
+  const resetMatch = () => { setSelectedLeft(null); setMatched({}); setMatchAwarded(false); };
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
@@ -283,7 +283,7 @@ export default function KidsPage() {
               { id: "numbers", label: "🔢 اعداد" },
               { id: "family", label: "👨‍👩‍👧 خانواده" },
             ].map((t) => (
-              <button key={t.id} onClick={() => { setMatchTopic(t.id); setSelectedLeft(null); setMatched({}); }}
+              <button key={t.id} onClick={() => { setMatchTopic(t.id); setSelectedLeft(null); setMatched({}); setMatchAwarded(false); }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-black border ${matchTopic === t.id ? "bg-indigo-100 border-indigo-400 text-indigo-700" : "bg-white"}`}>
                 {t.label}
               </button>
@@ -373,6 +373,10 @@ function KidsAutoplay() {
     const u = new SpeechSynthesisUtterance(KIDS_PLAYLIST[i].text);
     u.lang = "en-US";
     u.rate = 0.8;
+    const voices = s.getVoices();
+    const voice = voices.find((v) => /en/i.test(v.lang));
+    if (voice) u.voice = voice;
+    u.onerror = () => { if (playingRef.current) { playingRef.current = false; setPlaying(false); } };
     u.onend = () => {
       if (!playingRef.current) return;
       let next = i + 1;
@@ -384,7 +388,7 @@ function KidsAutoplay() {
       setIdx(next);
       playIndex(next);
     };
-    s.speak(u);
+    try { s.speak(u); } catch { if (playingRef.current) { playingRef.current = false; setPlaying(false); } }
   }
 
   const togglePlay = () => {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { faNum } from "@/lib/fa-num";
 import { ResponsiveImg } from "@/components/responsive-img";
+import { asset } from "@/lib/asset";
 
 export function generateStaticParams() {
   return SEED_BOOKS.map((b) => ({ slug: b.slug }));
@@ -36,6 +37,14 @@ export default async function BookDetail({ params }: { params: Promise<{ slug: s
               <span className="bg-white/20 px-3 py-1.5 rounded-full">🔤 {faNum(b.units.length * 8)} واژه</span>
               <span className="bg-white/20 px-3 py-1.5 rounded-full">🎂 {b.age}</span>
               <span className="bg-white/20 px-3 py-1.5 rounded-full">💡 {b.tagline}</span>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2 text-sm font-black">
+              <a href={asset(`/books/pdf/${b.slug}.pdf`)} download className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white text-indigo-700">
+                📥 دانلود PDF کتاب
+              </a>
+              <Link href={`/books/${b.slug}/full`} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/20 text-white border border-white/30">
+                📖 کتاب کامل (چاپ)
+              </Link>
             </div>
           </div>
         </div>

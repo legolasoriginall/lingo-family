@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { answerQuery, randomQuiz, quizForLevel, antonymQuiz, timeGreeting, TUTOR_CHIPS, recommendLesson, getUnitData, matchRoleplay, ROLEPLAYS, type RoleplayKey, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
 import { smartAnswer } from "@/lib/tutor-smart";
-import { aiTutorAnswer } from "@/lib/ai-tutor";
+import { aiTutorAnswer, isAiFallbackDisabled, setAiFallbackDisabled } from "@/lib/ai-tutor";
 import { phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz, sentenceQuiz, wordFormQuiz, spellingQuiz, minimalPairQuiz, writingTemplateQuiz, readingQuiz, mixedQuiz } from "@/lib/quiz-more";
 import { SENTENCE_BUILDERS } from "@/lib/sentence-builders";
 import { STATS, faNum } from "@/lib/stats";
@@ -161,6 +161,7 @@ export default function TutorPage() {
   const [tctx, setTctx] = useState<TutorCtx>(null);
   const [roleplay, setRoleplay] = useState<{ rp: Roleplay; i: number; score: number; done: boolean } | null>(null);
   const [cefr, setCefr] = useState("");
+  const [aiDisabled, setAiDisabled] = useState<boolean>(() => isAiFallbackDisabled());
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -423,10 +424,10 @@ export default function TutorPage() {
     const dn = getDone();
     const me = getProfile();
     const opts = { done: dn, cefr, ctx: tctx, name: me.name, stats: { done: Object.keys(dn).length, streak: me.streak || 0 } };
-    const r = smartAnswer(text, opts) ?? answerQuery(text, opts);
+    let r = smartAnswer(text, opts);
+    if (!r || r.noMatch) r = answerQuery(text, opts);
     setTctx(r.ctx);
-    const isFallback = /هووم\.\.\. دقیقاً متوجه نشدم/.test(r.text);
-    if (isFallback) {
+    if (r.noMatch) {
       push({ role: "tutor", text: "🤔 دارم فکر می‌کنم..." });
       void (async () => {
         const ai = await aiTutorAnswer(text);
@@ -435,7 +436,7 @@ export default function TutorPage() {
             const copy = [...p];
             for (let i = copy.length - 1; i >= 0; i--) {
               if (copy[i].role === "tutor" && copy[i].text === "🤔 دارم فکر می‌کنم...") {
-                copy[i] = { role: "tutor", text: `${ai}\n\n(پاسخ هوش مصنوعی — ممکن است نیاز به بررسی داشته باشد)` };
+                copy[i] = { role: "tutor", text: `${ai}\n\n(پاسخ هوش مصنوعی از سرویس خارجی — ممکن است نیاز به بررسی داشته باشد)` };
                 break;
               }
             }
@@ -526,6 +527,9 @@ export default function TutorPage() {
             <div className="text-[11px] text-white/75 font-bold">{faNum(STATS.words)} واژه • {faNum(STATS.lessons)} درس • {faNum(STATS.tenses)} زمان • {faNum(STATS.phrasalVerbs)} فعل عبارتی • {faNum(STATS.collocations)} هم‌نشینی • {faNum(STATS.sentenceBuilders)} الگوی جمله • {faNum(STATS.spelling)} املا • {faNum(STATS.readingPassages)} متن • تصحیح جمله ✍️</div>
           </div>
           <span className="mr-auto text-[11px] font-black bg-white/20 px-3 py-1 rounded-full">📊 دقت {faNum(skillRanks().overall)}٪</span>
+          <button onClick={() => { const next = !aiDisabled; setAiDisabled(next); setAiFallbackDisabled(next); }} className="text-[11px] font-black bg-white/20 px-3 py-1 rounded-full hover:bg-white/30" title="پاسخ هوش مصنوعی از یک سرویس خارجی است و ممکن است نادرست باشد. به‌صورت پیش‌فرض خاموش است.">
+            {aiDisabled ? "🤖 هوش مصنوعی: خاموش (پیش‌فرض)" : "🤖 هوش مصنوعی: روشن (خارجی)"}
+          </button>
         </div>
 
         <div className="h-[52vh] overflow-y-auto p-4 space-y-3 bg-slate-50 scrollbar-cute">

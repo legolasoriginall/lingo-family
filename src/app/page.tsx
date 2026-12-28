@@ -9,6 +9,7 @@ import { ALL_PACK_WORDS, WORD_PACKS } from "@/lib/word-packs";
 import { SITUATIONS, situationOfDay } from "@/lib/situations";
 import { WRITING_PROMPTS } from "@/lib/writing";
 import { STATS, faNum } from "@/lib/stats";
+import { DueCards } from "@/components/due-cards";
 
 function TipOfDay() {
   const t = tipOfDay();
@@ -165,6 +166,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <DueCards />
 
       {/* BOOKS */}
       <section className="max-w-7xl mx-auto px-4 mt-12">

@@ -7,7 +7,8 @@ import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
 import { SpeakButtons } from "@/components/speak";
 import { getDone, getProfile, setStageProgress, getBeginnerSteps } from "@/lib/client";
 import { COURSE_STAGES } from "@/lib/course";
-import { DAILY_ROUTINE, COMMON_PITFALLS, SUCCESS_TIPS } from "@/lib/learn-zero";
+import { COMMON_PITFALLS, SUCCESS_TIPS } from "@/lib/learn-zero";
+import { DAILY_PLAN } from "@/lib/learning-guide";
 const FIRST_WORDS = (() => {
   const out: { en: string; fa: string; emoji: string }[] = [];
   for (const b of SEED_BOOKS) {
@@ -100,7 +101,7 @@ export default function BeginnerPage() {
       <div className="mt-6 rounded-2xl border bg-white p-4">
         <div className="font-black text-[15px] mb-2">🚀 برنامهٔ صفر تا صد</div>
         <div className="text-[12px] text-slate-600 leading-6 mb-2">📅 برنامهٔ روزانه (۲۰ دقیقه):</div>
-        <ul className="text-[12px] text-slate-700 leading-6 list-disc pr-5">{DAILY_ROUTINE.map((x, i) => <li key={i}>{x}</li>)}</ul>
+        <ul className="text-[12px] text-slate-700 leading-6 list-disc pr-5">{DAILY_PLAN.map((x, i) => <li key={i}>{x}</li>)}</ul>
         <div className="text-[12px] text-slate-600 leading-6 mt-2 mb-1">⚠️ اشتباه‌های رایج:</div>
         <ul className="text-[12px] text-slate-700 leading-6 list-disc pr-5">{COMMON_PITFALLS.slice(0, 3).map((x, i) => <li key={i}>{x}</li>)}</ul>
         <div className="text-[12px] text-slate-600 leading-6 mt-2 mb-1">💡 نکته‌ها:</div>

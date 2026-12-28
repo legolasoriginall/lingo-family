@@ -62,13 +62,6 @@ export const LEARN_PHASES: LearnPhase[] = [
     milestone: "می‌توانم ۵ دقیقه با واژهٔ پیشرفته حرف بزنم." },
 ];
 
-export const DAILY_ROUTINE = [
-  "🃏 ۵ دقیقه: فلش‌کارت (اول سررسیده‌ها)",
-  "📖 ۵ دقیقه: یک درس یا داستان کوتاه + تکرار بلند",
-  "🎮 ۵ دقیقه: چالش روزانه یا یک بازی سرعتی",
-  "🎧 ۵ دقیقه: گوش دادن به یک فایل ساده",
-];
-
 export const COMMON_PITFALLS = [
   "I am agree → I agree (agree خودش فعل است)",
   "She don't like → She doesn't like (سوم شخص مفرد)",

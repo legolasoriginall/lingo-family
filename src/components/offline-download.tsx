@@ -47,8 +47,9 @@ export function OfflineDownload() {
       setPct(Math.round((done / urls.length) * 100));
     }
     try {
-      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage({ type: "CACHE_URLS", urls });
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        (reg.active || navigator.serviceWorker.controller)?.postMessage({ type: "CACHE_URLS", urls });
       }
     } catch {}
     setSt("done");

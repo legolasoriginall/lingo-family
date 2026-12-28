@@ -19,6 +19,7 @@ export type TutorLink = { href: string; label: string };
 export type TutorReply = {
   text: string; speakEn?: string; link?: TutorLink; chips: string[];
   startQuiz?: TutorQuizQ[];
+  noMatch?: boolean;
 };
 
 const FA_DIGITS2: Record<string, string> = {
@@ -1667,5 +1668,6 @@ ${fa}
   return withCtx({
     text: `هووم... دقیقاً متوجه نشدم 🤔 ولی نگران نباش! می‌توانی:\n${suggestion}\nیا «🚀 از صفر شروع کن» را بگو تا راهنمای کامل را ببینی!`,
     chips: [...TUTOR_CHIPS, "🚀 از صفر شروع کن", "🗺️ نقشه راه", "✍️ تمرین نوشتن", "🎧 تمرین شنیداری"],
+    noMatch: true,
   }, ctx);
 }

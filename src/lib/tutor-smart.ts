@@ -1,7 +1,7 @@
 import { round5Answer } from "./tutor-round5";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
-import { LEARN_PHASES, learnZeroOverview, DAILY_ROUTINE, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
-import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, LISTENING_TIPS, SPEAKING_TIPS, READING_TIPS, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
+import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
+import { learningGuideOverview, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
 import { tutorExtra6 } from "./tutor-extra6";
 import { lookupWord, recommendLesson, type TutorOpts, type TutorReplyFull, type TutorReply, type TutorCtx, type TutorQuizQ } from "./tutor";
 import { sentenceQuiz, wordFormQuiz, phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz, spellingQuiz, minimalPairQuiz, writingTemplateQuiz, readingQuiz } from "./quiz-more";
@@ -42,6 +42,89 @@ import type { StudyTip } from "./study-tips";
 
 const faD = (x: string) => x.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 const withCtx = (r: TutorReply, ctx: TutorOpts["ctx"]): TutorReplyFull => ({ ...r, text: r.text ? faD(r.text) : r.text, ctx: ctx ?? null });
+
+/** پاسخ‌های فهرستی راهنمای یادگیری — ترتیب مهم است چون الگوها ممکن است هم‌پوشانی داشته باشند. */
+const GUIDE_LISTS: {
+  re: RegExp;
+  items: string[];
+  emoji: string;
+  title: string;
+  numbered: boolean;
+  link: { href: string; label: string };
+  chips: string[];
+  speakEn?: string;
+}[] = [
+  {
+    re: /نکتهٔ تلفظ|نکته‌های تلفظ|نکات تلفظ/i,
+    items: PRONUNCIATION_TIPS, emoji: "🗣️", title: "نکتهٔ تلفظ", numbered: true,
+    link: { href: "/pronunciation", label: "تمرین تلفظ 🔊" },
+    chips: ["حداقل جفت‌های صدا 🎧", "از من آزمون بگیر 📝", "🃏 تمرین واژه"],
+    speakEn: "Practice a little every day.",
+  },
+  {
+    re: /نکتهٔ (?:واژه|واژگان)|نکته‌های (?:واژه|واژگان)|نکات (?:واژه|واژگان)/i,
+    items: VOCAB_STRATEGY, emoji: "🃏", title: "راهبرد یادگیری واژه", numbered: true,
+    link: { href: "/flashcards", label: "فلش‌کارت‌ها 🃏" },
+    chips: ["یه کلمه یادم بده 🎲", "از من آزمون بگیر 📝", "🧱 ترکیب‌های کاربردی"],
+  },
+  {
+    re: /نکتهٔ گرامر|نکته‌های گرامر|نکات گرامر/i,
+    items: GRAMMAR_STRATEGY, emoji: "🧠", title: "راهبرد یادگیری گرامر", numbered: true,
+    link: { href: "/grammar", label: "گرامر 🧠" },
+    chips: ["🕰️ زمان‌ها", "از من آزمون بگیر 📝", "✍️ تصحیح جمله"],
+  },
+  {
+    re: /نکتهٔ نوشتن|نکته‌های نوشتن|نکات نوشتن/i,
+    items: WRITING_TIPS, emoji: "✍️", title: "نکتهٔ نوشتن", numbered: true,
+    link: { href: "/writing", label: "تمرین نوشتن ✍️" },
+    chips: ["قالب ایمیل رسمی ✉️", "✍️ تصحیح جمله", "از من آزمون بگیر 📝"],
+  },
+  {
+    re: /نکتهٔ آزمون|نکته‌های آزمون|نکات آزمون/i,
+    items: EXAM_TIPS, emoji: "📝", title: "نکتهٔ آزمون", numbered: true,
+    link: { href: "/mock-exam", label: "آزمون آزمایشی 📋" },
+    chips: ["آزمون آزمایشی", "از من آزمون بگیر 📝", "راهنمای کامل یادگیری 📘"],
+  },
+  {
+    re: /برنامه.{0,2}روزانه.{0,5}کامل/i,
+    items: DAILY_PLAN, emoji: "📅", title: "برنامهٔ کامل روزانه (روزی ۲۴ دقیقه)", numbered: false,
+    link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
+    chips: ["برنامهٔ هفتگی کامل", "📅 برنامه امروز", "از من آزمون بگیر 📝"],
+  },
+  {
+    re: /برنامه.{0,2}هفتگی.{0,5}کامل/i,
+    items: WEEKLY_PLAN, emoji: "📅", title: "برنامهٔ کامل هفتگی (روزی ۱۵ تا ۳۰ دقیقه)", numbered: false,
+    link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
+    chips: ["برنامهٔ روزانه کامل", "📅 برنامه امروز", "راهنمای کامل یادگیری 📘"],
+  },
+];
+
+/** دسته‌هایی که همهٔ نکته‌هایشان در مطالعهٔ نکته‌ها/تمرین‌ها آمده؛ به همان صفحه راه می‌دهیم. */
+const GUIDE_REDIRECTS: {
+  re: RegExp;
+  text: string;
+  link: { href: string; label: string };
+  chips: string[];
+}[] = [
+  {
+    re: /نکتهٔ شنیداری|نکته‌های شنیداری|نکات شنیداری/i,
+    text: "🎧 نکته‌های شنیداری در دستهٔ «شنیداری» صفحهٔ نکته‌ها آمده‌اند. یک تمرین کوتاه از همین‌جا شروع کن.",
+    link: { href: "/listening", label: "تمرین شنیداری 🎧" },
+    chips: ["از من آزمون بگیر 📝", "🎧 حداقل جفت", "راهنمای کامل یادگیری 📘"],
+  },
+  {
+    re: /نکتهٔ گفتاری|نکته‌های گفتاری|نکات گفتاری/i,
+    text: "🗣️ نکته‌های گفتاری در دستهٔ «مکالمه» صفحهٔ نکته‌ها آمده‌اند. یک تمرین کوتاه از همین‌جا شروع کن.",
+    link: { href: "/speaking", label: "تمرین گفتاری 🗣️" },
+    chips: ["🎭 نقش‌بازی", "✍️ تصحیح جمله", "از من آزمون بگیر 📝"],
+  },
+  {
+    re: /نکتهٔ خواندن|نکته‌های خواندن|نکات خواندن/i,
+    text: "📖 نکته‌های خواندن در دستهٔ «خواندن» صفحهٔ نکته‌ها آمده‌اند. یک متن کوتاه از همین‌جا شروع کن.",
+    link: { href: "/reading", label: "متن‌های خواندنی 📖" },
+    chips: ["متن A2 بخوان 📖", "از من آزمون بگیر 📝", "راهنمای کامل یادگیری 📘"],
+  },
+];
 
 /** لینک واژه بر اساس منبع آن (هم‌خوان با wordLink در tutor.ts). */
 const wLink = (w: { slug: string; level: number; pos: number; unitFa: string }) =>
@@ -374,7 +457,7 @@ function sentencesWith(q: string): TutorReplyFull | null {
 export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull | null {
   const q = raw.trim();
   const ctx = opts.ctx ?? null;
-  if (!q) return null;
+  if (!q) return withCtx({ text: "", chips: [], noMatch: true }, ctx);
 
   // ---- مسیر «صفر تا صد»: نقشهٔ ۱۲ گامی و گام بعدی بر اساس پیشرفت کاربر ----
   // پیش از extra6 تا «صفر تا صد» به مسیر ۱۲۰ گامی قدیمی نرود.
@@ -382,97 +465,34 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   if (zero) return zero;
 
   // ---- راهنمای کامل یادگیری (منبع learning-guide) — پیش از بلوک صفر تا صد تا پاسخ کامل بدهد ----
-  if (/راهنمای کامل یادگیری|راهنمای یادگیری|نکات یادگیری|نکته.?های? یادگیری|اصول یادگیری|چطور انگلیسی یاد بگیرم|روش یادگیری کامل/i.test(q)) {
+  if (/راهنمای کامل یادگیری|راهنمای یادگیری|نکات یادگیری|نکته.?های? یادگیری|اصول یادگیری/i.test(q)) {
     return withCtx({
       text: learningGuideOverview(),
       link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
       chips: ["اشتباهات رایج", "نکته‌های تلفظ", "برنامهٔ روزانه کامل", "برنامهٔ هفتگی کامل"],
     }, ctx);
   }
-  if (/اشتباه(?:ات|‌های|های|.?های)? رایج|پرتکرارترین اشتباه|اشتباه‌های رایج فارسی/i.test(q)) {
+  for (const g of GUIDE_LISTS) {
+    if (!g.re.test(q)) continue;
+    const heading = g.numbered ? `${g.emoji} ${g.items.length} ${g.title}:` : `${g.emoji} ${g.title}:`;
+    const body = g.numbered ? g.items.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n") : g.items.join("\n");
     return withCtx({
-      text: `⚠️ ${LEARNING_PITFALLS.length} اشتباه رایج فارسی‌زبان‌ها:\n\n${LEARNING_PITFALLS.map((p) => `❌ ${p}`).join("\n")}`,
-      link: { href: "/mistakes", label: "تمرین اشتباه‌های رایج 🚫" },
-      chips: ["از من آزمون بگیر 📝", "راهنمای کامل یادگیری 📘", "فرق کلمات 🔀"],
+      text: `${heading}\n\n${body}`,
+      ...(g.speakEn ? { speakEn: g.speakEn } : {}),
+      link: g.link,
+      chips: g.chips,
     }, ctx);
   }
-  if (/نکته.?های? تلفظ|راهنمای تلفظ|تلفظ را چطور|تمرین تلفظ بیشتر|نکات تلفظ/i.test(q)) {
-    return withCtx({
-      text: `🗣️ ${PRONUNCIATION_TIPS.length} نکتهٔ تلفظ:\n\n${PRONUNCIATION_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
-      speakEn: "Practice a little every day.",
-      link: { href: "/pronunciation", label: "تمرین تلفظ 🔊" },
-      chips: ["حداقل جفت‌های صدا 🎧", "از من آزمون بگیر 📝", "🃏 تمرین واژه"],
-    }, ctx);
-  }
-  if (/راهبرد.{0,12}(?:واژه|واژگان|کلمه|لغت)|نکته.?های? واژه|واژه را چطور|چطور واژه یاد بگیرم|بهترین روش حفظ واژه/i.test(q)) {
-    return withCtx({
-      text: `🃏 ${VOCAB_STRATEGY.length} راهبرد یادگیری واژه:\n\n${VOCAB_STRATEGY.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
-      link: { href: "/flashcards", label: "فلش‌کارت‌ها 🃏" },
-      chips: ["یه کلمه یادم بده 🎲", "از من آزمون بگیر 📝", "🧱 ترکیب‌های کاربردی"],
-    }, ctx);
-  }
-  if (/راهبرد.{0,12}(?:گرامر|دستور زبان)|نکته.?های? گرامر|چطور گرامر یاد بگیرم|گرامر را چطور بخوانم/i.test(q)) {
-    return withCtx({
-      text: `🧠 ${GRAMMAR_STRATEGY.length} راهبرد یادگیری گرامر:\n\n${GRAMMAR_STRATEGY.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
-      link: { href: "/grammar", label: "گرامر 🧠" },
-      chips: ["🕰️ زمان‌ها", "از من آزمون بگیر 📝", "✍️ تصحیح جمله"],
-    }, ctx);
-  }
-  if (/راهبرد.{0,12}(?:شنید|گوش دادن)|نکته.?های? (?:شنیداری|گوش دادن)|چطور گوش دادنم را بهتر کنم|تمرین شنیداری/i.test(q)) {
-    return withCtx({
-      text: `🎧 ${LISTENING_TIPS.length} نکتهٔ شنیداری:\n\n${LISTENING_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
-      link: { href: "/listening", label: "تمرین شنیداری 🎧" },
-      chips: ["از من آزمون بگیر 📝", "🎧 حداقل جفت", "راهنمای کامل یادگیری 📘"],
-    }, ctx);
-  }
-  if (/راهبرد.{0,12}(?:گفتار|صحبت|مکالمه)|نکته.?های? (?:گفتاری|صحبت)|چطور روان صحبت کنم|تمرین گفتاری/i.test(q)) {
-    return withCtx({
-      text: `🗣️ ${SPEAKING_TIPS.length} نکتهٔ گفتاری:\n\n${SPEAKING_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
-      link: { href: "/speaking", label: "تمرین گفتاری 🗣️" },
-      chips: ["🎭 نقش‌بازی", "✍️ تصحیح جمله", "از من آزمون بگیر 📝"],
-    }, ctx);
-  }
-  if (/راهبرد.{0,12}(?:خواندن|مطالعه)|نکته.?های? خواندن|چطور بهتر بخوانم|تمرین خواندن/i.test(q)) {
-    return withCtx({
-      text: `📖 ${READING_TIPS.length} نکتهٔ خواندن:\n\n${READING_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
-      link: { href: "/reading", label: "متن‌های خواندنی 📖" },
-      chips: ["متن A2 بخوان 📖", "از من آزمون بگیر 📝", "راهنمای کامل یادگیری 📘"],
-    }, ctx);
-  }
-  if (/راهبرد.{0,12}(?:نوشتن|نوشتار)|نکته.?های? نوشتن|چطور بهتر بنویسم|تمرین نوشتن/i.test(q)) {
-    return withCtx({
-      text: `✍️ ${WRITING_TIPS.length} نکتهٔ نوشتن:\n\n${WRITING_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
-      link: { href: "/writing", label: "تمرین نوشتن ✍️" },
-      chips: ["قالب ایمیل رسمی ✉️", "✍️ تصحیح جمله", "از من آزمون بگیر 📝"],
-    }, ctx);
-  }
-  if (/نکته.?های? آزمون|راهبرد.{0,12}(?:آزمون|امتحان)|چطور برای آزمون آماده شوم|تکنیک.?های? آزمون/i.test(q)) {
-    return withCtx({
-      text: `📝 ${EXAM_TIPS.length} نکتهٔ آزمون:\n\n${EXAM_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
-      link: { href: "/mock-exam", label: "آزمون آزمایشی 📋" },
-      chips: ["آزمون آزمایشی", "از من آزمون بگیر 📝", "راهنمای کامل یادگیری 📘"],
-    }, ctx);
-  }
-  if (/برنامه.{0,2}روزانه.{0,5}کامل|برنامه.{0,2}یادگیری روزانه|برنامه.{0,2}کامل یادگیری/i.test(q)) {
-    return withCtx({
-      text: `📅 برنامهٔ کامل روزانه (روزی ۲۴ دقیقه):\n\n${DAILY_PLAN.join("\n")}`,
-      link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
-      chips: ["برنامهٔ هفتگی کامل", "📅 برنامه امروز", "از من آزمون بگیر 📝"],
-    }, ctx);
-  }
-  if (/برنامه.{0,2}هفتگی.{0,5}کامل|برنامه.{0,2}کامل هفتگی/i.test(q)) {
-    return withCtx({
-      text: `📅 برنامهٔ کامل هفتگی (روزی ۱۵ تا ۳۰ دقیقه):\n\n${WEEKLY_PLAN.join("\n")}`,
-      link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
-      chips: ["برنامهٔ روزانه کامل", "📅 برنامه امروز", "راهنمای کامل یادگیری 📘"],
-    }, ctx);
+  for (const g of GUIDE_REDIRECTS) {
+    if (!g.re.test(q)) continue;
+    return withCtx({ text: g.text, link: g.link, chips: g.chips }, ctx);
   }
 
   // ---- راهنمای صفر تا صد کامل (فازها، برنامهٔ روزانه، اشتباه‌های رایج، نکته‌ها) ----
-  if (/صفر تا صد|صفر تا صد کامل|نقشهٔ کامل|برنامهٔ کامل|از صفر|یادگیری کامل|مسیر کامل|فازهای یادگیری|برنامهٔ روزانه|اشتباه‌های رایج/i.test(q)) {
+  if (/صفر تا صد|صفر تا صد کامل|نقشهٔ کامل|برنامهٔ کامل|از صفر|یادگیری کامل|مسیر کامل|فازهای یادگیری|برنامهٔ روزانه/i.test(q)) {
     const phase = LEARN_PHASES[Math.min(Math.max(nextHeroStepNumber() - 1, 0), LEARN_PHASES.length - 1)];
     return withCtx({
-      text: `${learnZeroOverview()}\n\n🎯 مرحلهٔ پیشنهادی برای تو: مرحلهٔ ${faNum(phase.n)} — ${phase.title} (${phase.cefr})\n${phase.goal}\n• ${phase.dailyTasks.slice(0, 3).join("\n• ")}\n\n📅 برنامهٔ روزانه:\n${DAILY_ROUTINE.join("\n")}\n\n⚠️ اشتباه‌های رایج:\n${COMMON_PITFALLS.slice(0, 3).join("\n")}\n\n💡 نکته‌ها:\n${SUCCESS_TIPS.slice(0, 3).join("\n")}\n\nبگو «گام ${faNum(phase.n)}» یا «گام بعدی» برای جزئیات.`,
+      text: `${learnZeroOverview()}\n\n🎯 مرحلهٔ پیشنهادی برای تو: مرحلهٔ ${faNum(phase.n)} — ${phase.title} (${phase.cefr})\n${phase.goal}\n• ${phase.dailyTasks.slice(0, 3).join("\n• ")}\n\n📅 برنامهٔ روزانه:\n${DAILY_PLAN.join("\n")}\n\n⚠️ اشتباه‌های رایج:\n${COMMON_PITFALLS.slice(0, 3).join("\n")}\n\n💡 نکته‌ها:\n${SUCCESS_TIPS.slice(0, 3).join("\n")}\n\nبگو «گام ${faNum(phase.n)}» یا «گام بعدی» برای جزئیات.`,
       speakEn: phase.goal,
       link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
       chips: ["گام بعدی ▶️", "📅 برنامهٔ امروز", "💡 یه نکته بگو"],
@@ -1273,7 +1293,7 @@ ${hit.exFa}
     if (c) return withCtx(c, ctx);
   }
 
-  return null;
+  return withCtx({ text: "", chips: [], noMatch: true }, ctx);
 }
 
 // ── راهبردهای یادگیری: تشخیص قصد کاربر و استخر نکته‌ها ────────────────────
