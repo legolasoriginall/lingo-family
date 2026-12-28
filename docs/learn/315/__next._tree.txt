@@ -4,8 +4,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"unitId","t":"d","k":"315","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"learn","h":64,"c":"$Q2"}]]
-<<<<<<< HEAD
-0:{"b":"Z2MbZJtYp1YhtvCPxBYK-","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
-=======
-0:{"b":"OGaTDjWbbhPS8e3MlZMc5","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
->>>>>>> 138d7f3b (Add drag-and-drop to kids color matching game)
+0:{"b":"P34tWbHwRqBkJ8EGCymWw","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
