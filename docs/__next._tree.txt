@@ -3,8 +3,4 @@
 :HL["https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap","style"]
 :HL["/lingo-family/images/hero-kids.jpg","image",{"imageSrcSet":"/lingo-family/images/hero-kids-480.webp 480w, /lingo-family/images/hero-kids-800.webp 800w, /lingo-family/images/hero-kids-1200.webp 1200w","imageSizes":"(min-width: 1024px) 600px, 100vw","fetchPriority":"high"}]
 1:[["children",{"s":"__PAGE__","h":128}]]
-<<<<<<< HEAD
-0:{"b":"QfzVnBMi3g1U47ZLfJHtO","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
-=======
-0:{"b":"Q83zYNgR7OecgcPO4ys9i","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
->>>>>>> d2ab8a47 (Use one shared progress key: derive beginner ticks from course progress; tutor reads same key)
+0:{"b":"TutVXhx19uQ_R_z5wNLIL","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
