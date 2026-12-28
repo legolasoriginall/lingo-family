@@ -4,8 +4,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"unitId","t":"d","k":"505","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"learn","h":64,"c":"$Q2"}]]
-<<<<<<< HEAD
-0:{"b":"jnHqd6HHdPuIR_2B1lOtS","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
-=======
-0:{"b":"JOv9mPFr4WTw3e89JbZVi","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
->>>>>>> c52cbd1 (Remove all lint warnings (lazy state init, deferred effects))
+0:{"b":"yfpQuWPG0FMSswV1SLQxM","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
