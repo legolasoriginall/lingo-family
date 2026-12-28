@@ -33,6 +33,7 @@ import { tutorPlus } from "./tutor-plus";
 import { tutorCoach } from "./tutor-coach";
 import { TIP_A1, TIP_A2, TIP_B1, TIP_B2, TIP_C1C2, TIP_PHONICS, TIPS_LEVELS } from "./tips-levels";
 import { TIPS_STRATEGIES, TIP_LISTEN, TIP_SPEAK, TIP_EXAM, TIP_VOCAB, TIP_GRAMMAR } from "./tips-strategies";
+import { HOMOPHONES } from "./homophones";
 import type { StudyTip } from "./study-tips";
 
 const withCtx = (r: TutorReply, ctx: TutorOpts["ctx"]): TutorReplyFull => ({ ...r, ctx: ctx ?? null });
@@ -1152,6 +1153,18 @@ ${hit.exFa}
     return withCtx(suggestByLevel(opts), ctx);
   }
 
+  // ---- هم‌آواها: کلمه‌هایی که یک‌شکل خوانده می‌شوند ----
+  if (/هم.?آوا|هم ?صد|هم.?خوان|یکسان خوانده|تلفظ یکسان|homophone|کلمات هم صدا/.test(q)) {
+    const h = homophoneAnswer(q);
+    if (h) return withCtx(h, ctx);
+  }
+
+  // ---- صرف فعل: گذشته و قسمت سوم ----
+  if (/(?:صرف|سه شکل|گذشتهٔ|گذشته|قسمت سوم|بی.?قاعده).{0,25}[a-z]|(?:گذشته|قسمت سوم|صرف)\s+(?:فعل\s+)?[a-z]/i.test(q)) {
+    const c = conjugateAnswer(q);
+    if (c) return withCtx(c, ctx);
+  }
+
   return null;
 }
 
@@ -1553,5 +1566,68 @@ function pronAnswer(word: string): { ph: string; fa: string; en: string } | null
   if (hit) return { ph: hit.ph, fa: hit.fa, en: hit.en };
   const fb = PRON_FALLBACK[w] ?? PRON_FALLBACK[word];
   if (fb && fb.ph) return { ph: fb.ph, fa: fb.fa, en: word };
+  return null;
+}
+
+// ── هم‌آواها: پاسخ بر پایهٔ واژهٔ پرسیده‌شده ────────────────────────────────
+/** «هم‌آوای two» یا «کلمه‌هایی مثل see» → دستهٔ هم‌آوا با معنی و مثال. */
+function homophoneAnswer(q: string): TutorReply | null {
+  const latin = (q.toLowerCase().match(/[a-z][a-z'’-]{1,}/g) ?? []).filter((w) => !["homophone", "homophones", "the", "and"].includes(w));
+  let hit = latin.length ? HOMOPHONES.find((h) => h.words.some((w) => w.en.toLowerCase() === latin[0])) : undefined;
+  if (!hit && latin.length) hit = HOMOPHONES.find((h) => h.words.some((w) => w.en.toLowerCase().includes(latin[0])));
+  if (!hit) {
+    const fa = q.replace(/[^\u0600-\u06FF\s]/g, " ").replace(/هم.?آوا|هم ?صدا|هم.?خوان|کلمه|واژه|تلفظ|یکسان|چیست|چیه|چند|مثال/g, " ").trim();
+    const tok = fa.split(/\s+/).filter((t) => t.length >= 3);
+    if (tok.length) hit = HOMOPHONES.find((h) => h.words.some((w) => w.fa.includes(tok[0])));
+  }
+  if (!hit) {
+    const picks = [...HOMOPHONES].sort(() => Math.random() - 0.5).slice(0, 6);
+    return {
+      text: `🎵 ${HOMOPHONES.length} دستهٔ هم‌آوا داریم؛ کلمه‌هایی با تلفظ یکسان و املای متفاوت. چند نمونه:
+${picks.map((h) => `• ${h.words.map((w) => w.en).join(" / ")}`).join("\n")}
+
+بگو «هم‌آوای two» یا «کلمه‌هایی مثل see» تا دستهٔ کامل را با معنی و مثال ببینی.`,
+      link: { href: "/homophones", label: "همهٔ هم‌آواها 🎵" },
+      chips: ["🎧 جفت‌های کمینه", "🔤 تلفظ کامل", "از من آزمون بگیر 📝"],
+    };
+  }
+  const lines = hit.words.map((w) => `${w.emoji} ${w.en} — ${w.fa}`).join("\n");
+  return {
+    text: `🎵 ${hit.id.split("-").map((x) => x[0].toUpperCase() + x.slice(1)).join(" / ")} — هم‌آواها:
+${lines}
+
+${hit.note}
+
+مثال: ${hit.sentence}
+${hit.sentenceFa}`,
+    speakEn: hit.sentence,
+    link: { href: "/homophones", label: "همهٔ هم‌آواها 🎵" },
+    chips: ["🎧 جفت‌های کمینه", "🔤 تلفظ کامل", "از من آزمون بگیر 📝"],
+  };
+}
+
+// ── صرف فعل: سه شکل فعل + الگو ─────────────────────────────────────────────
+/** «گذشتهٔ go» یا «صرف فعل take» → سه شکل، الگو و جملهٔ نمونه. */
+function conjugateAnswer(q: string): TutorReply | null {
+  const latin = q.toLowerCase().match(/[a-z][a-z'’-]{1,}/g) ?? [];
+  const words = latin.filter((w) => !["the", "verb", "past", "tense", "form", "participle"].includes(w));
+  for (const w of words) {
+    const v = IRREGULAR_VERBS.find((x) => x.b === w) ?? IRREGULAR_VERBS.find((x) => x.b.startsWith(w) && w.length >= 3);
+    if (!v) continue;
+    const pat = v.pattern;
+    const label = pat === "AAA" ? "هر سه شکل یکسان" : pat === "ABB" ? "گذشته و قسمت سوم یکسان" : pat === "ABA" ? "قسمت سوم با شکل پایه یکی است" : "هر سه شکل متفاوت";
+    return {
+      text: `🧠 فعل بی‌قاعدهٔ «${v.b}» (${v.fa}):
+• شکل پایه: ${v.b}
+• گذشتهٔ ساده: ${v.p}
+• قسمت سوم (past participle): ${v.pp}
+
+📐 الگو: ${pat} — ${label}
+مثال: I ${v.p} yesterday. / I have ${v.pp} it.`,
+      speakEn: `${v.b}, ${v.p}, ${v.pp}`,
+      link: { href: "/irregular", label: `همهٔ افعال بی‌قاعده 🧠` },
+      chips: ["از من آزمون بگیر 📝", "🧠 زمان‌ها", "یه کلمه یادم بده 🎲"],
+    };
+  }
   return null;
 }

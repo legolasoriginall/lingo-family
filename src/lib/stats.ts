@@ -37,6 +37,7 @@ import { CORE_WORDS } from "./core-words";
 import { EXAM_LEVELS } from "./mock-exams";
 import { TRANSFORM_ITEMS } from "./transform";
 import { TIPS_STRATEGIES } from "./tips-strategies";
+import { HOMOPHONES } from "./homophones";
 
 function compute() {
   let bookWords = 0;
@@ -74,6 +75,7 @@ function compute() {
     wordForms: WORD_FORMS.length,
     spelling: SPELLING_ITEMS.length,
     minimalPairs: MINIMAL_PAIRS.length,
+    homophones: HOMOPHONES.length,
     writingTemplates: WRITING_TEMPLATES.length,
     readingPassages: READING_PASSAGES.length,
     readingQuestions: READING_PASSAGES.reduce((n, p) => n + p.questions.length, 0),

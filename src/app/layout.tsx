@@ -70,6 +70,7 @@ const MORE_MENU_ITEMS = [
   { href: "/word-formation", label: "🧬 ساخت واژه" },
   { href: "/spelling", label: "🔤 املا و هجی" },
   { href: "/minimal-pairs", label: "🎧 تلفظ مشابه" },
+  { href: "/homophones", label: "🎵 هم‌آواها" },
   { href: "/us-vs-uk", label: "🇺🇸🇬🇧 تفاوت آمریکایی و بریتانیایی" },
   { href: "/connected-speech", label: "🎙️ گفتار پیوسته" },
   { href: "/academic-words", label: "🎓 واژگان آکادمیک" },
@@ -138,6 +139,7 @@ const MOBILE_NAV_ITEMS = [
   { href: "/word-formation", label: "🧬 ساخت واژه", tone: "bg-emerald-50 text-emerald-800" },
   { href: "/spelling", label: "🔤 املا و هجی", tone: "bg-amber-50 text-amber-900" },
   { href: "/minimal-pairs", label: "🎧 تلفظ مشابه", tone: "bg-violet-50 text-violet-800" },
+  { href: "/homophones", label: "🎵 هم‌آواها", tone: "bg-fuchsia-50 text-fuchsia-800" },
   { href: "/writing-templates", label: "✉️ الگوهای نوشتاری", tone: "bg-sky-50 text-sky-800" },
   { href: "/reading", label: "📖 خواندن درجه‌بندی‌شده", tone: "bg-teal-50 text-teal-800" },
   { href: "/review", label: "📝 آزمون جامع", tone: "bg-slate-100 text-slate-700" },
@@ -277,6 +279,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/word-formation">ساخت واژه ({faNum(COUNTS.wordForms)}) 🧬</Link></li>
                 <li><Link href="/spelling">املای دشوار و قواعد هجی ({faNum(COUNTS.spelling)}) 🔤</Link></li>
                 <li><Link href="/minimal-pairs">حداقل جفت‌های تلفظ ({faNum(COUNTS.minimalPairs)}) 🎧</Link></li>
+                <li><Link href="/homophones">هم‌آواها ({faNum(COUNTS.homophones)}) 🎵</Link></li>
                 <li><Link href="/writing-templates">الگوهای نوشتاری ({faNum(COUNTS.writingTemplates)}) ✉️</Link></li>
                 <li><Link href="/reading">متن‌های خواندنی A1–C2 ({faNum(COUNTS.readingPassages)}) 📖</Link></li>
                 <li><Link href="/review">آزمون جامع و مرور 📝</Link></li>

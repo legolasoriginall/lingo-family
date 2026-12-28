@@ -1,5 +1,6 @@
 import { PHRASAL_VERBS_MORE } from "./phrasal-verbs-more";
 import { PHRASAL_VERBS_MORE2 } from "./phrasal-more2";
+import { PHRASAL_VERBS_MORE3 } from "./phrasal-verbs-more3";
 
 export type PhrasalVerb = {
   en: string;
@@ -186,7 +187,7 @@ const PHRASAL_VERBS_BASE: PhrasalVerb[] = [
 ];
 
 const PHRASAL_SEEN = new Set<string>();
-export const PHRASAL_VERBS: PhrasalVerb[] = [...PHRASAL_VERBS_BASE, ...PHRASAL_VERBS_MORE, ...PHRASAL_VERBS_MORE2].filter((p) => {
+export const PHRASAL_VERBS: PhrasalVerb[] = [...PHRASAL_VERBS_BASE, ...PHRASAL_VERBS_MORE, ...PHRASAL_VERBS_MORE2, ...PHRASAL_VERBS_MORE3].filter((p) => {
   const key = p.en.trim().toLowerCase();
   if (PHRASAL_SEEN.has(key)) return false;
   PHRASAL_SEEN.add(key);

@@ -13,6 +13,8 @@ import { MASTERY_TIP_CATS, TIPS_MASTERY } from "./tips-mastery";
 import { DIGITAL_TIP_CATS, TIPS_DIGITAL_LIFE } from "./tips-digital-life";
 import { STRATEGY_TIP_CATS, TIPS_STRATEGIES } from "./tips-strategies";
 import { NUMTIME_TIP_CATS, TIPS_NUMTIME } from "./tips-numtime";
+import { USAGE_TIP_CATS, TIPS_USAGE } from "./tips-usage";
+import { TIPS_CORE_MORE } from "./tips-core-more";
 import { dailySeed, seededPick } from "./advanced";
 import { TIPS_COMPLETE } from "./tips-complete";
 
@@ -41,6 +43,7 @@ export const EXTRA_TIP_CATS = [
   ...DIGITAL_TIP_CATS,
   ...STRATEGY_TIP_CATS,
   ...NUMTIME_TIP_CATS,
+  ...USAGE_TIP_CATS,
 ] as const;
 
 export const ALL_TIP_CATS = [...TIP_CATS, ...EXTRA_TIP_CATS];
@@ -145,6 +148,8 @@ export const ALL_TIPS: StudyTip[] = uniqueTips([
   ...TIPS_DIGITAL_LIFE,
   ...TIPS_STRATEGIES,
   ...TIPS_NUMTIME,
+  ...TIPS_USAGE,
+  ...TIPS_CORE_MORE,
 ]);
 
 export function tipCountByCat(): Record<string, number> {

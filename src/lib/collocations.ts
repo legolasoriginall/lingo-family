@@ -2,6 +2,7 @@ import { COLLOCATIONS_EXTRA, COLLOCATION_GROUPS_EXTRA } from "./collocations-ext
 import { COLLOCATIONS_MORE2, COLLOCATION_GROUPS_MORE2 } from "./collocations-more2";
 
 export type CollocationLevel = "پایه" | "متوسط" | "پیشرفته";
+import { COLLOCATIONS_MORE } from "./collocations-more";
 
 export type Collocation = {
   id: string;
@@ -187,10 +188,10 @@ const COLLOCATIONS_BASE: Collocation[] = [
   C("come", "come to mind", "به ذهن آمدن", "A good idea came to mind.", "یک ایدهٔ خوب به ذهنم آمد.", "متوسط"),
   C("come", "come in handy", "به درد خوردن", "A flashlight comes in handy at night.", "چراغ‌قوه شب‌ها به درد می‌خورد.", "پیشرفته"),
   C("come", "come to an end", "به پایان رسیدن", "The holiday came to an end.", "تعطیلات به پایان رسید.", "متوسط"),
-];
+]
 
 const COLLOCATION_SEEN = new Set<string>();
-export const COLLOCATIONS: Collocation[] = [...COLLOCATIONS_BASE, ...COLLOCATIONS_EXTRA, ...COLLOCATIONS_MORE2].filter((c) => {
+export const COLLOCATIONS: Collocation[] = [...COLLOCATIONS_BASE, ...COLLOCATIONS_EXTRA, ...COLLOCATIONS_MORE2, ...COLLOCATIONS_MORE].filter((c) => {
   if (COLLOCATION_SEEN.has(c.id)) return false;
   COLLOCATION_SEEN.add(c.id);
   return true;

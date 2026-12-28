@@ -1,4 +1,5 @@
 export type IrregularPattern = "AAA" | "ABB" | "ABC" | "ABA";
+import { IRREGULAR_VERBS_MORE } from "./irregular-verbs-more";
 
 export type IrregularVerb = {
   b: string;
@@ -14,7 +15,7 @@ const patternOf = (b: string, p: string, pp: string): IrregularPattern =>
 const V = (b: string, p: string, pp: string, fa: string): IrregularVerb => ({ b, p, pp, fa, pattern: patternOf(b, p, pp) });
 
 /** ۱۲۲ فعل بی‌قاعدهٔ پرکاربرد با سه شکل و دستهٔ الگو (AAA/ABB/ABC/ABA). */
-export const IRREGULAR_VERBS: IrregularVerb[] = [
+const IRREGULAR_VERBS_BASE: IrregularVerb[] = [
   V("be", "was/were", "been", "بودن"),
   V("have", "had", "had", "داشتن"),
   V("do", "did", "done", "انجام دادن"),
@@ -137,7 +138,9 @@ export const IRREGULAR_VERBS: IrregularVerb[] = [
   V("arise", "arose", "arisen", "پیش آمدن"),
   V("broadcast", "broadcast", "broadcast", "پخش کردن"),
   V("flee", "fled", "fled", "فرار کردن"),
-];
+]
+
+export const IRREGULAR_VERBS: IrregularVerb[] = [...IRREGULAR_VERBS_BASE, ...IRREGULAR_VERBS_MORE];;
 
 export const IRREGULAR_PATTERNS = ["همه", "AAA", "ABB", "ABC", "ABA"] as const;
 
