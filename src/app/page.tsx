@@ -109,8 +109,8 @@ const STEPS = [
 ];
 
 export default function Home() {
-  const totalWords = SEED_BOOKS.reduce((s, b) => s + b.units.length * 8, 0);
-  const totalQ = SEED_BOOKS.reduce((s, b) => s + b.units.length * 5, 0);
+  const totalWords = STATS.bookWords;
+  const totalQ = STATS.questions;
   return (
     <div>
       {/* HERO */}
@@ -130,7 +130,7 @@ export default function Home() {
               یاد بگیر 🦊
             </h1>
             <p className="mt-5 text-slate-600 leading-8 text-[15px] md:text-lg">
-              از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، {faNum(totalWords + ALL_PACK_WORDS.length)} واژه ({faNum(totalWords)} واژهٔ کتاب + {faNum(ALL_PACK_WORDS.length)} واژهٔ موضوعی) با تلفظ، گرامر ساده فارسی، {faNum(totalQ)} آزمون، فلش‌کارت هوشمند، تمرین نوشتن و شنیداری — همه در یک وب‌اپ پرسرعت.
+              از <b>الفبا تا مکالمه</b> با ۶ کتاب Family and Friends: داستان‌های مصور با ترجمه، {faNum(STATS.words)} واژه ({faNum(STATS.bookWords)} واژهٔ کتاب + {faNum(STATS.packWords)} واژهٔ موضوعی) با تلفظ، گرامر ساده فارسی، {faNum(totalQ)} آزمون، فلش‌کارت هوشمند، تمرین نوشتن و شنیداری — همه در یک وب‌اپ پرسرعت.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/books" className="px-7 py-3.5 rounded-2xl btn-magic text-white font-black text-lg">📚 شروع رایگان</Link>

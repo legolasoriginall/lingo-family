@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fa_IR",
   },
-  twitter: { card: "summary_large_image", title: "لینگو فمیلی 🦊", description: "آموزش انگلیسی کودکان با Family and Friends" },
+  twitter: { card: "summary_large_image", title: "لینگو فمیلی 🦊", description: `${faNum(COUNTS.books)} کتاب Family and Friends • ${faNum(COUNTS.lessons)} درس • ${faNum(COUNTS.words)} واژه • ${faNum(COUNTS.phrasalVerbs)} فعل عبارتی • ${faNum(COUNTS.tips)} نکته` },
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "لینگو فمیلی" },
   icons: {
     icon: [

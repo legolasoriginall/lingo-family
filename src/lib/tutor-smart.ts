@@ -37,7 +37,8 @@ import { TIPS_STRATEGIES, TIP_LISTEN, TIP_SPEAK, TIP_EXAM, TIP_VOCAB, TIP_GRAMMA
 import { HOMOPHONES } from "./homophones";
 import type { StudyTip } from "./study-tips";
 
-const withCtx = (r: TutorReply, ctx: TutorOpts["ctx"]): TutorReplyFull => ({ ...r, ctx: ctx ?? null });
+const faD = (x: string) => x.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+const withCtx = (r: TutorReply, ctx: TutorOpts["ctx"]): TutorReplyFull => ({ ...r, text: r.text ? faD(r.text) : r.text, ctx: ctx ?? null });
 
 /** لینک واژه بر اساس منبع آن (هم‌خوان با wordLink در tutor.ts). */
 const wLink = (w: { slug: string; level: number; pos: number; unitFa: string }) =>
@@ -730,7 +731,7 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
         const same = PHRASAL_VERBS.filter((p) => p.base === byBase.base);
         const list = same.slice(0, 8);
         return withCtx({
-          text: `🧩 فعل‌های عبارتی با «${byBase.base}» (${same.length} مورد):\n${list.map((p) => `• ${p.en} = ${p.fa} — ${p.exEn}`).join("\n")}\n\nدر کل ${STATS.phrasalAll} فعل عبارتی داری (شامل ${STATS.idiomsPhrasal} مورد در صفحهٔ اصطلاح‌ها).`,
+          text: `🧩 فعل‌های عبارتی با «${byBase.base}» (${same.length} مورد):\n${list.map((p) => `• ${p.en} = ${p.fa} — ${p.exEn}`).join("\n")}\n\nدر کل ${STATS.phrasalVerbs} فعل عبارتی داری (شامل ${STATS.idiomsPhrasal} مورد در صفحهٔ اصطلاح‌ها).`,
           link: { href: "/phrasal-verbs", label: "همهٔ فعل‌های عبارتی 🧩" },
           chips: ["🧩 فعل عبارتی", "از من آزمون بگیر 📝", "🔀 فرق کلمات"],
         }, ctx);
