@@ -4,8 +4,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"unitId","t":"d","k":"5","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"learn","h":64,"c":"$Q2"}]]
-<<<<<<< HEAD
-0:{"b":"-ZvNEZFi4WMR0b4HdfDP0","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
-=======
-0:{"b":"Cr7P-GSC9qqXt-_gz3yG-","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
->>>>>>> 7d9b1c16 (Add badges and hint to kids games)
+0:{"b":"sdtxz0p-WndxJo8G78MHX","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
