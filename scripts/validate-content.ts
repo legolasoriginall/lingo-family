@@ -1,3 +1,5 @@
+import { COURSE_STEPS } from "../src/lib/course";
+import { existsSync } from "node:fs";
 import { IDIOMS } from "../src/lib/idioms";
 import { PHRASAL_VERBS } from "../src/lib/phrasal-verbs";
 import { SITUATIONS } from "../src/lib/situations";
@@ -72,6 +74,14 @@ const stats = {
   packWords: ALL_PACK_WORDS.length,
 };
 console.log(JSON.stringify(stats, null, 2));
+const missingLinks = [...new Set(COURSE_STEPS.flatMap((c) => [c.learn.href, c.practice.href]))].filter(
+  (h) => !existsSync(`src/app${h}/page.tsx`),
+);
+if (missingLinks.length) {
+  console.error(`❌ course links to missing routes: ${missingLinks.join(", ")}`);
+  process.exit(1);
+}
+
 if (issues.length) {
   console.error(`❌ ${issues.length} duplicate(s):`);
   for (const i of issues.slice(0, 40)) console.error(" •", i);
