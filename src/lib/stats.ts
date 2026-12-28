@@ -38,7 +38,7 @@ import { EXAM_LEVELS } from "./mock-exams";
 import { TRANSFORM_ITEMS } from "./transform";
 import { TIPS_STRATEGIES } from "./tips-strategies";
 import { HOMOPHONES } from "./homophones";
-import { KIDS_ALPHABET, KIDS_NUMBERS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS, KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES, KIDS_POEMS } from "./kids";
+import { KIDS_ALPHABET, KIDS_NUMBERS, KIDS_ORDINALS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS, KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES, KIDS_POEMS } from "./kids";
 
 function compute() {
   let bookWords = 0;
@@ -106,6 +106,7 @@ function compute() {
     courseStages: COURSE_STAGES.length,
     kidsLetters: KIDS_ALPHABET.length,
     kidsNumbers: KIDS_NUMBERS.length,
+    kidsOrdinals: KIDS_ORDINALS.length,
     kidsColors: KIDS_COLORS.length,
     kidsDays: KIDS_DAYS.length,
     kidsMonths: KIDS_MONTHS.length,

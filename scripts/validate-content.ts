@@ -14,7 +14,7 @@ import { MINIMAL_PAIRS } from "../src/lib/minimal-pairs";
 import { IRREGULAR_VERBS } from "../src/lib/irregular-verbs";
 import { LINKING_WORDS } from "../src/lib/linking-words";
 import { CORE_WORDS } from "../src/lib/core-words";
-import { KIDS_ALPHABET, KIDS_NUMBERS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS, KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES, KIDS_POEMS } from "../src/lib/kids";
+import { KIDS_ALPHABET, KIDS_NUMBERS, KIDS_ORDINALS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS, KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES, KIDS_POEMS } from "../src/lib/kids";
 import { WORD_PACKS, ALL_PACK_WORDS } from "../src/lib/word-packs";
 import { SEED_BOOKS } from "../src/lib/family-data";
 
@@ -48,6 +48,7 @@ dup("linking word", LINKING_WORDS.map((l) => l.word));
 dup("core word", CORE_WORDS.map((c) => c.en));
 dup("kid letter", KIDS_ALPHABET.map((k) => k.letter));
 dup("kid number", KIDS_NUMBERS.map((k) => k.en));
+dup("kid ordinal", KIDS_ORDINALS.map((k) => k.en));
 dup("kid color", KIDS_COLORS.map((k) => k.en));
 dup("kid day", KIDS_DAYS.map((k) => k.en));
 dup("kid month", KIDS_MONTHS.map((k) => k.en));
@@ -81,6 +82,7 @@ const stats = {
   coreWords: CORE_WORDS.length,
   kidsLetters: KIDS_ALPHABET.length,
   kidsNumbers: KIDS_NUMBERS.length,
+  kidsOrdinals: KIDS_ORDINALS.length,
   kidsColors: KIDS_COLORS.length,
   kidsDays: KIDS_DAYS.length,
   kidsMonths: KIDS_MONTHS.length,

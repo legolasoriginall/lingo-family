@@ -56,6 +56,7 @@ export const COUNTS = {
   "courseStages": 12,
   "kidsLetters": 26,
   "kidsNumbers": 20,
+  "kidsOrdinals": 12,
   "kidsColors": 11,
   "kidsDays": 7,
   "kidsMonths": 12,

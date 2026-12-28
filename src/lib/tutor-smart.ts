@@ -19,6 +19,7 @@ import { TENSES12, findTense, findTenses, type Tense12 } from "./tenses12";
 import { IRREGULAR_VERBS, findIrregular, type IrregularVerb } from "./irregular-verbs";
 import { MISTAKES } from "./mistakes";
 import { STATS, faNum } from "./stats";
+import { KIDS_ALPHABET, KIDS_NUMBERS, KIDS_ORDINALS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS, KIDS_SHAPES, KIDS_FAMILY } from "./kids";
 import { LINT_RULES } from "./writing-lint";
 import { COLLOCATIONS, COLLOCATION_GROUPS, findCollocation, findCollocationByVerb, type Collocation } from "./collocations";
 import { PREPOSITIONS, PREP_CATS, findPreposition, type PrepItem } from "./prepositions";
@@ -1635,6 +1636,18 @@ function conjugateAnswer(q: string): TutorReply | null {
       link: { href: "/irregular", label: `همهٔ افعال بی‌قاعده 🧠` },
       chips: ["از من آزمون بگیر 📝", "🧠 زمان‌ها", "یه کلمه یادم بده 🎲"],
     };
+  }
+  // ---- پایهٔ کودکان: الفبا، اعداد، رنگ‌ها، روزها، ماه‌ها، شکل‌ها، خانواده ----
+  const qn = q.replace(/[\u200c\u200e\u200f]/g, " ").trim();
+  if (/(کودک|پایه|الفبا|رنگ|روز|ماه|شکل|خانواده)/i.test(qn)) {
+    const sampleLetter = KIDS_ALPHABET[Math.floor(Math.random() * KIDS_ALPHABET.length)];
+    const sampleColor = KIDS_COLORS[Math.floor(Math.random() * KIDS_COLORS.length)];
+    return withCtx({
+      text: `👶 پایهٔ کودکان: الفبا با تلفظ، ${faNum(KIDS_NUMBERS.length)} عدد، ${faNum(KIDS_ORDINALS.length)} عدد ترتیبی، ${faNum(KIDS_COLORS.length)} رنگ، ${faNum(KIDS_DAYS.length)} روز، ${faNum(KIDS_MONTHS.length)} ماه، ${faNum(KIDS_SHAPES.length)} شکل و ${faNum(KIDS_FAMILY.length)} واژهٔ خانواده — همه در یک‌جا.\n\nنمونه: ${sampleLetter.letter} = ${sampleLetter.word} (${sampleLetter.fa}) — تلفظ ${sampleLetter.sound}.\nرنگ: ${sampleColor.en} (${sampleColor.fa}) — ${sampleColor.exFa}.\n\nروی 🔊 بزن و تکرار کن؛ هر روز ۵ دقیقه کافی است.`,
+      speakEn: `${sampleLetter.word}. ${sampleColor.en}.`,
+      link: { href: "/kids", label: "پایهٔ کودکان 👶" },
+      chips: ["الفبا 🔤", "اعداد 🔢", "رنگ‌ها 🎨", "روزها 📅"],
+    }, null);
   }
   return null;
 }

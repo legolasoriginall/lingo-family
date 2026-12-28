@@ -1,0 +1,185 @@
+"use client";
+import Link from "next/link";
+import { SpeakButtons } from "@/components/speak";
+import { STATS, faNum } from "@/lib/stats";
+import {
+  KIDS_ALPHABET, KIDS_NUMBERS, KIDS_ORDINALS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS,
+  KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES, KIDS_POEMS,
+} from "@/lib/kids";
+
+export default function KidsPage() {
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8">
+      <h1 className="text-3xl font-black text-center">👶 پایهٔ کودکان</h1>
+      <p className="text-center text-slate-500 text-sm mt-1 leading-6">
+        الفبا با تلفظ، اعداد، اعداد ترتیبی، رنگ‌ها، روزها و ماه‌ها، شکل‌ها، خانواده، مکالمهٔ پایه و شعرهای کوتاه — همه در یک‌جا. روی 🔊 بزن و تکرار کن.
+      </p>
+      <div className="mt-3 text-center text-xs font-black text-slate-400">
+        {faNum(STATS.kidsLetters)} حرف • {faNum(STATS.kidsNumbers)} عدد • {faNum(STATS.kidsOrdinals)} ترتیبی • {faNum(STATS.kidsColors)} رنگ • {faNum(STATS.kidsDays)} روز • {faNum(STATS.kidsMonths)} ماه • {faNum(STATS.kidsShapes)} شکل • {faNum(STATS.kidsFamily)} خانواده • {faNum(STATS.kidsPhrases)} جمله • {faNum(STATS.kidsPoems)} شعر
+      </div>
+
+      <Section title="🔤 الفبا با تلفظ" count={KIDS_ALPHABET.length}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          {KIDS_ALPHABET.map((k) => (
+            <div key={k.letter} className="bg-white rounded-2xl border p-3 text-center">
+              <div className="text-3xl font-black text-indigo-700">{k.letter}</div>
+              <div className="text-2xl">{k.emoji}</div>
+              <div className="font-en font-bold text-sm mt-1" dir="ltr">{k.word}</div>
+              <div className="text-xs font-black">{k.fa}</div>
+              <div className="text-[10px] text-slate-400 mt-1 font-en" dir="ltr">{k.sound}</div>
+              <div className="text-[10px] text-slate-500 mt-1">{k.exFa}</div>
+              <SpeakButtons text={k.word} className="mt-1" />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="🔢 اعداد ۱ تا ۲۰" count={KIDS_NUMBERS.length}>
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2">
+          {KIDS_NUMBERS.map((k) => (
+            <div key={k.n} className="bg-white rounded-2xl border p-3 text-center">
+              <div className="text-2xl font-black text-indigo-700">{faNum(k.n)}</div>
+              <div className="font-en font-bold text-sm" dir="ltr">{k.en}</div>
+              <div className="text-xs font-black">{k.fa}</div>
+              <div className="text-[10px] text-slate-400 font-en" dir="ltr">{k.sound}</div>
+              <div className="text-[10px] text-slate-500 mt-1">{k.exFa}</div>
+              <SpeakButtons text={k.en} className="mt-1" />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="🏅 اعداد ترتیبی" count={KIDS_ORDINALS.length}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          {KIDS_ORDINALS.map((k) => (
+            <div key={k.n} className="bg-white rounded-2xl border p-3 text-center">
+              <div className="text-xl font-black text-indigo-700">{faNum(k.n)}</div>
+              <div className="font-en font-bold text-sm" dir="ltr">{k.en}</div>
+              <div className="text-xs font-black">{k.fa}</div>
+              <div className="text-[10px] text-slate-400 font-en" dir="ltr">{k.sound}</div>
+              <div className="text-[10px] text-slate-500 mt-1">{k.exFa}</div>
+              <SpeakButtons text={k.en} className="mt-1" />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="🎨 رنگ‌ها" count={KIDS_COLORS.length}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          {KIDS_COLORS.map((k) => (
+            <div key={k.en} className="bg-white rounded-2xl border p-3 text-center">
+              <div className="w-10 h-10 mx-auto rounded-full border" style={{ background: k.hex }} />
+              <div className="font-en font-bold text-sm mt-2" dir="ltr">{k.en}</div>
+              <div className="text-xs font-black">{k.fa}</div>
+              <div className="text-[10px] text-slate-400 font-en" dir="ltr">{k.sound}</div>
+              <div className="text-[10px] text-slate-500 mt-1">{k.exFa}</div>
+              <SpeakButtons text={k.en} className="mt-1" />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="📅 روزهای هفته" count={KIDS_DAYS.length}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          {KIDS_DAYS.map((k) => (
+            <div key={k.en} className="bg-white rounded-2xl border p-3 text-center">
+              <div className="font-en font-bold text-sm" dir="ltr">{k.en}</div>
+              <div className="text-xs font-black">{k.fa}</div>
+              <div className="text-[10px] text-slate-400 font-en" dir="ltr">{k.sound}</div>
+              <div className="text-[10px] text-slate-500 mt-1">{k.exFa}</div>
+              <SpeakButtons text={k.en} className="mt-1" />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="📆 ماه‌های سال" count={KIDS_MONTHS.length}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          {KIDS_MONTHS.map((k) => (
+            <div key={k.en} className="bg-white rounded-2xl border p-3 text-center">
+              <div className="font-en font-bold text-sm" dir="ltr">{k.en}</div>
+              <div className="text-xs font-black">{k.fa}</div>
+              <div className="text-[10px] text-slate-400 font-en" dir="ltr">{k.sound}</div>
+              <div className="text-[10px] text-slate-500 mt-1">{k.exFa}</div>
+              <SpeakButtons text={k.en} className="mt-1" />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="🔷 شکل‌ها" count={KIDS_SHAPES.length}>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {KIDS_SHAPES.map((k) => (
+            <div key={k.en} className="bg-white rounded-2xl border p-3 text-center">
+              <div className="text-3xl">{k.emoji}</div>
+              <div className="font-en font-bold text-sm mt-1" dir="ltr">{k.en}</div>
+              <div className="text-xs font-black">{k.fa}</div>
+              <div className="text-[10px] text-slate-400 font-en" dir="ltr">{k.sound}</div>
+              <div className="text-[10px] text-slate-500 mt-1">{k.exFa}</div>
+              <SpeakButtons text={k.en} className="mt-1" />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="👨‍👩‍👧‍👦 خانواده" count={KIDS_FAMILY.length}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+          {KIDS_FAMILY.map((k) => (
+            <div key={k.en} className="bg-white rounded-2xl border p-3 text-center">
+              <div className="text-3xl">{k.emoji}</div>
+              <div className="font-en font-bold text-sm mt-1" dir="ltr">{k.en}</div>
+              <div className="text-xs font-black">{k.fa}</div>
+              <div className="text-[10px] text-slate-400 font-en" dir="ltr">{k.sound}</div>
+              <div className="text-[10px] text-slate-500 mt-1">{k.exFa}</div>
+              <SpeakButtons text={k.en} className="mt-1" />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="🗣️ مکالمهٔ پایه" count={KIDS_PHRASES.length}>
+        <div className="grid sm:grid-cols-2 gap-2">
+          {KIDS_PHRASES.map((k) => (
+            <div key={k.en} className="bg-white rounded-2xl border p-3 flex items-center gap-3">
+              <div className="flex-1">
+                <div className="font-en font-bold text-indigo-700" dir="ltr">{k.en}</div>
+                <div className="text-xs font-black">{k.fa}</div>
+                <div className="text-[10px] text-slate-400 font-en mt-1" dir="ltr">{k.sound}</div>
+              </div>
+              <SpeakButtons text={k.en} />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="🎵 شعرهای کوتاه" count={KIDS_POEMS.length}>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {KIDS_POEMS.map((k) => (
+            <div key={k.title} className="bg-white rounded-2xl border p-4">
+              <div className="font-black text-indigo-700">{k.title}</div>
+              <div className="mt-2 space-y-0.5 text-sm font-en leading-6" dir="ltr">
+                {k.lines.map((l, i) => <div key={i}>{l}</div>)}
+              </div>
+              <SpeakButtons text={k.lines.join(" ")} className="mt-2" />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <div className="mt-8 text-center flex gap-2 justify-center flex-wrap">
+        <Link href="/phonics" className="px-5 py-2.5 rounded-2xl btn-magic text-white font-black">🔤 فونیکس</Link>
+        <Link href="/numbers" className="px-5 py-2.5 rounded-2xl bg-white border font-black">🔢 اعداد</Link>
+        <Link href="/tutor" className="px-5 py-2.5 rounded-2xl bg-white border font-black">🦉 معلم هوشمند</Link>
+      </div>
+    </div>
+  );
+}
+
+function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+  return (
+    <div className="mt-10">
+      <h2 className="font-black text-xl text-center">{title} <span className="text-slate-400 text-sm">({faNum(count)})</span></h2>
+      <div className="mt-4">{children}</div>
+    </div>
+  );
+}

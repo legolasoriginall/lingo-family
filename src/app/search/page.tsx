@@ -19,6 +19,7 @@ import { FUNCTIONS } from "@/lib/functions";
 import { STRESS_RULES } from "@/lib/stress-rules";
 import { METHODS } from "@/lib/methods";
 import { COURSE_STEPS } from "@/lib/course";
+import { KIDS_ALPHABET, KIDS_NUMBERS, KIDS_ORDINALS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS, KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES } from "@/lib/kids";
 import { SpeakButtons } from "@/components/speak";
 const SUGGESTIONS = ["apple", "خانواده", "گذشته", "سفر", "رنگ", "غذا", "مدرسه", "باران"];
 
@@ -37,7 +38,7 @@ export default function SearchPage() {
   const [q, setQ] = useState("");
   const res = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (needle.length < 2) return { words: [], units: [], grams: [], tips: [], phrases: [], idioms: [], packs: [], situations: [], core: [], reading: [], linking: [], collocations: [], prepositions: [], phrasals: [], minPairs: [], smallTalk: [], functions: [], stress: [], methods: [], course: [] };
+    if (needle.length < 2) return { words: [], units: [], grams: [], tips: [], phrases: [], idioms: [], packs: [], situations: [], core: [], reading: [], linking: [], collocations: [], prepositions: [], phrasals: [], minPairs: [], smallTalk: [], functions: [], stress: [], methods: [], course: [], kids: [] };
     const words: { en: string; fa: string; emoji: string; book: string; unit: string; level: number; pos: number }[] = [];
     const units: { titleFa: string; titleEn: string; book: string; slug: string; level: number; pos: number }[] = [];
     const grams: { gFa: string; gEn: string; unitFa: string; book: string; level: number; pos: number }[] = [];
@@ -69,6 +70,17 @@ export default function SearchPage() {
       stress: STRESS_RULES.filter((r) => r.title.toLowerCase().includes(needle) || r.ruleFa.includes(q.trim()) || r.examples.some((e) => e.en.toLowerCase().includes(needle))).slice(0, 6),
       methods: METHODS.filter((m) => m.title.toLowerCase().includes(needle) || m.fa.includes(q.trim()) || m.why.includes(q.trim()) || m.steps.some((st) => st.includes(q.trim()))).slice(0, 6),
       course: COURSE_STEPS.filter((c) => c.title.toLowerCase().includes(needle) || c.fa.includes(q.trim()) || c.goal.includes(q.trim())).slice(0, 6),
+      kids: [
+        ...KIDS_ALPHABET.filter((k) => k.letter.toLowerCase().includes(needle) || k.word.toLowerCase().includes(needle) || k.fa.includes(q.trim())).map((k) => ({ en: `${k.letter} — ${k.word}`, fa: k.fa, kind: "الفبا", emoji: k.emoji })),
+        ...KIDS_NUMBERS.filter((k) => k.en.toLowerCase().includes(needle) || k.fa.includes(q.trim())).map((k) => ({ en: k.en, fa: k.fa, kind: "عدد", emoji: "🔢" })),
+        ...KIDS_ORDINALS.filter((k) => k.en.toLowerCase().includes(needle) || k.fa.includes(q.trim())).map((k) => ({ en: k.en, fa: k.fa, kind: "ترتیبی", emoji: "🏅" })),
+        ...KIDS_COLORS.filter((k) => k.en.toLowerCase().includes(needle) || k.fa.includes(q.trim())).map((k) => ({ en: k.en, fa: k.fa, kind: "رنگ", emoji: "🎨" })),
+        ...KIDS_DAYS.filter((k) => k.en.toLowerCase().includes(needle) || k.fa.includes(q.trim())).map((k) => ({ en: k.en, fa: k.fa, kind: "روز", emoji: "📅" })),
+        ...KIDS_MONTHS.filter((k) => k.en.toLowerCase().includes(needle) || k.fa.includes(q.trim())).map((k) => ({ en: k.en, fa: k.fa, kind: "ماه", emoji: "📆" })),
+        ...KIDS_SHAPES.filter((k) => k.en.toLowerCase().includes(needle) || k.fa.includes(q.trim())).map((k) => ({ en: k.en, fa: k.fa, kind: "شکل", emoji: k.emoji })),
+        ...KIDS_FAMILY.filter((k) => k.en.toLowerCase().includes(needle) || k.fa.includes(q.trim())).map((k) => ({ en: k.en, fa: k.fa, kind: "خانواده", emoji: k.emoji })),
+        ...KIDS_PHRASES.filter((k) => k.en.toLowerCase().includes(needle) || k.fa.includes(q.trim())).map((k) => ({ en: k.en, fa: k.fa, kind: "جمله", emoji: "🗣️" })),
+      ].slice(0, 12),
     };
   }, [q]);
 
@@ -173,6 +185,15 @@ export default function SearchPage() {
                   <Link key={c.id} href="/course" className="bg-teal-50 border border-teal-200 rounded-2xl p-3 text-sm font-bold">
                     مرحلهٔ {c.stage} · {c.fa}
                     <div className="text-[11px] text-slate-500 font-normal mt-1">{c.goal}</div>
+                  </Link>
+                ))}</div></div>
+            )}
+            {res.kids.length > 0 && (
+              <div><div className="font-black mb-2">👶 پایهٔ کودکان ({res.kids.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.kids.map((k, i) => (
+                  <Link key={i} href="/kids" className="bg-pink-50 border border-pink-200 rounded-2xl p-3 text-sm font-bold">
+                    {k.emoji} <span className="font-en" dir="ltr">{k.en}</span> — {k.fa}
+                    <div className="text-[11px] text-slate-500 font-normal mt-1">{k.kind}</div>
                   </Link>
                 ))}</div></div>
             )}
