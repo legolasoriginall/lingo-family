@@ -10,7 +10,7 @@ var BASE = (function () {
     return "";
   }
 })();
-var CACHE = "lingo-family-v4";
+var CACHE = "lingo-family-v5";
 var CORE = [
   BASE + "/", BASE + "/offline", BASE + "/manifest.webmanifest",
   BASE + "/icons/icon-192.png", BASE + "/icons/icon-512.png",
@@ -44,6 +44,19 @@ self.addEventListener("activate", function (event) {
   );
 });
 
+/* Precache URLs sent by the page (lessons, stories, audio). */
+self.addEventListener("message", function (event) {
+  var data = event.data || {};
+  if (data.type !== "CACHE_URLS" || !Array.isArray(data.urls)) return;
+  event.waitUntil(
+    caches.open(CACHE).then(function (cache) {
+      return Promise.all(data.urls.map(function (u) {
+        return cache.add(u).catch(function () {});
+      }));
+    })
+  );
+});
+
 self.addEventListener("fetch", function (event) {
   var request = event.request;
   if (request.method !== "GET") return;
@@ -65,6 +78,20 @@ self.addEventListener("fetch", function (event) {
         return caches.match(request).then(function (hit) {
           return hit || caches.match(BASE + "/offline");
         });
+      })
+    );
+    return;
+  }
+
+  /* Audio files: cache-first (so lessons/stories with sound work offline) */
+  if (request.destination === "audio" || /\.(mp3|wav|ogg|m4a|aac|webm)(\?|$)/.test(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then(function (hit) {
+        if (hit) return hit;
+        return fetch(request).then(function (res) {
+          putOk(CACHE, request, res);
+          return res;
+        }).catch(function () { return Response.error(); });
       })
     );
     return;

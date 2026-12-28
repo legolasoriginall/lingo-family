@@ -46,6 +46,11 @@ export function OfflineDownload() {
       done = Math.min(urls.length, i + batch);
       setPct(Math.round((done / urls.length) * 100));
     }
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: "CACHE_URLS", urls });
+      }
+    } catch {}
     setSt("done");
     writeStored("lf_offline_ready", "1");
   };
