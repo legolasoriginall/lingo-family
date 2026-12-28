@@ -5,7 +5,7 @@ import { STATS, faNum } from "@/lib/stats";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
 import { SpeakButtons } from "@/components/speak";
-import { getDone, getProfile } from "@/lib/client";
+import { getDone, getProfile, setStageProgress } from "@/lib/client";
 import { COURSE_STAGES } from "@/lib/course";
 import { DAILY_ROUTINE, COMMON_PITFALLS, SUCCESS_TIPS } from "@/lib/learn-zero";
 const FIRST_WORDS = (() => {
@@ -50,12 +50,9 @@ export default function BeginnerPage() {
   const [stageDone, setStageDone] = useState<Record<string, boolean>>(() => { try { const raw = localStorage.getItem("lf-beginner-steps-v1"); return raw ? JSON.parse(raw) : {}; } catch { return {}; } });
 
   const toggleStage = (n: number) => {
-    setStageDone((prev) => {
-      const next = { ...prev };
-      if (next[String(n)]) delete next[String(n)]; else next[String(n)] = true;
-      try { localStorage.setItem("lf-beginner-steps-v1", JSON.stringify(next)); } catch {}
-      return next;
-    });
+    const nextDone = !stageDone[String(n)];
+    setStageProgress(n, nextDone);
+    try { setStageDone(JSON.parse(localStorage.getItem("lf-beginner-steps-v1") || "{}")); } catch {}
   };
 
   const progress = Math.min(100, Math.round((done / 90) * 100));

@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { COURSE_STEPS, COURSE_STAGES, COURSE_TOTAL_MINUTES, type CourseStep } from "@/lib/course";
 import { faNum } from "@/lib/fa-num";
+import { setStepProgress } from "@/lib/client";
 
 const KEY = "lf-course-progress-v1";
 type Done = Record<string, boolean>;
@@ -56,9 +57,10 @@ export default function CoursePage() {
   const toggle = (id: string) => {
     setDone((prev) => {
       const next = { ...prev };
+      const now = !next[id];
       if (next[id]) delete next[id];
       else next[id] = true;
-      try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* ذخیره‌سازی در دسترس نیست */ }
+      try { setStepProgress(id, now); } catch { /* ذخیره‌سازی در دسترس نیست */ }
       return next;
     });
   };

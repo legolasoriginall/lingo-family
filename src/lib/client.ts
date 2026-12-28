@@ -149,6 +149,42 @@ export function nextCourseStageNumber(): number {
     return first ? first.stage : COURSE_STAGES.length;
   } catch { return 1; }
 }
+/** Mark a whole stage (and all its course steps) done/undone in both stores. */
+export function setStageProgress(stage: number, done: boolean): void {
+  try {
+    const b = getBeginnerSteps();
+    if (done) b[String(stage)] = true; else delete b[String(stage)];
+    localStorage.setItem(BEGINNER_STEPS_KEY, JSON.stringify(b));
+    const c = getCourseProgress();
+    for (const s of COURSE_STEPS) {
+      if (s.stage === stage) {
+        if (done) c[s.id] = true; else delete c[s.id];
+      }
+    }
+    localStorage.setItem(COURSE_PROGRESS_KEY, JSON.stringify(c));
+  } catch { /* ignore */ }
+}
+/** Write one course step and recompute its stage tick in both stores. */
+export function setStepProgress(id: string, done: boolean): void {
+  try {
+    const c = getCourseProgress();
+    if (done) c[id] = true; else delete c[id];
+    localStorage.setItem(COURSE_PROGRESS_KEY, JSON.stringify(c));
+    const step = COURSE_STEPS.find((s) => s.id === id);
+    if (step) syncStageFromSteps(step.stage);
+  } catch { /* ignore */ }
+}
+/** Recompute the stage tick from its course steps in both stores. */
+export function syncStageFromSteps(stage: number): void {
+  try {
+    const c = getCourseProgress();
+    const steps = COURSE_STEPS.filter((s) => s.stage === stage);
+    const all = steps.length > 0 && steps.every((s) => !!c[s.id]);
+    const b = getBeginnerSteps();
+    if (all) b[String(stage)] = true; else delete b[String(stage)];
+    localStorage.setItem(BEGINNER_STEPS_KEY, JSON.stringify(b));
+  } catch { /* ignore */ }
+}
 export function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
