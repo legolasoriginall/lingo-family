@@ -128,6 +128,17 @@ export function getDone(): Record<string, { score: number; total: number }> {
 }
 
 export const COURSE_PROGRESS_KEY = "lf-course-progress-v1";
+export const BEGINNER_STEPS_KEY = "lf-beginner-steps-v1";
+export function getBeginnerSteps(): Record<string, boolean> {
+  try { return JSON.parse(localStorage.getItem(BEGINNER_STEPS_KEY) || "{}"); } catch { return {}; }
+}
+export function nextBeginnerStepNumber(): number {
+  try {
+    const done = getBeginnerSteps();
+    for (let i = 1; i <= 12; i++) { if (!done[String(i)]) return i; }
+    return 12;
+  } catch { return 1; }
+}
 export function getCourseProgress(): Record<string, boolean> {
   try { return JSON.parse(localStorage.getItem(COURSE_PROGRESS_KEY) || "{}"); } catch { return {}; }
 }

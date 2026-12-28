@@ -61,13 +61,13 @@ export function heroNextReply(stepNo: number): TutorReplyFull {
   };
 }
 
-/** شمارهٔ مرحلهٔ بعدی بر اساس پیشرفت واقعی ذخیره‌شده در localStorage (lf-course-progress-v1). */
+/** شمارهٔ مرحلهٔ بعدی بر اساس تیک‌های صفحهٔ /beginner (lf-beginner-steps-v1). */
 export function nextHeroStepNumber(): number {
   try {
-    const raw = localStorage.getItem("lf-course-progress-v1");
+    const raw = localStorage.getItem("lf-beginner-steps-v1");
     const done: Record<string, boolean> = raw ? JSON.parse(raw) : {};
-    const first = COURSE_STEPS.find((s) => !done[s.id]);
-    return first ? first.stage : STAGE_COUNT;
+    for (let i = 1; i <= STAGE_COUNT; i++) { if (!done[String(i)]) return i; }
+    return STAGE_COUNT;
   } catch {
     return 1;
   }

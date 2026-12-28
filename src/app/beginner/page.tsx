@@ -6,6 +6,7 @@ import { SEED_BOOKS } from "@/lib/family-data";
 import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
 import { SpeakButtons } from "@/components/speak";
 import { getDone, getProfile } from "@/lib/client";
+import { COURSE_STAGES } from "@/lib/course";
 const FIRST_WORDS = (() => {
   const out: { en: string; fa: string; emoji: string }[] = [];
   for (const b of SEED_BOOKS) {
@@ -45,10 +46,21 @@ const MISTAKES = [
 export default function BeginnerPage() {
   const [done, setDone] = useState(0);
   const [name, setName] = useState("");
+  const [stageDone, setStageDone] = useState<Record<string, boolean>>({});
   useEffect(() => {
     try { setDone(Object.keys(getDone()).length); } catch {}
     try { const p = getProfile(); if (p.name && p.name !== "زبان‌آموز") setName(p.name); } catch {}
+    try { const raw = localStorage.getItem("lf-beginner-steps-v1"); setStageDone(raw ? JSON.parse(raw) : {}); } catch {}
   }, []);
+
+  const toggleStage = (n: number) => {
+    setStageDone((prev) => {
+      const next = { ...prev };
+      if (next[String(n)]) delete next[String(n)]; else next[String(n)] = true;
+      try { localStorage.setItem("lf-beginner-steps-v1", JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
 
   const progress = Math.min(100, Math.round((done / 90) * 100));
 
@@ -88,6 +100,28 @@ export default function BeginnerPage() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* 12 stages with ticking */}
+      <h2 className="mt-8 font-black text-xl text-center">🗺️ ۱۲ مرحلهٔ مسیر (تیک بزن)</h2>
+      <p className="text-center text-slate-500 text-xs mt-1">هر مرحله را که کامل کردی تیک بزن؛ «گام بعدی» معلم بر اساس همین تیک‌هاست.</p>
+      <div className="mt-4 space-y-2">
+        {COURSE_STAGES.map((st) => {
+          const d = !!stageDone[String(st.n)];
+          return (
+            <div key={st.n} className={`rounded-2xl border p-3 flex items-center gap-3 ${d ? "bg-emerald-50/60 border-emerald-200" : "bg-white"}`}>
+              <button onClick={() => toggleStage(st.n)} aria-label={d ? "انجام شد" : "علامت‌گذاری انجام‌شده"}
+                className={`shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-black ${d ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-300 text-slate-300"}`}>✓</button>
+              <div className="flex-1 min-w-0">
+                <div className={`font-black text-[14px] ${d ? "line-through text-slate-400" : ""}`}>{faNum(st.n)}. {st.title} <span className="text-slate-400 text-[11px]">({st.cefr})</span></div>
+                <div className="text-[12px] text-slate-500 mt-0.5 leading-6">{st.summary}</div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-3 text-center text-xs font-black text-slate-500">
+        {Object.keys(stageDone).length} از {COURSE_STAGES.length} مرحله انجام شد
       </div>
 
       {/* Full journey CTA */}
