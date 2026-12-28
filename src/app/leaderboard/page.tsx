@@ -43,12 +43,10 @@ function localBoard(user: { name: string; emoji: string; xp: number; streak: num
 }
 
 export default function Leaderboard() {
-  const [board, setBoard] = useState<Row[]>([]);
+  const [board, setBoard] = useState<Row[]>(() => { const p = getProfile(); return localBoard({ name: p.name, emoji: p.emoji, xp: p.xp || 0, streak: p.streak || 1 }); });
   const [online, setOnline] = useState(false);
 
   useEffect(() => {
-    const p = getProfile();
-    setBoard(localBoard({ name: p.name, emoji: p.emoji, xp: p.xp || 0, streak: p.streak || 1 }));
     if (!PAGES_EXPORT) {
       fetch("/api/leaderboard").then((r) => r.json()).then((d) => {
         if (Array.isArray(d?.board) && d.board.length > 0) { setBoard(d.board); setOnline(true); }

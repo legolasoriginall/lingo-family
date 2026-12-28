@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { COURSE_STEPS, COURSE_STAGES, COURSE_TOTAL_MINUTES, type CourseStep } from "@/lib/course";
 import { faNum } from "@/lib/fa-num";
@@ -49,11 +49,9 @@ function Step({ s, done, toggle }: { s: CourseStep; done: boolean; toggle: () =>
 }
 
 export default function CoursePage() {
-  const [done, setDone] = useState<Done>({});
+  const [done, setDone] = useState<Done>(() => load());
   const [open, setOpen] = useState<number | null>(1);
   const [filter, setFilter] = useState<"all" | "todo" | "done">("all");
-
-  useEffect(() => setDone(load()), []);
 
   const toggle = (id: string) => {
     setDone((prev) => {

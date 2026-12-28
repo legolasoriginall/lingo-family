@@ -34,19 +34,19 @@ const STAGES: Stage[] = [
 ];
 
 export default function Roadmap() {
-  const [stat, setStat] = useState<Stat>({ done: 0, streak: 0, medals: 0, placed: false, daily: false, starterDone: false, coreKnown: 0 });
-
-  useEffect(() => {
+  const [stat, setStat] = useState<Stat>(() => {
     const done = getDone();
     const doneIds = Object.keys(done);
     const p = getProfile();
     const starterIds = SEED_BOOKS[0].units.map((u) => SEED_BOOKS[0].level * 100 + u.position);
-    const base: Stat = {
+    return {
       done: doneIds.length, streak: p.streak || 0, medals: 0, placed: false,
       daily: dailyDone(), starterDone: starterIds.every((id) => done[String(id)]),
       coreKnown: (() => { try { const raw = localStorage.getItem("lf_core_known"); const arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr.length : 0; } catch { return 0; } })(),
     };
-    setStat(base);
+  });
+
+  useEffect(() => {
     if (!PAGES_EXPORT) fetch("/api/achievements").then((r) => r.json()).then((d) => {
       setStat((s) => ({
         ...s,

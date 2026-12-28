@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { STATS, faNum } from "@/lib/stats";
 import { SEED_BOOKS } from "@/lib/family-data";
@@ -45,14 +45,9 @@ const MISTAKES = [
 ];
 
 export default function BeginnerPage() {
-  const [done, setDone] = useState(0);
-  const [name, setName] = useState("");
-  const [stageDone, setStageDone] = useState<Record<string, boolean>>({});
-  useEffect(() => {
-    try { setDone(Object.keys(getDone()).length); } catch {}
-    try { const p = getProfile(); if (p.name && p.name !== "زبان‌آموز") setName(p.name); } catch {}
-    try { const raw = localStorage.getItem("lf-beginner-steps-v1"); setStageDone(raw ? JSON.parse(raw) : {}); } catch {}
-  }, []);
+  const [done, setDone] = useState(() => { try { return Object.keys(getDone()).length; } catch { return 0; } });
+  const [name, setName] = useState(() => { try { const p = getProfile(); if (p.name && p.name !== "زبان‌آموز") return p.name; } catch {} return ""; });
+  const [stageDone, setStageDone] = useState<Record<string, boolean>>(() => { try { const raw = localStorage.getItem("lf-beginner-steps-v1"); return raw ? JSON.parse(raw) : {}; } catch { return {}; } });
 
   const toggleStage = (n: number) => {
     setStageDone((prev) => {

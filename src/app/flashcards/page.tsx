@@ -64,16 +64,17 @@ export default function Flashcards() {
     setI(0); setFlipped(false);
   };
 
-  useEffect(() => { build(source, level, packLevel, mode); }, [ver, source, level, packLevel, mode]);
+  useEffect(() => { const t = setTimeout(() => build(source, level, packLevel, mode), 0); return () => clearTimeout(t); }, [ver, source, level, packLevel, mode]);
 
   const c = cards[i % (cards.length || 1)];
-  const leit = useMemo(() => getLeitner(), [ver, i]);
+  const leit = getLeitner();
 
   const selection = useMemo(() => pool(source, level, packLevel), [source, level, packLevel]);
 
   const dueCount = useMemo(() => {
     let n = 0;
     for (const x of selection) if (isDue(x.key)) n++;
+    void ver;
     return n;
   }, [selection, ver]);
 
@@ -98,10 +99,11 @@ export default function Flashcards() {
 
   const boxCounts = useMemo(() => {
     const counts = [0, 0, 0, 0, 0, 0];
-    const l = getLeitner();
-    for (const x of selection) counts[l[x.key]?.box ?? 0]++;
-    return counts;
-  }, [selection, ver]);
+         const l = getLeitner();
+     for (const x of selection) counts[l[x.key]?.box ?? 0]++;
+     void ver;
+     return counts;
+   }, [selection, ver]);
 
   const totalCards = selection.length;
   const sourceLabel = source === "books" ? "کتاب‌ها" : source === "packs" ? "بسته‌های موضوعی" : "کتاب‌ها + بسته‌ها";

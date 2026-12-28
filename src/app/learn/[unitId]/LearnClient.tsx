@@ -39,14 +39,17 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
   useEffect(() => { fastReady().then(() => setFast(isFast())); }, []);
 
   useEffect(() => {
-    try {
-      setTaught(JSON.parse(localStorage.getItem(`lf_teach_${unitId}`) || "[]"));
-      setTeachBonus(localStorage.getItem(`lf_teachbonus_${unitId}`) === "1");
-      setMissed(JSON.parse(localStorage.getItem(`lf_miss_${unitId}`) || "[]"));
-    } catch { setTaught([]); setMissed([]); }
-    setTab("vocab");
-    setQi(0); setPicked(null); setScore(0); setFinished(false);
-    setFlashI(0); setFlipped(false); setKnown([]); setHeard(""); setPron(null); setRecording(false);
+    const t = setTimeout(() => {
+      try {
+        setTaught(JSON.parse(localStorage.getItem(`lf_teach_${unitId}`) || "[]"));
+        setTeachBonus(localStorage.getItem(`lf_teachbonus_${unitId}`) === "1");
+        setMissed(JSON.parse(localStorage.getItem(`lf_miss_${unitId}`) || "[]"));
+      } catch { setTaught([]); setMissed([]); }
+      setTab("vocab");
+      setQi(0); setPicked(null); setScore(0); setFinished(false);
+      setFlashI(0); setFlipped(false); setKnown([]); setHeard(""); setPron(null); setRecording(false);
+    }, 0);
+    return () => clearTimeout(t);
   }, [unitId]);
 
   const TEACH_ORDER = ["vocab", "story", "grammar", "extra", "quiz", "speak"] as const;

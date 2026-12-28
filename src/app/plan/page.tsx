@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { build30DayPlan, planProgress } from "@/lib/plan30";
 
@@ -7,14 +7,8 @@ const KEY = "lf_plan30";
 
 export default function PlanPage() {
   const days = useMemo(() => build30DayPlan(), []);
-  const [done, setDone] = useState<string[]>([]);
+  const [done, setDone] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } });
   const [onlyToday, setOnlyToday] = useState(true);
-
-  useEffect(() => {
-    try {
-      setDone(JSON.parse(localStorage.getItem(KEY) || "[]"));
-    } catch {}
-  }, []);
 
   const toggle = (id: string) => {
     setDone((prev) => {

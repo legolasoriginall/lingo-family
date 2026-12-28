@@ -11,11 +11,11 @@ import { ResponsiveImg } from "@/components/responsive-img";
 const EMOJIS = ["🦊", "🐼", "🦁", "🐻", "🦄", "🐯", "🐬", "🦋", "🐸", "🐰", "🐨", "🦉"];
 
 export default function Progress() {
-  const [profile, setProfile] = useState<{ name: string; emoji: string; xp: number; streak: number }>({ name: "زبان‌آموز", emoji: "🦊", xp: 0, streak: 0 });
-  const [done, setDone] = useState<Record<string, { score: number; total: number }>>({});
+  const [profile, setProfile] = useState<{ name: string; emoji: string; xp: number; streak: number }>(() => getProfile());
+  const [done, setDone] = useState<Record<string, { score: number; total: number }>>(() => getDone());
   const [name, setName] = useState("");
-  const [week, setWeek] = useState<{ label: string; xp: number }[]>([]);
-  const [reminder, setReminder] = useState(false);
+  const [week, setWeek] = useState<{ label: string; xp: number }[]>(() => weeklySeries());
+  const [reminder, setReminder] = useState<boolean>(() => { try { return localStorage.getItem("lf_reminder") === "1"; } catch { return false; } });
   const [cert, setCert] = useState<string | null>(null);
   const [medals, setMedals] = useState<{ key: string; emoji: string; title: string; desc: string; earned: boolean }[] | null>(null);
   const [placed, setPlaced] = useState<{ cefr: string; score: number; total: number } | null>(null);
@@ -26,10 +26,6 @@ export default function Progress() {
   const ACT_LABEL: Record<string, string> = { study: "📚 مطالعه", quiz: "📝 آزمون", lesson: "📖 درس", game: "🎮 بازی", daily: "📅 چالش", tutor: "🦉 معلم", placement: "🎯 تعیین سطح", flashcards: "🃏 فلش‌کارت" };
 
   useEffect(() => {
-    setProfile(getProfile());
-    setDone(getDone());
-    setWeek(weeklySeries());
-    try { setReminder(localStorage.getItem("lf_reminder") === "1"); } catch {}
     // Server medals (synced across devices when DB is configured); falls back to local badges offline.
     if (!PAGES_EXPORT) fetch("/api/achievements").then((r) => r.json()).then((d) => {
       if (d && Array.isArray(d.medals) && d.medals.length > 0) setMedals(d.medals);

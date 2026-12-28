@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { JOURNEY_STAGES, THIRTY_DAYS } from "@/lib/journey";
 import { SEED_BOOKS } from "@/lib/family-data";
@@ -9,16 +9,8 @@ const WEEKS = ["هفتهٔ ۱ — اولین کلمه‌ها", "هفتهٔ ۲ �
 
 export default function JourneyPage() {
   const [stageId, setStageId] = useState(JOURNEY_STAGES[0].id);
-  const [doneDays, setDoneDays] = useState<number[]>([]);
-  const [doneUnits, setDoneUnits] = useState<Record<string, { score: number; total: number }>>({});
-
-  useEffect(() => {
-    try { setDoneUnits(getDone()); } catch {}
-    try {
-      const raw = localStorage.getItem("lf_30day");
-      if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) setDoneDays(arr); }
-    } catch {}
-  }, []);
+  const [doneDays, setDoneDays] = useState<number[]>(() => { try { const raw = localStorage.getItem("lf_30day"); if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; } } catch {} return []; });
+  const [doneUnits, setDoneUnits] = useState<Record<string, { score: number; total: number }>>(() => { try { return getDone(); } catch { return {}; } });
 
   const toggleDay = (day: number) => {
     setDoneDays((prev) => {

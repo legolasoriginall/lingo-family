@@ -25,8 +25,7 @@ export default function Games() {
     SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => a.push({ en: v.en, fa: v.fa, emoji: v.emoji }))));
     return shuffle(a).slice(0, 12);
   }, []);
-  const [doneToday, setDoneToday] = useState(false);
-  useEffect(() => { setDoneToday(dailyDone()); }, []);
+  const [doneToday, setDoneToday] = useState(() => dailyDone());
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🎮 پارک بازی واژگان</h1>
@@ -45,18 +44,20 @@ function DailyChallenge({ tick }: { tick: number }) {
   const [qs, setQs] = useState<DQ[]>([]);
   const [seed, setSeed] = useState("");
   useEffect(() => {
-    const pool: DQ[] = [];
-    SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.questions.forEach((q) => pool.push({ ...q, bookFa: b.titleFa }))));
-    const s = dailySeed();
-    setSeed(s);
-    const idx = wfPick(pool.length, 5, s);
-    setQs(idx ? idx.map((i) => pool[i]).filter(Boolean).slice(0, 5) : seededPick(pool, 5, s));
+    const t = setTimeout(() => {
+      const pool: DQ[] = [];
+      SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.questions.forEach((q) => pool.push({ ...q, bookFa: b.titleFa }))));
+      const s = dailySeed();
+      setSeed(s);
+      const idx = wfPick(pool.length, 5, s);
+      setQs(idx ? idx.map((i) => pool[i]).filter(Boolean).slice(0, 5) : seededPick(pool, 5, s));
+    }, 0);
+    return () => clearTimeout(t);
   }, [tick]);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
-  const [fin, setFin] = useState(false);
-  useEffect(() => { setFin(dailyDone()); }, []);
+  const [fin, setFin] = useState(() => dailyDone());
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -187,12 +188,11 @@ function Speed({ words }: { words: W[] }) {
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const [time, setTime] = useState(30);
-  const [opts, setOpts] = useState<string[]>([]);
   const w = words[i % words.length];
-  useEffect(() => {
+  const opts = useMemo(() => {
     const others = shuffle(words.filter((x) => x.en !== w.en)).slice(0, 3).map((x) => x.fa);
-    setOpts(shuffle([w.fa, ...others]));
-  }, [i, words, w.en, w.fa]);
+    return shuffle([w.fa, ...others]);
+  }, [words, w.en, w.fa]);
   useEffect(() => {
     if (time <= 0) return;
     const t = setTimeout(() => setTime((x) => x - 1), 1000);
