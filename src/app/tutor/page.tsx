@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { answerQuery, randomQuiz, quizForLevel, antonymQuiz, timeGreeting, TUTOR_CHIPS, recommendLesson, getUnitData, matchRoleplay, ROLEPLAYS, type RoleplayKey, type TutorQuizQ, type LessonPick, type TutorCtx } from "@/lib/tutor";
 import { smartAnswer } from "@/lib/tutor-smart";
+import { aiTutorAnswer } from "@/lib/ai-tutor";
 import { phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz, sentenceQuiz, wordFormQuiz, spellingQuiz, minimalPairQuiz, writingTemplateQuiz, readingQuiz, mixedQuiz } from "@/lib/quiz-more";
 import { SENTENCE_BUILDERS } from "@/lib/sentence-builders";
 import { STATS, faNum } from "@/lib/stats";
@@ -424,6 +425,38 @@ export default function TutorPage() {
     const opts = { done: dn, cefr, ctx: tctx, name: me.name, stats: { done: Object.keys(dn).length, streak: me.streak || 0 } };
     const r = smartAnswer(text, opts) ?? answerQuery(text, opts);
     setTctx(r.ctx);
+    const isFallback = /هووم\.\.\. دقیقاً متوجه نشدم/.test(r.text);
+    if (isFallback) {
+      push({ role: "tutor", text: "🤔 دارم فکر می‌کنم..." });
+      void (async () => {
+        const ai = await aiTutorAnswer(text);
+        if (ai) {
+          setMsgs((p) => {
+            const copy = [...p];
+            for (let i = copy.length - 1; i >= 0; i--) {
+              if (copy[i].role === "tutor" && copy[i].text === "🤔 دارم فکر می‌کنم...") {
+                copy[i] = { role: "tutor", text: `${ai}\n\n(پاسخ هوش مصنوعی — ممکن است نیاز به بررسی داشته باشد)` };
+                break;
+              }
+            }
+            return copy;
+          });
+        } else {
+          setMsgs((p) => {
+            const copy = [...p];
+            for (let i = copy.length - 1; i >= 0; i--) {
+              if (copy[i].role === "tutor" && copy[i].text === "🤔 دارم فکر می‌کنم...") {
+                copy[i] = { role: "tutor", text: r.text, speakEn: r.speakEn, link: r.link };
+                break;
+              }
+            }
+            return copy;
+          });
+        }
+        setChips(r.chips);
+      })();
+      return;
+    }
     push({ role: "tutor", text: r.text, speakEn: r.speakEn, link: r.link });
     setChips(r.chips);
     if (r.speakEn) speak(r.speakEn);
