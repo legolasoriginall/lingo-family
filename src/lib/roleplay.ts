@@ -3,6 +3,7 @@ import { ROLEPLAYS_MORE } from "./roleplay-more";
 import { ROLEPLAYS_MORE2 } from "./roleplay-more2";
 import { ROLEPLAYS_MORE3 } from "./roleplay-more3";
 import { ROLEPLAYS_MORE4 } from "./roleplay-more4";
+import { ROLEPLAYS_MORE5 } from "./roleplay-more5";
 import type { Roleplay, RoleplayTurn } from "./roleplay-types";
 
 export type { Roleplay, RoleplayTurn };
@@ -132,7 +133,7 @@ export const ROLEPLAYS: Roleplay[] = [
 ];
 
 /** ۱۲ نقش‌آفرینی پایه + ۱۰ نقش‌آفرینی تازه = ۲۲ موقعیت مکالمه. */
-export const ROLEPLAYS_ALL: Roleplay[] = [...ROLEPLAYS, ...ROLEPLAYS_MORE, ...ROLEPLAYS_MORE2, ...ROLEPLAYS_MORE3, ...ROLEPLAYS_MORE4];
+export const ROLEPLAYS_ALL: Roleplay[] = [...ROLEPLAYS, ...ROLEPLAYS_MORE, ...ROLEPLAYS_MORE2, ...ROLEPLAYS_MORE3, ...ROLEPLAYS_MORE4, ...ROLEPLAYS_MORE5];
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z' -]/g, " ").replace(/\s+/g, " ").trim();
 

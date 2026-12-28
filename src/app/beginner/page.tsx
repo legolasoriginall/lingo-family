@@ -31,6 +31,7 @@ const STEPS = [
   { e: "📖", t: "۵. هر روز یک داستان کوتاه", d: "یک داستان ۴-۵ جمله‌ای بخوان و گوش بده. شدویینگ: همزمان تکرار کن.", link: "/stories", linkT: "داستان‌ها 📚" },
   { e: "🎧", t: "۶. روزی ۵ دقیقه گوش دادن", d: "یک فایل ساده گوش بده. لازم نیست همه را بفهمی؛ اول معنی کلی را بگیر.", link: "/listening", linkT: "تمرین شنیداری 🎧" },
   { e: "📝", t: "۷. هفته‌ای یک آزمون کوتاه", d: "هر جمعه ۵ سوال از هفته. نمره را ثبت کن و با هفته قبل مقایسه کن.", link: "/review", linkT: "آزمون جامع 📝" },
+  { e: "📖", t: "۸. خواندن و حرف زدن", d: "از متن‌های کوتاه سطح A1 شروع کن: ترجمه، سه سوال درک مطلب و بلندخوانی. بعد همان جمله‌ها را با معلم هوشمند تمرین کن.", link: "/reading", linkT: "متن‌های خواندنی 📖" },
 ];
 
 const MISTAKES = [
@@ -55,7 +56,7 @@ export default function BeginnerPage() {
     <div className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🚀 راهنمای صفر تا صد انگلیسی</h1>
       <p className="text-center text-slate-500 text-sm mt-1">
-        برای کسی که تازه شروع کرده — روزی ۱۵ دقیقه، ۷ قدم ساده، از الفبا تا مکالمه!{name ? ` سلام ${name}!` : ""}
+        برای کسی که تازه شروع کرده — روزی ۱۵ دقیقه، ۸ قدم ساده، از الفبا تا مکالمه!{name ? ` سلام ${name}!` : ""}
       </p>
 
       <div className="mt-4 h-3 bg-slate-100 rounded-full overflow-hidden">
@@ -100,6 +101,16 @@ export default function BeginnerPage() {
       </div>
 
       {/* First 20 words */}
+      <h2 className="mt-10 font-black text-xl text-center">💎 بخش‌های تازه — بعد از ۸ قدم این‌ها را هم ببین</h2>
+      <p className="text-center text-slate-500 text-xs mt-1">همه بدون اینترنت کار می‌کنند و پیشرفتت ذخیره می‌شود.</p>
+      <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2">
+        {[["/core-words", "💎", `${faNum(STATS.coreWords)} واژهٔ طلایی`], ["/situations", "🗣️", `${faNum(STATS.situations)} موقعیت`], ["/linking-words", "🔗", `${faNum(STATS.linkingWords)} کلمهٔ ربط`], ["/collocations", "🧱", `${faNum(STATS.collocations)} هم‌نشینی`], ["/prepositions", "📍", `${faNum(STATS.prepositions)} حرف اضافه`], ["/writing", "✍️", `${faNum(STATS.writing)} تمرین نوشتن`], ["/minimal-pairs", "🎧", `${faNum(STATS.minimalPairs)} جفت تلفظی`], ["/tutor", "🦉", "معلم هوشمند"]].map(([href, e, t]) => (
+          <Link key={href} href={href} className="bg-white rounded-2xl border p-3 text-center card-hover">
+            <div className="text-3xl">{e}</div><div className="text-xs font-black mt-1">{t}</div>
+          </Link>
+        ))}
+      </div>
+
       <h2 className="mt-10 font-black text-xl text-center">🔤 ۲۰ کلمه اول تو</h2>
       <p className="text-center text-slate-500 text-xs mt-1">پرکاربردترین واژه‌ها از کتاب استارتر — روی بلندگو بزن و تکرار کن 🗣️</p>
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">

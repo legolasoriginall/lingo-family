@@ -12,13 +12,13 @@ type Stage = {
   e: string; t: string; d: string; link: string; linkT: string;
   check: (s: Stat) => { have: number; need: number; label: string };
 };
-type Stat = { done: number; streak: number; medals: number; placed: boolean; daily: boolean; starterDone: boolean };
+type Stat = { done: number; streak: number; medals: number; placed: boolean; daily: boolean; starterDone: boolean; coreKnown: number };
 
 const STAGES: Stage[] = [
   { e: "🌱", t: "۱. شروع و الفبا", d: "با فونیکس صداها را بشناس و اولین درس را تمام کن. فقط شروع کن!", link: "/phonics", linkT: "شروع فونیکس 🔤",
     check: (s) => ({ have: Math.min(s.done, 1), need: 1, label: "۱ درس تمام‌شده" }) },
-  { e: "📖", t: "۲. ۱۰۰ واژه اول", d: "پرکاربردترین واژه‌ها از استارتر و سطح ۱. روزی ۵ واژه با فلش‌کارت.", link: "/flashcards", linkT: "مرور فلش‌کارت 🃏",
-    check: (s) => ({ have: Math.min(s.done * 8, 100), need: 100, label: "واژه تقریبی" }) },
+  { e: "💎", t: "۲. واژه‌های طلایی", d: "۶۱۲ واژهٔ پرکاربرد در ۶ باند؛ روزی ۱۰ واژه، تیک «بلدم» و مرور با فلش‌کارت.", link: "/core-words", linkT: "واژه‌های طلایی 💎",
+    check: (s) => ({ have: Math.min(s.coreKnown, 100), need: 100, label: "واژهٔ بلد" }) },
   { e: "🎯", t: "۳. تعیین سطح", d: "بفهم دقیقاً کجایی و از کدام کتاب شروع کنی. فقط ۳ دقیقه!", link: "/placement", linkT: "تعیین سطح 🎯",
     check: (s) => ({ have: s.placed ? 1 : 0, need: 1, label: "آزمون تعیین سطح" }) },
   { e: "📚", t: "۴. تمام کردن استارتر", d: "۱۵ درس اول = پایه کامل: سلام، خانواده، اعداد، رنگ‌ها و حیوانات.", link: "/books/starter", linkT: "کتاب استارتر 📚",
@@ -34,7 +34,7 @@ const STAGES: Stage[] = [
 ];
 
 export default function Roadmap() {
-  const [stat, setStat] = useState<Stat>({ done: 0, streak: 0, medals: 0, placed: false, daily: false, starterDone: false });
+  const [stat, setStat] = useState<Stat>({ done: 0, streak: 0, medals: 0, placed: false, daily: false, starterDone: false, coreKnown: 0 });
 
   useEffect(() => {
     const done = getDone();
@@ -44,6 +44,7 @@ export default function Roadmap() {
     const base: Stat = {
       done: doneIds.length, streak: p.streak || 0, medals: 0, placed: false,
       daily: dailyDone(), starterDone: starterIds.every((id) => done[String(id)]),
+      coreKnown: (() => { try { const raw = localStorage.getItem("lf_core_known"); const arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr.length : 0; } catch { return 0; } })(),
     };
     setStat(base);
     if (!PAGES_EXPORT) fetch("/api/achievements").then((r) => r.json()).then((d) => {
@@ -112,15 +113,16 @@ export default function Roadmap() {
       <h2 className="mt-10 font-black text-xl text-center">📚 کتابخانه یادگیری</h2>
       <p className="text-center text-slate-500 text-xs mt-1">جعبه‌ابزار صفر تا صد — هر کدام یک دنیاست!</p>
       <div className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-2">
-        {[["/journey", "🧭", "مسیر A1 تا C2"], ["/tips", "💡", `${faNum(STATS.tips)} نکتهٔ طلایی`], ["/pronunciation", "🔊", "تلفظ کامل"], ["/phrases", "🗣️", `${faNum(STATS.phrases)} جمله کاربردی`], ["/grammar", "🧠", `گرامر ${faNum(STATS.lessons)} درس`], ["/phrasal-verbs", "🧩", `${faNum(STATS.phrasalVerbs)} فعل عبارتی`], ["/confusing-words", "🔀", `${faNum(STATS.confusingPairs)} جفت کلمهٔ گیج‌کننده`], ["/mistakes", "🚫", `${faNum(STATS.mistakes)} اشتباه رایج`], ["/parents", "👪", "راهنمای والدین"], ["/numbers", "🔢", "اعداد و رنگ‌ها"], ["/stories", "📚", `${faNum(STATS.stories)} داستان`], ["/tenses", "🕰️", `${faNum(STATS.tenses)} زمان انگلیسی`], ["/dialogues", "💬", "۸ مکالمه کوتاه"], ["/irregular", "📕", `${faNum(STATS.irregular)} فعل بی‌قاعده`], ["/wh-questions", "❓", "۸ کلمه پرسشی"], ["/adjectives", "🌈", "۳۰ صفت"], ["/idioms", "🧩", `${faNum(STATS.idioms)} اصطلاح`], ["/review", "📝", "آزمون جامع"], ["/vocabulary", "🗂️", `${faNum(STATS.packWords)} واژهٔ موضوعی`], ["/situations", "🗣️", `${faNum(STATS.situationLines)} جملهٔ موقعیتی`], ["/writing", "✍️", `${faNum(STATS.writing)} تمرین نوشتن`], ["/listening", "🎧", "تمرین شنیداری"]].map(([href, e, t]) => (
+        {[["/journey", "🧭", "مسیر A1 تا C2"], ["/core-words", "💎", `${faNum(STATS.coreWords)} واژهٔ طلایی`], ["/reading", "📖", `${faNum(STATS.readingPassages)} متن خواندنی`], ["/linking-words", "🔗", `${faNum(STATS.linkingWords)} کلمهٔ ربط`], ["/collocations", "🧱", `${faNum(STATS.collocations)} هم‌نشینی`], ["/prepositions", "📍", `${faNum(STATS.prepositions)} حرف اضافه`], ["/minimal-pairs", "🎧", `${faNum(STATS.minimalPairs)} جفت تلفظی`], ["/gap-fill", "🕳️", "تمرین جای خالی"], ["/transform", "🔄", `${faNum(STATS.transformItems)} تبدیل جمله`], ["/dictation", "🎧", `${faNum(STATS.dictationSentences)} جملهٔ دیکته`], ["/translate", "🔁", `${faNum(STATS.translateSentences)} جملهٔ ترجمه`], ["/study-planner", "🧭", "برنامه‌ساز هفتگی"], ["/tips", "💡", `${faNum(STATS.tips)} نکتهٔ طلایی`], ["/pronunciation", "🔊", "تلفظ کامل"], ["/phrases", "🗣️", `${faNum(STATS.phrases)} جمله کاربردی`], ["/grammar", "🧠", `گرامر ${faNum(STATS.lessons)} درس`], ["/phrasal-verbs", "🧩", `${faNum(STATS.phrasalVerbs)} فعل عبارتی`], ["/confusing-words", "🔀", `${faNum(STATS.confusingPairs)} جفت کلمهٔ گیج‌کننده`], ["/mistakes", "🚫", `${faNum(STATS.mistakes)} اشتباه رایج`], ["/parents", "👪", "راهنمای والدین"], ["/numbers", "🔢", "اعداد و رنگ‌ها"], ["/stories", "📚", `${faNum(STATS.stories)} داستان`], ["/tenses", "🕰️", `${faNum(STATS.tenses)} زمان انگلیسی`], ["/dialogues", "💬", "۸ مکالمه کوتاه"], ["/irregular", "📕", `${faNum(STATS.irregular)} فعل بی‌قاعده`], ["/wh-questions", "❓", "۸ کلمه پرسشی"], ["/adjectives", "🌈", "۳۰ صفت"], ["/idioms", "🧩", `${faNum(STATS.idioms)} اصطلاح`], ["/review", "📝", "آزمون جامع"], ["/vocabulary", "🗂️", `${faNum(STATS.packWords)} واژهٔ موضوعی`], ["/situations", "🗣️", `${faNum(STATS.situationLines)} جملهٔ موقعیتی`], ["/writing", "✍️", `${faNum(STATS.writing)} تمرین نوشتن`], ["/listening", "🎧", "تمرین شنیداری"]].map(([href, e, t]) => (
           <Link key={href} href={href} className="bg-white rounded-2xl border p-3 text-center card-hover">
             <div className="text-3xl">{e}</div><div className="text-xs font-black mt-1">{t}</div>
           </Link>
         ))}
       </div>
 
-      <h2 className="mt-10 font-black text-xl text-center">🔤 ۱۰۰ واژه اول تو (مرحله ۲)</h2>
+      <h2 className="mt-10 font-black text-xl text-center">🔤 ۱۰۰ واژهٔ اول از {faNum(STATS.coreWords)} واژهٔ طلایی</h2>
       <p className="text-center text-slate-500 text-xs mt-1">پرکاربردترین واژه‌ها به ترتیب کتاب — روی بلندگو بزن و تکرار کن 🗣️</p>
+      <div className="text-center mt-2"><Link href="/core-words" className="inline-block px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-black">دیدن همهٔ {faNum(STATS.coreWords)} واژه 💎</Link></div>
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
         {firstWords.map((w, i) => (
           <div key={i} className="bg-white rounded-2xl border p-3 text-center card-hover">

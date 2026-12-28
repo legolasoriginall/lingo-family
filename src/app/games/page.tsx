@@ -25,7 +25,8 @@ export default function Games() {
     SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => a.push({ en: v.en, fa: v.fa, emoji: v.emoji }))));
     return shuffle(a).slice(0, 12);
   }, []);
-  const doneToday = dailyDone();
+  const [doneToday, setDoneToday] = useState(false);
+  useEffect(() => { setDoneToday(dailyDone()); }, []);
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🎮 پارک بازی واژگان</h1>
@@ -41,18 +42,21 @@ export default function Games() {
 }
 
 function DailyChallenge({ tick }: { tick: number }) {
-  const qs: DQ[] = useMemo(() => {
+  const [qs, setQs] = useState<DQ[]>([]);
+  const [seed, setSeed] = useState("");
+  useEffect(() => {
     const pool: DQ[] = [];
     SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.questions.forEach((q) => pool.push({ ...q, bookFa: b.titleFa }))));
-    void tick;
-    const idx = wfPick(pool.length, 5, dailySeed());
-    if (idx) return idx.map((i) => pool[i]).filter(Boolean).slice(0, 5);
-    return seededPick(pool, 5, dailySeed());
+    const s = dailySeed();
+    setSeed(s);
+    const idx = wfPick(pool.length, 5, s);
+    setQs(idx ? idx.map((i) => pool[i]).filter(Boolean).slice(0, 5) : seededPick(pool, 5, s));
   }, [tick]);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
-  const [fin, setFin] = useState(dailyDone());
+  const [fin, setFin] = useState(false);
+  useEffect(() => { setFin(dailyDone()); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -68,14 +72,14 @@ function DailyChallenge({ tick }: { tick: number }) {
     return () => window.removeEventListener("keydown", onKey);
   });
   const q = qs[i];
-  if (!q) return null;
+  if (!q) return <div className="bg-white rounded-3xl p-8 border shadow text-center max-w-xl mx-auto text-sm font-black text-slate-400">در حال آماده‌سازی چالش امروز…</div>;
   if (fin) {
     const s = Number(localStorage.getItem("lf_daily_score") || score);
     return <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-10 text-center max-w-xl mx-auto anim-pop"><div className="text-6xl">🏅</div><div className="font-black text-2xl mt-2">چالش امروز تمام شد!</div><p className="text-sm text-slate-500 mt-1">نمره‌ات: {s} از ۵ • فردا یک چالش جدید می‌آید 🔥 استریکت را نگه دار!</p><div className="mt-4"><ShareButton text={`📅 چالش روزانه لینگو فمیلی: ${s} از ۵ 🏅 رکورد من را بزن!`} /></div></div>;
   }
   return (
     <div className="bg-white rounded-3xl p-6 md:p-8 border shadow max-w-xl mx-auto">
-      <div className="flex justify-between text-xs font-black"><span>📅 چالش {dailySeed()} • سوال {i + 1} از ۵</span><span>⭐ {score}</span></div>
+      <div className="flex justify-between text-xs font-black"><span>📅 چالش {seed || "—"} • سوال {i + 1} از ۵</span><span>⭐ {score}</span></div>
       <div className="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${((i + 1) / 5) * 100}%` }} /></div>
       <div className="mt-3 text-[11px] font-black bg-amber-50 text-amber-800 inline-block px-3 py-1 rounded-full">{q.bookFa}</div>
       <div className="mt-2 font-black">{q.qFa}</div>
