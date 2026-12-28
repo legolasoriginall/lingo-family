@@ -487,7 +487,7 @@ export default function TutorPage() {
         <div className="btn-magic text-white px-6 py-4 flex items-center gap-3">
           <span className="text-4xl anim-wiggle inline-block">🦉</span>
           <div>
-            <div className="font-black text-lg">استاد هوهو — معلم هوشمند تو</div>
+            <h1 className="font-black text-lg">استاد هوهو — معلم هوشمند تو</h1>
             <div className="text-[11px] text-white/75 font-bold">{faNum(STATS.words)} واژه • {faNum(STATS.lessons)} درس • {faNum(STATS.tenses)} زمان • {faNum(STATS.phrasalAll)} فعل عبارتی • {faNum(STATS.collocations)} هم‌نشینی • {faNum(STATS.sentenceBuilders)} الگوی جمله • {faNum(STATS.spelling)} املا • {faNum(STATS.readingPassages)} متن • تصحیح جمله ✍️</div>
           </div>
           <span className="mr-auto text-[11px] font-black bg-white/20 px-3 py-1 rounded-full">📊 دقت {faNum(skillRanks().overall)}٪</span>

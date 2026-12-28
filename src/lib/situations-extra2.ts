@@ -69,7 +69,7 @@ export const SITUATIONS_EXTRA2: Situation[] = [
     P("When is the driving test?", "آزمون رانندگی کِی است؟"),
     P("In two weeks, after you finish ten lessons.", "دو هفتهٔ دیگر، بعد از اینکه ده جلسه تمام کنی."),
   ] },
-  { id: "police-report", titleFa: "گزارش به پلیس", emoji: "👮", level: "متوسط", tags: ["پلیس", "گزارش", "دزدی", "کیف"], lines: [
+  { id: "police-report", titleFa: "گزارش سرقت به پلیس", emoji: "👮", level: "متوسط", tags: ["پلیس", "گزارش", "دزدی", "کیف"], lines: [
     P("Good evening. How can I help you?", "عصر بخیر. چطور می‌توانم کمکتان کنم؟"),
     P("I'd like to report a theft.", "می‌خواهم یک دزدی را گزارش کنم."),
     P("When and where did it happen?", "کِی و کجا اتفاق افتاد؟"),

@@ -41,7 +41,7 @@ export const READING_PASSAGES_MORE2: ReadingPassage[] = [
     ]),
 
   // ── B2 ────────────────────────────────────────────────────────────────
-  R("r-b2-sleep-research", "B2", "علم", "Why Sleep Matters", "چرا خواب مهم است",
+  R("r-b2-sleep-research", "B2", "علم", "Why Sleep Matters: What Research Says", "چرا خواب مهم است: پژوهش‌ها چه می‌گویند",
     "Research over the past decade has shown that sleep is not simply a period of rest. During deep sleep, the brain removes waste products that build up during the day and strengthens the memories formed earlier. People who regularly sleep less than six hours have a higher risk of both physical and mental health problems. Yet many students and workers still treat sleep as a luxury they can cut back on.",
     "پژوهش‌های یک دههٔ گذشته نشان داده‌اند که خواب فقط یک دورهٔ استراحت نیست. در خواب عمیق، مغز مواد زائدی را که در طول روز انباشته شده‌اند بیرون می‌برد و خاطراتی را که پیش‌تر ساخته شده‌اند تقویت می‌کند. کسانی که به‌طور منظم کمتر از شش ساعت می‌خوابند، خطر بیشتری برای مشکلات جسمی و روانی دارند. با این حال، بسیاری از دانش‌آموزان و کارمندان هنوز خواب را تجملی می‌دانند که می‌توان از آن کاست.",
     [["decade", "دهه"], ["waste products", "مواد زائد"], ["strengthens", "تقویت می‌کند"], ["luxury", "تجملی/لوکس"]],

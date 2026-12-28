@@ -6,7 +6,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "counts": "tsx scripts/gen-counts.ts",
+    "prebuild": "npm run counts"
   },
   "dependencies": {
     "dotenv": "17.3.1",

@@ -7,12 +7,32 @@ import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
 import { IDIOMS } from "@/lib/idioms";
 import { searchPackWords } from "@/lib/word-packs";
 import { searchSituations } from "@/lib/situations";
+import { CORE_WORDS } from "@/lib/core-words";
+import { READING_PASSAGES } from "@/lib/reading-passages";
+import { LINKING_WORDS } from "@/lib/linking-words";
+import { COLLOCATIONS } from "@/lib/collocations";
+import { PREPOSITIONS } from "@/lib/prepositions";
+import { PHRASAL_VERBS } from "@/lib/phrasal-verbs";
+import { MINIMAL_PAIRS } from "@/lib/minimal-pairs";
 import { SpeakButtons } from "@/components/speak";
+const SUGGESTIONS = ["apple", "خانواده", "گذشته", "سفر", "رنگ", "غذا", "مدرسه", "باران"];
+
+const QUICK: [string, string, string][] = [
+  ["/core-words", "💎", "واژه‌های طلایی"],
+  ["/reading", "📖", "متن خواندنی"],
+  ["/situations", "🗣️", "موقعیت‌ها"],
+  ["/linking-words", "🔗", "کلمات ربط"],
+  ["/collocations", "🧱", "هم‌نشینی"],
+  ["/idioms", "🧩", "اصطلاح‌ها"],
+  ["/grammar", "🧠", "گرامر"],
+  ["/tutor", "🦉", "معلم هوشمند"],
+];
+
 export default function SearchPage() {
   const [q, setQ] = useState("");
   const res = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (needle.length < 2) return { words: [], units: [], grams: [], tips: [], phrases: [], idioms: [], packs: [], situations: [] };
+    if (needle.length < 2) return { words: [], units: [], grams: [], tips: [], phrases: [], idioms: [], packs: [], situations: [], core: [], reading: [], linking: [], collocations: [], prepositions: [], phrasals: [], minPairs: [] };
     const words: { en: string; fa: string; emoji: string; book: string; unit: string; level: number; pos: number }[] = [];
     const units: { titleFa: string; titleEn: string; book: string; slug: string; level: number; pos: number }[] = [];
     const grams: { gFa: string; gEn: string; unitFa: string; book: string; level: number; pos: number }[] = [];
@@ -32,6 +52,13 @@ export default function SearchPage() {
       idioms: IDIOMS.filter((x) => x.en.toLowerCase().includes(needle) || x.fa.includes(q.trim()) || x.literal.includes(q.trim())).slice(0, 9),
       packs: searchPackWords(q.trim()).slice(0, 9),
       situations: searchSituations(q.trim()).slice(0, 6),
+      core: CORE_WORDS.filter((w) => w.en.toLowerCase().includes(needle) || w.fa.includes(q.trim())).slice(0, 12),
+      reading: READING_PASSAGES.filter((p) => p.title.toLowerCase().includes(needle) || p.titleFa.includes(q.trim()) || p.topic.includes(q.trim()) || p.text.toLowerCase().includes(needle)).slice(0, 8),
+      linking: LINKING_WORDS.filter((l) => l.word.toLowerCase().includes(needle) || l.fa.includes(q.trim())).slice(0, 8),
+      collocations: COLLOCATIONS.filter((c) => c.en.toLowerCase().includes(needle) || c.fa.includes(q.trim())).slice(0, 8),
+      prepositions: PREPOSITIONS.filter((p) => p.head.toLowerCase().includes(needle) || p.fa.includes(q.trim())).slice(0, 8),
+      phrasals: PHRASAL_VERBS.filter((p) => p.en.toLowerCase().includes(needle) || p.fa.includes(q.trim())).slice(0, 8),
+      minPairs: MINIMAL_PAIRS.filter((m) => m.a.toLowerCase().includes(needle) || m.b.toLowerCase().includes(needle)).slice(0, 6),
     };
   }, [q]);
 
@@ -41,6 +68,24 @@ export default function SearchPage() {
       <p className="text-center text-slate-500 text-sm mt-1">واژه، درس، گرامر، اصطلاح، موقعیت و واژه‌نامه — با کلید <kbd className="bg-slate-100 border rounded px-1.5 font-en">/</kbd> سریع باز کن</p>
       <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="...مثل apple، سیب، گذشته، سفر"
         className="mt-5 w-full px-5 py-4 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold shadow text-lg" />
+      {q.trim().length < 2 && (
+        <div className="mt-5">
+          <div className="text-xs font-black text-slate-500">پیشنهادهای پرجستجو</div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {SUGGESTIONS.map((s) => (
+              <button key={s} onClick={() => setQ(s)} className="px-3 py-1.5 rounded-full bg-white border text-xs font-black">{s}</button>
+            ))}
+          </div>
+          <div className="mt-5 text-xs font-black text-slate-500">یا مستقیم برو سراغ بخش‌ها</div>
+          <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {QUICK.map(([href, e, t]) => (
+              <Link key={href} href={href} className="bg-white rounded-2xl border p-3 text-center card-hover">
+                <div className="text-2xl">{e}</div><div className="text-[11px] font-black mt-1">{t}</div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
       {q.trim().length >= 2 && (
         <div className="mt-6 space-y-6">
           {res.units.length > 0 && (
@@ -85,6 +130,51 @@ export default function SearchPage() {
                   <Link key={i} href="/tips" className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-sm font-bold">{t.e} {t.t}<div className="text-[11px] text-slate-500 font-normal mt-1">{t.d}</div></Link>
                 ))}</div></div>
             )}
+            {res.core.length > 0 && (
+              <div><div className="font-black mb-2">💎 واژه‌های طلایی ({res.core.length})</div>
+                <div className="grid sm:grid-cols-3 gap-2">{res.core.map((w) => (
+                  <Link key={w.en} href="/core-words" className="bg-violet-50 border border-violet-200 rounded-2xl p-3 text-sm font-bold flex items-center gap-2">
+                    <span className="flex-1"><span className="font-en" dir="ltr">{w.en}</span> — {w.fa}<div className="text-[11px] text-slate-400 font-normal">باند {w.band} • {w.ph}</div></span>
+                    <SpeakButtons text={w.en} variant="icon" />
+                  </Link>
+                ))}</div></div>
+            )}
+            {res.reading.length > 0 && (
+              <div><div className="font-black mb-2">📖 متن‌های خواندنی ({res.reading.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.reading.map((p) => (
+                  <Link key={p.id} href="/reading" className="bg-white rounded-2xl p-3 border shadow text-sm font-bold">📖 {p.titleFa}<div className="text-[11px] text-slate-400">{p.level} • {p.topic} • {p.questions.length} سوال</div></Link>
+                ))}</div></div>
+            )}
+            {res.linking.length > 0 && (
+              <div><div className="font-black mb-2">🔗 کلمات ربط ({res.linking.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.linking.map((l) => (
+                  <Link key={l.id} href="/linking-words" className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-sm font-bold"><span className="font-en" dir="ltr">{l.word}</span> — {l.fa}<div className="text-[11px] text-slate-500 font-normal mt-1">{l.exEn}</div></Link>
+                ))}</div></div>
+            )}
+            {res.collocations.length > 0 && (
+              <div><div className="font-black mb-2">🧱 هم‌نشینی‌ها ({res.collocations.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.collocations.map((c) => (
+                  <Link key={c.id} href="/collocations" className="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-sm font-bold"><span className="font-en" dir="ltr">{c.en}</span> — {c.fa}</Link>
+                ))}</div></div>
+            )}
+            {res.prepositions.length > 0 && (
+              <div><div className="font-black mb-2">📍 حروف اضافه ({res.prepositions.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.prepositions.map((p) => (
+                  <Link key={p.id} href="/prepositions" className="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-sm font-bold"><span className="font-en" dir="ltr">{p.head}</span> — {p.fa}<div className="text-[11px] text-slate-500 font-normal mt-1">{p.exEn}</div></Link>
+                ))}</div></div>
+            )}
+            {res.phrasals.length > 0 && (
+              <div><div className="font-black mb-2">🧩 فعل‌های عبارتی ({res.phrasals.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.phrasals.map((p) => (
+                  <Link key={p.en} href="/phrasal-verbs" className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-sm font-bold"><span className="font-en" dir="ltr">{p.en}</span> — {p.fa}</Link>
+                ))}</div></div>
+            )}
+            {res.minPairs.length > 0 && (
+              <div><div className="font-black mb-2">🎧 جفت‌های تلفظی ({res.minPairs.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.minPairs.map((m) => (
+                  <Link key={m.id} href="/minimal-pairs" className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-sm font-bold font-en" dir="ltr">{m.a} / {m.b}</Link>
+                ))}</div></div>
+            )}
             {res.words.length > 0 && (
             <div><div className="font-black mb-2">🔤 واژه‌ها ({res.words.length})</div>
               <div className="grid sm:grid-cols-3 gap-2">{res.words.map((w, i) => (
@@ -95,7 +185,7 @@ export default function SearchPage() {
                 </div>
               ))}</div></div>
           )}
-                      {res.words.length === 0 && res.units.length === 0 && res.grams.length === 0 && res.tips.length === 0 && res.phrases.length === 0 && res.idioms.length === 0 && res.packs.length === 0 && res.situations.length === 0 && (
+                      {res.words.length === 0 && res.units.length === 0 && res.grams.length === 0 && res.tips.length === 0 && res.phrases.length === 0 && res.idioms.length === 0 && res.packs.length === 0 && res.situations.length === 0 && res.core.length === 0 && res.reading.length === 0 && res.linking.length === 0 && res.collocations.length === 0 && res.prepositions.length === 0 && res.phrasals.length === 0 && res.minPairs.length === 0 && (
             <div className="text-center text-slate-400 font-bold py-10">چیزی پیدا نشد 😢 — املای دیگری را امتحان کن</div>
           )}
         </div>

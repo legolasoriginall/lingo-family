@@ -31,6 +31,7 @@ if [ -d "$API_DIR" ]; then
   echo "→ API routes parked for static export"
 fi
 
+npx tsx scripts/gen-counts.ts
 export LINGO_PAGES_EXPORT=1
 export NEXT_PUBLIC_BASE_PATH=/lingo-family
 npx next build

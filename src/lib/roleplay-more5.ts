@@ -13,7 +13,7 @@ export const ROLEPLAYS_MORE5: Roleplay[] = [
     tip: "«slightly below» نرم‌تر از «too low» است؛ در مذاکره لحن ملایم نتیجهٔ بهتری دارد.", link: "/situations",
   },
   {
-    id: "rp-interview", titleFa: "مصاحبهٔ شغلی", titleEn: "A job interview", level: "C1",
+    id: "rp-interview", titleFa: "مصاحبهٔ شغلی — پروژه و تجربه", titleEn: "A job interview", level: "C1",
     setting: "دفتر شرکت، مصاحبهٔ فنی", role: "کارجو", goal: "توضیح یک پروژه و مدیریت مهلت از دست رفته",
     turns: [
       { tutor: "Tell me about a project you led.", tutorFa: "از پروژه‌ای بگو که خودت هدایت کردی.", hint: "با نقش و نتیجه شروع کن، جزئیات را بعد بگو.", keywords: [], model: "I led a team of four that rebuilt our booking system in three months.", modelFa: "تیم چهارنفره‌ای را هدایت کردم که سیستم رزرو ما را در سه ماه بازسازی کرد." },

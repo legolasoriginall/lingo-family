@@ -88,9 +88,10 @@ export default function Placement() {
         <div className="font-en font-bold mt-1" dir="ltr" style={{ textAlign: "left" }}>{q.qEn}</div>
         <div className="mt-3 grid gap-2">
           {q.options.map((op, idx) => (
-            <button key={idx} onClick={() => setPicked(idx)} className={`px-4 py-3 rounded-2xl border-2 text-sm font-bold text-right ${picked === idx ? "border-indigo-500 bg-indigo-50" : "border-slate-100 bg-slate-50/50"}`}>{op}</button>
+            <button key={idx} onClick={() => setPicked(idx)} className={`px-4 py-3 rounded-2xl border-2 text-sm font-bold text-right transition ${picked === idx ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200" : "border-slate-100 bg-slate-50/50"}`}>{picked === idx ? "✓ " : ""}{op}</button>
           ))}
         </div>
+        <div className="mt-2 text-center text-[11px] font-bold text-slate-400">{picked === null ? "یکی از گزینه‌ها را انتخاب کن، بعد «ثبت و بعدی» را بزن." : "انتخاب شد ✓ — حالا «ثبت و بعدی» را بزن."}</div>
         <button disabled={picked === null} onClick={() => {
           if (picked === q.answer) { setScore((s) => s + 1); addXP(5, "placement"); }
           if (i + 1 >= allQ.length) { setDone(true); addXP(40, "placement"); } else { setI((x) => x + 1); setPicked(null); }

@@ -31,3 +31,12 @@
 - `pickRoleplay` امتیازی کار می‌کند (عنوان کامل > عنوان جزئی > واژهٔ عنوان) و ZWNJ را نرمال می‌کند؛ برای عنوان تازه هیچ تغییر دیگری لازم نیست.
 - معلم هوشمند: `src/lib/tutor-coach.ts` (برنامهٔ ۷ روزه، آزمون ۵ سؤالی روزانه، کلید آزمون) در ابتدای `smartAnswer` صدا زده می‌شود؛ الگوها را با ZWNJ نرمال می‌کند. تست دود: `npx tsx scripts/tutor-coach-smoke.ts`.
 - بعد از افزودن محتوا: `npx tsc --noEmit` → `npm run lint` → `./scripts/export-pages.sh` → commit شامل `docs/`.
+
+## Build helpers (keep numbers honest)
+
+- `src/lib/stats.ts` aggregates every dataset into `STATS` (one source of truth).
+- `npm run counts` regenerates `src/lib/counts.ts` (numbers only) for the shared layout, so
+  the nav/header do not pull every dataset into the client bundle. It runs automatically in
+  `prebuild` and inside `scripts/export-pages.sh`.
+- After adding content, run `npx tsx scripts/validate-content.ts` (no duplicate ids/options)
+  and the export script before pushing.

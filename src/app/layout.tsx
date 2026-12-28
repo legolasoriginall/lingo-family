@@ -9,7 +9,8 @@ import { AccentToggle } from "@/components/speak";
 import MobileNav from "@/components/mobile-nav";
 import MoreMenu from "@/components/more-menu";
 import { asset } from "@/lib/asset";
-import { STATS, faNum } from "@/lib/stats";
+import { COUNTS } from "@/lib/counts";
+import { faNum } from "@/lib/fa-num";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -20,16 +21,15 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: { default: "لینگو فمیلی | آموزش حرفه‌ای زبان انگلیسی کودکان", template: "%s | لینگو فمیلی" },
-  description: `آموزش انگلیسی از صفر تا صد: ${faNum(STATS.lessons)} درس Family and Friends، ${faNum(STATS.words)} واژه، ${faNum(STATS.tenses)} زمان، ${faNum(STATS.phrasalAll)} فعل عبارتی، ${faNum(STATS.collocations)} هم‌نشینی، ${faNum(STATS.prepositions)} حرف اضافه، ${faNum(STATS.tips)} نکته، معلم هوشمند و آزمون تعیین سطح`,
+  description: `آموزش انگلیسی از صفر تا صد: ${faNum(COUNTS.lessons)} درس Family and Friends، ${faNum(COUNTS.words)} واژه، ${faNum(COUNTS.tenses)} زمان، ${faNum(COUNTS.phrasalAll)} فعل عبارتی، ${faNum(COUNTS.collocations)} هم‌نشینی، ${faNum(COUNTS.prepositions)} حرف اضافه، ${faNum(COUNTS.tips)} نکته، معلم هوشمند و آزمون تعیین سطح`,
   keywords: ["آموزش انگلیسی کودکان", "Family and Friends", "فمیلی فرندز", "فلش‌کارت انگلیسی", "داستان انگلیسی کودکان"],
   openGraph: {
     title: "لینگو فمیلی 🦊 — انگلیسی را مثل بازی یاد بگیر",
-    description: `${faNum(STATS.books)} کتاب Family and Friends • ${faNum(STATS.stories)} داستان • ${faNum(STATS.words)} واژه • ${faNum(STATS.tips)} نکته • ${faNum(STATS.phrasalAll)} فعل عبارتی • معلم هوشمند`,
+    description: `${faNum(COUNTS.books)} کتاب Family and Friends • ${faNum(COUNTS.stories)} داستان • ${faNum(COUNTS.words)} واژه • ${faNum(COUNTS.tips)} نکته • ${faNum(COUNTS.phrasalAll)} فعل عبارتی • معلم هوشمند`,
     type: "website",
     locale: "fa_IR",
   },
   twitter: { card: "summary_large_image", title: "لینگو فمیلی 🦊", description: "آموزش انگلیسی کودکان با Family and Friends" },
-  manifest: asset("/manifest.webmanifest"),
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "لینگو فمیلی" },
   icons: {
     icon: [
@@ -58,7 +58,7 @@ const MORE_MENU_ITEMS = [
   { href: "/beginner", label: "🚀 راهنمای صفر تا صد" },
   { href: "/can-do", label: "✅ مأموریت‌های A1 تا C2" },
   { href: "/roadmap", label: "🗺️ نقشه راه" },
-  { href: "/tenses", label: `🕰️ ${faNum(STATS.tenses)} زمان انگلیسی` },
+  { href: "/tenses", label: `🕰️ ${faNum(COUNTS.tenses)} زمان انگلیسی` },
   { href: "/irregular", label: "📕 افعال بی‌قاعده" },
   { href: "/phrasal-verbs", label: "🧩 فعل‌های عبارتی" },
   { href: "/confusing-words", label: "🔀 کلمات گیج‌کننده" },
@@ -232,56 +232,56 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/flashcards">فلش‌کارت با تکرار هوشمند</Link></li>
                 <li><Link href="/games">بازی واژگان و املا</Link></li>
                 <li><Link href="/placement">آزمون تعیین سطح رایگان</Link></li>
-                <li><Link href="/dictionary">دیکشنری تصویری {faNum(STATS.words)} واژه</Link></li>
+                <li><Link href="/dictionary">دیکشنری تصویری {faNum(COUNTS.words)} واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
                 <li><Link href="/plan">برنامه ۳۰ روزه صفر تا صد 🗓️</Link></li>
                 <li><Link href="/daily">مأموریت روزانه 🗓️</Link></li>
                 <li><Link href="/core-words">واژه‌های طلایی از صفر 💎</Link></li>
                 <li><Link href="/gap-fill">تمرین جای خالی (Cloze) 🕳️</Link></li>
-                <li><Link href="/transform">آزمایشگاه تبدیل جمله ({faNum(STATS.transformItems)} تمرین) 🔄</Link></li>
+                <li><Link href="/transform">آزمایشگاه تبدیل جمله ({faNum(COUNTS.transformItems)} تمرین) 🔄</Link></li>
                 <li><Link href="/error-log">دفتر اشتباهات شخصی 📓</Link></li>
                 <li><Link href="/study-planner">برنامه‌ساز هفتگی شخصی 🧭</Link></li>
-                <li><Link href="/speaking">تمرین صحبت با تشخیص گفتار ({faNum(STATS.speakingSentences)} جمله) 🎤</Link></li>
+                <li><Link href="/speaking">تمرین صحبت با تشخیص گفتار ({faNum(COUNTS.speakingSentences)} جمله) 🎤</Link></li>
                 <li><Link href="/listening-comprehension">درک مطلب شنیداری A1–C2 🎧</Link></li>
                 <li><Link href="/mock-exam">آزمون آزمایشی سطح‌بندی‌شده CEFR 📋</Link></li>
-                <li><Link href="/dictation">تمرین دیکته ({faNum(STATS.dictationSentences)}) 🎧</Link></li>
-                <li><Link href="/translate">تمرین ترجمه ({faNum(STATS.translateSentences)}) 🔁</Link></li>
-                <li><Link href="/worksheets">کاربرگ چاپی ({faNum(STATS.worksheetSources)} درس و بسته) 🖨️</Link></li>
+                <li><Link href="/dictation">تمرین دیکته ({faNum(COUNTS.dictationSentences)}) 🎧</Link></li>
+                <li><Link href="/translate">تمرین ترجمه ({faNum(COUNTS.translateSentences)}) 🔁</Link></li>
+                <li><Link href="/worksheets">کاربرگ چاپی ({faNum(COUNTS.worksheetSources)} درس و بسته) 🖨️</Link></li>
                 <li><Link href="/roadmap">نقشه راه صفر تا صد 🗺️</Link></li>
                 <li><Link href="/journey">مسیر کامل A1 تا C2 🧭</Link></li>
-                <li><Link href="/can-do">{faNum(STATS.missions)} مأموریت «من می‌توانم» A1–C2 ✅</Link></li>
-                <li><Link href="/us-vs-uk">{faNum(STATS.usUk)} تفاوت آمریکایی/بریتانیایی 🇺🇸🇬🇧</Link></li>
-                <li><Link href="/connected-speech">{faNum(STATS.connectedSpeech)} قاعدهٔ گفتار پیوسته 🎙️</Link></li>
-                <li><Link href="/academic-words">{faNum(STATS.academicWords)} واژهٔ آکادمیک 🎓</Link></li>
-                <li><Link href="/tips">{faNum(STATS.tips)} نکته یادگیری زبان 💡</Link></li>
-                <li><Link href="/strategies">{faNum(STATS.strategies)} راهبرد یادگیری 🎯</Link></li>
+                <li><Link href="/can-do">{faNum(COUNTS.missions)} مأموریت «من می‌توانم» A1–C2 ✅</Link></li>
+                <li><Link href="/us-vs-uk">{faNum(COUNTS.usUk)} تفاوت آمریکایی/بریتانیایی 🇺🇸🇬🇧</Link></li>
+                <li><Link href="/connected-speech">{faNum(COUNTS.connectedSpeech)} قاعدهٔ گفتار پیوسته 🎙️</Link></li>
+                <li><Link href="/academic-words">{faNum(COUNTS.academicWords)} واژهٔ آکادمیک 🎓</Link></li>
+                <li><Link href="/tips">{faNum(COUNTS.tips)} نکته یادگیری زبان 💡</Link></li>
+                <li><Link href="/strategies">{faNum(COUNTS.strategies)} راهبرد یادگیری 🎯</Link></li>
                 <li><Link href="/phrases">کتابچه جمله‌های کاربردی 🗣️</Link></li>
                 <li><Link href="/idioms">اصطلاح‌ها و فعل‌های عبارتی 🧩</Link></li>
-                <li><Link href="/phrasal-verbs">فعل‌های عبارتی ({faNum(STATS.phrasalAll)}) 🧩</Link></li>
+                <li><Link href="/phrasal-verbs">فعل‌های عبارتی ({faNum(COUNTS.phrasalAll)}) 🧩</Link></li>
                 <li><Link href="/confusing-words">کلمات گیج‌کننده 🔀</Link></li>
-                <li><Link href="/collocations">هم‌نشینی‌ها ({faNum(STATS.collocations)}) 🧱</Link></li>
-                <li><Link href="/prepositions">حرف اضافه‌ها ({faNum(STATS.prepositions)}) 📍</Link></li>
-                <li><Link href="/linking-words">کلمات ربط ({faNum(STATS.linkingWords)}) 🔗</Link></li>
-                <li><Link href="/verb-patterns">الگوهای فعل ({faNum(STATS.verbPatterns)}) 🧩</Link></li>
-                <li><Link href="/sentence-builders">ساختار جمله ({faNum(STATS.sentenceBuilders)}) 🏗️</Link></li>
-                <li><Link href="/word-formation">ساخت واژه ({faNum(STATS.wordForms)}) 🧬</Link></li>
-                <li><Link href="/spelling">املای دشوار و قواعد هجی ({faNum(STATS.spelling)}) 🔤</Link></li>
-                <li><Link href="/minimal-pairs">حداقل جفت‌های تلفظ ({faNum(STATS.minimalPairs)}) 🎧</Link></li>
-                <li><Link href="/writing-templates">الگوهای نوشتاری ({faNum(STATS.writingTemplates)}) ✉️</Link></li>
-                <li><Link href="/reading">متن‌های خواندنی A1–C2 ({faNum(STATS.readingPassages)}) 📖</Link></li>
+                <li><Link href="/collocations">هم‌نشینی‌ها ({faNum(COUNTS.collocations)}) 🧱</Link></li>
+                <li><Link href="/prepositions">حرف اضافه‌ها ({faNum(COUNTS.prepositions)}) 📍</Link></li>
+                <li><Link href="/linking-words">کلمات ربط ({faNum(COUNTS.linkingWords)}) 🔗</Link></li>
+                <li><Link href="/verb-patterns">الگوهای فعل ({faNum(COUNTS.verbPatterns)}) 🧩</Link></li>
+                <li><Link href="/sentence-builders">ساختار جمله ({faNum(COUNTS.sentenceBuilders)}) 🏗️</Link></li>
+                <li><Link href="/word-formation">ساخت واژه ({faNum(COUNTS.wordForms)}) 🧬</Link></li>
+                <li><Link href="/spelling">املای دشوار و قواعد هجی ({faNum(COUNTS.spelling)}) 🔤</Link></li>
+                <li><Link href="/minimal-pairs">حداقل جفت‌های تلفظ ({faNum(COUNTS.minimalPairs)}) 🎧</Link></li>
+                <li><Link href="/writing-templates">الگوهای نوشتاری ({faNum(COUNTS.writingTemplates)}) ✉️</Link></li>
+                <li><Link href="/reading">متن‌های خواندنی A1–C2 ({faNum(COUNTS.readingPassages)}) 📖</Link></li>
                 <li><Link href="/review">آزمون جامع و مرور 📝</Link></li>
-                <li><Link href="/vocabulary">واژه‌نامهٔ موضوعی {faNum(STATS.packWords)} واژه 🗂️</Link></li>
+                <li><Link href="/vocabulary">واژه‌نامهٔ موضوعی {faNum(COUNTS.packWords)} واژه 🗂️</Link></li>
                 <li><Link href="/situations">جمله‌های موقعیتی روزمره 🗣️</Link></li>
                 <li><Link href="/writing">تمرین نوشتن با تصحیح فوری ✍️</Link></li>
                 <li><Link href="/writing-check">تصحیح‌گر هوشمند نوشته 🪄</Link></li>
                 <li><Link href="/listening">تمرین شنیداری 🎧</Link></li>
-                <li><Link href="/grammar">فهرست گرامر {faNum(STATS.lessons)} درس 🧠</Link></li>
-                <li><Link href="/mistakes">{faNum(STATS.mistakes)} اشتباه رایج 🚫</Link></li>
+                <li><Link href="/grammar">فهرست گرامر {faNum(COUNTS.lessons)} درس 🧠</Link></li>
+                <li><Link href="/mistakes">{faNum(COUNTS.mistakes)} اشتباه رایج 🚫</Link></li>
                 <li><Link href="/parents">راهنمای والدین 👪</Link></li>
                 <li><Link href="/numbers">اعداد و رنگ‌ها 🔢</Link></li>
-                <li><Link href="/stories">فهرست {faNum(STATS.stories)} داستان 📚</Link></li>
-                <li><Link href="/tenses">{faNum(STATS.tenses)} زمان انگلیسی 🕰️</Link></li>
-                <li><Link href="/irregular">{faNum(STATS.irregular)} فعل بی‌قاعده 📕</Link></li>
+                <li><Link href="/stories">فهرست {faNum(COUNTS.stories)} داستان 📚</Link></li>
+                <li><Link href="/tenses">{faNum(COUNTS.tenses)} زمان انگلیسی 🕰️</Link></li>
+                <li><Link href="/irregular">{faNum(COUNTS.irregular)} فعل بی‌قاعده 📕</Link></li>
                 <li><Link href="/wh-questions">کلمات پرسشی ❓</Link></li>
                 <li><Link href="/adjectives">صفت‌های پرکاربرد 🌈</Link></li>
                 <li><Link href="/dialogues">مکالمه‌های کوتاه 💬</Link></li>

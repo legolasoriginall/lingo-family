@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
-import { OfflineDownload } from "@/components/offline";
+import { OfflineDownload } from "@/components/offline-download";
 
 export default function BooksPage() {
   return (
