@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import Link from "next/link";
 function shuffle<T>(arr: T[]): T[] { return [...arr].sort(() => Math.random() - 0.5); }
 import { SpeakButtons } from "@/components/speak";
@@ -33,10 +33,15 @@ export default function KidsPage() {
   };
   const resetMc = () => { setMcIndex(0); setMcScore(0); setMcSelected(null); setMcDone(false); };
 
-  // ----- Matching quiz (colors) -----
-  const matchItems = colorItems.slice(0, 6);
-  const [leftOrder] = useState(() => shuffle(matchItems.map((x) => x.en)));
-  const [rightOrder] = useState(() => shuffle(matchItems.map((x) => x.fa)));
+  // ----- Matching quiz (colors / shapes / numbers / family) -----
+  const [matchTopic, setMatchTopic] = useState("colors");
+  const matchPool: { en: string; fa: string }[] =
+    matchTopic === "shapes" ? KIDS_SHAPES :
+    matchTopic === "numbers" ? KIDS_NUMBERS :
+    matchTopic === "family" ? KIDS_FAMILY : KIDS_COLORS;
+  const matchItems = matchPool.slice(0, 6);
+  const leftOrder = useMemo(() => shuffle(matchItems.map((x) => x.en)), [matchItems]);
+  const rightOrder = useMemo(() => shuffle(matchItems.map((x) => x.fa)), [matchItems]);
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matched, setMatched] = useState<Record<string, string>>({});
   const matchScore = Object.keys(matched).length;
@@ -247,8 +252,21 @@ export default function KidsPage() {
         </div>
       </Section>
 
-      <Section title="🔗 بازی تطبیق (رنگ‌ها)" count={matchItems.length}>
+      <Section title="🔗 بازی تطبیق" count={matchItems.length}>
         <div className="max-w-2xl mx-auto">
+          <div className="flex flex-wrap gap-2 justify-center mb-3">
+            {[
+              { id: "colors", label: "🎨 رنگ‌ها" },
+              { id: "shapes", label: "🔺 شکل‌ها" },
+              { id: "numbers", label: "🔢 اعداد" },
+              { id: "family", label: "👨‍👩‍👧 خانواده" },
+            ].map((t) => (
+              <button key={t.id} onClick={() => { setMatchTopic(t.id); setSelectedLeft(null); setMatched({}); }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-black border ${matchTopic === t.id ? "bg-indigo-100 border-indigo-400 text-indigo-700" : "bg-white"}`}>
+                {t.label}
+              </button>
+            ))}
+          </div>
           <div className="flex justify-between items-center mb-2 text-sm font-black text-slate-500">
             <span>تطبیق‌یافته: {faNum(matchScore)} از {faNum(matchItems.length)}</span>
             <button onClick={resetMatch} className="px-3 py-1 rounded-xl bg-white border text-xs">از نو</button>
