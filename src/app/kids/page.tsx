@@ -41,13 +41,15 @@ export default function KidsPage() {
   const [matched, setMatched] = useState<Record<string, string>>({});
   const matchScore = Object.keys(matched).length;
   const handleLeft = (en: string) => { if (matched[en]) return; setSelectedLeft(en); };
+  const tryMatch = (en: string, fa: string) => {
+    if (matched[en]) return;
+    const item = matchItems.find((x) => x.en === en);
+    if (item && item.fa === fa) setMatched((m) => ({ ...m, [en]: fa }));
+    setSelectedLeft(null);
+  };
   const handleRight = (fa: string) => {
     if (!selectedLeft) return;
-    const item = matchItems.find((x) => x.en === selectedLeft);
-    if (item && item.fa === fa) {
-      setMatched((m) => ({ ...m, [selectedLeft]: fa }));
-    }
-    setSelectedLeft(null);
+    tryMatch(selectedLeft, fa);
   };
   const resetMatch = () => { setSelectedLeft(null); setMatched({}); };
 
@@ -258,6 +260,8 @@ export default function KidsPage() {
                 const active = selectedLeft === en;
                 return (
                   <button key={en} onClick={() => handleLeft(en)} disabled={done}
+                    draggable={!done}
+                    onDragStart={(e) => { e.dataTransfer.setData("text/plain", en); setSelectedLeft(en); }}
                     className={`w-full px-4 py-2.5 rounded-xl font-en font-bold border text-left ${done ? "bg-emerald-100 border-emerald-400 line-through" : active ? "bg-indigo-100 border-indigo-400" : "bg-white"}`} dir="ltr">
                     {en} {done && "✓"}
                   </button>
@@ -269,6 +273,8 @@ export default function KidsPage() {
                 const done = Object.values(matched).includes(fa);
                 return (
                   <button key={fa} onClick={() => handleRight(fa)} disabled={done}
+                    onDragOver={(e) => { if (!done) e.preventDefault(); }}
+                    onDrop={(e) => { e.preventDefault(); const en = e.dataTransfer.getData("text/plain"); if (en) tryMatch(en, fa); }}
                     className={`w-full px-4 py-2.5 rounded-xl font-black border ${done ? "bg-emerald-100 border-emerald-400 line-through" : "bg-white"}`}>
                     {fa} {done && "✓"}
                   </button>
