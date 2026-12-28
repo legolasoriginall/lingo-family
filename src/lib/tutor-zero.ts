@@ -1,5 +1,6 @@
 import type { TutorOpts, TutorReplyFull } from "./tutor";
 import { COURSE_STEPS, COURSE_STAGES } from "./course";
+import { nextCourseStageNumber } from "./client";
 import { faNum } from "./fa-num";
 
 /** پاسخ‌های «صفر تا صد» معلم: یک نقشهٔ واحد (۱۲ مرحلهٔ دورهٔ ۱۲۰ گامی). */
@@ -61,13 +62,10 @@ export function heroNextReply(stepNo: number): TutorReplyFull {
   };
 }
 
-/** شمارهٔ مرحلهٔ بعدی بر اساس تیک‌های صفحهٔ /beginner (lf-beginner-steps-v1). */
+/** شمارهٔ مرحلهٔ بعدی بر اساس کلید مشترک پیشرفت دوره (lf-course-progress-v1). */
 export function nextHeroStepNumber(): number {
   try {
-    const raw = localStorage.getItem("lf-beginner-steps-v1");
-    const done: Record<string, boolean> = raw ? JSON.parse(raw) : {};
-    for (let i = 1; i <= STAGE_COUNT; i++) { if (!done[String(i)]) return i; }
-    return STAGE_COUNT;
+    return nextCourseStageNumber();
   } catch {
     return 1;
   }

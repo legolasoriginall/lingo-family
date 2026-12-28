@@ -4,4 +4,8 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"unitId","t":"d","k":"513","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"learn","h":64,"c":"$Q2"}]]
+<<<<<<< HEAD
 0:{"b":"QfzVnBMi3g1U47ZLfJHtO","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+=======
+0:{"b":"Q83zYNgR7OecgcPO4ys9i","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+>>>>>>> d2ab8a47 (Use one shared progress key: derive beginner ticks from course progress; tutor reads same key)

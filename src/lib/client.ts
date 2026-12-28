@@ -128,19 +128,50 @@ export function getDone(): Record<string, { score: number; total: number }> {
 }
 
 export const COURSE_PROGRESS_KEY = "lf-course-progress-v1";
+// Legacy key kept only for migration; new writes go to COURSE_PROGRESS_KEY only.
 export const BEGINNER_STEPS_KEY = "lf-beginner-steps-v1";
+
+/** Migrate legacy beginner ticks (12 booleans) into the shared course key once. */
+function migrateLegacyBeginner(): void {
+  try {
+    if (localStorage.getItem(COURSE_PROGRESS_KEY)) return;
+    const raw = localStorage.getItem(BEGINNER_STEPS_KEY);
+    if (!raw) return;
+    const b = JSON.parse(raw) as Record<string, boolean>;
+    const c: Record<string, boolean> = {};
+    for (const [stage, done] of Object.entries(b)) {
+      if (!done) continue;
+      for (const s of COURSE_STEPS) if (s.stage === Number(stage)) c[s.id] = true;
+    }
+    if (Object.keys(c).length) localStorage.setItem(COURSE_PROGRESS_KEY, JSON.stringify(c));
+  } catch { /* ignore */ }
+}
+
+export function getCourseProgress(): Record<string, boolean> {
+  try {
+    migrateLegacyBeginner();
+    return JSON.parse(localStorage.getItem(COURSE_PROGRESS_KEY) || "{}");
+  } catch { return {}; }
+}
+
+/** Derived from the shared course key: a stage is done only when all its steps are done. */
 export function getBeginnerSteps(): Record<string, boolean> {
-  try { return JSON.parse(localStorage.getItem(BEGINNER_STEPS_KEY) || "{}"); } catch { return {}; }
+  try {
+    const c = getCourseProgress();
+    const out: Record<string, boolean> = {};
+    for (let stage = 1; stage <= COURSE_STAGES.length; stage++) {
+      const steps = COURSE_STEPS.filter((s) => s.stage === stage);
+      if (steps.length > 0 && steps.every((s) => !!c[s.id])) out[String(stage)] = true;
+    }
+    return out;
+  } catch { return {}; }
 }
 export function nextBeginnerStepNumber(): number {
   try {
     const done = getBeginnerSteps();
-    for (let i = 1; i <= 12; i++) { if (!done[String(i)]) return i; }
-    return 12;
+    for (let i = 1; i <= COURSE_STAGES.length; i++) { if (!done[String(i)]) return i; }
+    return COURSE_STAGES.length;
   } catch { return 1; }
-}
-export function getCourseProgress(): Record<string, boolean> {
-  try { return JSON.parse(localStorage.getItem(COURSE_PROGRESS_KEY) || "{}"); } catch { return {}; }
 }
 export function nextCourseStageNumber(): number {
   try {
@@ -149,12 +180,9 @@ export function nextCourseStageNumber(): number {
     return first ? first.stage : COURSE_STAGES.length;
   } catch { return 1; }
 }
-/** Mark a whole stage (and all its course steps) done/undone in both stores. */
+/** Mark a whole stage (and all its course steps) done/undone in the shared key. */
 export function setStageProgress(stage: number, done: boolean): void {
   try {
-    const b = getBeginnerSteps();
-    if (done) b[String(stage)] = true; else delete b[String(stage)];
-    localStorage.setItem(BEGINNER_STEPS_KEY, JSON.stringify(b));
     const c = getCourseProgress();
     for (const s of COURSE_STEPS) {
       if (s.stage === stage) {
@@ -164,27 +192,16 @@ export function setStageProgress(stage: number, done: boolean): void {
     localStorage.setItem(COURSE_PROGRESS_KEY, JSON.stringify(c));
   } catch { /* ignore */ }
 }
-/** Write one course step and recompute its stage tick in both stores. */
+/** Write one course step in the shared key (stage tick is derived). */
 export function setStepProgress(id: string, done: boolean): void {
   try {
     const c = getCourseProgress();
     if (done) c[id] = true; else delete c[id];
     localStorage.setItem(COURSE_PROGRESS_KEY, JSON.stringify(c));
-    const step = COURSE_STEPS.find((s) => s.id === id);
-    if (step) syncStageFromSteps(step.stage);
   } catch { /* ignore */ }
 }
-/** Recompute the stage tick from its course steps in both stores. */
-export function syncStageFromSteps(stage: number): void {
-  try {
-    const c = getCourseProgress();
-    const steps = COURSE_STEPS.filter((s) => s.stage === stage);
-    const all = steps.length > 0 && steps.every((s) => !!c[s.id]);
-    const b = getBeginnerSteps();
-    if (all) b[String(stage)] = true; else delete b[String(stage)];
-    localStorage.setItem(BEGINNER_STEPS_KEY, JSON.stringify(b));
-  } catch { /* ignore */ }
-}
+/** No-op: stage ticks are now derived from the shared key. */
+export function syncStageFromSteps(_stage: number): void { /* derived */ }
 export function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
