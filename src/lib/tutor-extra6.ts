@@ -11,6 +11,7 @@ import { PHRASAL_VERBS } from "./phrasal-verbs";
 import { COLLOCATIONS } from "./collocations";
 import { PREPOSITIONS } from "./prepositions";
 import { mistakesQuiz } from "./quiz-more";
+import { checkSentence, courseNext } from "./tutor-check";
 
 /**
  * سه مهارت تازه برای معلم: تمرین گفت‌وگوی روزمره، انتخاب لحن (رسمی/خودی) و تکیهٔ کلمه.
@@ -20,6 +21,18 @@ import { mistakesQuiz } from "./quiz-more";
 export function tutorExtra6(q: string): TutorReply | null {
   const raw = q.trim();
   if (!raw) return null;
+
+  /* ---------- تصحیح جمله و قدم بعدی دوره ---------- */
+  const pureEnglish = !/[\u0600-\u06FF]/.test(raw);
+  const sentenceLike = pureEnglish &&
+    /^(i|you|he|she|it|we|they|this|that|there|my|his|her|our|your|their)\b/i.test(raw.trim()) &&
+    raw.trim().split(/\s+/).length >= 3;
+  if (/درسته|صحیح|تصحیح|غلط|چک\s*[‌]?کن|correct|check\s+this/i.test(raw) || sentenceLike) {
+    const c = checkSentence(raw);
+    if (c) return c;
+  }
+  const cn = courseNext(raw);
+  if (cn) return cn;
 
   /* ---------- کارت‌های تصادفی: اصطلاح، فعل عبارتی، هم‌نشینی، حرف اضافه، کلمهٔ ربط ---------- */
   const seed = [...raw].reduce((a, c) => a + c.charCodeAt(0), 0);

@@ -19,7 +19,7 @@ export const COUNTS = {
   "irregular": 122,
   "mistakes": 158,
   "collocations": 280,
-  "prepositions": 140,
+  "prepositions": 183,
   "linkingWords": 120,
   "verbPatterns": 79,
   "sentenceBuilders": 83,
@@ -50,5 +50,7 @@ export const COUNTS = {
   "smallTalk": 120,
   "functions": 48,
   "stressRules": 33,
-  "methods": 28
+  "methods": 28,
+  "courseSteps": 120,
+  "courseStages": 12
 } as const;

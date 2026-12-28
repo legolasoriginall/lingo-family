@@ -31,6 +31,7 @@ import { SMALL_TALK } from "./small-talk";
 import { FUNCTIONS } from "./functions";
 import { STRESS_RULES } from "./stress-rules";
 import { METHODS } from "./methods";
+import { COURSE_STEPS, COURSE_STAGES } from "./course";
 import { DICTATION_SENTENCES, PRACTICE_SENTENCES, TRANSLATE_SENTENCES, WORKSHEET_SOURCES } from "./practice-data";
 import { CORE_WORDS } from "./core-words";
 import { EXAM_LEVELS } from "./mock-exams";
@@ -98,6 +99,8 @@ function compute() {
     functions: FUNCTIONS.length,
     stressRules: STRESS_RULES.length,
     methods: METHODS.length,
+    courseSteps: COURSE_STEPS.length,
+    courseStages: COURSE_STAGES.length,
   };
 }
 

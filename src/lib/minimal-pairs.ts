@@ -1,5 +1,6 @@
 import { MINIMAL_PAIRS_MORE } from "./minimal-pairs-more";
 import { MINIMAL_PAIRS_EXTRA } from "./minimal-pairs-extra";
+import { MINIMAL_PAIRS_MORE2, MINIMAL_PAIRS_MORE2B } from "./minimal-pairs-more2";
 export type WordPair = { a: string; aFa: string; b: string; bFa: string };
 
 export type MinimalPair = {
@@ -330,7 +331,18 @@ const MINIMAL_PAIRS_BASE: MinimalPair[] = [
     "He asks for texts and tasks.", "او متن‌ها و وظیفه‌ها را می‌خواهد."),
 ];
 
-export const MINIMAL_PAIRS: MinimalPair[] = [...MINIMAL_PAIRS_BASE, ...MINIMAL_PAIRS_MORE, ...MINIMAL_PAIRS_EXTRA];
+const PAIR_SEEN = new Set<string>();
+const IPA_SEEN = new Set<string>();
+export const MINIMAL_PAIRS: MinimalPair[] = [
+  ...MINIMAL_PAIRS_BASE, ...MINIMAL_PAIRS_MORE, ...MINIMAL_PAIRS_EXTRA,
+  ...MINIMAL_PAIRS_MORE2, ...MINIMAL_PAIRS_MORE2B,
+].filter((p) => {
+  const ipa = [p.a, p.b].sort().join("|");
+  if (PAIR_SEEN.has(p.id) || IPA_SEEN.has(ipa)) return false;
+  PAIR_SEEN.add(p.id);
+  IPA_SEEN.add(ipa);
+  return true;
+});
 
 
 export const PAIR_CATS: string[] = ["هم‌خوان‌ها", "مصوت‌ها"];

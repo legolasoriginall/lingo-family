@@ -74,6 +74,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + "/functions", changeFrequency: "weekly", priority: 0.9 },
     { url: base + "/stress", changeFrequency: "monthly", priority: 0.85 },
     { url: base + "/methods", changeFrequency: "monthly", priority: 0.9 },
+    { url: base + "/course", changeFrequency: "monthly", priority: 0.95 },
   ];
   SEED_BOOKS.forEach((b) => {
     urls.push({ url: `${base}/books/${b.slug}`, changeFrequency: "monthly", priority: 0.85 });

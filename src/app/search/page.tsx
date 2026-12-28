@@ -18,6 +18,7 @@ import { SMALL_TALK } from "@/lib/small-talk";
 import { FUNCTIONS } from "@/lib/functions";
 import { STRESS_RULES } from "@/lib/stress-rules";
 import { METHODS } from "@/lib/methods";
+import { COURSE_STEPS } from "@/lib/course";
 import { SpeakButtons } from "@/components/speak";
 const SUGGESTIONS = ["apple", "خانواده", "گذشته", "سفر", "رنگ", "غذا", "مدرسه", "باران"];
 
@@ -36,7 +37,7 @@ export default function SearchPage() {
   const [q, setQ] = useState("");
   const res = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (needle.length < 2) return { words: [], units: [], grams: [], tips: [], phrases: [], idioms: [], packs: [], situations: [], core: [], reading: [], linking: [], collocations: [], prepositions: [], phrasals: [], minPairs: [], smallTalk: [], functions: [], stress: [], methods: [] };
+    if (needle.length < 2) return { words: [], units: [], grams: [], tips: [], phrases: [], idioms: [], packs: [], situations: [], core: [], reading: [], linking: [], collocations: [], prepositions: [], phrasals: [], minPairs: [], smallTalk: [], functions: [], stress: [], methods: [], course: [] };
     const words: { en: string; fa: string; emoji: string; book: string; unit: string; level: number; pos: number }[] = [];
     const units: { titleFa: string; titleEn: string; book: string; slug: string; level: number; pos: number }[] = [];
     const grams: { gFa: string; gEn: string; unitFa: string; book: string; level: number; pos: number }[] = [];
@@ -67,6 +68,7 @@ export default function SearchPage() {
       functions: FUNCTIONS.filter((f) => f.fa.includes(q.trim()) || f.formal.toLowerCase().includes(needle) || f.neutral.toLowerCase().includes(needle) || f.casual.toLowerCase().includes(needle)).slice(0, 8),
       stress: STRESS_RULES.filter((r) => r.title.toLowerCase().includes(needle) || r.ruleFa.includes(q.trim()) || r.examples.some((e) => e.en.toLowerCase().includes(needle))).slice(0, 6),
       methods: METHODS.filter((m) => m.title.toLowerCase().includes(needle) || m.fa.includes(q.trim()) || m.why.includes(q.trim()) || m.steps.some((st) => st.includes(q.trim()))).slice(0, 6),
+      course: COURSE_STEPS.filter((c) => c.title.toLowerCase().includes(needle) || c.fa.includes(q.trim()) || c.goal.includes(q.trim())).slice(0, 6),
     };
   }, [q]);
 
@@ -165,6 +167,15 @@ export default function SearchPage() {
                   </Link>
                 ))}</div></div>
             )}
+            {res.course.length > 0 && (
+              <div><div className="font-black mb-2">🗺️ دورهٔ ۱۲۰ گامی ({res.course.length})</div>
+                <div className="grid sm:grid-cols-2 gap-2">{res.course.map((c) => (
+                  <Link key={c.id} href="/course" className="bg-teal-50 border border-teal-200 rounded-2xl p-3 text-sm font-bold">
+                    مرحلهٔ {c.stage} · {c.fa}
+                    <div className="text-[11px] text-slate-500 font-normal mt-1">{c.goal}</div>
+                  </Link>
+                ))}</div></div>
+            )}
             {res.methods.length > 0 && (
               <div><div className="font-black mb-2">🧠 روش‌های یادگیری ({res.methods.length})</div>
                 <div className="grid sm:grid-cols-2 gap-2">{res.methods.map((m) => (
@@ -229,7 +240,7 @@ export default function SearchPage() {
                 </div>
               ))}</div></div>
           )}
-                      {res.words.length === 0 && res.units.length === 0 && res.grams.length === 0 && res.tips.length === 0 && res.phrases.length === 0 && res.idioms.length === 0 && res.packs.length === 0 && res.situations.length === 0 && res.core.length === 0 && res.reading.length === 0 && res.linking.length === 0 && res.collocations.length === 0 && res.prepositions.length === 0 && res.phrasals.length === 0 && res.minPairs.length === 0 && res.smallTalk.length === 0 && res.functions.length === 0 && res.stress.length === 0 && res.methods.length === 0 && (
+                      {res.words.length === 0 && res.units.length === 0 && res.grams.length === 0 && res.tips.length === 0 && res.phrases.length === 0 && res.idioms.length === 0 && res.packs.length === 0 && res.situations.length === 0 && res.core.length === 0 && res.reading.length === 0 && res.linking.length === 0 && res.collocations.length === 0 && res.prepositions.length === 0 && res.phrasals.length === 0 && res.minPairs.length === 0 && res.smallTalk.length === 0 && res.functions.length === 0 && res.stress.length === 0 && res.methods.length === 0 && res.course.length === 0 && (
             <div className="text-center text-slate-400 font-bold py-10">چیزی پیدا نشد 😢 — املای دیگری را امتحان کن</div>
           )}
         </div>

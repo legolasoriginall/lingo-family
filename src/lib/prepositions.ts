@@ -1,4 +1,5 @@
 import { PREPOSITIONS_EXTRA } from "./prepositions-extra";
+import { PREPOSITIONS_MORE2 } from "./prepositions-more2";
 
 export type PrepCat = "زمان" | "مکان" | "فعل + حرف اضافه" | "صفت + حرف اضافه" | "اسم + حرف اضافه";
 
@@ -124,7 +125,13 @@ const PREPOSITIONS_BASE: PrepItem[] = [
   P("n-trip", "اسم + حرف اضافه", "trip to", "سفر به", "We are planning a trip to Shiraz.", "داریم برای سفری به شیراز برنامه می‌ریزیم.", "We are planning a trip for Shiraz.", "trip to."),
 ];
 
-export const PREPOSITIONS: PrepItem[] = [...PREPOSITIONS_BASE, ...PREPOSITIONS_EXTRA];
+const PREP_SEEN = new Set<string>();
+export const PREPOSITIONS: PrepItem[] = [...PREPOSITIONS_BASE, ...PREPOSITIONS_EXTRA, ...PREPOSITIONS_MORE2].filter((p) => {
+  const key = p.head.trim().toLowerCase();
+  if (PREP_SEEN.has(key)) return false;
+  PREP_SEEN.add(key);
+  return true;
+});
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

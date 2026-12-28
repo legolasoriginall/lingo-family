@@ -70,3 +70,21 @@
 - `src/lib/tutor-extra6.ts` — also handles method questions, multi-word phrase lookups
   ("معنی spill the beans", "meet a deadline") and stress/register/small-talk requests.
 - All merged datasets de-duplicate at runtime, so no item can appear twice.
+
+## Content modules added (round 8)
+
+- `src/lib/course.ts` — 120-step "zero to C1" course: 12 CEFR stages × 10 steps, each with a
+  measurable goal, a "read" link, a "practice" link, a success test and a time budget
+  (~54 hours total). Merged nowhere else; the page tracks progress in localStorage.
+- `src/app/course/page.tsx` — `/course`: progress bar, next-step CTA, stage accordions,
+  all/todo/done filter, per-step checkboxes stored under `lf-course-progress-v1`.
+- `src/lib/prepositions-more2.ts` — +43 new verb/adjective/noun + preposition pairs and
+  time/place phrases (merged into `PREPOSITIONS` with de-duplication → 183 items).
+- `src/lib/minimal-pairs-more2.ts` — +17 vowel and consonant contrasts (sheep/ship, bed/bad,
+  bird/bored, s/she, n/ng, l/r …) merged into `MINIMAL_PAIRS` → 69 pairs.
+- `src/lib/tutor-check.ts` — sentence checker (`checkSentence`) with ~30 Persian-speaker rules
+  plus a scan over `MISTAKES`, and `courseNext()` for "قدم بعدی" style questions.
+- `src/lib/tutor-extra6.ts` — wires sentence checking (Persian triggers or subject-first
+  English sentences) and course guidance before the generic word lookup.
+- Wiring: header "بیشتر" menu, mobile drawer, roadmap tile, global search section, sitemap,
+  `STATS`/`COUNTS` (`courseSteps`, `courseStages`).
