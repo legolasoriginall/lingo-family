@@ -1,6 +1,7 @@
 import { round5Answer } from "./tutor-round5";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, DAILY_ROUTINE, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
+import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, LISTENING_TIPS, SPEAKING_TIPS, READING_TIPS, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
 import { tutorExtra6 } from "./tutor-extra6";
 import { lookupWord, recommendLesson, type TutorOpts, type TutorReplyFull, type TutorReply, type TutorCtx, type TutorQuizQ } from "./tutor";
 import { sentenceQuiz, wordFormQuiz, phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz, spellingQuiz, minimalPairQuiz, writingTemplateQuiz, readingQuiz } from "./quiz-more";
@@ -379,6 +380,93 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   // پیش از extra6 تا «صفر تا صد» به مسیر ۱۲۰ گامی قدیمی نرود.
   const zero = tutorZero(q, { ...opts, step: nextHeroStepNumber() });
   if (zero) return zero;
+
+  // ---- راهنمای کامل یادگیری (منبع learning-guide) — پیش از بلوک صفر تا صد تا پاسخ کامل بدهد ----
+  if (/راهنمای کامل یادگیری|راهنمای یادگیری|نکات یادگیری|نکته.?های? یادگیری|اصول یادگیری|چطور انگلیسی یاد بگیرم|روش یادگیری کامل/i.test(q)) {
+    return withCtx({
+      text: learningGuideOverview(),
+      link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
+      chips: ["اشتباهات رایج", "نکته‌های تلفظ", "برنامهٔ روزانه کامل", "برنامهٔ هفتگی کامل"],
+    }, ctx);
+  }
+  if (/اشتباه(?:ات|‌های|های|.?های)? رایج|پرتکرارترین اشتباه|اشتباه‌های رایج فارسی/i.test(q)) {
+    return withCtx({
+      text: `⚠️ ${LEARNING_PITFALLS.length} اشتباه رایج فارسی‌زبان‌ها:\n\n${LEARNING_PITFALLS.map((p) => `❌ ${p}`).join("\n")}`,
+      link: { href: "/mistakes", label: "تمرین اشتباه‌های رایج 🚫" },
+      chips: ["از من آزمون بگیر 📝", "راهنمای کامل یادگیری 📘", "فرق کلمات 🔀"],
+    }, ctx);
+  }
+  if (/نکته.?های? تلفظ|راهنمای تلفظ|تلفظ را چطور|تمرین تلفظ بیشتر|نکات تلفظ/i.test(q)) {
+    return withCtx({
+      text: `🗣️ ${PRONUNCIATION_TIPS.length} نکتهٔ تلفظ:\n\n${PRONUNCIATION_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
+      speakEn: "Practice a little every day.",
+      link: { href: "/pronunciation", label: "تمرین تلفظ 🔊" },
+      chips: ["حداقل جفت‌های صدا 🎧", "از من آزمون بگیر 📝", "🃏 تمرین واژه"],
+    }, ctx);
+  }
+  if (/راهبرد.{0,12}(?:واژه|واژگان|کلمه|لغت)|نکته.?های? واژه|واژه را چطور|چطور واژه یاد بگیرم|بهترین روش حفظ واژه/i.test(q)) {
+    return withCtx({
+      text: `🃏 ${VOCAB_STRATEGY.length} راهبرد یادگیری واژه:\n\n${VOCAB_STRATEGY.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
+      link: { href: "/flashcards", label: "فلش‌کارت‌ها 🃏" },
+      chips: ["یه کلمه یادم بده 🎲", "از من آزمون بگیر 📝", "🧱 ترکیب‌های کاربردی"],
+    }, ctx);
+  }
+  if (/راهبرد.{0,12}(?:گرامر|دستور زبان)|نکته.?های? گرامر|چطور گرامر یاد بگیرم|گرامر را چطور بخوانم/i.test(q)) {
+    return withCtx({
+      text: `🧠 ${GRAMMAR_STRATEGY.length} راهبرد یادگیری گرامر:\n\n${GRAMMAR_STRATEGY.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
+      link: { href: "/grammar", label: "گرامر 🧠" },
+      chips: ["🕰️ زمان‌ها", "از من آزمون بگیر 📝", "✍️ تصحیح جمله"],
+    }, ctx);
+  }
+  if (/راهبرد.{0,12}(?:شنید|گوش دادن)|نکته.?های? (?:شنیداری|گوش دادن)|چطور گوش دادنم را بهتر کنم|تمرین شنیداری/i.test(q)) {
+    return withCtx({
+      text: `🎧 ${LISTENING_TIPS.length} نکتهٔ شنیداری:\n\n${LISTENING_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
+      link: { href: "/listening", label: "تمرین شنیداری 🎧" },
+      chips: ["از من آزمون بگیر 📝", "🎧 حداقل جفت", "راهنمای کامل یادگیری 📘"],
+    }, ctx);
+  }
+  if (/راهبرد.{0,12}(?:گفتار|صحبت|مکالمه)|نکته.?های? (?:گفتاری|صحبت)|چطور روان صحبت کنم|تمرین گفتاری/i.test(q)) {
+    return withCtx({
+      text: `🗣️ ${SPEAKING_TIPS.length} نکتهٔ گفتاری:\n\n${SPEAKING_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
+      link: { href: "/speaking", label: "تمرین گفتاری 🗣️" },
+      chips: ["🎭 نقش‌بازی", "✍️ تصحیح جمله", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/راهبرد.{0,12}(?:خواندن|مطالعه)|نکته.?های? خواندن|چطور بهتر بخوانم|تمرین خواندن/i.test(q)) {
+    return withCtx({
+      text: `📖 ${READING_TIPS.length} نکتهٔ خواندن:\n\n${READING_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
+      link: { href: "/reading", label: "متن‌های خواندنی 📖" },
+      chips: ["متن A2 بخوان 📖", "از من آزمون بگیر 📝", "راهنمای کامل یادگیری 📘"],
+    }, ctx);
+  }
+  if (/راهبرد.{0,12}(?:نوشتن|نوشتار)|نکته.?های? نوشتن|چطور بهتر بنویسم|تمرین نوشتن/i.test(q)) {
+    return withCtx({
+      text: `✍️ ${WRITING_TIPS.length} نکتهٔ نوشتن:\n\n${WRITING_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
+      link: { href: "/writing", label: "تمرین نوشتن ✍️" },
+      chips: ["قالب ایمیل رسمی ✉️", "✍️ تصحیح جمله", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/نکته.?های? آزمون|راهبرد.{0,12}(?:آزمون|امتحان)|چطور برای آزمون آماده شوم|تکنیک.?های? آزمون/i.test(q)) {
+    return withCtx({
+      text: `📝 ${EXAM_TIPS.length} نکتهٔ آزمون:\n\n${EXAM_TIPS.map((t, i) => `${faNum(i + 1)}. ${t}`).join("\n")}`,
+      link: { href: "/mock-exam", label: "آزمون آزمایشی 📋" },
+      chips: ["آزمون آزمایشی", "از من آزمون بگیر 📝", "راهنمای کامل یادگیری 📘"],
+    }, ctx);
+  }
+  if (/برنامه.{0,2}روزانه.{0,5}کامل|برنامه.{0,2}یادگیری روزانه|برنامه.{0,2}کامل یادگیری/i.test(q)) {
+    return withCtx({
+      text: `📅 برنامهٔ کامل روزانه (روزی ۲۴ دقیقه):\n\n${DAILY_PLAN.join("\n")}`,
+      link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
+      chips: ["برنامهٔ هفتگی کامل", "📅 برنامه امروز", "از من آزمون بگیر 📝"],
+    }, ctx);
+  }
+  if (/برنامه.{0,2}هفتگی.{0,5}کامل|برنامه.{0,2}کامل هفتگی/i.test(q)) {
+    return withCtx({
+      text: `📅 برنامهٔ کامل هفتگی (روزی ۱۵ تا ۳۰ دقیقه):\n\n${WEEKLY_PLAN.join("\n")}`,
+      link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
+      chips: ["برنامهٔ روزانه کامل", "📅 برنامه امروز", "راهنمای کامل یادگیری 📘"],
+    }, ctx);
+  }
 
   // ---- راهنمای صفر تا صد کامل (فازها، برنامهٔ روزانه، اشتباه‌های رایج، نکته‌ها) ----
   if (/صفر تا صد|صفر تا صد کامل|نقشهٔ کامل|برنامهٔ کامل|از صفر|یادگیری کامل|مسیر کامل|فازهای یادگیری|برنامهٔ روزانه|اشتباه‌های رایج/i.test(q)) {
