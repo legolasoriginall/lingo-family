@@ -136,7 +136,7 @@ export function InstallPwa({ variant = "float" }: { variant?: "float" | "card" }
 
   return (
     <>
-      <div className="no-print max-[420px]:hidden sticky bottom-3 z-40 anim-pop mx-4 mb-3 max-w-[440px] sm:ml-6 sm:mr-auto sm:w-full sm:max-w-[360px] no-print">
+      <div className="no-print sticky bottom-3 z-40 anim-pop mx-4 mb-3 max-w-[440px] sm:ml-6 sm:mr-auto sm:w-full sm:max-w-[360px] no-print">
         <div className="glass border border-indigo-100 shadow-2xl rounded-2xl p-3 flex items-center gap-2.5">
           <span className="w-10 h-10 rounded-xl btn-magic grid place-items-center text-xl shrink-0">📲</span>
           <div className="flex-1 min-w-0">
