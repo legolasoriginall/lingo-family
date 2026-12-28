@@ -21,14 +21,23 @@ export default function KidsPage() {
   const [mcScore, setMcScore] = useState(0);
   const [mcSelected, setMcSelected] = useState<string | null>(null);
   const [mcDone, setMcDone] = useState(false);
+  const [mcHint, setMcHint] = useState(false);
+  const [badges, setBadges] = useState<number>(() => { try { return Number(localStorage.getItem("lf_kids_badges") || "0"); } catch { return 0; } });
+  const [mcAwarded, setMcAwarded] = useState(false);
+  const [matchAwarded, setMatchAwarded] = useState(false);
   const mcQ = mcQuestions[mcIndex];
   const handleMc = (opt: string) => {
     if (mcSelected) return;
     setMcSelected(opt);
     if (opt === mcQ.correct) setMcScore((s) => s + 1);
     setTimeout(() => {
-      if (mcIndex + 1 >= mcQuestions.length) setMcDone(true);
-      else { setMcIndex((i) => i + 1); setMcSelected(null); }
+      if (mcIndex + 1 >= mcQuestions.length) {
+        setMcDone(true);
+        if (!mcAwarded) {
+          setMcAwarded(true);
+          setBadges((b) => { const n = b + 1; try { localStorage.setItem("lf_kids_badges", String(n)); } catch {} return n; });
+        }
+      } else { setMcIndex((i) => i + 1); setMcSelected(null); setMcHint(false); }
     }, 700);
   };
   const resetMc = () => { setMcIndex(0); setMcScore(0); setMcSelected(null); setMcDone(false); };
@@ -49,7 +58,16 @@ export default function KidsPage() {
   const tryMatch = (en: string, fa: string) => {
     if (matched[en]) return;
     const item = matchItems.find((x) => x.en === en);
-    if (item && item.fa === fa) setMatched((m) => ({ ...m, [en]: fa }));
+    if (item && item.fa === fa) {
+      setMatched((m) => {
+        const next = { ...m, [en]: fa };
+        if (Object.keys(next).length === matchItems.length && !matchAwarded) {
+          setMatchAwarded(true);
+          setBadges((b) => { const n = b + 1; try { localStorage.setItem("lf_kids_badges", String(n)); } catch {} return n; });
+        }
+        return next;
+      });
+    }
     setSelectedLeft(null);
   };
   const handleRight = (fa: string) => {
@@ -231,6 +249,10 @@ export default function KidsPage() {
               <div className="text-sm text-slate-500">سؤال {faNum(mcIndex + 1)} از {faNum(mcQuestions.length)}</div>
               <div className="text-2xl font-black text-indigo-700 mt-2" dir="ltr">{mcQ.en}</div>
               <SpeakButtons text={mcQ.en} className="mt-1 justify-center" />
+              <div className="mt-2 flex justify-center">
+                <button onClick={() => setMcHint(true)} disabled={mcHint} className="px-3 py-1 rounded-xl bg-white border text-xs font-black">💡 راهنما</button>
+              </div>
+              {mcHint && <div className="mt-1 text-xs font-black text-indigo-600">حرف اول: {mcQ.correct.charAt(0)}</div>}
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {mcQ.opts.map((opt) => {
                   const isCorrect = opt === mcQ.correct;
@@ -305,6 +327,7 @@ export default function KidsPage() {
         </div>
       </Section>
 
+      <div className="mt-4 text-center text-sm font-black text-amber-600">🏅 نشان‌ها: {faNum(badges)}</div>
       <div className="mt-8 text-center flex gap-2 justify-center flex-wrap">
         <Link href="/phonics" className="px-5 py-2.5 rounded-2xl btn-magic text-white font-black">🔤 فونیکس</Link>
         <Link href="/numbers" className="px-5 py-2.5 rounded-2xl bg-white border font-black">🔢 اعداد</Link>

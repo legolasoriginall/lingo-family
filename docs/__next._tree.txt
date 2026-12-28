@@ -3,4 +3,8 @@
 :HL["https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap","style"]
 :HL["/lingo-family/images/hero-kids.jpg","image",{"imageSrcSet":"/lingo-family/images/hero-kids-480.webp 480w, /lingo-family/images/hero-kids-800.webp 800w, /lingo-family/images/hero-kids-1200.webp 1200w","imageSizes":"(min-width: 1024px) 600px, 100vw","fetchPriority":"high"}]
 1:[["children",{"s":"__PAGE__","h":128}]]
+<<<<<<< HEAD
 0:{"b":"-ZvNEZFi4WMR0b4HdfDP0","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+=======
+0:{"b":"Cr7P-GSC9qqXt-_gz3yG-","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+>>>>>>> 7d9b1c16 (Add badges and hint to kids games)
