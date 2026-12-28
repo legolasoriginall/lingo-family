@@ -3,4 +3,8 @@
 :HL["https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"writing-templates","h":64,"c":"$Q2"}]]
-0:{"b":"1knFCFNqiCQQY6TM45pVG","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+<<<<<<< HEAD
+0:{"b":"jnHqd6HHdPuIR_2B1lOtS","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+=======
+0:{"b":"JOv9mPFr4WTw3e89JbZVi","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+>>>>>>> c52cbd1 (Remove all lint warnings (lazy state init, deferred effects))
