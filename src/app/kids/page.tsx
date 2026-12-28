@@ -1,5 +1,7 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
+function shuffle<T>(arr: T[]): T[] { return [...arr].sort(() => Math.random() - 0.5); }
 import { SpeakButtons } from "@/components/speak";
 import { STATS, faNum } from "@/lib/stats";
 import {
@@ -8,6 +10,47 @@ import {
 } from "@/lib/kids";
 
 export default function KidsPage() {
+  // ----- Multiple-choice quiz (colors) -----
+  const colorItems = KIDS_COLORS;
+  const mcQuestions = colorItems.slice(0, 8).map((c, idx) => {
+    const distractors = colorItems.filter((x) => x.en !== c.en).slice(idx % (colorItems.length - 1), idx % (colorItems.length - 1) + 3).map((x) => x.fa);
+    const opts = shuffle([c.fa, ...distractors.slice(0, 3)]);
+    return { en: c.en, correct: c.fa, opts };
+  });
+  const [mcIndex, setMcIndex] = useState(0);
+  const [mcScore, setMcScore] = useState(0);
+  const [mcSelected, setMcSelected] = useState<string | null>(null);
+  const [mcDone, setMcDone] = useState(false);
+  const mcQ = mcQuestions[mcIndex];
+  const handleMc = (opt: string) => {
+    if (mcSelected) return;
+    setMcSelected(opt);
+    if (opt === mcQ.correct) setMcScore((s) => s + 1);
+    setTimeout(() => {
+      if (mcIndex + 1 >= mcQuestions.length) setMcDone(true);
+      else { setMcIndex((i) => i + 1); setMcSelected(null); }
+    }, 700);
+  };
+  const resetMc = () => { setMcIndex(0); setMcScore(0); setMcSelected(null); setMcDone(false); };
+
+  // ----- Matching quiz (colors) -----
+  const matchItems = colorItems.slice(0, 6);
+  const [leftOrder] = useState(() => shuffle(matchItems.map((x) => x.en)));
+  const [rightOrder] = useState(() => shuffle(matchItems.map((x) => x.fa)));
+  const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
+  const [matched, setMatched] = useState<Record<string, string>>({});
+  const matchScore = Object.keys(matched).length;
+  const handleLeft = (en: string) => { if (matched[en]) return; setSelectedLeft(en); };
+  const handleRight = (fa: string) => {
+    if (!selectedLeft) return;
+    const item = matchItems.find((x) => x.en === selectedLeft);
+    if (item && item.fa === fa) {
+      setMatched((m) => ({ ...m, [selectedLeft]: fa }));
+    }
+    setSelectedLeft(null);
+  };
+  const resetMatch = () => { setSelectedLeft(null); setMatched({}); };
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">👶 پایهٔ کودکان</h1>
@@ -163,6 +206,76 @@ export default function KidsPage() {
               <SpeakButtons text={k.lines.join(" ")} className="mt-2" />
             </div>
           ))}
+        </div>
+      </Section>
+
+      <Section title="📝 آزمون چندگزینه‌ای (رنگ‌ها)" count={mcQuestions.length}>
+        <div className="max-w-md mx-auto bg-white rounded-2xl border p-4 text-center">
+          {mcDone ? (
+            <div>
+              <div className="text-4xl">🏅</div>
+              <div className="font-black text-xl mt-2">امتیاز: {faNum(mcScore)} از {faNum(mcQuestions.length)}</div>
+              <button onClick={resetMc} className="mt-3 px-5 py-2 rounded-2xl btn-magic text-white font-black">دوباره</button>
+            </div>
+          ) : (
+            <>
+              <div className="text-sm text-slate-500">سؤال {faNum(mcIndex + 1)} از {faNum(mcQuestions.length)}</div>
+              <div className="text-2xl font-black text-indigo-700 mt-2" dir="ltr">{mcQ.en}</div>
+              <SpeakButtons text={mcQ.en} className="mt-1 justify-center" />
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {mcQ.opts.map((opt) => {
+                  const isCorrect = opt === mcQ.correct;
+                  const isSelected = opt === mcSelected;
+                  let cls = "bg-white border";
+                  if (mcSelected) {
+                    if (isCorrect) cls = "bg-emerald-100 border-emerald-400";
+                    else if (isSelected) cls = "bg-rose-100 border-rose-400";
+                  }
+                  return (
+                    <button key={opt} onClick={() => handleMc(opt)} disabled={!!mcSelected}
+                      className={`px-4 py-2.5 rounded-xl font-black border ${cls}`}>{opt}</button>
+                  );
+                })}
+              </div>
+              <div className="mt-2 text-xs font-black text-slate-400">امتیاز: {faNum(mcScore)}</div>
+            </>
+          )}
+        </div>
+      </Section>
+
+      <Section title="🔗 بازی تطبیق (رنگ‌ها)" count={matchItems.length}>
+        <div className="max-w-2xl mx-auto">
+          <div className="flex justify-between items-center mb-2 text-sm font-black text-slate-500">
+            <span>تطبیق‌یافته: {faNum(matchScore)} از {faNum(matchItems.length)}</span>
+            <button onClick={resetMatch} className="px-3 py-1 rounded-xl bg-white border text-xs">از نو</button>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              {leftOrder.map((en) => {
+                const done = !!matched[en];
+                const active = selectedLeft === en;
+                return (
+                  <button key={en} onClick={() => handleLeft(en)} disabled={done}
+                    className={`w-full px-4 py-2.5 rounded-xl font-en font-bold border text-left ${done ? "bg-emerald-100 border-emerald-400 line-through" : active ? "bg-indigo-100 border-indigo-400" : "bg-white"}`} dir="ltr">
+                    {en} {done && "✓"}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="space-y-2">
+              {rightOrder.map((fa) => {
+                const done = Object.values(matched).includes(fa);
+                return (
+                  <button key={fa} onClick={() => handleRight(fa)} disabled={done}
+                    className={`w-full px-4 py-2.5 rounded-xl font-black border ${done ? "bg-emerald-100 border-emerald-400 line-through" : "bg-white"}`}>
+                    {fa} {done && "✓"}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          {selectedLeft && <div className="mt-2 text-center text-xs text-indigo-600 font-black">انتخاب شده: {selectedLeft} — رنگ فارسی را بزن</div>}
+          {matchScore === matchItems.length && <div className="mt-3 text-center text-emerald-600 font-black">🎉 همه تطبیق یافت!</div>}
         </div>
       </Section>
 
