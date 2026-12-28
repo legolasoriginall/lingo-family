@@ -7,6 +7,7 @@ import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
 import { SpeakButtons } from "@/components/speak";
 import { getDone, getProfile } from "@/lib/client";
 import { COURSE_STAGES } from "@/lib/course";
+import { DAILY_ROUTINE, COMMON_PITFALLS, SUCCESS_TIPS } from "@/lib/learn-zero";
 const FIRST_WORDS = (() => {
   const out: { en: string; fa: string; emoji: string }[] = [];
   for (const b of SEED_BOOKS) {
@@ -103,6 +104,17 @@ export default function BeginnerPage() {
       </div>
 
       {/* 12 stages with ticking */}
+      {/* برنامهٔ صفر تا صد */}
+      <div className="mt-6 rounded-2xl border bg-white p-4">
+        <div className="font-black text-[15px] mb-2">🚀 برنامهٔ صفر تا صد</div>
+        <div className="text-[12px] text-slate-600 leading-6 mb-2">📅 برنامهٔ روزانه (۲۰ دقیقه):</div>
+        <ul className="text-[12px] text-slate-700 leading-6 list-disc pr-5">{DAILY_ROUTINE.map((x, i) => <li key={i}>{x}</li>)}</ul>
+        <div className="text-[12px] text-slate-600 leading-6 mt-2 mb-1">⚠️ اشتباه‌های رایج:</div>
+        <ul className="text-[12px] text-slate-700 leading-6 list-disc pr-5">{COMMON_PITFALLS.slice(0, 3).map((x, i) => <li key={i}>{x}</li>)}</ul>
+        <div className="text-[12px] text-slate-600 leading-6 mt-2 mb-1">💡 نکته‌ها:</div>
+        <ul className="text-[12px] text-slate-700 leading-6 list-disc pr-5">{SUCCESS_TIPS.slice(0, 3).map((x, i) => <li key={i}>{x}</li>)}</ul>
+      </div>
+
       <h2 className="mt-8 font-black text-xl text-center">🗺️ ۱۲ مرحلهٔ مسیر (تیک بزن)</h2>
       <p className="text-center text-slate-500 text-xs mt-1">هر مرحله را که کامل کردی تیک بزن؛ «گام بعدی» معلم بر اساس همین تیک‌هاست.</p>
       <div className="mt-4 space-y-2">

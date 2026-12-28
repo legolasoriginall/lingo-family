@@ -1,5 +1,6 @@
 import { round5Answer } from "./tutor-round5";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
+import { LEARN_PHASES, learnZeroOverview, DAILY_ROUTINE, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { tutorExtra6 } from "./tutor-extra6";
 import { lookupWord, recommendLesson, type TutorOpts, type TutorReplyFull, type TutorReply, type TutorCtx, type TutorQuizQ } from "./tutor";
 import { sentenceQuiz, wordFormQuiz, phrasalQuiz, confusingQuiz, tenseQuiz, irregularQuiz, mistakesQuiz, collocationQuiz, prepositionQuiz, linkingQuiz, verbPatternQuiz, spellingQuiz, minimalPairQuiz, writingTemplateQuiz, readingQuiz } from "./quiz-more";
@@ -378,6 +379,17 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   // پیش از extra6 تا «صفر تا صد» به مسیر ۱۲۰ گامی قدیمی نرود.
   const zero = tutorZero(q, { ...opts, step: nextHeroStepNumber() });
   if (zero) return zero;
+
+  // ---- راهنمای صفر تا صد کامل (فازها، برنامهٔ روزانه، اشتباه‌های رایج، نکته‌ها) ----
+  if (/صفر تا صد|صفر تا صد کامل|نقشهٔ کامل|برنامهٔ کامل|از صفر|یادگیری کامل|مسیر کامل|فازهای یادگیری|برنامهٔ روزانه|اشتباه‌های رایج/i.test(q)) {
+    const phase = LEARN_PHASES[Math.min(Math.max(nextHeroStepNumber() - 1, 0), LEARN_PHASES.length - 1)];
+    return withCtx({
+      text: `${learnZeroOverview()}\n\n🎯 مرحلهٔ پیشنهادی برای تو: مرحلهٔ ${faNum(phase.n)} — ${phase.title} (${phase.cefr})\n${phase.goal}\n• ${phase.dailyTasks.slice(0, 3).join("\n• ")}\n\n📅 برنامهٔ روزانه:\n${DAILY_ROUTINE.join("\n")}\n\n⚠️ اشتباه‌های رایج:\n${COMMON_PITFALLS.slice(0, 3).join("\n")}\n\n💡 نکته‌ها:\n${SUCCESS_TIPS.slice(0, 3).join("\n")}\n\nبگو «گام ${faNum(phase.n)}» یا «گام بعدی» برای جزئیات.`,
+      speakEn: phase.goal,
+      link: { href: "/beginner", label: "راهنمای صفر تا صد 🚀" },
+      chips: ["گام بعدی ▶️", "📅 برنامهٔ امروز", "💡 یه نکته بگو"],
+    }, ctx);
+  }
 
   // ---- مهارت‌های تازه (تکیه/لحن/گفت‌وگوی روزمره): درخواست صریح، پس اول از همه ----
   const extra6 = tutorExtra6(q);
