@@ -3,8 +3,4 @@
 :HL["https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"spelling","h":64,"c":"$Q2"}]]
-<<<<<<< HEAD
-0:{"b":"GOWVK8JxkzumlCFSAoQxV","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
-=======
-0:{"b":"h5I3p8XCVCXuHWuqa8Sm_","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
->>>>>>> 954b16d7 (Sync /beginner stage ticks with /course step progress (single source))
+0:{"b":"4G7r-DWcTeBHzDo8LSyGN","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
