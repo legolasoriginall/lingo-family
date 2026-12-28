@@ -1,4 +1,5 @@
 import { MISTAKES_MORE } from "./mistakes-more";
+import { MISTAKES_MORE2 } from "./mistakes-more2";
 export type MistakeCat = "گرامر" | "واژه و حرف اضافه" | "ساختار جمله" | "تلفظ و املا";
 
 export type Mistake = {
@@ -102,7 +103,13 @@ const MISTAKES_BASE: Mistake[] = [
   M("happyness", "happiness", "y بعد از صامت به i تبدیل می‌شود: happy + ness → happiness.", "happy → happiness / easy → easily", "تلفظ و املا"),
 ];
 
-export const MISTAKES: Mistake[] = [...MISTAKES_BASE, ...MISTAKES_MORE];
+const MISTAKE_SEEN = new Set<string>();
+export const MISTAKES: Mistake[] = [...MISTAKES_BASE, ...MISTAKES_MORE, ...MISTAKES_MORE2].filter((m) => {
+  const key = m.wrong.trim().toLowerCase();
+  if (MISTAKE_SEEN.has(key)) return false;
+  MISTAKE_SEEN.add(key);
+  return true;
+});
 
 export function searchMistakes(q: string, cat?: string): Mistake[] {
   const s = q.trim().toLowerCase();

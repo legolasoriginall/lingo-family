@@ -51,3 +51,22 @@
 - Pages: `/small-talk`, `/functions`, `/stress`; linked from the header "بیشتر" menu, the mobile
   drawer, the roadmap library grid, the global search and the sitemap.
 - Counts flow through `STATS` → `npm run counts` → `counts.ts`.
+
+## Content modules added (round 7)
+
+- `src/lib/idioms-themes.ts` — +94 idioms in 10 themes (body, animals, weather, food, money,
+  time, home, colours, study, feelings) merged into `IDIOMS` with runtime de-duplication.
+- `src/lib/collocations-more2.ts` — +80 collocations in 8 new verb groups (bring, set, meet,
+  wear, write, play, work, show).
+- `src/lib/mistakes-more2.ts` — +63 Persian-speaker mistakes (articles, prepositions, tense,
+  state verbs, verb patterns).
+- `src/lib/confusing-more2.ts` — +27 confusing word pairs (say/tell, make/do, few/little …).
+- `src/lib/phrasal-more2.ts` — +59 phrasal verbs (turn on, put on, look for, give up …).
+- `src/lib/methods.ts` — 28 evidence-based learning techniques with why / steps / time / pitfall.
+- `src/app/methods/page.tsx` — `/methods` page with level filter, search and "pick one for today".
+- `src/lib/tutor-search.ts` — universal fallback: when no intent matches, the tutor searches all
+  datasets (idioms, phrasal verbs, collocations, linking words, mistakes, methods, small talk,
+  functions, confusing pairs) instead of answering "نمی‌دانم".
+- `src/lib/tutor-extra6.ts` — also handles method questions, multi-word phrase lookups
+  ("معنی spill the beans", "meet a deadline") and stress/register/small-talk requests.
+- All merged datasets de-duplicate at runtime, so no item can appear twice.

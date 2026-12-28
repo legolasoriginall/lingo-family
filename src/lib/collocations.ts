@@ -1,4 +1,5 @@
 import { COLLOCATIONS_EXTRA, COLLOCATION_GROUPS_EXTRA } from "./collocations-extra";
+import { COLLOCATIONS_MORE2, COLLOCATION_GROUPS_MORE2 } from "./collocations-more2";
 
 export type CollocationLevel = "پایه" | "متوسط" | "پیشرفته";
 
@@ -31,6 +32,7 @@ export const COLLOCATION_GROUPS: CollocationGroup[] = [
   { verb: "pay", fa: "پرداختن / توجه کردن", emoji: "💳", tip: "pay برای پول و توجه: pay attention, pay the bill" },
   { verb: "come", fa: "آمدن", emoji: "🚪", tip: "come برای آمدن و رسیدن: come home, come true" },
   ...COLLOCATION_GROUPS_EXTRA,
+  ...COLLOCATION_GROUPS_MORE2,
 ];
 
 const C = (
@@ -187,7 +189,12 @@ const COLLOCATIONS_BASE: Collocation[] = [
   C("come", "come to an end", "به پایان رسیدن", "The holiday came to an end.", "تعطیلات به پایان رسید.", "متوسط"),
 ];
 
-export const COLLOCATIONS: Collocation[] = [...COLLOCATIONS_BASE, ...COLLOCATIONS_EXTRA];
+const COLLOCATION_SEEN = new Set<string>();
+export const COLLOCATIONS: Collocation[] = [...COLLOCATIONS_BASE, ...COLLOCATIONS_EXTRA, ...COLLOCATIONS_MORE2].filter((c) => {
+  if (COLLOCATION_SEEN.has(c.id)) return false;
+  COLLOCATION_SEEN.add(c.id);
+  return true;
+});
 
 export function searchCollocations(q: string): Collocation[] {
   const s = q.trim().toLowerCase();

@@ -1,5 +1,6 @@
 import { CONFUSING_PAIRS_MORE } from "./confusing-words-more";
 import { CONFUSING_PAIRS_EXTRA } from "./confusing-words-extra";
+import { CONFUSING_PAIRS_MORE2, CONFUSING_PAIRS_MORE2B } from "./confusing-more2";
 export type ConfusingPair = {
   id: string;
   emoji: string;
@@ -211,7 +212,18 @@ const CONFUSING_PAIRS_BASE: ConfusingPair[] = [
     "for + مدت (two years) • since + نقطهٔ شروع (2019, Monday)."),
 ];
 
-export const CONFUSING_PAIRS: ConfusingPair[] = [...CONFUSING_PAIRS_BASE, ...CONFUSING_PAIRS_MORE, ...CONFUSING_PAIRS_EXTRA];
+const PAIR_IDS = new Set<string>();
+const PAIR_KEYS = new Set<string>();
+export const CONFUSING_PAIRS: ConfusingPair[] = [
+  ...CONFUSING_PAIRS_BASE, ...CONFUSING_PAIRS_MORE, ...CONFUSING_PAIRS_EXTRA,
+  ...CONFUSING_PAIRS_MORE2, ...CONFUSING_PAIRS_MORE2B,
+].filter((p) => {
+  const key = [p.a.w, p.b.w].map((w) => w.toLowerCase()).sort().join("/");
+  if (PAIR_IDS.has(p.id) || PAIR_KEYS.has(key)) return false;
+  PAIR_IDS.add(p.id);
+  PAIR_KEYS.add(key);
+  return true;
+});
 
 
 /** پیدا کردن جفت کلمهٔ گیج‌کننده داخل پرسش («فرق affect و effect چیه؟») — هر دو کلمه باید در پرسش باشند. */

@@ -7,6 +7,7 @@ import { ALL_PACK_WORDS, WORD_PACKS } from "./word-packs";
 import { SITUATIONS, findSituation, situationOfDay } from "./situations";
 import { WRITING_PROMPTS } from "./writing";
 import { tutorExtra6 } from "./tutor-extra6";
+import { universalSearch } from "./tutor-search";
 
 export type TutorQuizQ = {
   qEn: string; qFa: string; options: string[];
@@ -116,6 +117,7 @@ export const TUTOR_CHIPS = [
   "💬 با من small talk تمرین کن",
   "🎭 مؤدبانه چطور بگم؟",
   "🎵 تکیهٔ کلمه‌ها را یادم بده",
+  "🧠 روش یادگیری بهم بگو",
   "🗂️ واژه‌های موضوعی",
   "📅 برنامه امروز",
   "📅 برنامه هفتگی",
@@ -1659,6 +1661,9 @@ ${fa}
   } else if (ctx?.kind === "story") {
     suggestion = `• «ادامه داستان» یا «یه داستان دیگه» بخواه\n• «از من آزمون بگیر» یا «یه کلمه یادم بده» بگو`;
   }
+  const uni = universalSearch(q);
+  if (uni) return withCtx(uni, ctx);
+
   return withCtx({
     text: `هووم... دقیقاً متوجه نشدم 🤔 ولی نگران نباش! می‌توانی:\n${suggestion}\nیا «🚀 از صفر شروع کن» را بگو تا راهنمای کامل را ببینی!`,
     chips: [...TUTOR_CHIPS, "🚀 از صفر شروع کن", "🗺️ نقشه راه", "✍️ تمرین نوشتن", "🎧 تمرین شنیداری"],

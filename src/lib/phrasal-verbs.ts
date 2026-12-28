@@ -1,4 +1,5 @@
 import { PHRASAL_VERBS_MORE } from "./phrasal-verbs-more";
+import { PHRASAL_VERBS_MORE2 } from "./phrasal-more2";
 
 export type PhrasalVerb = {
   en: string;
@@ -184,7 +185,13 @@ const PHRASAL_VERBS_BASE: PhrasalVerb[] = [
   P("work on", "کار کردن روی چیزی", "روی پروژه‌ای تلاش کردن", "I'm working on my project.", "من روی پروژه‌ام کار می‌کنم.", "🛠️", "پایه"),
 ];
 
-export const PHRASAL_VERBS: PhrasalVerb[] = [...PHRASAL_VERBS_BASE, ...PHRASAL_VERBS_MORE];
+const PHRASAL_SEEN = new Set<string>();
+export const PHRASAL_VERBS: PhrasalVerb[] = [...PHRASAL_VERBS_BASE, ...PHRASAL_VERBS_MORE, ...PHRASAL_VERBS_MORE2].filter((p) => {
+  const key = p.en.trim().toLowerCase();
+  if (PHRASAL_SEEN.has(key)) return false;
+  PHRASAL_SEEN.add(key);
+  return true;
+});
 
 /** جست‌وجو در فعل‌های عبارتی با متن انگلیسی یا فارسی. */
 export function searchPhrasalVerbs(q: string): PhrasalVerb[] {

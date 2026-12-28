@@ -1,5 +1,6 @@
 import { seededPick, dailySeed } from "./advanced";
 import { IDIOMS_EXTRA } from "./idioms-extra";
+import { IDIOMS_THEMES } from "./idioms-themes";
 
 export type Idiom = {
   en: string;
@@ -110,7 +111,14 @@ const IDIOMS_BASE: Idiom[] = [
   I("so far", "تا به حال", "تا دور", "So far I have read three books.", "تا به حال سه کتاب خوانده‌ام.", "📈", "متوسط"),
 ];
 
-export const IDIOMS: Idiom[] = [...IDIOMS_BASE, ...IDIOMS_EXTRA];
+const IDIOM_SEEN = new Set<string>();
+/** همهٔ اصطلاح‌ها — با حذف تکراری‌ها در زمان اجرا تا هیچ عبارت دوباری نمایش داده نشود. */
+export const IDIOMS: Idiom[] = [...IDIOMS_BASE, ...IDIOMS_EXTRA, ...IDIOMS_THEMES].filter((i) => {
+  const key = i.en.trim().toLowerCase();
+  if (IDIOM_SEEN.has(key)) return false;
+  IDIOM_SEEN.add(key);
+  return true;
+});
 
 export function idiomOfDay(): Idiom {
   const list = seededPick(IDIOMS, 1, dailySeed() + "-idiom");
