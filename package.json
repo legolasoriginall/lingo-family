@@ -1,5 +1,5 @@
 {
-  "name": "lingo-family",
+  "name": "nextjs-postgresql-template",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -8,6 +8,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test scripts/test-kids-beginner.ts scripts/test-tutor-guide.ts scripts/test-learning-guide-dups.ts scripts/test-kids-match.ts",
+    "test:e2e": "playwright test",
     "counts": "tsx scripts/gen-counts.ts",
     "prebuild": "npm run counts"
   },
@@ -18,9 +19,11 @@
     "next": "16.4.6",
     "pg": "8.20.0",
     "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react-dom": "19.2.6",
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "4.1.17",
     "@types/node": "22.19.15",
     "@types/pg": "8.18.0",
@@ -31,7 +34,6 @@
     "eslint-config-next": "16.4.6",
     "postcss": "8.5.23",
     "tailwindcss": "4.1.17",
-    "tsx": "^4.23.16",
     "typescript": "5.9.3"
   }
 }
