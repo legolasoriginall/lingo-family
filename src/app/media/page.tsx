@@ -21,6 +21,8 @@ const EMBEDS = [
   { title: "Numbers", q: "counting 1 to 10 english song" },
   { title: "Phonics", q: "phonics for kids english" },
   { title: "Greetings", q: "english greetings for beginners" },
+  { title: "Phonics", q: "phonics sounds for kids" },
+  { title: "Stories", q: "short english stories for beginners" },
 ];
 
 const ANIMS = [
