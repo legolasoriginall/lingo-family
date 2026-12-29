@@ -18,6 +18,7 @@ const STOP = new Set([
   "بده", "بگو", "بگویم", "میخوام", "می‌خوام", "میخواهم", "چی", "چه", "کدام", "چطور",
   "چگونه", "چجوری", "کنم", "کردن", "کن", "شه", "است", "هست", "بهترین", "های", "ها",
   "هایی", "بودن", "داره", "دارم", "هستم", "باشه",
+  "برنامه", "برنامه‌ریزی", "پلن", "مسیر", "روتین", "تمرین", "قدم", "شروع", "بدم", "بدهم",
 ]);
 
 /** فقط وقتی کاربر دربارهٔ «یاد گرفتن» به‌صورت موضوعی می‌پرسد. */
@@ -48,12 +49,13 @@ function bestCategory(tokens: string[]): string | null {
   return label;
 }
 
-export function tutorRound15(raw: string): TutorReply | null {
-  const q = raw.trim();
-  if (!q || AVOID.test(q) || !TIP_INTENT.test(q)) return null;
+/** نتیجهٔ جست‌وجوی موضوعی: برچسب موضوع، واژه‌های کلیدی و حداکثر ۳ نکته. */
+export type TopicTipResult = { label: string; tokens: string[]; tips: StudyTip[] };
 
-  const tokens = faTokens(q);
-  if (!tokens.length) return null; // مثل «یه نکته بگو» → به هندلر نکتهٔ تصادفی واگذار می‌شود.
+/** جست‌وجوی خالصِ نکته بر اساس واژه‌های موضوعی (بدون دروازهٔ intent) — مصرف مشترک دور ۱۵ و ۱۶. */
+export function searchTopicTips(raw: string): TopicTipResult | null {
+  const tokens = faTokens(raw);
+  if (!tokens.length) return null;
 
   const scored = ALL_TIPS.map((t) => {
     const hay = `${t.t} ${t.d} ${t.cat}`;
@@ -77,12 +79,29 @@ export function tutorRound15(raw: string): TutorReply | null {
     if (!picked.includes(t)) picked.push(t);
   }
 
-  const catHit = bestCategory(tokens);
-  const label = catHit ?? tokens[0];
-  const body = picked.map((t, i) => `${faNum(i + 1)}. ${t.e} ${t.t}\n${t.d}`).join("\n\n");
+  const label = bestCategory(tokens) ?? tokens[0];
+  return { label, tokens, tips: picked };
+}
+
+/** واژه‌های موضوعیِ یک پرسش (برای ماژول‌های دیگر مثل دور شانزدهم). */
+export function topicTokens(raw: string): string[] {
+  return faTokens(raw);
+}
+
+/** عبارت‌های خارج از حیطهٔ بازیابی موضوعی (استفادهٔ مشترک دور ۱۵ و ۱۶). */
+export const TOPIC_AVOID = AVOID;
+
+export function tutorRound15(raw: string): TutorReply | null {
+  const q = raw.trim();
+  if (!q || AVOID.test(q) || !TIP_INTENT.test(q)) return null;
+
+  const r = searchTopicTips(q);
+  if (!r) return null; // مثل «یه نکته بگو» → به هندلر نکتهٔ تصادفی واگذار می‌شود.
+
+  const body = r.tips.map((t, i) => `${faNum(i + 1)}. ${t.e} ${t.t}\n${t.d}`).join("\n\n");
 
   return {
-    text: `💡 ${faNum(picked.length)} نکته دربارهٔ «${label}»:\n\n${body}\n\nبرای نکته‌های بیشتر بگو «نکته» یا موضوع دیگری را نام ببر.`,
+    text: `💡 ${faNum(r.tips.length)} نکته دربارهٔ «${r.label}»:\n\n${body}\n\nبرای نکته‌های بیشتر بگو «نکته» یا موضوع دیگری را نام ببر.`,
     link: { href: "/tips", label: "همهٔ نکته‌ها 💡" },
     chips: ["💡 یه نکته بگو", "📅 برنامه امروز", "از من آزمون بگیر 📝"],
   };
