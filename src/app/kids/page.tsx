@@ -415,14 +415,14 @@ export default function KidsPage() {
                 const done = !!matched[en];
                 const active = selectedLeft === en;
                 return (
-                  <button key={en} onClick={() => handleLeft(en)} disabled={done}
+                  <button key={en} onClick={() => { handleLeft(en); if (audioMode) playWord(en); }} disabled={done}
                     draggable={!done}
                     onDragStart={(e) => { e.dataTransfer.setData("text/plain", en); setSelectedLeft(en); }}
                     aria-label={audioMode ? `پخش ${en}` : en}
                     aria-pressed={active}
                     className={`w-full px-4 py-2.5 rounded-xl font-en font-bold border text-left touch-manipulation select-none ${done ? "bg-emerald-100 border-emerald-400 line-through" : active ? "bg-indigo-100 border-indigo-400" : "bg-white"}`} dir="ltr">
                     {audioMode ? (
-                      <span onClick={(e) => { e.stopPropagation(); playWord(en); }} className="inline-flex items-center gap-2">🔊 <span className="text-xs">{done ? "✓" : ""}</span></span>
+                      <span className="inline-flex items-center gap-2">🔊 {en} {done && "✓"}</span>
                     ) : (
                       <>{en} {done && "✓"}</>
                     )}
