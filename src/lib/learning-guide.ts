@@ -23,7 +23,6 @@ export const LEARNING_PITFALLS = [
   "I am agree with you → I agree with you (agree فعل است).",
   "I have 20 years → I am 20 years old (سن با be می‌آید).",
   "He is more intelligent than her → He is more intelligent than she is (مقایسهٔ کامل).",
-  "I have 20 years → I am 20 years old (سن با be می‌آید).",
 ];
 
 
