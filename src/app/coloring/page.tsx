@@ -29,9 +29,12 @@ export default function ColoringPage() {
   // بارگذاری رنگ‌های ذخیره‌شده هنگام تعویض صحنه
   useEffect(() => {
     const s = loadStore();
+    // خواندن localStorage فقط سمت مرورگر؛ انتقال به رندر باعث ناهم‌خوانی hydration می‌شود.
+    /* eslint-disable react-hooks/set-state-in-effect */
     setStore(s);
     setFills(s[sceneId] ?? {});
     setHistory([]);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [sceneId]);
 
   const persist = useCallback((next: Record<string, string>) => {

@@ -14,6 +14,8 @@ export default function KidsErrorsPage() {
   const weak = weakKidsTopics(stats);
   void statsRaw;
 
+  // هم‌گام‌سازی با حافظهٔ مرورگر هنگام تغییر مقدار ذخیره‌شده (فقط سمت کلاینت).
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setErrors(loadKidErrors()); }, [raw]);
 
   const toggleReveal = (id: string) => setRevealed((p) => ({ ...p, [id]: !p[id] }));

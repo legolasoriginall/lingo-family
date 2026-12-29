@@ -18,6 +18,8 @@ export function Confetti({ show, onDone }: { show: boolean; onDone?: () => void 
       size: 6 + Math.random() * 8,
       round: Math.random() > 0.5,
     }));
+    // قطعه‌ها فقط در مرورگر و یک‌بار هنگام نمایش تولید می‌شوند (تصادفی)؛ نمی‌توان به رندر منتقل کرد.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPieces(ps);
     const t = setTimeout(() => { setPieces([]); onDone?.(); }, 3200);
     return () => clearTimeout(t);

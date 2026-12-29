@@ -51,6 +51,8 @@ function Step({ s, done, toggle }: { s: CourseStep; done: boolean; toggle: () =>
 
 export default function CoursePage() {
   const [done, setDone] = useState<Done>({});
+  // خواندن پیشرفت ذخیره‌شده فقط سمت مرورگر؛ انتقال به رندر باعث ناهم‌خوانی hydration می‌شود.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setDone(load()); }, []);
   const [open, setOpen] = useState<number | null>(1);
   const [filter, setFilter] = useState<"all" | "todo" | "done">("all");

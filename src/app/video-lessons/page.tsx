@@ -24,6 +24,8 @@ export default function VideoLessonsPage() {
 
   const ep = useMemo(() => VIDEO_LESSONS.find((v) => v.id === epId) ?? null, [epId]);
 
+  // خواندن فهرست دیده‌شده‌ها فقط سمت مرورگر؛ انتقال به رندر باعث ناهم‌خوانی hydration می‌شود.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setWatched(loadWatched()); }, []);
 
   // خط زمانی پخش: هر گام ~۳٫۲ ثانیه (تقسیم بر سرعت)، با گویندگی و انیمیشن

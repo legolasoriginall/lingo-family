@@ -2,6 +2,7 @@ import { round5Answer } from "./tutor-round5";
 import { round11Answer } from "./tutor-round11";
 import { tutorRound12, round12Answer } from "./tutor-round12";
 import { tutorRound14 } from "./tutor-round14";
+import { tutorRound15 } from "./tutor-round15";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -622,6 +623,10 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
       }, t);
     }
   }
+
+  // ---- نکتهٔ موضوعی (دور پانزدهم): بازیابی مرتبط‌ترین نکته‌ها از میان همهٔ دسته‌ها ----
+  const r15 = tutorRound15(q);
+  if (r15) return withCtx(r15, ctx);
 
   // ---- توانایی‌های تکمیلی (زودهنگام، چون درخواست صریح‌اند): «چطور بگم…»، کالبدشکافی جمله، «من کجای مسیرم؟» ----
   // سؤال‌های «چطور ساعت/تاریخ/عدد را بگویم» پیش از جست‌وجوی جملهٔ عمومی، راهنمای عدد و ساعت بگیرند.

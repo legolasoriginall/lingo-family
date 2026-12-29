@@ -20,6 +20,8 @@ export default function PronunciationPractice() {
   useEffect(() => {
     const w = window as any;
     const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
+    // تشخیص پشتیبانی مرورگر فقط سمت کلاینت ممکن است؛ انتقال به رندر ناهم‌خوانی hydration می‌دهد.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSupported(!!Ctor);
   }, []);
 
