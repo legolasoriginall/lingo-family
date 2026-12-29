@@ -14,7 +14,7 @@ import type { TutorReply, TutorQuizQ } from "./tutor";
 const INTENT =
   /آزمون\s*(?:مقایسه|تفاوت)|امتحان\s*(?:مقایسه|تفاوت)|کوییز\s*(?:مقایسه|تفاوت)|(?:مقایسه|تفاوت).{0,15}(?:آزمون|امتحان|کوییز)|compare\s*quiz|comparison\s*quiz/i;
 /** عبارت‌هایی که در حیطهٔ این ماژول نیستند. */
-const AVOID = /ترجمه|چی بگم|چطور بگم|جمله بساز/;
+const AVOID = /ترجمه|چی بگم|چطور بگم|جمله بساز|صفت|comparative|superlative/i;
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
