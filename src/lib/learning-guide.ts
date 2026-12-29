@@ -20,7 +20,11 @@ export const LEARNING_PITFALLS = [
   "Make homework → Do homework (کارهای روزمره = do).",
   "Say me the truth → Tell me the truth (tell + شخص).",
   "Can I borrow your pen? (درست) / Can you lend me? (دهنده = lend).",
+  "I am agree with you → I agree with you (agree فعل است).",
+  "I have 20 years → I am 20 years old (سن با be می‌آید).",
+  "He is more intelligent than her → He is more intelligent than she is (مقایسهٔ کامل).",
 ];
+
 
 export const LEARNING_TIPS = [
   "هر کلمهٔ جدید را در ۳ جمله بساز.",
