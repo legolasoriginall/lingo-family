@@ -13,7 +13,7 @@ function shuffle<T>(arr: T[], seed = 1): T[] {
 }
 import { SpeakButtons } from "@/components/speak";
 import { STATS, faNum } from "@/lib/stats";
-import { useStoredValue } from "@/lib/browser";
+import { readStored } from "@/lib/browser";
 import {
   KIDS_BADGES_KEY,
   bumpKidsBadges,
@@ -29,11 +29,26 @@ import {
 } from "@/lib/kids";
 
 export default function KidsPage() {
+  const [mounted, setMounted] = useState(false);
+  const [badges, setBadges] = useState(0);
+  useEffect(() => {
+    setMounted(true); // eslint-disable-line react-hooks/set-state-in-effect
+    const refresh = () => setBadges(parseKidsBadges(readStored(KIDS_BADGES_KEY)));
+    refresh();
+    const handler = () => refresh();
+    window.addEventListener("storage", handler);
+    window.addEventListener("lf:browser-store", handler);
+    return () => {
+      window.removeEventListener("storage", handler);
+      window.removeEventListener("lf:browser-store", handler);
+    };
+  }, []);
+
   // ----- Multiple-choice quiz (colors) -----
   const colorItems = KIDS_COLORS;
   const mcQuestions = colorItems.slice(0, 8).map((c, idx) => {
     const distractors = colorItems.filter((x) => x.en !== c.en).slice(idx % (colorItems.length - 1), idx % (colorItems.length - 1) + 3).map((x) => x.fa);
-    const opts = shuffle([c.fa, ...distractors.slice(0, 3)], idx + 1);
+    const opts = mounted ? shuffle([c.fa, ...distractors.slice(0, 3)], idx + 1) : [c.fa, ...distractors.slice(0, 3)];
     return { en: c.en, correct: c.fa, opts };
   });
   const [mcIndex, setMcIndex] = useState(0);
@@ -41,8 +56,6 @@ export default function KidsPage() {
   const [mcSelected, setMcSelected] = useState<string | null>(null);
   const [mcDone, setMcDone] = useState(false);
   const [mcHint, setMcHint] = useState(false);
-  const badgesRaw = useStoredValue(KIDS_BADGES_KEY);
-  const badges = parseKidsBadges(badgesRaw);
   const [mcAwarded, setMcAwarded] = useState(false);
   const [matchAwarded, setMatchAwarded] = useState(false);
   const mcStartRef = useRef<number | null>(null);
@@ -83,8 +96,14 @@ export default function KidsPage() {
     [matchTopic],
   );
   const matchItems = useMemo(() => matchPool.slice(0, 6), [matchPool]);
-  const leftOrder = useMemo(() => shuffle(matchItems.map((x) => x.en), matchTopic.length + 1), [matchItems, matchTopic]);
-  const rightOrder = useMemo(() => shuffle(matchItems.map((x) => x.fa), matchTopic.length + 7), [matchItems, matchTopic]);
+  const [leftOrder, setLeftOrder] = useState<string[]>([]);
+  const [rightOrder, setRightOrder] = useState<string[]>([]);
+  useEffect(() => {
+    const en = matchItems.map((x) => x.en);
+    const fa = matchItems.map((x) => x.fa);
+    setLeftOrder(mounted ? shuffle(en, matchTopic.length + 1) : en); // eslint-disable-line react-hooks/set-state-in-effect
+    setRightOrder(mounted ? shuffle(fa, matchTopic.length + 7) : fa);
+  }, [mounted, matchItems, matchTopic]);
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matched, setMatched] = useState<Record<string, string>>({});
   const matchScore = Object.keys(matched).length;
@@ -283,13 +302,13 @@ export default function KidsPage() {
         </div>
       </Section>
 
-      <Section id="kids-quiz" title="📝 آزمون چندگزینه‌ای (رنگ‌ها)" count={mcQuestions.length}>
+      {mounted && (<Section id="kids-quiz" title="📝 آزمون چندگزینه‌ای (رنگ‌ها)" count={mcQuestions.length}>
         <div className="max-w-md mx-auto bg-white rounded-2xl border p-4 text-center">
           {mcDone ? (
             <div>
               <div className="text-4xl">🏅</div>
               <div className="font-black text-xl mt-2">امتیاز: {faNum(mcScore)} از {faNum(mcQuestions.length)}</div>
-              <button onClick={resetMc} className="mt-3 px-5 py-2 rounded-xl btn-magic text-white font-black">دوباره</button>
+              <button onClick={resetMc} className="mt-3 px-5 py-2 rounded-2xl btn-magic text-white font-black">دوباره</button>
             </div>
           ) : (
             <>
@@ -320,8 +339,9 @@ export default function KidsPage() {
           )}
         </div>
       </Section>
+      )}
 
-      <Section id="kids-match" title="🔗 بازی تطبیق" count={matchItems.length}>
+      {mounted && (<Section id="kids-match" title="🔗 بازی تطبیق" count={matchItems.length}>
         <div className="max-w-2xl mx-auto">
           <div className="flex flex-wrap gap-2 justify-center mb-3">
             {[
@@ -373,6 +393,7 @@ export default function KidsPage() {
           {matchScore === matchItems.length && <div className="mt-3 text-center text-emerald-600 font-black">🎉 همه تطبیق یافت!</div>}
         </div>
       </Section>
+      )}
 
       <div className="mt-4 text-center text-sm font-black text-amber-600">🏅 نشان‌ها: {faNum(badges)}</div>
       <div className="mt-8 text-center flex gap-2 justify-center flex-wrap">
