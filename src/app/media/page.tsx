@@ -23,6 +23,8 @@ const EMBEDS = [
   { title: "Greetings", q: "english greetings for beginners" },
   { title: "Phonics", q: "phonics sounds for kids" },
   { title: "Stories", q: "short english stories for beginners" },
+  { title: "Vocabulary", q: "english vocabulary for beginners" },
+  { title: "Grammar", q: "basic english grammar for beginners" },
 ];
 
 const ANIMS = [
