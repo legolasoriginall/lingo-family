@@ -66,6 +66,16 @@ export default function KidsPage() {
   const [mcHint, setMcHint] = useState(false);
   const [mcAwarded, setMcAwarded] = useState(false);
   const [matchAwarded, setMatchAwarded] = useState(false);
+  useEffect(() => {
+    try {
+      setCbMode(localStorage.getItem("lf_kids_cb") === "1");
+      const raw = localStorage.getItem("lf_kids_streak");
+      const s = raw ? JSON.parse(raw) : {};
+      const today = new Date().toISOString().slice(0, 10);
+      if (s && s.lastDate === today) { setStreak(s.streak || 0); setDailyDone(true); }
+      else { setStreak(s?.streak || 0); setDailyDone(false); }
+    } catch {}
+  }, []);
   const mcStartRef = useRef<number | null>(null);
   const matchStartRef = useRef<number | null>(null);
   const roundErrorsRef = useRef(0);
@@ -104,6 +114,12 @@ export default function KidsPage() {
   const [lastMiss, setLastMiss] = useState<{ en: string; fa: string; chosen: string } | null>(null);
   const [newRecord, setNewRecord] = useState(false);
   const [showRaise, setShowRaise] = useState(false);
+  const [twoPlayer, setTwoPlayer] = useState(false);
+  const [players, setPlayers] = useState([0, 0]);
+  const [currentPlayer, setCurrentPlayer] = useState(0);
+  const [cbMode, setCbMode] = useState(false);
+  const [streak, setStreak] = useState(0);
+  const [dailyDone, setDailyDone] = useState(false);
   const matchItems = useMemo(() => {
     const pool =
       matchTopic === "shapes" ? KIDS_SHAPES :
@@ -135,6 +151,7 @@ export default function KidsPage() {
     const item = matchItems.find((x) => x.en === en);
     const topic = matchTopic as KidsMatchTopic;
     if (item && item.fa === fa) {
+      if (twoPlayer) { setPlayers((p) => { const n = [...p]; n[currentPlayer] = n[currentPlayer] + 1; return n; }); setCurrentPlayer((c) => (c + 1) % 2); }
       setMatched((m) => {
         const next = { ...m, [en]: fa };
         const finished = Object.keys(next).length === matchItems.length;
@@ -149,6 +166,20 @@ export default function KidsPage() {
           setCelebrate(true);
           try { window.speechSynthesis?.cancel(); const u = new SpeechSynthesisUtterance("Great job!"); u.lang = "en-US"; window.speechSynthesis?.speak(u); } catch {}
           setTimeout(() => setCelebrate(false), 2500);
+          // streak + daily goal
+          try {
+            const today = new Date().toISOString().slice(0, 10);
+            const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+            const raw = localStorage.getItem("lf_kids_streak");
+            const s = raw ? JSON.parse(raw) : {};
+            let newStreak = 1;
+            if (s.lastDate === today) newStreak = s.streak || 1;
+            else if (s.lastDate === yesterday) newStreak = (s.streak || 0) + 1;
+            const ns = { lastDate: today, streak: newStreak, dailyDone: true };
+            localStorage.setItem("lf_kids_streak", JSON.stringify(ns));
+            setStreak(newStreak); setDailyDone(true);
+          } catch {}
+          if (twoPlayer) { /* keep scores */ }
           // new record check
           const best = stats.match[topic]?.best ?? 0;
           if (duration && (best === 0 || duration <= best)) setNewRecord(true);
@@ -175,9 +206,19 @@ export default function KidsPage() {
     if (!selectedLeft) return;
     tryMatch(selectedLeft, fa);
   };
-  const resetMatch = () => { setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; setCelebrate(false); setLastMiss(null); setNewRecord(false); setShowRaise(false); roundErrorsRef.current = 0; };
-  const shuffleAgain = () => { setShuffleKey((k) => k + 1); setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; setLastMiss(null); setShowRaise(false); roundErrorsRef.current = 0; };
+  const resetMatch = () => { setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; setCelebrate(false); setLastMiss(null); setNewRecord(false); setShowRaise(false); roundErrorsRef.current = 0; setPlayers([0,0]); setCurrentPlayer(0); };
+  const shuffleAgain = () => { setShuffleKey((k) => k + 1); setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; setLastMiss(null); setShowRaise(false); roundErrorsRef.current = 0; setPlayers([0,0]); setCurrentPlayer(0); };
   const playWord = (text: string) => { try { window.speechSynthesis?.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.8; window.speechSynthesis?.speak(u); } catch {} };
+  const isTopicUnlocked = (id: string) => {
+    if (id === "colors" || id === "shapes") return true;
+    const s = loadKidsStats();
+    const c = s.match.colors; const sh = s.match.shapes;
+    const cTot = (c?.correct || 0) + (c?.wrong || 0);
+    const shTot = (sh?.correct || 0) + (sh?.wrong || 0);
+    const cOk = !!c && cTot >= 4 && c.correct / Math.max(1, cTot) >= 0.8;
+    const shOk = !!sh && shTot >= 4 && sh.correct / Math.max(1, shTot) >= 0.8;
+    return cOk && shOk;
+  };
   const selectMatchTopic = (id: string) => {
     setMatchTopic(id);
     setSelectedLeft(null);
@@ -189,6 +230,8 @@ export default function KidsPage() {
     setLastMiss(null);
     setShowRaise(false);
     roundErrorsRef.current = 0;
+    setPlayers([0,0]);
+    setCurrentPlayer(0);
   };
 
   return (
@@ -407,9 +450,9 @@ export default function KidsPage() {
               { id: "ordinals", label: "🏅 ترتیبی" },
               { id: "phrases", label: "🗣️ مکالمه" },
             ].map((t) => (
-              <button key={t.id} onClick={() => selectMatchTopic(t.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black border ${matchTopic === t.id ? "bg-indigo-100 border-indigo-400 text-indigo-700" : "bg-white"}`}>
-                {t.label}
+              <button key={t.id} onClick={() => isTopicUnlocked(t.id) && selectMatchTopic(t.id)} disabled={!isTopicUnlocked(t.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-black border ${!isTopicUnlocked(t.id) ? "bg-slate-100 text-slate-400 cursor-not-allowed" : matchTopic === t.id ? "bg-indigo-100 border-indigo-400 text-indigo-700" : "bg-white"}`}>
+                {isTopicUnlocked(t.id) ? t.label : `🔒 ${t.label}`}
               </button>
             ))}
           </div>
@@ -424,8 +467,15 @@ export default function KidsPage() {
               ))}
             </span>
             <button onClick={() => setAudioMode((v) => !v)} className={`px-3 py-1 rounded-xl border ${audioMode ? "bg-indigo-100 border-indigo-400" : "bg-white"}`}>{audioMode ? "🎧 شنیداری: روشن" : "🎧 شنیداری: خاموش"}</button>
+            <button onClick={() => { setTwoPlayer((v) => !v); setPlayers([0,0]); setCurrentPlayer(0); }} className={`px-3 py-1 rounded-xl border ${twoPlayer ? "bg-indigo-100 border-indigo-400" : "bg-white"}`}>{twoPlayer ? "👥 دو نفره: روشن" : "👥 دو نفره: خاموش"}</button>
+            <button onClick={() => { const n = !cbMode; setCbMode(n); try { localStorage.setItem("lf_kids_cb", n ? "1" : "0"); } catch {} }} className={`px-3 py-1 rounded-xl border ${cbMode ? "bg-indigo-100 border-indigo-400" : "bg-white"}`}>{cbMode ? "🎨 کم‌بینا: روشن" : "🎨 کم‌بینا: خاموش"}</button>
             <button onClick={shuffleAgain} className="px-3 py-1 rounded-xl bg-white border">🔀 دوباره چینش</button>
             {(() => { const s = loadKidsStats(); const b = s.match[matchTopic as KidsMatchTopic]?.best; return b ? <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">🏆 بهترین: {faNum(b)}s</span> : null; })()}
+          </div>
+          <div className="mb-3 flex flex-wrap gap-2 justify-center text-xs font-black">
+            <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">🔥 استریک: {faNum(streak)} روز</span>
+            <span className={`px-3 py-1 rounded-xl border ${dailyDone ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-white"}`}>🎯 هدف امروز: {dailyDone ? "✓" : "○"}</span>
+            {twoPlayer && <span className="px-3 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700">بازیکن ۱: {faNum(players[0])} | بازیکن ۲: {faNum(players[1])} (نوبت: {faNum(currentPlayer + 1)})</span>}
           </div>
           {celebrate && <div className="mb-3 text-center text-2xl font-black text-emerald-600 animate-bounce" role="status" aria-live="polite">🎉 همه تطبیق یافت!</div>}
           {newRecord && <div className="mb-3 text-center text-sm font-black text-amber-600" role="status">🏆 رکورد جدید!</div>}
@@ -443,7 +493,7 @@ export default function KidsPage() {
                     onDragStart={(e) => { e.dataTransfer.setData("text/plain", en); setSelectedLeft(en); }}
                     aria-label={audioMode ? `پخش ${en}` : en}
                     aria-pressed={active}
-                    className={`w-full px-4 py-2.5 rounded-xl font-en font-bold border text-left touch-manipulation select-none ${done ? "bg-emerald-100 border-emerald-400 line-through" : active ? "bg-indigo-100 border-indigo-400" : "bg-white"}`} dir="ltr">
+                    className={`w-full px-4 py-2.5 rounded-xl font-en font-bold border text-left touch-manipulation select-none ${cbMode ? "border-dashed border-2" : ""} ${done ? "bg-emerald-100 border-emerald-400 line-through" : active ? "bg-indigo-100 border-indigo-400" : "bg-white"}`} dir="ltr">
                     {audioMode ? (
                       <span className="inline-flex items-center gap-2">🔊 {done ? "✓" : ""}</span>
                     ) : (
