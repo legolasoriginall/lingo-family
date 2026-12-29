@@ -51,7 +51,7 @@ export function tutorRound14(raw: string): TutorReplyFull | null {
   if (!q) return null;
 
   // ── متضاد ──
-  if (/متضاد|مخالف|opposite/i.test(q) && !/آزمون|کوییز|quiz|تست/i.test(q)) {
+  if (/متضاد|مخالف|opposite/i.test(q) && !/آزمون|کوییز|quiz|تست|امتحان/i.test(q)) {
     const t = target(q, /متضاد|مخالف|opposite|ِ|را|چیست|چیه|یعنی|کلمهٔ?|واژهٔ?|the|of|what|is/gi);
     const p = t ? findAntonymPair(t) : null;
     if (p) {
