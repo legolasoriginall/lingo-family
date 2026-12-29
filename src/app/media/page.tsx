@@ -1,12 +1,14 @@
 import Link from "next/link";
 
 const VIDEOS = [
-  { title: "Alphabet & Phonics (BBC)", channel: "BBC Learning English", url: "https://www.youtube.com/@bbclearningenglish", emoji: "🔤" },
+  { title: "Alphabet & Phonics", channel: "BBC Learning English", url: "https://www.youtube.com/@bbclearningenglish", emoji: "🔤" },
   { title: "English Grammar in Use", channel: "English with Lucy", url: "https://www.youtube.com/@EnglishwithLucy", emoji: "🧠" },
   { title: "Pronunciation Training", channel: "Rachel's English", url: "https://www.youtube.com/@rachelsenglish", emoji: "🎤" },
   { title: "Vocabulary Builder", channel: "VOA Learning English", url: "https://www.youtube.com/@VOALearningEnglish", emoji: "📚" },
   { title: "Listening Practice", channel: "TED-Ed", url: "https://www.youtube.com/@TEDEd", emoji: "🎧" },
   { title: "Kids English Songs", channel: "Super Simple Songs", url: "https://www.youtube.com/@SuperSimpleSongs", emoji: "🎵" },
+  { title: "6 Minute English", channel: "BBC Learning English", url: "https://www.youtube.com/playlist?list=PLcetZ6gSk969gF-P5n90HhV2FSHq0v0fH", emoji: "⏱️" },
+  { title: "Grammar Lessons", channel: "Learn English with Emma", url: "https://www.youtube.com/@LearnEnglishwithEmma", emoji: "📐" },
 ];
 
 const ANIMS = [
@@ -15,6 +17,8 @@ const ANIMS = [
   { word: "Speak", fa: "حرف بزن", color: "from-fuchsia-500 to-pink-600" },
   { word: "Read", fa: "بخوان", color: "from-amber-400 to-orange-600" },
 ];
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 export default function MediaPage() {
   return (
@@ -36,6 +40,31 @@ export default function MediaPage() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="text-xl font-black mb-4">🔤 انیمیشن الفبا</h2>
+        <div className="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-13 gap-2">
+          {ALPHABET.map((l, i) => (
+            <div key={l} className="rounded-2xl bg-white border shadow p-3 text-center font-black font-en text-xl text-indigo-600 card-hover animate-pulse" style={{ animationDelay: `${i * 0.05}s` }}>
+              {l}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="text-xl font-black mb-4">🧠 انیمیشن گرامر (زمان)</h2>
+        <div className="bg-white rounded-3xl p-6 border shadow">
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-700 font-bold text-sm">Past</span>
+            <span className="text-slate-400">→</span>
+            <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-sm">Present</span>
+            <span className="text-slate-400">→</span>
+            <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-bold text-sm">Future</span>
+          </div>
+          <p className="mt-3 text-sm text-slate-500">انیمیشن نشان می‌دهد زمان چگونه از گذشته به حال و آینده می‌رود.</p>
         </div>
       </section>
 
