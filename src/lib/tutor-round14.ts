@@ -90,7 +90,7 @@ export function tutorRound14(raw: string): TutorReplyFull | null {
   }
 
   // ── جمع بستن ──
-  if (/جمع|plural/i.test(q) && !/آزمون|کوییز|quiz|تست|جمعیت/i.test(q)) {
+  if (/جمع|plural/i.test(q) && !/آزمون|کوییز|quiz|تست|جمعیت|امتحان/i.test(q)) {
     const t = target(q, /جمع|plural|ِ|را|چیست|چیه|یعنی|کلمهٔ?|واژهٔ?|بستن|بند|the|of|what|is|how|do|you|say/gi).toLowerCase();
     if (t && /^[a-z'-]{2,}$/.test(t)) {
       const { plural, rule } = makePlural(t);
