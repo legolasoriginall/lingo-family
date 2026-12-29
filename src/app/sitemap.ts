@@ -22,6 +22,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + "/journey", changeFrequency: "weekly", priority: 0.9 },
     { url: base + "/beginner", changeFrequency: "weekly", priority: 0.8 },
     { url: base + "/kids", changeFrequency: "monthly", priority: 0.85 },
+    { url: base + "/coloring", changeFrequency: "monthly", priority: 0.85 },
+    { url: base + "/video-lessons", changeFrequency: "monthly", priority: 0.85 },
     { url: base + "/can-do", changeFrequency: "weekly", priority: 0.9 },
     { url: base + "/us-vs-uk", changeFrequency: "monthly", priority: 0.85 },
     { url: base + "/connected-speech", changeFrequency: "monthly", priority: 0.85 },

@@ -39,6 +39,8 @@ import { EXAM_LEVELS } from "./mock-exams";
 import { TRANSFORM_ITEMS } from "./transform";
 import { TIPS_STRATEGIES } from "./tips-strategies";
 import { HOMOPHONES } from "./homophones";
+import { COLORING_SCENES } from "./coloring-scenes";
+import { VIDEO_LESSONS, VIDEO_TOTAL_STEPS } from "./video-lessons";
 import { KIDS_ALPHABET, KIDS_NUMBERS, KIDS_ORDINALS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS, KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES, KIDS_POEMS } from "./kids";
 
 function compute() {
@@ -103,6 +105,9 @@ function compute() {
     functions: FUNCTIONS.length,
     stressRules: STRESS_RULES.length,
     methods: METHODS.length,
+    coloringScenes: COLORING_SCENES.length,
+    videoLessons: VIDEO_LESSONS.length,
+    videoSteps: VIDEO_TOTAL_STEPS,
     courseSteps: COURSE_STEPS.length,
     courseStages: COURSE_STAGES.length,
     kidsLetters: KIDS_ALPHABET.length,

@@ -472,6 +472,8 @@ function findPair(w: string): string[] | null {
   return null;
 }
 
+export { PAIRS as ANTONYM_PAIRS, findPair as findAntonymPair };
+
 export type RpTurn = { say: string; fa: string };
 export type RoleplayKey = "shop" | "school" | "restaurant";
 

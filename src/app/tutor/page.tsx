@@ -430,7 +430,7 @@ export default function TutorPage() {
     if (r.noMatch) {
       push({ role: "tutor", text: "🤔 دارم فکر می‌کنم..." });
       void (async () => {
-        const ai = await aiTutorAnswer(text);
+        const ai = await aiTutorAnswer(text, msgs.filter((m) => m.role === "user" || m.role === "tutor").map((m) => ({ role: m.role as "user" | "tutor", text: m.text })), cefr);
         if (ai) {
           setMsgs((p) => {
             const copy = [...p];

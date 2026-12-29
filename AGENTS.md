@@ -120,3 +120,11 @@
 - آمار جدید: books 7، lessons 105، bookWords 1262، questions 525؛ هر درس ۱۲ واژه و ۵ عبارت.
 - به‌روزرسانی‌های کوچک هماهنگ: ناوبری `layout.tsx` (+سطح ۶)، `quizForLevel` سخت → [4,5,6]، `LEVEL_BANDS` برچسب «۴ تا ۶»، `recommendLesson` برای B1+/B2 → سطح ۶، متن «۷ کتاب» در `/books` و `/tutor` و یک نکته.
 - **قانون واژه‌های کتاب:** تکراری درون هر درس ممنوع (validate چک می‌کند)؛ تکرار بین درس‌ها/کتاب‌های مختلف مجاز است (طراحی سری). واژه‌های تازهٔ کتاب به `SEED_WORD_SET` می‌روند و ممکن است چند واژهٔ بسته‌ها را از `ALL_PACK_WORDS` فیلتر کنند (طبیعی).
+
+## Round 14 — coloring, video lessons, animations, AI coverage
+
+- `/coloring` (`src/lib/coloring-scenes.ts` + `src/app/coloring/page.tsx`): ۸ صحنهٔ SVG تعاملی (خانه/گربه/ماهی/پروانه/ماشین/گل/ربات/بستنی)، پالت ۱۸ رنگ + رنگ دلخواه + پاک‌کن، undo/reset، دانلود PNG (serialize SVG → canvas)، ذخیره در `lf_coloring_v1`، کانفتی هنگام تکمیل. ناحیه‌ها با `React.createElement`-style spread از `attrs` رندر می‌شوند (`SVGProps<SVGRectElement>` cast).
+- `/video-lessons` (`src/lib/video-lessons.ts` + page): ۸ قسمت / ۹۵ صحنهٔ متحرک با TTS (`speak` از `client.ts`)، زیرنویس دوزبانه، کنترل سرعت/صدا/پخش، نوار صحنه‌ها، ذخیرهٔ تماشا در `lf_video_watched`. قسمت‌های الفبا/رنگ/اعداد/خانواده از دادهٔ `kids.ts` ساخته می‌شوند (بدون تکرار داده).
+- `src/components/confetti.tsx` + انیمیشن‌های `globals.css` (`anim-float/pop/wiggle/shimmer`, `confetti-piece`, `@keyframes lf-*` + `prefers-reduced-motion`).
+- AI coverage: `tutor-search.ts` بازنویسی کامل — حالا **همهٔ** مجموعه‌ها را می‌گردد (واژه‌های کتاب با لینک `/learn/{level*100+pos}`، بسته‌ها، جمله‌ها، موقعیت‌ها، نکته‌ها، زمان‌ها، افعال بی‌قاعده، برگه‌های گرامر + ۹ منبع قبلی)، **توکن فارسی** هم می‌فهمد (`faTokens`) و در نبود نتیجه **تطبیق فازی** (levenshtein ≤۲) «منظورت … بود؟» می‌دهد. `ai-tutor.ts`: `aiTutorAnswer(question, history, cefr)` با پرامپت ساختاریافته + ۶ پیام آخر تاریخچه (صفحهٔ tutor تاریخچه را پاس می‌دهد). `tutor-round14.ts`: متضاد (از `ANTONYM_PAIRS`/`findAntonymPair` که از tutor.ts export شدند)، مترادف (۲۸ جفت)، جمع‌بندی با قاعده + بی‌قاعده‌ها؛ ورودی در ابتدای `smartAnswer`. دو redirect تازه در `GUIDE_REDIRECTS` برای «رنگ‌آمیزی» و «ویدیو/کارتون/انیمیشن».
+- Wiring: ناوبری (آرایه‌های quick/drawer + فوتر layout)، sitemap، جست‌وجوی سراسری، کتابخانهٔ roadmap، کارت‌های صفحهٔ اصلی، `STATS` (`coloringScenes`, `videoLessons`, `videoSteps`) → counts.

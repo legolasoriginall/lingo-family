@@ -1,6 +1,7 @@
 import { round5Answer } from "./tutor-round5";
 import { round11Answer } from "./tutor-round11";
 import { tutorRound12, round12Answer } from "./tutor-round12";
+import { tutorRound14 } from "./tutor-round14";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -121,6 +122,18 @@ const GUIDE_REDIRECTS: {
   link: { href: string; label: string };
   chips: string[];
 }[] = [
+  {
+    re: /رنگ.?آمیزی|نقاشی بکشم|رنگ کنم/i,
+    text: "🎨 رنگ‌آمیزی جادویی اینجاست! ۸ تصویر تعاملی (خانه، گربه، ماهی، پروانه، ماشین، گل، ربات، بستنی) — رنگ انتخاب کن، روی هر قسمت بزن، واژه‌های انگلیسی‌اش را بشنو و نقاشی‌ات را دانلود کن. پیشرفتت ذخیره می‌شود!",
+    link: { href: "/coloring", label: "شروع رنگ‌آمیزی 🎨" },
+    chips: ["🎬 ویدیوی آموزشی", "👶 پایهٔ کودکان", "یه کلمه یادم بده 🎲"],
+  },
+  {
+    re: /ویدیو|فیلم آموزشی|کارتون|انیمیشن/i,
+    text: "🎬 ویدیوهای آموزشی متحرک: ۸ قسمت (الفبا، رنگ‌ها، اعداد، خانواده، سلام، حیوانات، بدن، میوه‌ها) با گویندگی انگلیسی، زیرنویس فارسی، کنترل سرعت و صدا — مثل کارتون‌های کتاب ولی تعاملی و آفلاین!",
+    link: { href: "/video-lessons", label: "تماشای ویدیوها 🎬" },
+    chips: ["🎨 رنگ‌آمیزی", "🔤 فونیکس", "از من آزمون بگیر 📝"],
+  },
   {
     re: /نکتهٔ شنیداری|نکته‌های شنیداری|نکات شنیداری/i,
     text: "🎧 نکته‌های شنیداری در دستهٔ «شنیداری» صفحهٔ نکته‌ها آمده‌اند. یک تمرین کوتاه از همین‌جا شروع کن.",
@@ -488,6 +501,10 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   const r12start = tutorRound12(q);
   if (r12start) return r12start;
 
+  // ---- پرسش‌های واژه‌ای دور چهاردهم (متضاد / مترادف / جمع) — پیش از جست‌وجوی واژه ----
+  const r14 = tutorRound14(q);
+  if (r14) return r14;
+
   // ---- مسیر «صفر تا صد»: نقشهٔ ۱۲ گامی و گام بعدی بر اساس پیشرفت کاربر ----
   // پیش از extra6 تا «صفر تا صد» به مسیر ۱۲۰ گامی قدیمی نرود.
   const zero = tutorZero(q, { ...opts, step: nextHeroStepNumber() });
@@ -674,7 +691,7 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
 🚀 «از صفر شروع کن»: نقشهٔ ۴ ایستگاهه از الفبا تا روانی + وضعیت فعلی تو
 💎 ${faNum(STATS.coreWords)} واژهٔ طلایی در ۶ باند • 🎤 صحبت با تشخیص گفتار (${faNum(STATS.speakingSentences)} جمله) • 🎧 درک مطلب شنیداری • 📋 آزمون آزمایشی ${faNum(STATS.examLevels)} سطحی CEFR
 
-📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه
+📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه • «رنگ‌آمیزی» → تصاویر تعاملی • «ویدیوی آموزشی» → کارتون‌های درسی
 
 فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»، «از صفر شروع کن»، «آزمون آزمایشی»، «گزارش پیشرفتم»، «چرا اشتباه کردم: I have 20 years old.»، «برنامه هفتگی ۳۰ دقیقه بساز»، «این جمله را حرفه‌ای‌تر کن: I want to talk to you.»، «یک واژه پیشرفته یادم بده»، «دفتر اشتباهاتم را مرور کن»، «مجهول‌سازی تمرین کن»، «چالش واژهٔ امروز»، «تکیهٔ education»، «عذرخواهی مؤدبانه»، «small talk»، «فرق however و but»، «مرور لایتنر»، «مکالمه آزاد»، «هجی بگیر»، «تمرین جای خالی»، «تمرین ترجمه»`,
       link: { href: "/journey", label: "مسیر کامل صفر تا صد 🧭" },

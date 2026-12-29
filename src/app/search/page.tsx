@@ -32,6 +32,8 @@ const QUICK: [string, string, string][] = [
   ["/idioms", "🧩", "اصطلاح‌ها"],
   ["/grammar", "🧠", "گرامر"],
   ["/tutor", "🦉", "معلم هوشمند"],
+  ["/coloring", "🎨", "رنگ‌آمیزی"],
+  ["/video-lessons", "🎬", "ویدیوی آموزشی"],
 ];
 
 export default function SearchPage() {

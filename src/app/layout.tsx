@@ -57,6 +57,8 @@ const MORE_MENU_ITEMS = [
   { href: "/journey", label: "🧭 مسیر A1 تا C2" },
   { href: "/beginner", label: "🚀 راهنمای صفر تا صد" },
   { href: "/kids", label: "👶 پایهٔ کودکان" },
+  { href: "/coloring", label: "🎨 رنگ‌آمیزی جادویی" },
+  { href: "/video-lessons", label: "🎬 ویدیوهای آموزشی" },
   { href: "/can-do", label: "✅ مأموریت‌های A1 تا C2" },
   { href: "/roadmap", label: "🗺️ نقشه راه" },
   { href: "/tenses", label: `🕰️ ${faNum(COUNTS.tenses)} زمان انگلیسی` },
@@ -122,6 +124,8 @@ const MOBILE_NAV_ITEMS = [
   { href: "/journey", label: "🧭 مسیر A1 تا C2", tone: "bg-amber-100 text-amber-900" },
   { href: "/beginner", label: "🚀 راهنمای صفر تا صد", tone: "bg-emerald-100 text-emerald-900" },
   { href: "/kids", label: "👶 پایهٔ کودکان", tone: "bg-pink-100 text-pink-900" },
+  { href: "/coloring", label: "🎨 رنگ‌آمیزی", tone: "bg-rose-100 text-rose-900" },
+  { href: "/video-lessons", label: "🎬 ویدیوی آموزشی", tone: "bg-violet-100 text-violet-900" },
   { href: "/can-do", label: "✅ مأموریت‌های A1–C2", tone: "bg-violet-100 text-violet-900" },
   { href: "/us-vs-uk", label: "🇺🇸🇬🇧 تفاوت US/UK", tone: "bg-blue-50 text-blue-800" },
   { href: "/connected-speech", label: "🎙️ گفتار پیوسته", tone: "bg-rose-50 text-rose-800" },
@@ -246,6 +250,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <ul className="space-y-2 text-sm">
                 <li><Link href="/flashcards">فلش‌کارت با تکرار هوشمند</Link></li>
                 <li><Link href="/games">بازی واژگان و املا</Link></li>
+                <li><Link href="/coloring">رنگ‌آمیزی جادویی 🎨</Link></li>
+                <li><Link href="/video-lessons">ویدیوهای آموزشی متحرک 🎬</Link></li>
                 <li><Link href="/placement">آزمون تعیین سطح رایگان</Link></li>
                 <li><Link href="/dictionary">دیکشنری تصویری {faNum(COUNTS.words)} واژه</Link></li>
                 <li><Link href="/progress">داشبورد پیشرفت و استریک</Link></li>
