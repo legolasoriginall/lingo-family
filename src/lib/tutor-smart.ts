@@ -24,6 +24,7 @@ import { tutorRound33 } from "./tutor-round33";
 import { tutorRound34 } from "./tutor-round34";
 import { tutorRound35 } from "./tutor-round35";
 import { tutorRound36 } from "./tutor-round36";
+import { tutorRound37 } from "./tutor-round37";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -627,6 +628,10 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   // ---- آزمون جمع‌ها (دور سی‌وششم): ۵ پرسش چهارگزینه‌ای مفرد ← جمع ----
   const r36 = tutorRound36(q);
   if (r36) return withCtx(r36, ctx);
+
+  // ---- آزمون حروف تعریف a/an/the (دور سی‌وهفتم): ۵ جمله با جای خالی ----
+  const r37 = tutorRound37(q);
+  if (r37) return withCtx(r37, ctx);
 
   // ---- مهارت‌های تازه (تکیه/لحن/گفت‌وگوی روزمره): درخواست صریح، پس اول از همه ----
   const extra6 = tutorExtra6(q);
