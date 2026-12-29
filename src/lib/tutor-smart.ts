@@ -7,6 +7,7 @@ import { tutorRound16 } from "./tutor-round16";
 import { tutorRound17 } from "./tutor-round17";
 import { tutorRound18 } from "./tutor-round18";
 import { tutorRound19 } from "./tutor-round19";
+import { tutorRound20 } from "./tutor-round20";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -635,6 +636,10 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
   // ---- چالش موضوعی ۷ روزه (دور نوزدهم): عبارتِ صریحِ «چالش» + موضوع → برنامهٔ هفت‌روزه ----
   const r19 = tutorRound19(q);
   if (r19) return withCtx(r19, ctx);
+
+  // ---- کشف موضوع برای امروز (دور بیستم): موضوعِ تصادفی + نکتهٔ عملی + تمرین ۱۵ دقیقه‌ای ----
+  const r20 = tutorRound20(q);
+  if (r20) return withCtx(r20, ctx);
 
   // ---- نکتهٔ موضوعی (دور پانزدهم): بازیابی مرتبط‌ترین نکته‌ها از میان همهٔ دسته‌ها ----
   const r15 = tutorRound15(q);
