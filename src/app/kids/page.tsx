@@ -68,6 +68,7 @@ export default function KidsPage() {
   const [matchAwarded, setMatchAwarded] = useState(false);
   const mcStartRef = useRef<number | null>(null);
   const matchStartRef = useRef<number | null>(null);
+  const roundErrorsRef = useRef(0);
   const mcQ = mcQuestions[mcIndex];
   const handleMc = (opt: string) => {
     if (mcSelected) return;
@@ -100,6 +101,9 @@ export default function KidsPage() {
   const [audioMode, setAudioMode] = useState(false);
   const [shuffleKey, setShuffleKey] = useState(0);
   const [celebrate, setCelebrate] = useState(false);
+  const [lastMiss, setLastMiss] = useState<{ en: string; fa: string; chosen: string } | null>(null);
+  const [newRecord, setNewRecord] = useState(false);
+  const [showRaise, setShowRaise] = useState(false);
   const matchItems = useMemo(() => {
     const pool =
       matchTopic === "shapes" ? KIDS_SHAPES :
@@ -135,7 +139,7 @@ export default function KidsPage() {
         const next = { ...m, [en]: fa };
         const finished = Object.keys(next).length === matchItems.length;
         const duration = finished && matchStartRef.current ? (Date.now() - matchStartRef.current) / 1000 : undefined;
-        recordKidsMatchAnswer(topic, true, finished, duration);
+        const stats = recordKidsMatchAnswer(topic, true, finished, duration);
         if (finished) matchStartRef.current = null;
         if (finished && !matchAwarded) {
           setMatchAwarded(true);
@@ -145,12 +149,25 @@ export default function KidsPage() {
           setCelebrate(true);
           try { window.speechSynthesis?.cancel(); const u = new SpeechSynthesisUtterance("Great job!"); u.lang = "en-US"; window.speechSynthesis?.speak(u); } catch {}
           setTimeout(() => setCelebrate(false), 2500);
+          // new record check
+          const best = stats.match[topic]?.best ?? 0;
+          if (duration && (best === 0 || duration <= best)) setNewRecord(true);
+          else setNewRecord(false);
+          setTimeout(() => setNewRecord(false), 3000);
+          if (roundErrorsRef.current === 0 && matchCount < 8) setShowRaise(true);
+          else setShowRaise(false);
         }
         return next;
       });
     } else {
+      roundErrorsRef.current += 1;
       recordKidsMatchAnswer(topic, false, false);
-      if (item) recordKidError({ kind: "match", topic, en: item.en, fa: item.fa, chosen: fa });
+      if (item) {
+        recordKidError({ kind: "match", topic, en: item.en, fa: item.fa, chosen: fa });
+        setLastMiss({ en: item.en, fa: item.fa, chosen: fa });
+        try { window.speechSynthesis?.cancel(); const u1 = new SpeechSynthesisUtterance(item.en); u1.lang="en-US"; u1.rate=0.8; window.speechSynthesis?.speak(u1); } catch {}
+        setTimeout(() => setLastMiss(null), 3000);
+      }
     }
     setSelectedLeft(null);
   };
@@ -158,8 +175,8 @@ export default function KidsPage() {
     if (!selectedLeft) return;
     tryMatch(selectedLeft, fa);
   };
-  const resetMatch = () => { setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; setCelebrate(false); };
-  const shuffleAgain = () => { setShuffleKey((k) => k + 1); setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; };
+  const resetMatch = () => { setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; setCelebrate(false); setLastMiss(null); setNewRecord(false); setShowRaise(false); roundErrorsRef.current = 0; };
+  const shuffleAgain = () => { setShuffleKey((k) => k + 1); setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; setLastMiss(null); setShowRaise(false); roundErrorsRef.current = 0; };
   const playWord = (text: string) => { try { window.speechSynthesis?.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.8; window.speechSynthesis?.speak(u); } catch {} };
   const selectMatchTopic = (id: string) => {
     setMatchTopic(id);
@@ -169,6 +186,9 @@ export default function KidsPage() {
     matchStartRef.current = null;
     setShuffleKey(0);
     setCelebrate(false);
+    setLastMiss(null);
+    setShowRaise(false);
+    roundErrorsRef.current = 0;
   };
 
   return (
@@ -408,6 +428,9 @@ export default function KidsPage() {
             {(() => { const s = loadKidsStats(); const b = s.match[matchTopic as KidsMatchTopic]?.best; return b ? <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">🏆 بهترین: {faNum(b)}s</span> : null; })()}
           </div>
           {celebrate && <div className="mb-3 text-center text-2xl font-black text-emerald-600 animate-bounce" role="status" aria-live="polite">🎉 همه تطبیق یافت!</div>}
+          {newRecord && <div className="mb-3 text-center text-sm font-black text-amber-600" role="status">🏆 رکورد جدید!</div>}
+          {lastMiss && <div className="mb-3 text-center text-xs font-black text-rose-600" role="status">❌ {lastMiss.en} = {lastMiss.fa} (اشتباه: {lastMiss.chosen})</div>}
+          {showRaise && <div className="mb-3 text-center"><button onClick={() => { setMatchCount((c) => Math.min(8, c + 2)); setShowRaise(false); resetMatch(); }} className="px-3 py-1 rounded-xl bg-indigo-100 border border-indigo-400 text-xs font-black">افزایش به {faNum(Math.min(8, matchCount + 2))} 🔼</button></div>}
           <div className="sr-only" aria-live="polite">{selectedLeft ? `انتخاب شده: ${selectedLeft}` : ""}</div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
@@ -422,7 +445,7 @@ export default function KidsPage() {
                     aria-pressed={active}
                     className={`w-full px-4 py-2.5 rounded-xl font-en font-bold border text-left touch-manipulation select-none ${done ? "bg-emerald-100 border-emerald-400 line-through" : active ? "bg-indigo-100 border-indigo-400" : "bg-white"}`} dir="ltr">
                     {audioMode ? (
-                      <span className="inline-flex items-center gap-2">🔊 {en} {done && "✓"}</span>
+                      <span className="inline-flex items-center gap-2">🔊 {done ? "✓" : ""}</span>
                     ) : (
                       <>{en} {done && "✓"}</>
                     )}
