@@ -6,7 +6,7 @@
 import { findAntonymPair } from "./tutor";
 import type { TutorReplyFull } from "./tutor";
 
-const SYNONYMS: [string, string, string][] = [
+export const SYNONYMS: [string, string, string][] = [
   ["big", "large", "بزرگ"], ["small", "little", "کوچک"], ["happy", "glad", "خوشحال"],
   ["sad", "unhappy", "ناراحت"], ["fast", "quick", "سریع"], ["smart", "clever", "باهوش"],
   ["begin", "start", "شروع کردن"], ["end", "finish", "تمام کردن"], ["beautiful", "pretty", "زیبا"],
@@ -71,7 +71,7 @@ export function tutorRound14(raw: string): TutorReplyFull | null {
   }
 
   // ── مترادف ──
-  if (/مترادف|هم.?معنی|synonym/i.test(q)) {
+  if (/مترادف|هم.?معنی|synonym/i.test(q) && !/آزمون|کوییز|quiz|تست|امتحان/i.test(q)) {
     const t = target(q, /مترادف|هم.?معنی|synonym|ِ|را|چیست|چیه|یعنی|کلمهٔ?|واژهٔ?|the|of|what|is/gi).toLowerCase();
     const hit = SYNONYMS.find((s) => s[0] === t || s[1] === t);
     if (hit) {
