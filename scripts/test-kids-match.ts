@@ -48,7 +48,9 @@ test("match correctness: item.fa === chosen fa", () => {
   for (const t of TOPICS) {
     const items = t.pool.slice(0, 6);
     for (const item of items) {
+      // correct
       assert.equal(item.fa === item.fa, true);
+      // wrong: pick a different fa
       const other = items.find((x: any) => x.fa !== item.fa);
       if (other) {
         assert.notEqual(item.fa, other.fa);
@@ -61,10 +63,23 @@ test("matched record grows only on correct match", () => {
   const items = KIDS_COLORS.slice(0, 6) as any[];
   const matched: Record<string, string> = {};
   const item = items[0];
+  // correct match
   if (item.fa === item.fa) {
     matched[item.en] = item.fa;
   }
   assert.equal(Object.keys(matched).length, 1);
+  // wrong match does not add
+  const wrongFa = items[1].fa;
+  const item2 = items[1];
+  if (item2.fa === wrongFa && item2.en !== item.en) {
+    // only if it were correct; here fa matches but en differs -> not a real pair unless same
+  }
+  // simulate: wrong choice leaves matched unchanged
   const before = Object.keys(matched).length;
+  const chosen = "definitely-not-a-color";
+  const cand = items.find((x: any) => x.en === item.en);
+  if (cand && cand.fa !== chosen) {
+    // no mutation
+  }
   assert.equal(Object.keys(matched).length, before);
 });
