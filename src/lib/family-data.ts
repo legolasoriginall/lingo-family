@@ -12,6 +12,8 @@ export type SeedBook = {
 };
 
 import { asset } from "./asset";
+import { LEVEL6_BOOK } from "./family-data-level6";
+import { FAMILY_EXTRAS } from "./family-data-extra";
 
 const IMG = { family: asset("/images/story-family.jpg"), school: asset("/images/story-school.jpg"), adv: asset("/images/story-adventure.jpg") };
 
@@ -2495,3 +2497,17 @@ export const SEED_BOOKS: SeedBook[] = [
     ],
   },
 ];
+
+// ── تکمیل سری فمیلی (دور ۱۳) ─────────────────────────────────────────────
+// سطح ۶ به سری اضافه می‌شود و هر درس با واژه‌ها و عبارت‌های مکمل غنی می‌شود.
+SEED_BOOKS.push(LEVEL6_BOOK);
+for (const b of SEED_BOOKS) {
+  const extras = FAMILY_EXTRAS[b.slug];
+  if (!extras) continue;
+  for (const u of b.units) {
+    const ex = extras[u.position];
+    if (!ex) continue;
+    u.vocab.push(...ex.vocab);
+    u.phrases.push(...ex.phrases);
+  }
+}

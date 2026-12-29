@@ -102,7 +102,7 @@ export const LEVEL_BANDS: { id: LevelBand; label: string; test: (lv: number) => 
   { id: "all", label: "همه", test: () => true },
   { id: "easy", label: "پایه (استارتر تا ۱)", test: (lv) => lv <= 1 },
   { id: "mid", label: "متوسط (۲ تا ۳)", test: (lv) => lv >= 2 && lv <= 3 },
-  { id: "hard", label: "پیشرفته (۴ تا ۵)", test: (lv) => lv >= 4 },
+  { id: "hard", label: "پیشرفته (۴ تا ۶)", test: (lv) => lv >= 4 },
 ];
 
 /** ---------- منابع کاربرگ (هر درس کتاب یا هر بستهٔ واژه‌نامه) ---------- */

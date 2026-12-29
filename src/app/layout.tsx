@@ -238,6 +238,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <li><Link href="/books/level-3">سطح ۳ — سفر و طبیعت</Link></li>
                 <li><Link href="/books/level-4">سطح ۴ — فضا و تاریخ</Link></li>
                 <li><Link href="/books/level-5">سطح ۵ — جهان واقعی</Link></li>
+                <li><Link href="/books/level-6">سطح ۶ — سطح طلایی</Link></li>
               </ul>
             </div>
             <div className="min-w-0">

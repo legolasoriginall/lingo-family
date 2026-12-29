@@ -610,7 +610,7 @@ export default function TutorPage() {
           </div>
         </div>
       </div>
-      <p className="text-center text-[11px] text-slate-400 font-bold mt-3">استاد هوهو همه مطالب ۶ کتاب را بلد است و بدون اینترنت هم جواب می‌دهد 🦉✨</p>
+      <p className="text-center text-[11px] text-slate-400 font-bold mt-3">استاد هوهو همه مطالب ۷ کتاب را بلد است و بدون اینترنت هم جواب می‌دهد 🦉✨</p>
     </div>
   );
 }

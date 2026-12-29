@@ -202,7 +202,7 @@ export function relatedWords(en: string, n = 4): { en: string; fa: string }[] {
 /** First incomplete unit; brand-new learners with a known CEFR start at their own book. */
 export function recommendLesson(done: Record<string, unknown>, cefr?: string): LessonPick {
   if (Object.keys(done).length === 0 && cefr) {
-    const lv = cefr === "B1" ? 5 : cefr === "A2+" ? 4 : cefr === "A2" ? 3 : cefr === "A1+" ? 2 : cefr === "A1" ? 1 : 0;
+    const lv = cefr === "B2" || cefr === "B1+" ? 6 : cefr === "B1" ? 5 : cefr === "A2+" ? 4 : cefr === "A2" ? 3 : cefr === "A1+" ? 2 : cefr === "A1" ? 1 : 0;
     const sb = SEED_BOOKS.find((x) => x.level === lv) ?? SEED_BOOKS[0];
     const su = sb.units[0];
     return { slug: sb.slug, level: sb.level, pos: su.position, titleFa: su.titleFa, titleEn: su.titleEn, bookFa: sb.titleFa, review: false };
@@ -359,10 +359,10 @@ export function randomWord() {
   return w[Math.floor(Math.random() * w.length)];
 }
 
-/** Level-filtered quiz pool: easy (Starter-1), mid (2-3), hard (4-5). */
+/** Level-filtered quiz pool: easy (Starter-1), mid (2-3), hard (4-6). */
 export function quizForLevel(q: string, n = 5): { list: TutorQuizQ[]; label: string } | null {
   const lvls: { re: RegExp; levels: number[]; label: string }[] = [
-    { re: /سخت|پیشرفته|سطح (۴|4|۵|5)|B1|A2\+/, levels: [4, 5], label: "سخت (سطح ۴ و ۵)" },
+    { re: /سخت|پیشرفته|سطح (۴|4|۵|5|۶|6)|B1|A2\+/, levels: [4, 5, 6], label: "سخت (سطح ۴ تا ۶)" },
     { re: /متوسط|سطح (۲|2|۳|3)|A1|A2/, levels: [2, 3], label: "متوسط (سطح ۲ و ۳)" },
     { re: /آسان|راحت|استارتر|سطح (۱|1)|Pre-A1/, levels: [0, 1], label: "آسان (استارتر و سطح ۱)" },
   ];

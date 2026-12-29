@@ -8,7 +8,7 @@ import { ResponsiveImg } from "@/components/responsive-img";
 import { asset } from "@/lib/asset";
 
 const TITLE = "کتابخانه Family and Friends";
-const DESCRIPTION = `شش کتاب Family and Friends از استارتر تا سطح ۵: ${faNum(COUNTS.lessons)} درس با داستان مصور، ${faNum(COUNTS.bookWords)} واژهٔ تصویری و ${faNum(COUNTS.questions)} آزمون.`;
+const DESCRIPTION = `هفت کتاب Family and Friends از استارتر تا سطح ۶: ${faNum(COUNTS.lessons)} درس با داستان مصور، ${faNum(COUNTS.bookWords)} واژهٔ تصویری و ${faNum(COUNTS.questions)} آزمون.`;
 
 export const metadata: Metadata = {
   title: TITLE,

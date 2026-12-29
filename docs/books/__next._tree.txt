@@ -1,6 +1,7 @@
 :HL["/lingo-family/_next/static/chunks/1zxp7z2yzwwtp.css","style"]
 :HL["https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap","style"]
+:HL["/lingo-family/images/book-6.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"books","h":64,"c":"$Q2"}]]
-0:{"b":"JK_1eIoWvAfiuDo4xa5e-","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"MdISdJA_CKx_r8UVMSr9Y","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

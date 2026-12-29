@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 720 960">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="960" fill="url(#bg)"/>
+  <circle cx="600" cy="140" r="180" fill="#ffffff" opacity="0.10"/>
+  <circle cx="90" cy="820" r="220" fill="#ffffff" opacity="0.08"/>
+  <rect x="48" y="48" width="624" height="864" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="6"/>
+  <text x="360" y="180" text-anchor="middle" font-family="Georgia, serif" font-size="58" fill="#ffffff" font-weight="bold">Family &amp; Friends</text>
+  <text x="360" y="240" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#fff7ed">English Course · Level 6</text>
+  <circle cx="360" cy="470" r="170" fill="#ffffff" opacity="0.95"/>
+  <text x="360" y="540" text-anchor="middle" font-family="Georgia, serif" font-size="230" fill="#b45309" font-weight="bold">6</text>
+  <text x="360" y="720" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#ffffff" font-weight="bold">سطح طلایی</text>
+  <text x="360" y="775" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#fff7ed">B1+ · جهان، علم، رسانه و آینده</text>
+  <text x="360" y="860" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#ffffff" opacity="0.9">۱۵ درس · ۱۸۰ واژه · گرامر پیشرفته</text>
+</svg>

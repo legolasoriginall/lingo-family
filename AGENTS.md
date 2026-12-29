@@ -112,3 +112,11 @@
 - `src/lib/tips-round12.ts` — +۶۰ نکته در ۳ دستهٔ جدید (`🧳 مهاجرت و زندگی روزمره در خارج`، `🌐 لهجه‌ها و انگلیسی جهانی`، `🕰️ مدیریت زمان و انرژی`) → ۱۶۴۷ نکته / ۶۵ دسته؛ Jaccard > 0.45: صفر.
 - `src/lib/tutor-round12.ts` — دو تمرین تایپی: «تمرین جای خالی» (`buildGapQuestions` + مقایسه با `normEn`، سرنخ/جواب/امتیاز، ctx `gap-drill`) و «تمرین ترجمه» (`TRANSLATE_SENTENCES` + `checkTranslation`/`maskSentence`، دو تلاش، ctx `translate-drill`). **ورودی و پیگیری هر دو در ابتدای `smartAnswer`** (قبل از extra6 و intent عمومی `/معنی|ترجمه/`) چون «تمرین ترجمه» شامل واژهٔ ترجمه است و در غیر این صورت بلعیده می‌شود.
 - `scripts/validate-content.ts` حالا id/عنوان برگه‌های گرامر را هم چک می‌کند (`grammarCards` در آمار).
+
+## Family series completion (round 13)
+
+- سری فمیلی کامل شد: `src/lib/family-data-level6.ts` کتاب **سطح ۶** (B1+، ۱۵ درس کامل: گرامر + داستان اصیل + ۳ عبارت + ۸ واژه + ۵ سؤال) را اضافه می‌کند؛ با `SEED_BOOKS.push(LEVEL6_BOOK)` در انتهای `family-data.ts` merge می‌شود. جلد: `public/images/book-6.svg` (SVG چون `ResponsiveImg` برای غیر jpg/png بدون srcSet رندر می‌کند). همهٔ داستان‌ها/جمله‌ها تألیفی و هم‌راستا با سرفصل سری‌اند (کپی متن کتاب نیست).
+- `src/lib/family-extra-starter.ts` … `family-extra-6.ts` + `family-data-extra.ts`: برای هر ۱۰۵ درس **+۴ واژه و +۲ عبارت** (درس ماه‌های سطح ۲: +۶ واژه تا ۱۲ ماه کامل شود). merge در انتهای `family-data.ts` با حلقهٔ push روی `u.vocab`/`u.phrases` — فایل والد بازآرایی نشده. نوع `UnitExtra` از `family-extra-starter.ts` export می‌شود.
+- آمار جدید: books 7، lessons 105، bookWords 1262، questions 525؛ هر درس ۱۲ واژه و ۵ عبارت.
+- به‌روزرسانی‌های کوچک هماهنگ: ناوبری `layout.tsx` (+سطح ۶)، `quizForLevel` سخت → [4,5,6]، `LEVEL_BANDS` برچسب «۴ تا ۶»، `recommendLesson` برای B1+/B2 → سطح ۶، متن «۷ کتاب» در `/books` و `/tutor` و یک نکته.
+- **قانون واژه‌های کتاب:** تکراری درون هر درس ممنوع (validate چک می‌کند)؛ تکرار بین درس‌ها/کتاب‌های مختلف مجاز است (طراحی سری). واژه‌های تازهٔ کتاب به `SEED_WORD_SET` می‌روند و ممکن است چند واژهٔ بسته‌ها را از `ALL_PACK_WORDS` فیلتر کنند (طبیعی).
