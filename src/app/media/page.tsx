@@ -9,6 +9,8 @@ const VIDEOS = [
   { title: "Kids English Songs", channel: "Super Simple Songs", url: "https://www.youtube.com/@SuperSimpleSongs", emoji: "🎵" },
   { title: "6 Minute English", channel: "BBC Learning English", url: "https://www.youtube.com/playlist?list=PLcetZ6gSk969gF-P5n90HhV2FSHq0v0fH", emoji: "⏱️" },
   { title: "Grammar Lessons", channel: "Learn English with Emma", url: "https://www.youtube.com/@LearnEnglishwithEmma", emoji: "📐" },
+  { title: "English in a Minute", channel: "BBC Learning English", url: "https://www.youtube.com/playlist?list=PLcetZ6gSk969Xh0NEZ8G6xL5V5l5X5l5X", emoji: "⏱️" },
+  { title: "Pronunciation", channel: "English with Lucy", url: "https://www.youtube.com/@EnglishwithLucy", emoji: "🗣️" },
 ];
 
 const ANIMS = [
