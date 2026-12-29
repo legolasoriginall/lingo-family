@@ -100,13 +100,11 @@ const FEATURES = [
   { e: "🧭", t: "برنامه‌ساز هفتگی شخصی", d: "هدف، وقت روزانه، سطح و پیشرفت واقعی تو را می‌خواند و یک هفتهٔ تیک‌خور با توزیع دقیق دقیقه‌ها می‌سازد." },
   { e: "🔄", t: "آزمایشگاه تبدیل جمله", d: `${faNum(STATS.transformItems)} تمرین در مجهول‌سازی، نقل قول، شرطی و وارونگی، بازنویسی و ترکیب جمله با تصحیح کلمه‌به‌کلمه.` },
   { e: "📓", t: "دفتر اشتباهات شخصی", d: "اشتباه‌های تصحیح‌گر را با یک کلیک ذخیره کن و با مرور فاصله‌دار لایتنر تا تسلط کامل تمرین کن." },
-  { e: "🎨", t: "رنگ‌آمیزی جادویی تعاملی", d: `${faNum(STATS.coloringScenes)} تصویر مثل کتاب‌های فمیلی: رنگ انتخاب کن، روی هر قسمت بزن، واژه‌های انگلیسی‌اش را بشنو و نقاشی‌ات را PNG دانلود کن — با جشن کانفتی!` },
-  { e: "🎬", t: "ویدیوهای آموزشی متحرک", d: `${faNum(STATS.videoLessons)} قسمت و ${faNum(STATS.videoSteps)} صحنهٔ متحرک با گویندگی انگلیسی و زیرنویس فارسی: الفبا، رنگ‌ها، اعداد، خانواده، حیوانات و بدن — با کنترل سرعت و صدا.` },
 ];
 
 const STEPS = [
   { n: "۱", t: "تعیین سطح کن", d: "۳ دقیقه آزمون بده تا بفهمی از کدام کتاب شروع کنی.", link: "/placement", c: "from-amber-400 to-orange-500" },
-  { n: "۲", t: "کتابت را انتخاب کن", d: `${faNum(STATS.books)} سطح از استارتر تا ۶؛ هر کتاب ${faNum(STATS.lessons / STATS.books)} درس تصویری.`, link: "/books", c: "from-blue-500 to-indigo-600" },
+  { n: "۲", t: "کتابت را انتخاب کن", d: `${faNum(STATS.books)} سطح از استارتر تا ۵؛ هر کتاب ${faNum(STATS.lessons / STATS.books)} درس تصویری.`, link: "/books", c: "from-blue-500 to-indigo-600" },
   { n: "۳", t: "درس بخوان و گوش بده", d: "واژه → داستان مصور → گرامر → تمرین، همه در یک صفحه.", link: "/books", c: "from-emerald-500 to-teal-600" },
   { n: "۴", t: "بازی و مرور", d: "با فلش‌کارت و بازی تثبیت کن و XP جمع کن.", link: "/games", c: "from-fuchsia-500 to-pink-600" },
 ];
@@ -257,6 +255,7 @@ export default function Home() {
             { e: "🧭", t: "برنامه‌ساز شخصی", d: "برنامهٔ ۷ روزه بر اساس وقت و هدف تو", href: "/study-planner", c: "from-indigo-500 to-violet-700" },
             { e: "🔄", t: "تبدیل جمله", d: `${faNum(STATS.transformItems)} تمرین ساختار پیشرفته`, href: "/transform", c: "from-purple-500 to-violet-700" },
             { e: "📓", t: "دفتر اشتباهاتم", d: "مرور فاصله‌دار غلط‌های خودت", href: "/error-log", c: "from-pink-500 to-rose-700" },
+            { e: "🎬", t: "انیمیشن و فیلم", d: "انیمیشن‌های آموزشی + کانال‌های ویدیویی", href: "/media", c: "from-rose-400 to-red-600" },
           ].map((x) => (
             <Link key={x.t} href={x.href} className="bg-white rounded-3xl p-5 border border-slate-100 shadow card-hover">
               <div className={`w-14 h-14 rounded-2xl grid place-items-center text-3xl text-white shadow-lg bg-gradient-to-br ${x.c}`}>{x.e}</div>
