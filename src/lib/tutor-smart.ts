@@ -17,6 +17,7 @@ import { tutorRound26 } from "./tutor-round26";
 import { tutorRound27 } from "./tutor-round27";
 import { tutorRound28 } from "./tutor-round28";
 import { tutorRound29 } from "./tutor-round29";
+import { tutorRound30 } from "./tutor-round30";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -592,6 +593,10 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   // ---- کارت مطالعهٔ واژه (دور بیست‌ونهم): معنی + تلفظ + سطح + مثال + تمرین ----
   const r29 = tutorRound29(q);
   if (r29) return withCtx(r29, ctx);
+
+  // ---- تخمین دایرهٔ واژگان (دور سی‌ام): نمونهٔ ۱۲ واژه‌ای + جدول سطح ----
+  const r30 = tutorRound30(q);
+  if (r30) return withCtx(r30, ctx);
 
   // ---- مهارت‌های تازه (تکیه/لحن/گفت‌وگوی روزمره): درخواست صریح، پس اول از همه ----
   const extra6 = tutorExtra6(q);
