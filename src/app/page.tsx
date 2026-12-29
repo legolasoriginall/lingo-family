@@ -10,6 +10,7 @@ import { SITUATIONS, situationOfDay } from "@/lib/situations";
 import { WRITING_PROMPTS } from "@/lib/writing";
 import { STATS, faNum } from "@/lib/stats";
 import { DueCards } from "@/components/due-cards";
+import { DailyReminder } from "@/components/reminders";
 
 function TipOfDay() {
   const t = tipOfDay();
@@ -167,6 +168,7 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="max-w-7xl mx-auto px-4 mt-6"><DailyReminder /></div>
       <DueCards />
 
       {/* BOOKS */}
