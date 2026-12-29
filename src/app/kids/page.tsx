@@ -1,25 +1,6 @@
 "use client";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import Link from "next/link";
-function shuffle<T>(arr: T[], seed = 1): T[] {
-  const a = [...arr];
-  let s = seed || 1;
-  for (let i = a.length - 1; i > 0; i--) {
-    s = (s * 1103515245 + 12345) & 0x7fffffff;
-    const j = s % (i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-// Per-topic seed so each topic shuffles differently (avoids collisions
-// when topic names share the same length).
-function topicSeed(topic: string, salt = 0): number {
-  let h = salt || 1;
-  for (let i = 0; i < topic.length; i++) {
-    h = (h * 31 + topic.charCodeAt(i)) >>> 0;
-  }
-  return h || 1;
-}
 import { SpeakButtons } from "@/components/speak";
 import { STATS, faNum } from "@/lib/stats";
 import { readStored } from "@/lib/browser";
@@ -36,6 +17,23 @@ import {
   KIDS_ALPHABET, KIDS_NUMBERS, KIDS_ORDINALS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS,
   KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES, KIDS_POEMS,
 } from "@/lib/kids";
+
+function shuffle<T>(arr: T[], seed = 1): T[] {
+  const a = [...arr];
+  let s = seed || 1;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (s * 1103515245 + 12345) & 0x7fffffff;
+    const j = s % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+// Per-topic seed so topics with equal-length names shuffle differently.
+function topicSeed(topic: string, salt = 0): number {
+  let h = salt || 1;
+  for (let i = 0; i < topic.length; i++) h = (h * 31 + topic.charCodeAt(i)) >>> 0;
+  return h || 1;
+}
 
 export default function KidsPage() {
   const [mounted, setMounted] = useState(false);
@@ -97,14 +95,13 @@ export default function KidsPage() {
 
   // ----- Matching quiz (colors / shapes / numbers / family) -----
   const [matchTopic, setMatchTopic] = useState("colors");
-  const matchPool = useMemo(
-    () =>
+  const matchItems = useMemo(() => {
+    const pool =
       matchTopic === "shapes" ? KIDS_SHAPES :
       matchTopic === "numbers" ? KIDS_NUMBERS :
-      matchTopic === "family" ? KIDS_FAMILY : KIDS_COLORS,
-    [matchTopic],
-  );
-  const matchItems = useMemo(() => matchPool.slice(0, 6), [matchPool]);
+      matchTopic === "family" ? KIDS_FAMILY : KIDS_COLORS;
+    return pool.slice(0, 6);
+  }, [matchTopic]);
   const [leftOrder, setLeftOrder] = useState<string[]>([]);
   const [rightOrder, setRightOrder] = useState<string[]>([]);
   useEffect(() => {
@@ -146,6 +143,13 @@ export default function KidsPage() {
     tryMatch(selectedLeft, fa);
   };
   const resetMatch = () => { setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; };
+  const selectMatchTopic = (id: string) => {
+    setMatchTopic(id);
+    setSelectedLeft(null);
+    setMatched({});
+    setMatchAwarded(false);
+    matchStartRef.current = null;
+  };
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
@@ -359,7 +363,7 @@ export default function KidsPage() {
               { id: "numbers", label: "🔢 اعداد" },
               { id: "family", label: "👨‍👩‍👧 خانواده" },
             ].map((t) => (
-              <button key={t.id} onClick={() => { setMatchTopic(t.id); setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; }}
+              <button key={t.id} onClick={() => selectMatchTopic(t.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-black border ${matchTopic === t.id ? "bg-indigo-100 border-indigo-400 text-indigo-700" : "bg-white"}`}>
                 {t.label}
               </button>
