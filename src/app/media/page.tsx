@@ -11,6 +11,8 @@ const VIDEOS = [
   { title: "Grammar Lessons", channel: "Learn English with Emma", url: "https://www.youtube.com/@LearnEnglishwithEmma", emoji: "📐" },
   { title: "English in a Minute", channel: "BBC Learning English", url: "https://www.youtube.com/playlist?list=PLcetZ6gSk969Xh0NEZ8G6xL5V5l5X5l5X", emoji: "⏱️" },
   { title: "Pronunciation", channel: "English with Lucy", url: "https://www.youtube.com/@EnglishwithLucy", emoji: "🗣️" },
+  { title: "Kids Songs", channel: "Super Simple Songs", url: "https://www.youtube.com/@SuperSimpleSongs", emoji: "🎵" },
+  { title: "News in English", channel: "VOA Learning English", url: "https://www.youtube.com/@VOALearningEnglish", emoji: "📰" },
 ];
 
 const ANIMS = [
@@ -21,6 +23,8 @@ const ANIMS = [
 ];
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const NUMBERS = ["1","2","3","4","5","6","7","8","9","10"];
+const COLORS = ["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7","#ec4899"];
 
 export default function MediaPage() {
   return (
@@ -52,6 +56,26 @@ export default function MediaPage() {
             <div key={l} className="rounded-2xl bg-white border shadow p-3 text-center font-black font-en text-xl text-indigo-600 card-hover animate-pulse" style={{ animationDelay: `${i * 0.05}s` }}>
               {l}
             </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="text-xl font-black mb-4">🔢 انیمیشن اعداد</h2>
+        <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+          {NUMBERS.map((n, i) => (
+            <div key={n} className="rounded-2xl bg-white border shadow p-3 text-center font-black font-en text-2xl text-indigo-600 card-hover animate-pulse" style={{ animationDelay: `${i * 0.1}s` }}>
+              {n}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="text-xl font-black mb-4">🎨 انیمیشن رنگ‌ها</h2>
+        <div className="flex flex-wrap gap-3">
+          {COLORS.map((c, i) => (
+            <div key={c} className="w-12 h-12 rounded-full shadow-lg animate-bounce" style={{ background: c, animationDelay: `${i * 0.15}s` }} />
           ))}
         </div>
       </section>
