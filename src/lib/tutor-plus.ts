@@ -3,6 +3,7 @@ import { ALL_PACK_WORDS } from "./word-packs";
 import { SITUATIONS } from "./situations";
 import { ESSENTIAL_PHRASES } from "./essential-phrases";
 import { MORE_PHRASES } from "./essential-phrases-more";
+import { MORE2_PHRASES } from "./essential-phrases-more2";
 import { IDIOMS } from "./idioms";
 import { TRANSLATE_SENTENCES } from "./practice-data";
 import { IRREGULAR_VERBS } from "./irregular-verbs";
@@ -15,6 +16,7 @@ import { WORD_PACKS } from "./word-packs";
 import { recommendLesson, type TutorOpts, type TutorReplyFull } from "./tutor";
 import { tutorMastery } from "./tutor-mastery";
 import { tutorRound5 } from "./tutor-round5";
+import { tutorRound11 } from "./tutor-round11";
 
 /**
  * توانایی‌های تکمیلی «استاد هوهو»:
@@ -79,6 +81,7 @@ function corpus(): Entry[] {
   SITUATIONS.forEach((s) => s.lines.forEach((l) => add(l.en, l.fa, "/situations", `موقعیت «${s.titleFa}»`)));
   ESSENTIAL_PHRASES.forEach((p) => add(p.en, p.fa, "/phrases", "جمله‌های کاربردی"));
   MORE_PHRASES.forEach((p) => add(p.en, p.fa, "/phrases", "جمله‌های کاربردی"));
+  MORE2_PHRASES.forEach((p) => add(p.en, p.fa, "/phrases", "جمله‌های کاربردی"));
   IDIOMS.forEach((i) => add(i.en, i.fa, "/idioms", "اصطلاح‌ها"));
   CORPUS = list;
   return list;
@@ -609,7 +612,8 @@ function zeroToHero(raw: string, opts: TutorOpts): TutorReplyFull | null {
 /* ---------------- نقطهٔ ورود ---------------- */
 
 export function tutorPlus(raw: string, opts: TutorOpts = {}): TutorReplyFull | null {
-  return tutorRound5(raw, opts)
+  return tutorRound11(raw, opts)
+    ?? tutorRound5(raw, opts)
     ?? tutorMastery(raw, opts)
     ?? phraseReply(raw)
     ?? textFix(raw)

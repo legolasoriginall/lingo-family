@@ -88,3 +88,16 @@
   English sentences) and course guidance before the generic word lookup.
 - Wiring: header "بیشتر" menu, mobile drawer, roadmap tile, global search section, sitemap,
   `STATS`/`COUNTS` (`courseSteps`, `courseStages`).
+
+## Content modules added (round 11)
+
+- `src/lib/essential-phrases-more2.ts` — +۶۰ جمله در ۶ دستهٔ جدید (فناوری/بانک/محله/دانشگاه/رفت‌وآمد/تماس و قرار)؛ در `/phrases`، `stats.ts`، `tutor-smart.ts`، `tutor-plus.ts`، `practice-data.ts` و `/daily` merge شد → ۲۲۱ جمله.
+- `src/lib/small-talk-more.ts` — +۴۰ پرسش‌وپاسخ در ۴ دستهٔ جدید (تلفن/خرید/سلامتی/فناوری)؛ union `SmallTalkCat`، `SMALL_TALK_CATS`، آیکن‌ها و `smallTalkByTopic` گسترش یافتند → ۱۶۰ مکالمه / ۱۶ دسته.
+- `src/lib/functions-more.ts` — +۲۴ کارکرد زبانی در دسته‌های موجود → ۷۲ کارکرد.
+- `src/lib/homophones-more.ts` — +۲۴ گروه هم‌آوا (با `HOMOPHONES.push`) → ۸۰ گروه؛ هیچ واژه‌ای با ۵۶ گروه قبلی مشترک نیست.
+- `src/lib/us-vs-uk-more2.ts` — +۴۰ تفاوت؛ ۶ مورد تکراریِ قدیمی از `us-vs-uk-more.ts` حذف شدند (trunk/hood/vacation/sidewalk/program/schedule) → ۱۴۶ مورد یکتا.
+- `src/lib/reading-passages-extra3.ts` — +۸ متن / ۲۴ سؤال (A1×2، A2×2، B1×2، B2، C1) → ۸۰ متن / ۲۴۰ سؤال.
+- `src/lib/tips-round11.ts` — +۶۰ نکته در ۳ دستهٔ جدید (`🧪 علم یادگیری`، `🧘 اضطراب و اعتمادبه‌نفس`، `🤝 یادگیری اجتماعی`)؛ در `EXTRA_TIP_CATS` و `ALL_TIPS` ثبت شد → ۱۵۸۷ نکته؛ Jaccard > 0.45 با نکته‌های قبلی: صفر.
+- `src/lib/word-packs-more4.ts` — +۶ بسته / ۷۲ واژه (هتل/فرودگاه/دانشگاه/شبکه‌های اجتماعی/شخصیت/مزه و بافت) → ۵۳ بسته.
+- `src/lib/tutor-round11.ts` — سه تمرین تعاملی: «مرور لایتنر» (کارت‌های سررسید با کلیدهای واقعی `lf_leitner`، به‌روزرسانی جعبه با `leitnerReview`، ctx `leitner-review` با stage_ask/grade)، «مکالمه آزاد» (تصحیح هر جمله با `checkSentence` + سؤال بعدی از `SMALL_TALK`، ctx `free-talk`؛ سؤال فارسی → null تا بقیهٔ معلم جواب دهد)، «هجی بگیر» (واژه از `ALL_PACK_WORDS` با `speakEn`، مقایسه با `normEn`، دو تلاش + سرنخ، ctx `spelling-bee`). ورودی‌ها در ابتدای زنجیرهٔ `tutorPlus`؛ پیگیری‌ها در ابتدای `smartAnswer` **قبل از extra6** (وگرنه جملهٔ انگلیسی مکالمه آزاد را تصحیح‌گر عمومی می‌قاپد).
+- `scripts/validate-content.ts` حالا small-talk/functions/homophones/us-uk/phrases را هم برای id/جمله/زوج تکراری چک می‌کند و آمارشان را می‌دهد. تکراری‌های قدیمی پیدا‌شده («Good job!» در جمله‌ها، «مخالفت نرم» در کارکردها) رفع شدند.

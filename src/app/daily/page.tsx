@@ -7,6 +7,7 @@ import { ALL_TIPS } from "@/lib/study-tips-all";
 import { IDIOMS } from "@/lib/idioms";
 import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
 import { MORE_PHRASES } from "@/lib/essential-phrases-more";
+import { MORE2_PHRASES } from "@/lib/essential-phrases-more2";
 import { dailyDone, markDailyDone, seededPick } from "@/lib/advanced";
 import { addXP, getProfile } from "@/lib/client";
 import { readStored, useClientValue, useStoredValue, writeStored } from "@/lib/browser";
@@ -88,7 +89,7 @@ export default function DailyPage() {
     return out;
   }, []);
 
-  const phrasePool = useMemo(() => [...ESSENTIAL_PHRASES, ...MORE_PHRASES], []);
+  const phrasePool = useMemo(() => [...ESSENTIAL_PHRASES, ...MORE_PHRASES, ...MORE2_PHRASES], []);
 
   const picks = useMemo(() => {
     if (!today) return null;

@@ -3,9 +3,10 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ESSENTIAL_PHRASES, PHRASE_CATS, phraseOfDay } from "@/lib/essential-phrases";
 import { MORE_PHRASES, MORE_PHRASE_CATS } from "@/lib/essential-phrases-more";
+import { MORE2_PHRASES, MORE2_PHRASE_CATS } from "@/lib/essential-phrases-more2";
 import { SpeakButtons } from "@/components/speak";
-const ALL_PHRASES = [...ESSENTIAL_PHRASES, ...MORE_PHRASES];
-const ALL_PHRASE_CATS = [...PHRASE_CATS, ...MORE_PHRASE_CATS];
+const ALL_PHRASES = [...ESSENTIAL_PHRASES, ...MORE_PHRASES, ...MORE2_PHRASES];
+const ALL_PHRASE_CATS = [...PHRASE_CATS, ...MORE_PHRASE_CATS, ...MORE2_PHRASE_CATS];
 
 export default function PhrasesPage() {
   const [cat, setCat] = useState<string>("همه");

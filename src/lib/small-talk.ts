@@ -1,10 +1,12 @@
 /**
- * گفت‌وگوی روزمره (small talk): ۱۲۰ پرسش و پاسخ مدل، ۱۲ موقعیت × ۱۰ مکالمه.
+ * گفت‌وگوی روزمره (small talk): ۱۶۰ پرسش و پاسخ مدل، ۱۶ موقعیت × ۱۰ مکالمه.
  * پاسخ‌ها کوتاه، طبیعی و درست‌اند تا «جواب آماده در ذهن» ساخته شود.
  */
+import { SMALL_TALK_MORE } from "./small-talk-more";
 export type SmallTalkCat =
   | "معرفی" | "خانواده" | "مدرسه" | "کار" | "سرگرمی" | "آخر هفته"
-  | "آب‌وهوا" | "غذا" | "سفر" | "احساس" | "نظر" | "برنامه";
+  | "آب‌وهوا" | "غذا" | "سفر" | "احساس" | "نظر" | "برنامه"
+  | "تلفن" | "خرید" | "سلامتی" | "فناوری";
 
 export type SmallTalkLevel = "A1" | "A2" | "B1" | "B2";
 
@@ -22,12 +24,13 @@ export type SmallTalkItem = {
 export const SMALL_TALK_CATS: SmallTalkCat[] = [
   "معرفی", "خانواده", "مدرسه", "کار", "سرگرمی", "آخر هفته",
   "آب‌وهوا", "غذا", "سفر", "احساس", "نظر", "برنامه",
+  "تلفن", "خرید", "سلامتی", "فناوری",
 ];
 
 export const SMALL_TALK_CAT_ICONS: Record<SmallTalkCat, string> = {
   "معرفی": "👋", "خانواده": "👨‍👩‍👧", "مدرسه": "🏫", "کار": "💼", "سرگرمی": "🎨",
   "آخر هفته": "🗓️", "آب‌وهوا": "🌤️", "غذا": "🍲", "سفر": "✈️", "احساس": "💗",
-  "نظر": "💬", "برنامه": "📋",
+  "نظر": "💬", "برنامه": "📋", "تلفن": "📞", "خرید": "🛍️", "سلامتی": "🩺", "فناوری": "💻",
 };
 
 const S = (
@@ -35,7 +38,7 @@ const S = (
   qEn: string, qFa: string, aEn: string, aFa: string, tip?: string,
 ): SmallTalkItem => ({ id, cat, level, qEn, qFa, aEn, aFa, tip });
 
-export const SMALL_TALK: SmallTalkItem[] = [
+const SMALL_TALK_BASE: SmallTalkItem[] = [
   S("st-intro-1", "معرفی", "A1", "Hi! I'm Sara. What's your name?", "سلام! من سارا هستم. اسم تو چیه؟", "I'm Ali. Nice to meet you!", "من علی هستم. از آشنایی خوشوقتم!", "پاسخ کوتاه بده و سؤال را برگردان: Nice to meet you! And you?"),
   S("st-intro-2", "معرفی", "A1", "Where are you from?", "اهل کجایی؟", "I'm from Iran. I live in Tehran.", "من اهل ایرانم. در تهران زندگی می‌کنم.", "از I'm from + کشور و I live in + شهر استفاده کن."),
   S("st-intro-3", "معرفی", "A1", "How old are you?", "چند سالت است؟", "I'm nine years old.", "من نه سال دارم.", "هرگز نگو I have nine years؛ سن در انگلیسی با be گفته می‌شود."),
@@ -158,6 +161,8 @@ export const SMALL_TALK: SmallTalkItem[] = [
   S("st-plan-10", "برنامه", "A1", "What time shall we start?", "چه ساعتی شروع کنیم؟", "Let's start at six, after dinner.", "ساعت شش، بعد از شام شروع کنیم.", "Let's + فعل ساده."),
 ];
 
+export const SMALL_TALK: SmallTalkItem[] = [...SMALL_TALK_BASE, ...SMALL_TALK_MORE];
+
 export function searchSmallTalk(q: string, cat: string): SmallTalkItem[] {
   const needle = q.trim().toLowerCase();
   return SMALL_TALK.filter((s) => {
@@ -193,6 +198,10 @@ export function smallTalkByTopic(text: string): SmallTalkItem | null {
     [/نظر|عقیده|موافق|opinion|agree/, "نظر"],
     [/برنامه|قرار|فردا|امشب|plan|tomorrow|tonight/, "برنامه"],
     [/معرفی|اسم|کجایی|introduc|name/, "معرفی"],
+    [/تلفن|تماس|زنگ|پشت خط|phone|call/, "تلفن"],
+    [/خرید|فروشگاه|سایز|تخفیف|shop|size|sale/, "خرید"],
+    [/سلامت|دکتر|ورزش|خواب|health|doctor|exercise/, "سلامتی"],
+    [/فناوری|گوشی|لپ.?تاپ|اپلیکیشن|اینترنت|tech|phone|app|internet/, "فناوری"],
   ];
   for (const [re, cat] of map) {
     if (re.test(t)) return smallTalkPick(cat + String(t.length));

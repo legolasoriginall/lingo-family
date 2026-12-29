@@ -1,7 +1,9 @@
 /**
- * زبان کارکردی (Functional English): ۴۸ کارکرد × ۳ سطح رسمیت.
+ * زبان کارکردی (Functional English): ۷۲ کارکرد × ۳ سطح رسمیت.
  * برای پاسخ به «این را مؤدبانه چطور بگویم؟» — همان معنا در سه لحن.
  */
+import { FUNCTIONS_MORE } from "./functions-more";
+
 export type FuncCat =
   | "درخواست" | "اجازه" | "پیشنهاد" | "دعوت" | "رد کردن" | "عذرخواهی"
   | "شکایت" | "موافقت" | "مخالفت" | "نظر" | "توضیح" | "تشکر"
@@ -35,7 +37,7 @@ const F = (
   formal: string, neutral: string, casual: string, tip?: string,
 ): FuncItem => ({ id, cat, fa, formal, neutral, casual, tip });
 
-export const FUNCTIONS: FuncItem[] = [
+const FUNCTIONS_BASE: FuncItem[] = [
   /* درخواست */
   F("fn-req-help", "درخواست", "کمک خواستن", "Could you possibly help me with this form?", "Could you help me with this, please?", "Can you give me a hand?", "هر چه جمله بلندتر و مجهول‌تر، رسمی‌تر."),
   F("fn-req-repeat", "درخواست", "درخواست تکرار", "I'm sorry, could you repeat that, please?", "Sorry, can you say that again?", "Sorry, what?", "در موقعیت رسمی هرگز فقط «What?» نگو."),
@@ -71,7 +73,7 @@ export const FUNCTIONS: FuncItem[] = [
   /* مخالفت */
   F("fn-dis-polite", "مخالفت", "مخالفت مؤدبانه", "I'm afraid I have to disagree.", "I don't think that's quite right.", "No way!", "در مخالفت، اول یک نکتهٔ درست طرف را تأیید کن."),
   F("fn-dis-alt", "مخالفت", "ارائهٔ گزینهٔ دیگر", "An alternative might be to postpone the meeting.", "Maybe we could do it another way.", "Or we could just wait.", ""),
-  F("fn-dis-soft", "مخالفت", "مخالفت نرم", "I take your point, though I see it differently.", "I see what you mean, but...", "Fair, but...", "I take your point = حرفت را می‌پذیرم."),
+  F("fn-dis-soft", "مخالفت", "مخالفت نرم و محترمانه", "I take your point, though I see it differently.", "I see what you mean, but...", "Fair, but...", "I take your point = حرفت را می‌پذیرم."),
   /* نظر */
   F("fn-op-ask", "نظر", "پرسیدن نظر", "What is your view on this matter?", "What do you think?", "Thoughts?", "Thoughts? = نظرت؟ (کوتاه و محاوره)."),
   F("fn-op-give", "نظر", "دادن نظر", "In my view, this is the best option.", "I think it's the best option.", "I reckon it's the best one.", "In my view = از نظر من (رسمی)."),
@@ -101,6 +103,8 @@ export const FUNCTIONS: FuncItem[] = [
   F("fn-mg-time", "مدیریت گفتگو", "خرید زمان", "Let me think for a moment.", "Let me see...", "Hmm, gimme a sec.", "سکوت پر کردن، نشانهٔ تسلط است."),
   F("fn-mg-summary", "مدیریت گفتگو", "جمع‌بندی", "To sum up, we have agreed on three points.", "So, to summarise...", "So, yeah, that's it.", "To sum up = در جمع‌بندی."),
 ];
+
+export const FUNCTIONS: FuncItem[] = [...FUNCTIONS_BASE, ...FUNCTIONS_MORE];
 
 export function searchFunctions(q: string, cat: string): FuncItem[] {
   const needle = q.trim().toLowerCase();

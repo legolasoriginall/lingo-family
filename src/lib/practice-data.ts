@@ -2,6 +2,7 @@ import { SEED_BOOKS } from "./family-data";
 import { ALL_PACK_WORDS, WORD_PACKS } from "./word-packs";
 import { ESSENTIAL_PHRASES } from "./essential-phrases";
 import { MORE_PHRASES } from "./essential-phrases-more";
+import { MORE2_PHRASES } from "./essential-phrases-more2";
 import { SITUATIONS } from "./situations";
 
 /**
@@ -62,6 +63,7 @@ function build(): PracticeSentence[] {
 
   ESSENTIAL_PHRASES.forEach((p) => raw.push({ en: cleanEn(p.en), fa: p.fa, source: "جمله‌های کاربردی", level: 1 }));
   MORE_PHRASES.forEach((p) => raw.push({ en: cleanEn(p.en), fa: p.fa, source: "جمله‌های کاربردی", level: 2 }));
+  MORE2_PHRASES.forEach((p) => raw.push({ en: cleanEn(p.en), fa: p.fa, source: "جمله‌های کاربردی", level: 2 }));
 
   const seen = new Set<string>();
   const out: PracticeSentence[] = [];

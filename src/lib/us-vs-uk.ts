@@ -1,4 +1,5 @@
 import { US_UK_ITEMS_MORE } from "./us-vs-uk-more";
+import { US_UK_ITEMS_MORE2 } from "./us-vs-uk-more2";
 import type { TutorQuizQ } from "./tutor";
 
 export type UsUkCat = "واژگان" | "املا" | "گرامر" | "تلفظ" | "عبارت و اصطلاح" | "فرهنگ و نوشتار";
@@ -132,7 +133,7 @@ const US_UK_ITEMS_BASE: UsUkItem[] = [
   { id: "c08", cat: "فرهنگ و نوشتار", us: "couch / sofa", uk: "sofa / settee", fa: "مبل راحتی", note: "«couch» در بریتانیا کمتر رایج است و «settee» کمی قدیمی‌تر است.", exUs: "He fell asleep on the couch.", exUk: "He fell asleep on the sofa.", level: "A1" },
 ];
 
-export const US_UK_ITEMS: UsUkItem[] = [...US_UK_ITEMS_BASE, ...US_UK_ITEMS_MORE];
+export const US_UK_ITEMS: UsUkItem[] = [...US_UK_ITEMS_BASE, ...US_UK_ITEMS_MORE, ...US_UK_ITEMS_MORE2];
 
 const shuffle = <T,>(arr: T[]): T[] => {
   const a = [...arr];

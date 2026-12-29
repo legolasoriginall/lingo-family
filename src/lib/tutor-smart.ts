@@ -1,4 +1,5 @@
 import { round5Answer } from "./tutor-round5";
+import { round11Answer } from "./tutor-round11";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -13,6 +14,7 @@ import { ALL_PACK_WORDS } from "./word-packs";
 import { SITUATIONS } from "./situations";
 import { ESSENTIAL_PHRASES, PHRASE_CATS, type Phrase } from "./essential-phrases";
 import { MORE_PHRASES, MORE_PHRASE_CATS } from "./essential-phrases-more";
+import { MORE2_PHRASES, MORE2_PHRASE_CATS } from "./essential-phrases-more2";
 import { IDIOMS } from "./idioms";
 import { WRITING_PROMPTS } from "./writing";
 import { PHRASAL_VERBS, findPhrasalVerb, findPhrasalByBase } from "./phrasal-verbs";
@@ -471,6 +473,12 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   const ctx = opts.ctx ?? null;
   if (!q) return withCtx({ text: "", chips: [], noMatch: true }, ctx);
 
+  // ---- پیگیری تمرین‌های تعاملی دور یازدهم (لایتنر / مکالمه آزاد / هجی) — پیش از extra6 ----
+  if (ctx?.kind === "leitner-review" || ctx?.kind === "free-talk" || ctx?.kind === "spelling-bee") {
+    const r11 = round11Answer(q, opts);
+    if (r11) return r11;
+  }
+
   // ---- مسیر «صفر تا صد»: نقشهٔ ۱۲ گامی و گام بعدی بر اساس پیشرفت کاربر ----
   // پیش از extra6 تا «صفر تا صد» به مسیر ۱۲۰ گامی قدیمی نرود.
   const zero = tutorZero(q, { ...opts, step: nextHeroStepNumber() });
@@ -626,7 +634,7 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
   // ---- کتابچهٔ جمله‌های کاربردی (با آمار به‌روز) ----
   if (/جمله.?های کاربردی|عبارت.?های پرکاربرد|کتابچهٔ? جمله|مکالمهٔ? روزمره/.test(q)) {
     return withCtx({
-      text: `🗣️ کتابچهٔ جمله‌های کاربردی: ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length} جملهٔ ضروری در ${PHRASE_CATS.length + MORE_PHRASE_CATS.length} دسته — سلام، مدرسه، خانه، غذا، بازی، کمک، طبیعت، سفر، سلامت، کار و احساسات. همه با تلفظ و حالت آهسته!`,
+      text: `🗣️ کتابچهٔ جمله‌های کاربردی: ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length + MORE2_PHRASES.length} جملهٔ ضروری در ${PHRASE_CATS.length + MORE_PHRASE_CATS.length + MORE2_PHRASE_CATS.length} دسته — سلام، مدرسه، خانه، غذا، بازی، کمک، طبیعت، سفر، سلامت، کار و احساسات. همه با تلفظ و حالت آهسته!`,
       link: { href: "/phrases", label: "باز کردن کتابچه 🗣️" },
       chips: ["📅 برنامه امروز", "از من آزمون بگیر 📝", "🧭 مسیر صفر تا صد"],
     }, ctx);
@@ -646,7 +654,7 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
 🧩 ${PHRASAL_VERBS.length} فعل عبارتی + ${IDIOMS.length} اصطلاح • 🔀 ${STATS.confusingPairs} جفت کلمهٔ گیج‌کننده
 🚫 ${MISTAKES.length} اشتباه رایج • 📕 ${IRREGULAR_VERBS.length} فعل بی‌قاعده
 🧱 ${COLLOCATIONS.length} هم‌نشینی • 📍 ${PREPOSITIONS.length} حرف اضافه • 🔗 ${LINKING_WORDS.length} کلمهٔ ربط • 🧩 ${VERB_PATTERNS.length} الگوی فعل\n🏗️ ${SENTENCE_BUILDERS.length} الگوی جمله • 🧬 ${WORD_FORMS.length} پیشوند/پسوند/ریشه\n🔤 ${SPELLING_ITEMS.length} قاعدهٔ املا • 🎧 ${MINIMAL_PAIRS.length} جفت صدا • ✉️ ${WRITING_TEMPLATES.length} قالب نوشتاری • 📖 ${READING_PASSAGES.length} متن خواندنی (${STATS.readingQuestions} سؤال)
-🗣️ ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length} جملهٔ کاربردی • ${sitLines} جملهٔ موقعیتی در ${SITUATIONS.length} موقعیت
+🗣️ ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length + MORE2_PHRASES.length} جملهٔ کاربردی • ${sitLines} جملهٔ موقعیتی در ${SITUATIONS.length} موقعیت
 ✍️ ${WRITING_PROMPTS.length} موضوع نوشتن • 💡 ${ALL_TIPS.length} نکتهٔ یکتای یادگیری در ${ALL_TIP_CATS.length} دسته
 🧭 مسیر صفر تا صد A1 تا C2 + چالش ۳۰ روزه
 🗣️ «چطور بگم …؟»: ترجمهٔ فارسی ← انگلیسی با جست‌وجو در ${STATS.translateSentences} جملهٔ آماده
@@ -659,7 +667,7 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
 
 📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه
 
-فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»، «از صفر شروع کن»، «آزمون آزمایشی»، «گزارش پیشرفتم»، «چرا اشتباه کردم: I have 20 years old.»، «برنامه هفتگی ۳۰ دقیقه بساز»، «این جمله را حرفه‌ای‌تر کن: I want to talk to you.»، «یک واژه پیشرفته یادم بده»، «دفتر اشتباهاتم را مرور کن»، «مجهول‌سازی تمرین کن»، «چالش واژهٔ امروز»، «تکیهٔ education»، «عذرخواهی مؤدبانه»، «small talk»، «فرق however و but»`,
+فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»، «از صفر شروع کن»، «آزمون آزمایشی»، «گزارش پیشرفتم»، «چرا اشتباه کردم: I have 20 years old.»، «برنامه هفتگی ۳۰ دقیقه بساز»، «این جمله را حرفه‌ای‌تر کن: I want to talk to you.»، «یک واژه پیشرفته یادم بده»، «دفتر اشتباهاتم را مرور کن»، «مجهول‌سازی تمرین کن»، «چالش واژهٔ امروز»، «تکیهٔ education»، «عذرخواهی مؤدبانه»، «small talk»، «فرق however و but»، «مرور لایتنر»، «مکالمه آزاد»، «هجی بگیر»`,
       link: { href: "/journey", label: "مسیر کامل صفر تا صد 🧭" },
       chips: ["🧩 فعل عبارتی", "🔀 فرق کلمات", "🕰️ ۱۲ زمان", "💡 یه نکته بگو"],
     }, ctx);
@@ -1397,7 +1405,7 @@ function cleanTarget(raw: string): string {
 
 /** «چطور بگم X؟» → جمله‌های آماده از جمله‌های ضروری + پاسخ آماده. */
 function dailyPhraseAnswer(q: string): TutorReply | null {
-  const all = [...ESSENTIAL_PHRASES, ...MORE_PHRASES];
+  const all = [...ESSENTIAL_PHRASES, ...MORE_PHRASES, ...MORE2_PHRASES];
   const stripped = q
     .replace(/[\u0600-\u06FF\u200c]+/g, (m) => m)
     .replace(/(?:چطور|چگونه|چجوری|چه جوری|چطوری)\s*(?:بگم|بگویم|بگیم|بگه|می.?شه|بگو)?/g, " ")

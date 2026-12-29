@@ -1,6 +1,7 @@
 import { WORD_PACKS_MORE } from "./word-packs-more";
 import { WORD_PACKS_MORE2 } from "./word-packs-more2";
 import { WORD_PACKS_MORE3 } from "./word-packs-more3";
+import { WORD_PACKS_MORE4 } from "./word-packs-more4";
 import { SEED_BOOKS } from "./family-data";
 
 export type PackWord = {
@@ -456,7 +457,7 @@ const WORD_PACKS_BASE: WordPack[] = [
 ];
 
 /** ۲۴ بستهٔ اصلی + ۵ + ۶ + ۱۲ بستهٔ تازه = ۴۷ بستهٔ موضوعی. */
-export const WORD_PACKS: WordPack[] = [...WORD_PACKS_BASE, ...WORD_PACKS_MORE, ...WORD_PACKS_MORE2, ...WORD_PACKS_MORE3];
+export const WORD_PACKS: WordPack[] = [...WORD_PACKS_BASE, ...WORD_PACKS_MORE, ...WORD_PACKS_MORE2, ...WORD_PACKS_MORE3, ...WORD_PACKS_MORE4];
 
 const SEED_WORD_SET = new Set<string>();
 SEED_BOOKS.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => SEED_WORD_SET.add(v.en.toLowerCase()))));

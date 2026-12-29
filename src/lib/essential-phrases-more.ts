@@ -63,7 +63,6 @@ export const MORE_PHRASES: Phrase[] = [
   { en: "Best regards,", fa: "با احترام،", cat: W, emoji: "📝" },
   { en: "Could you clarify that?", fa: "می‌توانید شفاف‌تر بگویید؟", cat: W, emoji: "🔍" },
   { en: "The deadline is Friday.", fa: "مهلت تحویل جمعه است.", cat: W, emoji: "⏳" },
-  { en: "Good job!", fa: "کارت عالی بود!", cat: W, emoji: "👏" },
 
   // 💬 نظر و احساس
   { en: "I think it's a good idea.", fa: "فکر می‌کنم ایدهٔ خوبی است.", cat: F, emoji: "💡" },

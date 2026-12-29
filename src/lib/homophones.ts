@@ -14,7 +14,9 @@ const H = (
   sentence: string, sentenceFa: string, level: Homophone["level"],
 ): Homophone => ({ id, words: words.map(([en, fa, emoji]) => ({ en, fa, emoji })), note, sentence, sentenceFa, level });
 
-/** ۵۶ دستهٔ هم‌آوا (هم‌صد) که املای متفاوت و تلفظ یکسان دارند. */
+/** ۸۰ دستهٔ هم‌آوا (هم‌صد) که املای متفاوت و تلفظ یکسان دارند. */
+import { HOMOPHONES_MORE } from "./homophones-more";
+
 export const HOMOPHONES: Homophone[] = [
   H("two-to-too", [["two", "دو", "2️⃣"], ["to", "به", "➡️"], ["too", "هم / خیلی", "➕"]],
     "هر سه /tuː/ خوانده می‌شوند. two عدد، to حرف اضافه و too قید است.",
@@ -185,3 +187,5 @@ export const HOMOPHONES: Homophone[] = [
     "هر دو /weɪ/. way راه و weigh فعل وزن کردن است.",
     "Weigh the bag on the way out.", "موقع بیرون رفتن کیف را وزن کن.", "متوسط"),
 ];
+
+HOMOPHONES.push(...HOMOPHONES_MORE);

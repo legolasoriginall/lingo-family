@@ -17,6 +17,13 @@ import { CORE_WORDS } from "../src/lib/core-words";
 import { KIDS_ALPHABET, KIDS_NUMBERS, KIDS_ORDINALS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS, KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES, KIDS_POEMS } from "../src/lib/kids";
 import { WORD_PACKS, ALL_PACK_WORDS } from "../src/lib/word-packs";
 import { SEED_BOOKS } from "../src/lib/family-data";
+import { SMALL_TALK } from "../src/lib/small-talk";
+import { FUNCTIONS } from "../src/lib/functions";
+import { HOMOPHONES } from "../src/lib/homophones";
+import { US_UK_ITEMS } from "../src/lib/us-vs-uk";
+import { ESSENTIAL_PHRASES } from "../src/lib/essential-phrases";
+import { MORE_PHRASES } from "../src/lib/essential-phrases-more";
+import { MORE2_PHRASES } from "../src/lib/essential-phrases-more2";
 
 const issues: string[] = [];
 const dup = (label: string, values: string[]) => {
@@ -57,6 +64,15 @@ dup("kid family", KIDS_FAMILY.map((k) => k.en));
 dup("kid phrase", KIDS_PHRASES.map((k) => k.en));
 dup("kid poem", KIDS_POEMS.map((k) => k.title));
 dup("pack word", ALL_PACK_WORDS.map((w) => w.en));
+dup("small-talk id", SMALL_TALK.map((s) => s.id));
+dup("small-talk qEn", SMALL_TALK.map((s) => s.qEn));
+dup("function id", FUNCTIONS.map((f) => f.id));
+dup("function fa", FUNCTIONS.map((f) => f.fa));
+dup("homophone id", HOMOPHONES.map((h) => h.id));
+dup("homophone words", HOMOPHONES.map((h) => h.words.map((w) => w.en.toLowerCase()).sort().join("|")));
+dup("us-uk id", US_UK_ITEMS.map((u) => u.id));
+dup("us-uk pair", US_UK_ITEMS.map((u) => `${u.us.toLowerCase()}|${u.uk.toLowerCase()}`));
+dup("phrase en", [...ESSENTIAL_PHRASES, ...MORE_PHRASES, ...MORE2_PHRASES].map((p) => p.en.toLowerCase()));
 for (const s of SITUATIONS) dup(`situation ${s.id}`, s.lines.map((l) => l.en));
 for (const p of READING_PASSAGES) dup(`reading ${p.id}`, p.questions.map((q) => q.qEn));
 for (const b of SEED_BOOKS) for (const u of b.units) {
@@ -93,6 +109,11 @@ const stats = {
   tips: ALL_TIPS.length,
   packs: WORD_PACKS.length,
   packWords: ALL_PACK_WORDS.length,
+  smallTalk: SMALL_TALK.length,
+  functions: FUNCTIONS.length,
+  homophones: HOMOPHONES.length,
+  usUk: US_UK_ITEMS.length,
+  phrases: ESSENTIAL_PHRASES.length + MORE_PHRASES.length + MORE2_PHRASES.length,
 };
 console.log(JSON.stringify(stats, null, 2));
 const missingLinks = [...new Set(COURSE_STEPS.flatMap((c) => [c.learn.href, c.practice.href]))].filter(

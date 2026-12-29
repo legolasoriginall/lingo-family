@@ -158,6 +158,9 @@ export type TutorCtx =
   | { kind: "transform"; id: string; sourceEn: string; promptFa: string; answerEn: string; alternatives?: string[] }
   | { kind: "error-review"; id: string; wrong: string; right: string; note: string }
   | { kind: "word-drill"; en: string; fa: string; exEn: string }
+  | { kind: "leitner-review"; key: string; en: string; fa: string; exEn: string; stage: "ask" | "grade"; reviewed: number }
+  | { kind: "free-talk"; turn: number; lastQ: string }
+  | { kind: "spelling-bee"; en: string; fa: string; tries: number; score: number }
   | null;
 
 export type TutorOpts = {
