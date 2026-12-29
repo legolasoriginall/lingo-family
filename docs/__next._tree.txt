@@ -3,4 +3,4 @@
 :HL["https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap","style"]
 :HL["/lingo-family/images/hero-kids.jpg","image",{"imageSrcSet":"/lingo-family/images/hero-kids-480.webp 480w, /lingo-family/images/hero-kids-800.webp 800w, /lingo-family/images/hero-kids-1200.webp 1200w","imageSizes":"(min-width: 1024px) 600px, 100vw","fetchPriority":"high"}]
 1:[["children",{"s":"__PAGE__","h":128}]]
-0:{"b":"cM7GQK60A9cSKneV964Ee","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"uGHWOHI5Yv5oU_bfLDBG6","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
