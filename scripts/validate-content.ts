@@ -24,6 +24,7 @@ import { US_UK_ITEMS } from "../src/lib/us-vs-uk";
 import { ESSENTIAL_PHRASES } from "../src/lib/essential-phrases";
 import { MORE_PHRASES } from "../src/lib/essential-phrases-more";
 import { MORE2_PHRASES } from "../src/lib/essential-phrases-more2";
+import { GRAMMAR_CARDS } from "../src/lib/grammar-plus";
 
 const issues: string[] = [];
 const dup = (label: string, values: string[]) => {
@@ -73,6 +74,8 @@ dup("homophone words", HOMOPHONES.map((h) => h.words.map((w) => w.en.toLowerCase
 dup("us-uk id", US_UK_ITEMS.map((u) => u.id));
 dup("us-uk pair", US_UK_ITEMS.map((u) => `${u.us.toLowerCase()}|${u.uk.toLowerCase()}`));
 dup("phrase en", [...ESSENTIAL_PHRASES, ...MORE_PHRASES, ...MORE2_PHRASES].map((p) => p.en.toLowerCase()));
+dup("grammar card id", GRAMMAR_CARDS.map((g) => g.id));
+dup("grammar card title", GRAMMAR_CARDS.map((g) => g.titleEn.toLowerCase()));
 for (const s of SITUATIONS) dup(`situation ${s.id}`, s.lines.map((l) => l.en));
 for (const p of READING_PASSAGES) dup(`reading ${p.id}`, p.questions.map((q) => q.qEn));
 for (const b of SEED_BOOKS) for (const u of b.units) {
@@ -114,6 +117,7 @@ const stats = {
   homophones: HOMOPHONES.length,
   usUk: US_UK_ITEMS.length,
   phrases: ESSENTIAL_PHRASES.length + MORE_PHRASES.length + MORE2_PHRASES.length,
+  grammarCards: GRAMMAR_CARDS.length,
 };
 console.log(JSON.stringify(stats, null, 2));
 const missingLinks = [...new Set(COURSE_STEPS.flatMap((c) => [c.learn.href, c.practice.href]))].filter(

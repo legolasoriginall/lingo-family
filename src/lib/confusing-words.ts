@@ -1,6 +1,7 @@
 import { CONFUSING_PAIRS_MORE } from "./confusing-words-more";
 import { CONFUSING_PAIRS_EXTRA } from "./confusing-words-extra";
 import { CONFUSING_PAIRS_MORE2, CONFUSING_PAIRS_MORE2B } from "./confusing-more2";
+import { CONFUSING_PAIRS_MORE3 } from "./confusing-more3";
 export type ConfusingPair = {
   id: string;
   emoji: string;
@@ -216,7 +217,7 @@ const PAIR_IDS = new Set<string>();
 const PAIR_KEYS = new Set<string>();
 export const CONFUSING_PAIRS: ConfusingPair[] = [
   ...CONFUSING_PAIRS_BASE, ...CONFUSING_PAIRS_MORE, ...CONFUSING_PAIRS_EXTRA,
-  ...CONFUSING_PAIRS_MORE2, ...CONFUSING_PAIRS_MORE2B,
+  ...CONFUSING_PAIRS_MORE2, ...CONFUSING_PAIRS_MORE2B, ...CONFUSING_PAIRS_MORE3,
 ].filter((p) => {
   const key = [p.a.w, p.b.w].map((w) => w.toLowerCase()).sort().join("/");
   if (PAIR_IDS.has(p.id) || PAIR_KEYS.has(key)) return false;

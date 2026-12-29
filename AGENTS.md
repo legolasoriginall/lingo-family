@@ -101,3 +101,14 @@
 - `src/lib/word-packs-more4.ts` — +۶ بسته / ۷۲ واژه (هتل/فرودگاه/دانشگاه/شبکه‌های اجتماعی/شخصیت/مزه و بافت) → ۵۳ بسته.
 - `src/lib/tutor-round11.ts` — سه تمرین تعاملی: «مرور لایتنر» (کارت‌های سررسید با کلیدهای واقعی `lf_leitner`، به‌روزرسانی جعبه با `leitnerReview`، ctx `leitner-review` با stage_ask/grade)، «مکالمه آزاد» (تصحیح هر جمله با `checkSentence` + سؤال بعدی از `SMALL_TALK`، ctx `free-talk`؛ سؤال فارسی → null تا بقیهٔ معلم جواب دهد)، «هجی بگیر» (واژه از `ALL_PACK_WORDS` با `speakEn`، مقایسه با `normEn`، دو تلاش + سرنخ، ctx `spelling-bee`). ورودی‌ها در ابتدای زنجیرهٔ `tutorPlus`؛ پیگیری‌ها در ابتدای `smartAnswer` **قبل از extra6** (وگرنه جملهٔ انگلیسی مکالمه آزاد را تصحیح‌گر عمومی می‌قاپد).
 - `scripts/validate-content.ts` حالا small-talk/functions/homophones/us-uk/phrases را هم برای id/جمله/زوج تکراری چک می‌کند و آمارشان را می‌دهد. تکراری‌های قدیمی پیدا‌شده («Good job!» در جمله‌ها، «مخالفت نرم» در کارکردها) رفع شدند.
+
+## Content modules added (round 12)
+
+- `src/lib/grammar-cards-round12.ts` — +۱۱ برگهٔ گرامری برای شکاف‌های واقعی (ضمایر انعکاسی، ترتیب صفت‌ها، حروف اضافهٔ حرکت، قید حالت، ترتیب کلمات SVO، سؤال غیرمستقیم، would like، شمارش‌پذیر/ناشمارش، it takes/spend/cost، سؤال منفی، پاسخ کوتاه) → ۹۱ برگه. **قانون: pattern برگه‌ها باید خاص باشد** (مثلاً `/spend|cost/` ممنوع چون `findGrammarCard` در `smartAnswer` قبل از جست‌وجوی واژه اجرا می‌شود و «معنی spend» را می‌بلعد).
+- `src/lib/confusing-more3.ts` — +۲۴ جفت گیج‌کننده (almost/most، although/despite، fit/suit، must/have to، used to/be used to، win/beat …) → ۱۳۱ جفت؛ merge با فیلتر تکراری موجود.
+- `src/lib/situations-extra6.ts` — +۱۰ موقعیت / ۸۰ جمله (کافه، اولین روز کار، کنترل گذرنامه، پشتیبانی فنی، تسویهٔ هتل، عروسی، عیادت، استعفا، گذرنامهٔ گم‌شده، افتتاح حساب) → ۹۸ موقعیت / ۷۸۴ جمله.
+- `src/lib/roleplay-more6.ts` — +۸ نقش‌آفرینی هماهنگ با موقعیت‌های بالا (rp-coffee-order، rp-first-day، rp-immigration، rp-tech-help، rp-hotel-checkout، rp-wedding-guest، rp-hospital-visit، rp-resignation) → ۷۲.
+- `src/lib/writing-more4.ts` — +۲۰ موضوع نوشتن → ۱۲۰.
+- `src/lib/tips-round12.ts` — +۶۰ نکته در ۳ دستهٔ جدید (`🧳 مهاجرت و زندگی روزمره در خارج`، `🌐 لهجه‌ها و انگلیسی جهانی`، `🕰️ مدیریت زمان و انرژی`) → ۱۶۴۷ نکته / ۶۵ دسته؛ Jaccard > 0.45: صفر.
+- `src/lib/tutor-round12.ts` — دو تمرین تایپی: «تمرین جای خالی» (`buildGapQuestions` + مقایسه با `normEn`، سرنخ/جواب/امتیاز، ctx `gap-drill`) و «تمرین ترجمه» (`TRANSLATE_SENTENCES` + `checkTranslation`/`maskSentence`، دو تلاش، ctx `translate-drill`). **ورودی و پیگیری هر دو در ابتدای `smartAnswer`** (قبل از extra6 و intent عمومی `/معنی|ترجمه/`) چون «تمرین ترجمه» شامل واژهٔ ترجمه است و در غیر این صورت بلعیده می‌شود.
+- `scripts/validate-content.ts` حالا id/عنوان برگه‌های گرامر را هم چک می‌کند (`grammarCards` در آمار).

@@ -1,5 +1,6 @@
 import { round5Answer } from "./tutor-round5";
 import { round11Answer } from "./tutor-round11";
+import { tutorRound12, round12Answer } from "./tutor-round12";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -479,6 +480,14 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
     if (r11) return r11;
   }
 
+  // ---- تمرین‌های تایپی دور دوازدهم (جای خالی / ترجمه): پیگیری و ورودی، پیش از intentهای عمومی ----
+  if (ctx?.kind === "gap-drill" || ctx?.kind === "translate-drill") {
+    const r12 = round12Answer(q, opts);
+    if (r12) return r12;
+  }
+  const r12start = tutorRound12(q);
+  if (r12start) return r12start;
+
   // ---- مسیر «صفر تا صد»: نقشهٔ ۱۲ گامی و گام بعدی بر اساس پیشرفت کاربر ----
   // پیش از extra6 تا «صفر تا صد» به مسیر ۱۲۰ گامی قدیمی نرود.
   const zero = tutorZero(q, { ...opts, step: nextHeroStepNumber() });
@@ -667,7 +676,7 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
 
 📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه
 
-فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»، «از صفر شروع کن»، «آزمون آزمایشی»، «گزارش پیشرفتم»، «چرا اشتباه کردم: I have 20 years old.»، «برنامه هفتگی ۳۰ دقیقه بساز»، «این جمله را حرفه‌ای‌تر کن: I want to talk to you.»، «یک واژه پیشرفته یادم بده»، «دفتر اشتباهاتم را مرور کن»، «مجهول‌سازی تمرین کن»، «چالش واژهٔ امروز»، «تکیهٔ education»، «عذرخواهی مؤدبانه»، «small talk»، «فرق however و but»، «مرور لایتنر»، «مکالمه آزاد»، «هجی بگیر»`,
+فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»، «از صفر شروع کن»، «آزمون آزمایشی»، «گزارش پیشرفتم»، «چرا اشتباه کردم: I have 20 years old.»، «برنامه هفتگی ۳۰ دقیقه بساز»، «این جمله را حرفه‌ای‌تر کن: I want to talk to you.»، «یک واژه پیشرفته یادم بده»، «دفتر اشتباهاتم را مرور کن»، «مجهول‌سازی تمرین کن»، «چالش واژهٔ امروز»، «تکیهٔ education»، «عذرخواهی مؤدبانه»، «small talk»، «فرق however و but»، «مرور لایتنر»، «مکالمه آزاد»، «هجی بگیر»، «تمرین جای خالی»، «تمرین ترجمه»`,
       link: { href: "/journey", label: "مسیر کامل صفر تا صد 🧭" },
       chips: ["🧩 فعل عبارتی", "🔀 فرق کلمات", "🕰️ ۱۲ زمان", "💡 یه نکته بگو"],
     }, ctx);

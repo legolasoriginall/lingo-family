@@ -1,6 +1,7 @@
 import { WRITING_PROMPTS_MORE } from "./writing-more";
 import { WRITING_PROMPTS_MORE2 } from "./writing-more2";
 import { WRITING_PROMPTS_MORE3 } from "./writing-more3";
+import { WRITING_PROMPTS_MORE4 } from "./writing-more4";
 export type WritingLevel = "پایه" | "متوسط" | "پیشرفته";
 
 export type WritingPrompt = {
@@ -43,7 +44,7 @@ const WRITING_PROMPTS_BASE: WritingPrompt[] = [
   ...WRITING_PROMPTS_MORE2,
 ];
 
-export const WRITING_PROMPTS: WritingPrompt[] = [...WRITING_PROMPTS_BASE, ...WRITING_PROMPTS_MORE3];
+export const WRITING_PROMPTS: WritingPrompt[] = [...WRITING_PROMPTS_BASE, ...WRITING_PROMPTS_MORE3, ...WRITING_PROMPTS_MORE4];
 
 export type WritingCheck = {
   text: string;
