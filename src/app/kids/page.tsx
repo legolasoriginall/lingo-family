@@ -1,7 +1,16 @@
 "use client";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import Link from "next/link";
-function shuffle<T>(arr: T[]): T[] { return [...arr].sort(() => Math.random() - 0.5); }
+function shuffle<T>(arr: T[], seed = 1): T[] {
+  const a = [...arr];
+  let s = seed || 1;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (s * 1103515245 + 12345) & 0x7fffffff;
+    const j = s % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 import { SpeakButtons } from "@/components/speak";
 import { STATS, faNum } from "@/lib/stats";
 import { useStoredValue } from "@/lib/browser";
@@ -24,7 +33,7 @@ export default function KidsPage() {
   const colorItems = KIDS_COLORS;
   const mcQuestions = colorItems.slice(0, 8).map((c, idx) => {
     const distractors = colorItems.filter((x) => x.en !== c.en).slice(idx % (colorItems.length - 1), idx % (colorItems.length - 1) + 3).map((x) => x.fa);
-    const opts = shuffle([c.fa, ...distractors.slice(0, 3)]);
+    const opts = shuffle([c.fa, ...distractors.slice(0, 3)], idx + 1);
     return { en: c.en, correct: c.fa, opts };
   });
   const [mcIndex, setMcIndex] = useState(0);
@@ -66,13 +75,16 @@ export default function KidsPage() {
 
   // ----- Matching quiz (colors / shapes / numbers / family) -----
   const [matchTopic, setMatchTopic] = useState("colors");
-  const matchPool: { en: string; fa: string }[] =
-    matchTopic === "shapes" ? KIDS_SHAPES :
-    matchTopic === "numbers" ? KIDS_NUMBERS :
-    matchTopic === "family" ? KIDS_FAMILY : KIDS_COLORS;
-  const matchItems = matchPool.slice(0, 6);
-  const leftOrder = useMemo(() => shuffle(matchItems.map((x) => x.en)), [matchTopic]);
-  const rightOrder = useMemo(() => shuffle(matchItems.map((x) => x.fa)), [matchTopic]);
+  const matchPool = useMemo(
+    () =>
+      matchTopic === "shapes" ? KIDS_SHAPES :
+      matchTopic === "numbers" ? KIDS_NUMBERS :
+      matchTopic === "family" ? KIDS_FAMILY : KIDS_COLORS,
+    [matchTopic],
+  );
+  const matchItems = useMemo(() => matchPool.slice(0, 6), [matchPool]);
+  const leftOrder = useMemo(() => shuffle(matchItems.map((x) => x.en), matchTopic.length + 1), [matchItems, matchTopic]);
+  const rightOrder = useMemo(() => shuffle(matchItems.map((x) => x.fa), matchTopic.length + 7), [matchItems, matchTopic]);
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matched, setMatched] = useState<Record<string, string>>({});
   const matchScore = Object.keys(matched).length;
@@ -277,7 +289,7 @@ export default function KidsPage() {
             <div>
               <div className="text-4xl">🏅</div>
               <div className="font-black text-xl mt-2">امتیاز: {faNum(mcScore)} از {faNum(mcQuestions.length)}</div>
-              <button onClick={resetMc} className="mt-3 px-5 py-2 rounded-2xl btn-magic text-white font-black">دوباره</button>
+              <button onClick={resetMc} className="mt-3 px-5 py-2 rounded-xl btn-magic text-white font-black">دوباره</button>
             </div>
           ) : (
             <>
@@ -337,7 +349,7 @@ export default function KidsPage() {
                   <button key={en} onClick={() => handleLeft(en)} disabled={done}
                     draggable={!done}
                     onDragStart={(e) => { e.dataTransfer.setData("text/plain", en); setSelectedLeft(en); }}
-                    className={`w-full px-4 py-2.5 rounded-xl font-en font-bold border text-left ${done ? "bg-emerald-100 border-emerald-400 line-through" : active ? "bg-indigo-100 border-indigo-400" : "bg-white"}`} dir="ltr">
+                    className={`w-full px-4 py-2.5 rounded-xl font-en font-bold border text-left touch-manipulation select-none ${done ? "bg-emerald-100 border-emerald-400 line-through" : active ? "bg-indigo-100 border-indigo-400" : "bg-white"}`} dir="ltr">
                     {en} {done && "✓"}
                   </button>
                 );
@@ -350,7 +362,7 @@ export default function KidsPage() {
                   <button key={fa} onClick={() => handleRight(fa)} disabled={done}
                     onDragOver={(e) => { if (!done) e.preventDefault(); }}
                     onDrop={(e) => { e.preventDefault(); const en = e.dataTransfer.getData("text/plain"); if (en) tryMatch(en, fa); }}
-                    className={`w-full px-4 py-2.5 rounded-xl font-black border ${done ? "bg-emerald-100 border-emerald-400 line-through" : "bg-white"}`}>
+                    className={`w-full px-4 py-2.5 rounded-xl font-black border touch-manipulation select-none ${done ? "bg-emerald-100 border-emerald-400 line-through" : "bg-white"}`}>
                     {fa} {done && "✓"}
                   </button>
                 );
@@ -408,9 +420,8 @@ function KidsAutoplay() {
     const u = new SpeechSynthesisUtterance(KIDS_PLAYLIST[i].text);
     u.lang = "en-US";
     u.rate = 0.8;
-    const voices = s.getVoices();
-    const voice = voices.find((v) => /en/i.test(v.lang));
-    if (voice) u.voice = voice;
+    // Let the browser pick the default voice for the language; assigning an
+    // explicit voice can fail on some browsers (synthesis-failed).
     u.onerror = () => { if (playingRef.current) { playingRef.current = false; setPlaying(false); } };
     u.onend = () => {
       if (!playingRef.current) return;

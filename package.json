@@ -7,7 +7,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test scripts/test-kids-beginner.ts scripts/test-tutor-guide.ts",
+    "test": "node --import tsx --test scripts/test-kids-beginner.ts scripts/test-tutor-guide.ts scripts/test-learning-guide-dups.ts",
     "counts": "tsx scripts/gen-counts.ts",
     "prebuild": "npm run counts"
   },
