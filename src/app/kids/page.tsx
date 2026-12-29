@@ -41,7 +41,7 @@ export default function KidsPage() {
   const mcQ = mcQuestions[mcIndex];
   const handleMc = (opt: string) => {
     if (mcSelected) return;
-    if (mcStartRef.current === null) mcStartRef.current = Date.now();
+    if (mcStartRef.current === null) mcStartRef.current = Date.now(); // eslint-disable-line react-hooks/purity
     setMcSelected(opt);
     const correct = opt === mcQ.correct;
     if (!correct) recordKidError({ kind: "quiz", topic: "colors", en: mcQ.en, fa: mcQ.correct, chosen: opt });
@@ -76,7 +76,8 @@ export default function KidsPage() {
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matched, setMatched] = useState<Record<string, string>>({});
   const matchScore = Object.keys(matched).length;
-  const handleLeft = (en: string) => { if (matched[en]) return; if (matchStartRef.current === null) matchStartRef.current = Date.now(); setSelectedLeft(en); };
+  const handleLeft = (en: string) => { if (matched[en]) return; if (matchStartRef.current === null) matchStartRef.current = Date.now(); // eslint-disable-line react-hooks/purity
+    setSelectedLeft(en); };
   const tryMatch = (en: string, fa: string) => {
     if (matched[en]) return;
     const item = matchItems.find((x) => x.en === en);
