@@ -19,6 +19,8 @@ const EMBEDS = [
   { title: "Alphabet songs", q: "english alphabet song for kids" },
   { title: "Colors", q: "learn colors in english for kids" },
   { title: "Numbers", q: "counting 1 to 10 english song" },
+  { title: "Phonics", q: "phonics for kids english" },
+  { title: "Greetings", q: "english greetings for beginners" },
 ];
 
 const ANIMS = [
@@ -31,6 +33,8 @@ const ANIMS = [
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const NUMBERS = ["1","2","3","4","5","6","7","8","9","10"];
 const COLORS = ["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7","#ec4899"];
+const VERBS = ["run","jump","read","write","speak","listen","play","learn"];
+const PHRASES = ["Hello!","Thank you.","How are you?","I don't know.","See you!"];
 
 export default function MediaPage() {
   return (
@@ -102,6 +106,24 @@ export default function MediaPage() {
               </div>
               <div className="p-3 font-black text-sm">{e.title}</div>
             </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="text-xl font-black mb-4">🏃 انیمیشن افعال</h2>
+        <div className="flex flex-wrap gap-2">
+          {VERBS.map((v, i) => (
+            <span key={v} className="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-en font-black animate-pulse" style={{ animationDelay: `${i * 0.1}s` }}>{v}</span>
+          ))}
+        </div>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="text-xl font-black mb-4">💬 انیمیشن عبارت‌ها</h2>
+        <div className="flex flex-wrap gap-2">
+          {PHRASES.map((p, i) => (
+            <span key={p} className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-black animate-bounce" style={{ animationDelay: `${i * 0.15}s` }}>{p}</span>
           ))}
         </div>
       </section>
