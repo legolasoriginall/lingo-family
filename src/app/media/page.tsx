@@ -15,6 +15,12 @@ const VIDEOS = [
   { title: "News in English", channel: "VOA Learning English", url: "https://www.youtube.com/@VOALearningEnglish", emoji: "📰" },
 ];
 
+const EMBEDS = [
+  { title: "Alphabet songs", q: "english alphabet song for kids" },
+  { title: "Colors", q: "learn colors in english for kids" },
+  { title: "Numbers", q: "counting 1 to 10 english song" },
+];
+
 const ANIMS = [
   { word: "Hello", fa: "سلام", color: "from-blue-500 to-indigo-600" },
   { word: "Learn", fa: "یاد بگیر", color: "from-emerald-400 to-teal-600" },
@@ -76,6 +82,26 @@ export default function MediaPage() {
         <div className="flex flex-wrap gap-3">
           {COLORS.map((c, i) => (
             <div key={c} className="w-12 h-12 rounded-full shadow-lg animate-bounce" style={{ background: c, animationDelay: `${i * 0.15}s` }} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="text-xl font-black mb-4">🎬 ویدیو در صفحه (جستجوی یوتیوب)</h2>
+        <div className="grid md:grid-cols-3 gap-4">
+          {EMBEDS.map((e) => (
+            <div key={e.title} className="rounded-2xl bg-white border shadow overflow-hidden">
+              <div className="aspect-video">
+                <iframe
+                  title={e.title}
+                  src={`https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(e.q)}`}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+              <div className="p-3 font-black text-sm">{e.title}</div>
+            </div>
           ))}
         </div>
       </section>
