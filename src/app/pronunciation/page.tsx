@@ -219,7 +219,8 @@ export default function Pronunciation() {
 
       {/* links */}
       <div className="mt-10 text-center flex gap-2 justify-center flex-wrap">
-        <Link href="/phonics" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🔤 فونیکس کامل</Link>
+        <Link href="/pronunciation/practice" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">🎙️ تمرین تلفظ با صدا</Link>
+        <Link href="/phonics" className="px-6 py-3 rounded-2xl bg-white border font-black">🔤 فونیکس کامل</Link>
         <Link href="/beginner" className="px-6 py-3 rounded-2xl bg-white border font-black">🚀 راهنمای صفر تا صد</Link>
         <Link href="/tutor" className="px-6 py-3 rounded-2xl bg-white border font-black">🦉 از معلم بپرس</Link>
       </div>
