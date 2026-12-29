@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ALL_PACK_WORDS } from "@/lib/word-packs";
@@ -24,8 +24,9 @@ function buildWordMap(): Map<string, { en: string; fa: string }> {
 }
 
 export function DueCards() {
-  const [cards] = useState<DueCard[]>(() => {
-    if (typeof window === "undefined") return [];
+  const [cards, setCards] = useState<DueCard[]>([]);
+
+  useEffect(() => {
     const map = buildWordMap();
     const leitner = getLeitner();
     const due: DueCard[] = [];
@@ -34,8 +35,9 @@ export function DueCards() {
       const w = map.get(key);
       if (w) due.push({ key, ...w });
     }
-    return due.slice(0, 8);
-  });
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCards(due.slice(0, 8));
+  }, []);
 
   if (cards.length === 0) return null;
 
