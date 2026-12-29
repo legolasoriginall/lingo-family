@@ -13,6 +13,7 @@ import { tutorRound22 } from "./tutor-round22";
 import { tutorRound23 } from "./tutor-round23";
 import { tutorRound24 } from "./tutor-round24";
 import { tutorRound25 } from "./tutor-round25";
+import { tutorRound26 } from "./tutor-round26";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -568,6 +569,10 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   // ---- برنامهٔ دو هفته‌ای (دور بیست‌وچهارم): نقشهٔ ۱۴ روزهٔ متعادل بین مهارت‌ها ----
   const r24 = tutorRound24(q);
   if (r24) return withCtx(r24, ctx);
+
+  // ---- برآورد زمان تا سطح هدف (دور بیست‌وششم): سؤال زمانیِ همراه با سطح ----
+  const r26 = tutorRound26(q, opts);
+  if (r26) return withCtx(r26, ctx);
 
   // ---- مسیر موضوع در سطح من (دور بیست‌وپنجم): راهنمای سطح + نکتهٔ موضوعِ نام‌برده ----
   const r25 = tutorRound25(q);
