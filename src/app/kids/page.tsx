@@ -482,7 +482,7 @@ export default function KidsPage() {
           </div>
           <div className="mb-3 flex flex-wrap gap-2 justify-center text-xs font-black">
             <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">🔥 استریک: {faNum(streak)} روز</span>
-            <button onClick={() => { setFreeze((f) => { const n = Math.min(3, f + 1); try { localStorage.setItem("lf_kids_freeze", String(n)); } catch {} return n; }); }} className="px-3 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-700">🧊 فریز: {faNum(freeze)}</button>
+            <span className="px-3 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-700">🧊 فریز: {faNum(freeze)}</span>
             <span className={`px-3 py-1 rounded-xl border ${dailyDone ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-white"}`}>🎯 هدف امروز: {dailyDone ? "✓" : "○"}</span>
             {twoPlayer && <span className="px-3 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700">بازیکن ۱: {faNum(players[0])} | بازیکن ۲: {faNum(players[1])} (نوبت: {faNum(currentPlayer + 1)})</span>}
           </div>
