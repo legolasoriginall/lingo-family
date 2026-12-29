@@ -4,6 +4,16 @@ import Link from "next/link";
 function shuffle<T>(arr: T[]): T[] { return [...arr].sort(() => Math.random() - 0.5); }
 import { SpeakButtons } from "@/components/speak";
 import { STATS, faNum } from "@/lib/stats";
+import { useStoredValue } from "@/lib/browser";
+import {
+  KIDS_BADGES_KEY,
+  bumpKidsBadges,
+  parseKidsBadges,
+  recordKidsQuizAnswer,
+  recordKidsMatchAnswer,
+  recordKidError,
+  type KidsMatchTopic,
+} from "@/lib/kids-progress";
 import {
   KIDS_ALPHABET, KIDS_NUMBERS, KIDS_ORDINALS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS,
   KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES, KIDS_POEMS,
@@ -22,25 +32,37 @@ export default function KidsPage() {
   const [mcSelected, setMcSelected] = useState<string | null>(null);
   const [mcDone, setMcDone] = useState(false);
   const [mcHint, setMcHint] = useState(false);
-  const [badges, setBadges] = useState<number>(() => { try { return Number(localStorage.getItem("lf_kids_badges") || "0"); } catch { return 0; } });
+  const badgesRaw = useStoredValue(KIDS_BADGES_KEY);
+  const badges = parseKidsBadges(badgesRaw);
   const [mcAwarded, setMcAwarded] = useState(false);
   const [matchAwarded, setMatchAwarded] = useState(false);
+  const mcStartRef = useRef<number | null>(null);
+  const matchStartRef = useRef<number | null>(null);
   const mcQ = mcQuestions[mcIndex];
   const handleMc = (opt: string) => {
     if (mcSelected) return;
+    if (mcStartRef.current === null) mcStartRef.current = Date.now();
     setMcSelected(opt);
-    if (opt === mcQ.correct) setMcScore((s) => s + 1);
+    const correct = opt === mcQ.correct;
+    if (!correct) recordKidError({ kind: "quiz", topic: "colors", en: mcQ.en, fa: mcQ.correct, chosen: opt });
+    if (correct) setMcScore((s) => s + 1);
     setTimeout(() => {
       if (mcIndex + 1 >= mcQuestions.length) {
         setMcDone(true);
         if (!mcAwarded) {
           setMcAwarded(true);
-          setBadges((b) => { const n = b + 1; try { localStorage.setItem("lf_kids_badges", String(n)); } catch {} return n; });
+          bumpKidsBadges();
+          const duration = mcStartRef.current ? (Date.now() - mcStartRef.current) / 1000 : undefined;
+          recordKidsQuizAnswer(correct, { score: mcScore + (correct ? 1 : 0), total: mcQuestions.length }, duration);
+          mcStartRef.current = null;
         }
-      } else { setMcIndex((i) => i + 1); setMcSelected(null); setMcHint(false); }
+      } else {
+        recordKidsQuizAnswer(correct);
+        setMcIndex((i) => i + 1); setMcSelected(null); setMcHint(false);
+      }
     }, 700);
   };
-  const resetMc = () => { setMcIndex(0); setMcScore(0); setMcSelected(null); setMcDone(false); setMcAwarded(false); };
+  const resetMc = () => { setMcIndex(0); setMcScore(0); setMcSelected(null); setMcDone(false); setMcAwarded(false); mcStartRef.current = null; };
 
   // ----- Matching quiz (colors / shapes / numbers / family) -----
   const [matchTopic, setMatchTopic] = useState("colors");
@@ -54,19 +76,27 @@ export default function KidsPage() {
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matched, setMatched] = useState<Record<string, string>>({});
   const matchScore = Object.keys(matched).length;
-  const handleLeft = (en: string) => { if (matched[en]) return; setSelectedLeft(en); };
+  const handleLeft = (en: string) => { if (matched[en]) return; if (matchStartRef.current === null) matchStartRef.current = Date.now(); setSelectedLeft(en); };
   const tryMatch = (en: string, fa: string) => {
     if (matched[en]) return;
     const item = matchItems.find((x) => x.en === en);
+    const topic = matchTopic as KidsMatchTopic;
     if (item && item.fa === fa) {
       setMatched((m) => {
         const next = { ...m, [en]: fa };
-        if (Object.keys(next).length === matchItems.length && !matchAwarded) {
+        const finished = Object.keys(next).length === matchItems.length;
+        const duration = finished && matchStartRef.current ? (Date.now() - matchStartRef.current) / 1000 : undefined;
+        recordKidsMatchAnswer(topic, true, finished, duration);
+        if (finished) matchStartRef.current = null;
+        if (finished && !matchAwarded) {
           setMatchAwarded(true);
-          setBadges((b) => { const n = b + 1; try { localStorage.setItem("lf_kids_badges", String(n)); } catch {} return n; });
+          bumpKidsBadges();
         }
         return next;
       });
+    } else {
+      recordKidsMatchAnswer(topic, false, false);
+      if (item) recordKidError({ kind: "match", topic, en: item.en, fa: item.fa, chosen: fa });
     }
     setSelectedLeft(null);
   };
@@ -74,7 +104,7 @@ export default function KidsPage() {
     if (!selectedLeft) return;
     tryMatch(selectedLeft, fa);
   };
-  const resetMatch = () => { setSelectedLeft(null); setMatched({}); setMatchAwarded(false); };
+  const resetMatch = () => { setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; };
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
@@ -82,7 +112,11 @@ export default function KidsPage() {
       <p className="text-center text-slate-500 text-sm mt-1 leading-6">
         الفبا با تلفظ، اعداد، اعداد ترتیبی، رنگ‌ها، روزها و ماه‌ها، شکل‌ها، خانواده، مکالمهٔ پایه و شعرهای کوتاه — همه در یک‌جا. روی 🔊 بزن و تکرار کن.
       </p>
-      <div className="mt-3 text-center text-xs font-black text-slate-400">
+              <div className="mt-3 flex justify-center gap-2 no-print flex-wrap">
+          <Link href="/kids/worksheets" className="px-4 py-2 rounded-full bg-indigo-600 text-white text-xs font-black">🖨️ کاربرگ چاپی کودکان</Link>
+          <Link href="/kids/errors" className="px-4 py-2 rounded-full bg-rose-500 text-white text-xs font-black">📓 دفترچهٔ اشتباهات</Link>
+        </div>
+        <div className="mt-3 text-center text-xs font-black text-slate-400">
         {faNum(STATS.kidsLetters)} حرف • {faNum(STATS.kidsNumbers)} عدد • {faNum(STATS.kidsOrdinals)} ترتیبی • {faNum(STATS.kidsColors)} رنگ • {faNum(STATS.kidsDays)} روز • {faNum(STATS.kidsMonths)} ماه • {faNum(STATS.kidsShapes)} شکل • {faNum(STATS.kidsFamily)} خانواده • {faNum(STATS.kidsPhrases)} جمله • {faNum(STATS.kidsPoems)} شعر
       </div>
 
@@ -236,7 +270,7 @@ export default function KidsPage() {
         </div>
       </Section>
 
-      <Section title="📝 آزمون چندگزینه‌ای (رنگ‌ها)" count={mcQuestions.length}>
+      <Section id="kids-quiz" title="📝 آزمون چندگزینه‌ای (رنگ‌ها)" count={mcQuestions.length}>
         <div className="max-w-md mx-auto bg-white rounded-2xl border p-4 text-center">
           {mcDone ? (
             <div>
@@ -274,7 +308,7 @@ export default function KidsPage() {
         </div>
       </Section>
 
-      <Section title="🔗 بازی تطبیق" count={matchItems.length}>
+      <Section id="kids-match" title="🔗 بازی تطبیق" count={matchItems.length}>
         <div className="max-w-2xl mx-auto">
           <div className="flex flex-wrap gap-2 justify-center mb-3">
             {[
@@ -283,7 +317,7 @@ export default function KidsPage() {
               { id: "numbers", label: "🔢 اعداد" },
               { id: "family", label: "👨‍👩‍👧 خانواده" },
             ].map((t) => (
-              <button key={t.id} onClick={() => { setMatchTopic(t.id); setSelectedLeft(null); setMatched({}); setMatchAwarded(false); }}
+              <button key={t.id} onClick={() => { setMatchTopic(t.id); setSelectedLeft(null); setMatched({}); setMatchAwarded(false); matchStartRef.current = null; }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-black border ${matchTopic === t.id ? "bg-indigo-100 border-indigo-400 text-indigo-700" : "bg-white"}`}>
                 {t.label}
               </button>
@@ -440,9 +474,9 @@ function KidsAutoplay() {
   );
 }
 
-function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+function Section({ title, count, children, id }: { title: string; count: number; children: React.ReactNode; id?: string }) {
   return (
-    <div className="mt-10">
+    <div id={id} className="mt-10 scroll-mt-24">
       <h2 className="font-black text-xl text-center">{title} <span className="text-slate-400 text-sm">({faNum(count)})</span></h2>
       <div className="mt-4">{children}</div>
     </div>

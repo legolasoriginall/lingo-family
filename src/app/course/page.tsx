@@ -1,9 +1,9 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import { COURSE_STEPS, COURSE_STAGES, COURSE_TOTAL_MINUTES, type CourseStep } from "@/lib/course";
 import { faNum } from "@/lib/fa-num";
-import { setStepProgress } from "@/lib/client";
+import { setStepProgress, addXP } from "@/lib/client";
 
 const KEY = "lf-course-progress-v1";
 type Done = Record<string, boolean>;
@@ -50,9 +50,18 @@ function Step({ s, done, toggle }: { s: CourseStep; done: boolean; toggle: () =>
 }
 
 export default function CoursePage() {
-  const [done, setDone] = useState<Done>(() => load());
+  const [done, setDone] = useState<Done>({});
+  useEffect(() => { setDone(load()); }, []);
   const [open, setOpen] = useState<number | null>(1);
   const [filter, setFilter] = useState<"all" | "todo" | "done">("all");
+  const [celebration, setCelebration] = useState<{ stage: number } | null>(null);
+  const confettiPieces = useMemo(() => Array.from({ length: 40 }, (_, i) => ({
+    left: `${(i * 37 + 13) % 100}%`,
+    delay: `${(i % 7) * 0.12}s`,
+    duration: `${2.2 + (i % 5) * 0.35}s`,
+    color: ["#f59e0b", "#ef4444", "#10b981", "#6366f1", "#ec4899", "#06b6d4"][i % 6],
+    size: 6 + (i % 4) * 3,
+  })), []);
 
   const toggle = (id: string) => {
     setDone((prev) => {
@@ -61,6 +70,20 @@ export default function CoursePage() {
       if (next[id]) delete next[id];
       else next[id] = true;
       try { setStepProgress(id, now); } catch { /* ذخیره‌سازی در دسترس نیست */ }
+      if (now) {
+        const step = COURSE_STEPS.find((s) => s.id === id);
+        if (step) {
+          const stageSteps = COURSE_STEPS.filter((s) => s.stage === step.stage);
+          const wasComplete = stageSteps.every((s) => !!prev[s.id]);
+          const isComplete = stageSteps.every((s) => !!next[s.id]);
+          if (!wasComplete && isComplete) {
+            window.setTimeout(() => {
+              setCelebration({ stage: step.stage });
+              try { addXP(60, "course-stage"); } catch { /* ignore */ }
+            }, 0);
+          }
+        }
+      }
       return next;
     });
   };
@@ -124,6 +147,9 @@ export default function CoursePage() {
                       <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-white/70">{stage.cefr}</span>
                       <span className="font-black">{stage.title}</span>
                       <span className="text-[11px] font-black text-slate-500">{faNum(stageDone)}/{faNum(steps.length)}</span>
+                      {stageDone === steps.length && steps.length > 0 && (
+                        <span className="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full anim-pop">✅ کامل شد</span>
+                      )}
                     </div>
                     <div className="text-[12px] text-slate-600 mt-1 leading-6">{stage.summary}</div>
                   </div>
@@ -154,6 +180,55 @@ export default function CoursePage() {
           <Link href="/tutor" className="px-5 py-2.5 rounded-2xl bg-emerald-50 text-emerald-700">🤖 از معلم بپرس</Link>
         </div>
       </div>
+
+      {celebration && (() => {
+        const stage = COURSE_STAGES.find((st) => st.n === celebration.stage);
+        const nextStage = COURSE_STAGES.find((st) => st.n === celebration.stage + 1);
+        const isLast = celebration.stage >= COURSE_STAGES.length;
+        return (
+          <div className="fixed inset-0 z-[80] bg-black/60 grid place-items-center p-4" onClick={() => setCelebration(null)}>
+            <div className="relative overflow-hidden rounded-[2rem] bg-white max-w-md w-full text-center p-8 anim-pop shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                {confettiPieces.map((p, i) => (
+                  <span key={i} className="absolute top-0" style={{
+                    left: p.left,
+                    width: `${p.size}px`,
+                    height: `${p.size * 1.6}px`,
+                    background: p.color,
+                    animation: `confetti ${p.duration} linear ${p.delay} 1`,
+                    borderRadius: "2px",
+                  }} />
+                ))}
+              </div>
+              <div className="relative">
+                <div className="text-7xl anim-wiggle">{stage?.emoji ?? "🏆"}</div>
+                <div className="font-black text-2xl mt-3 text-indigo-700">مرحلهٔ {faNum(celebration.stage)} کامل شد!</div>
+                <div className="text-sm text-slate-600 mt-1 font-bold">{stage?.title} • {stage?.cefr}</div>
+                <div className="mt-3 text-[13px] text-emerald-700 font-black">+۶۰ XP پاداش گرفتی ⭐</div>
+                <div className="mt-4 rounded-2xl bg-indigo-50 p-3 text-[12px] font-bold text-slate-700 leading-6">
+                  {isLast
+                    ? "🏆 همهٔ مراحل را کامل کردی! حالا آزمون پایانی بده و سطح C1 را نگه دار."
+                    : `قدم بعدی: مرحلهٔ ${faNum(celebration.stage + 1)} — ${nextStage?.title} (${nextStage?.cefr}). ${nextStage?.summary}`}
+                </div>
+                <div className="mt-5 flex gap-2 justify-center flex-wrap">
+                  {!isLast && (
+                    <button
+                      onClick={() => { setOpen(celebration.stage + 1); setFilter("all"); setCelebration(null); }}
+                      className="px-5 py-2.5 rounded-2xl btn-magic text-white text-sm font-black"
+                    >
+                      مرحلهٔ بعدی ←
+                    </button>
+                  )}
+                  {isLast && (
+                    <Link href="/mock-exam" onClick={() => setCelebration(null)} className="px-5 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">📝 آزمون آزمایشی</Link>
+                  )}
+                  <button onClick={() => setCelebration(null)} className="px-5 py-2.5 rounded-2xl bg-slate-100 text-slate-700 text-sm font-black">بستن</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ParentDashboard } from "@/components/parent-dashboard";
 
 const TITLE = "راهنمای والدین";
 const DESCRIPTION = "نقشهٔ راه والدین برای همراهی کودک در یادگیری انگلیسی: برنامهٔ هفتگی ۱۵ دقیقه‌ای، پاسخ پرسش‌های رایج و روش تشویق.";
@@ -76,6 +77,8 @@ export default function ParentsPage() {
           </div>
         ))}
       </div>
+
+      <ParentDashboard />
 
       <div className="mt-8 text-center flex gap-2 justify-center flex-wrap">
         <Link href="/progress" className="px-6 py-3 rounded-2xl btn-magic text-white font-black">📊 داشبورد فرزندم</Link>

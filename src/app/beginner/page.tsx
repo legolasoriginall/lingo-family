@@ -1,11 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { STATS, faNum } from "@/lib/stats";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
 import { SpeakButtons } from "@/components/speak";
-import { getDone, getProfile, setStageProgress, getBeginnerSteps } from "@/lib/client";
+import { getDone, getProfile, setStageProgress, getBeginnerSteps, addXP } from "@/lib/client";
 import { COURSE_STAGES } from "@/lib/course";
 import { COMMON_PITFALLS, SUCCESS_TIPS } from "@/lib/learn-zero";
 import { DAILY_PLAN } from "@/lib/learning-guide";
@@ -49,11 +49,26 @@ export default function BeginnerPage() {
   const [done, setDone] = useState(() => { try { return Object.keys(getDone()).length; } catch { return 0; } });
   const [name, setName] = useState(() => { try { const p = getProfile(); if (p.name && p.name !== "زبان‌آموز") return p.name; } catch {} return ""; });
   const [stageDone, setStageDone] = useState<Record<string, boolean>>(() => { try { return getBeginnerSteps(); } catch { return {}; } });
+  const [celebration, setCelebration] = useState<number | null>(null);
+  const confettiPieces = useMemo(() => Array.from({ length: 32 }, (_, i) => ({
+    left: `${(i * 37 + 13) % 100}%`,
+    delay: `${(i % 7) * 0.12}s`,
+    duration: `${2.2 + (i % 5) * 0.35}s`,
+    color: ["#f59e0b", "#ef4444", "#10b981", "#6366f1", "#ec4899", "#06b6d4"][i % 6],
+    size: 6 + (i % 4) * 3,
+  })), []);
 
   const toggleStage = (n: number) => {
-    const nextDone = !stageDone[String(n)];
+    const wasDone = !!stageDone[String(n)];
+    const nextDone = !wasDone;
     setStageProgress(n, nextDone);
     try { setStageDone(getBeginnerSteps()); } catch {}
+    if (!wasDone && nextDone) {
+      window.setTimeout(() => {
+        setCelebration(n);
+        try { addXP(40, "beginner-stage"); } catch { /* ignore */ }
+      }, 0);
+    }
   };
 
   const progress = Math.min(100, Math.round((done / 90) * 100));
@@ -118,7 +133,7 @@ export default function BeginnerPage() {
               <button onClick={() => toggleStage(st.n)} aria-label={d ? "انجام شد" : "علامت‌گذاری انجام‌شده"}
                 className={`shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-black ${d ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-300 text-slate-300"}`}>✓</button>
               <div className="flex-1 min-w-0">
-                <div className={`font-black text-[14px] ${d ? "line-through text-slate-400" : ""}`}>{faNum(st.n)}. {st.title} <span className="text-slate-400 text-[11px]">({st.cefr})</span></div>
+                <div className={`font-black text-[14px] ${d ? "line-through text-slate-400" : ""}`}>{faNum(st.n)}. {st.title} <span className="text-slate-400 text-[11px]">({st.cefr})</span>{d && <span className="ml-2 text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full anim-pop">✅ کامل شد</span>}</div>
                 <div className="text-[12px] text-slate-500 mt-0.5 leading-6">{st.summary}</div>
               </div>
             </div>
@@ -222,6 +237,50 @@ export default function BeginnerPage() {
         <Link href="/tutor" className="px-6 py-3 rounded-2xl bg-white border font-black">از معلم بپرس 🦉</Link>
         <Link href="/tips" className="px-6 py-3 rounded-2xl bg-white border font-black">💡 نکته‌های طلایی</Link>
       </div>
+
+      {celebration !== null && (() => {
+        const stage = COURSE_STAGES.find((st) => st.n === celebration);
+        const nextStage = COURSE_STAGES.find((st) => st.n === celebration + 1);
+        const isLast = celebration >= COURSE_STAGES.length;
+        return (
+          <div className="fixed inset-0 z-[80] bg-black/60 grid place-items-center p-4" onClick={() => setCelebration(null)}>
+            <div className="relative overflow-hidden rounded-[2rem] bg-white max-w-md w-full text-center p-8 anim-pop shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                {confettiPieces.map((p, i) => (
+                  <span key={i} className="absolute top-0" style={{
+                    left: p.left,
+                    width: `${p.size}px`,
+                    height: `${p.size * 1.6}px`,
+                    background: p.color,
+                    animation: `confetti ${p.duration} linear ${p.delay} 1`,
+                    borderRadius: "2px",
+                  }} />
+                ))}
+              </div>
+              <div className="relative">
+                <div className="text-7xl anim-wiggle">{stage?.emoji ?? "🏆"}</div>
+                <div className="font-black text-2xl mt-3 text-indigo-700">مرحلهٔ {faNum(celebration)} کامل شد!</div>
+                <div className="text-sm text-slate-600 mt-1 font-bold">{stage?.title} • {stage?.cefr}</div>
+                <div className="mt-3 text-[13px] text-emerald-700 font-black">+۴۰ XP پاداش گرفتی ⭐</div>
+                <div className="mt-4 rounded-2xl bg-indigo-50 p-3 text-[12px] font-bold text-slate-700 leading-6">
+                  {isLast
+                    ? "🏆 همهٔ مراحل را کامل کردی! حالا دورهٔ ۱۲۰ گامی را ادامه بده."
+                    : `قدم بعدی: مرحلهٔ ${faNum(celebration + 1)} — ${nextStage?.title} (${nextStage?.cefr}). ${nextStage?.summary}`}
+                </div>
+                <div className="mt-5 flex gap-2 justify-center flex-wrap">
+                  {!isLast && (
+                    <button onClick={() => setCelebration(null)} className="px-5 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">ادامه</button>
+                  )}
+                  {isLast && (
+                    <Link href="/course" onClick={() => setCelebration(null)} className="px-5 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">🗺️ دورهٔ ۱۲۰ گامی</Link>
+                  )}
+                  <button onClick={() => setCelebration(null)} className="px-5 py-2.5 rounded-2xl bg-slate-100 text-slate-700 text-sm font-black">بستن</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
