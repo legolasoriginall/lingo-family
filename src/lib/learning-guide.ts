@@ -11,6 +11,15 @@ export const LEARNING_PITFALLS = [
   "She don't has → She doesn't have.",
   "I have seen him yesterday → I saw him yesterday (گذشتهٔ ساده با yesterday).",
   "It is raining since morning → It has been raining since morning.",
+  "I didn't saw him → I didn't see him (فعل پایه بعد از didn't).",
+  "I have been to Paris last year → I went to Paris last year (گذشتهٔ ساده با last year).",
+  "There is many people → There are many people (جمع با are).",
+  "I am here since 2019 → I have been here since 2019 (حال کامل با since).",
+  "I am boring → I am bored (احساسات: bored).",
+  "I have less friends → I have fewer friends (countable = fewer).",
+  "Make homework → Do homework (کارهای روزمره = do).",
+  "Say me the truth → Tell me the truth (tell + شخص).",
+  "Can I borrow your pen? (درست) / Can you lend me? (دهنده = lend).",
 ];
 
 export const LEARNING_TIPS = [
@@ -23,6 +32,17 @@ export const LEARNING_TIPS = [
   "مرور کارت‌های سررسیده (لایتنر) را فراموش نکن.",
   "هدف کوچک هفتگی بگذار: ۱۰ واژه یا ۲ درس.",
   "هر هفته یک آزمون کوتاه بده و غلط‌ها را مرور کن.",
+  "با خودت به انگلیسی فکر کن، نه فقط حرف بزن.",
+  "هر هفته یک موضوع بحث انتخاب کن و ۵ جمله بساز.",
+  "اشتباه‌ها را یادداشت کن و هفتگی مرور کن.",
+  "با یک هم‌تمرین روزی ۵ دقیقه حرف بزن.",
+  "گوش دادن به آهنگ با متن را تمرین کن.",
+  "خواندن بلند روزی ۲ دقیقه تلفظ را تقویت می‌کند.",
+  "هر روز یک جملهٔ جدید را با صدای بلند تکرار کن.",
+  "از زیرنویس انگلیسی (نه فارسی) برای فیلم استفاده کن.",
+  "با خودت ضبط صدا کن و مقایسه کن.",
+  "از فلش‌کارت با تکرار فاصله‌دار (SRS) استفاده کن.",
+  "هر ماه یک متن کامل بخوان و خلاصه بنویس.",
 ];
 
 export const DAILY_PLAN = [
