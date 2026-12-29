@@ -20,6 +20,7 @@ import { tutorRound29 } from "./tutor-round29";
 import { tutorRound30 } from "./tutor-round30";
 import { tutorRound31 } from "./tutor-round31";
 import { tutorRound32 } from "./tutor-round32";
+import { tutorRound33 } from "./tutor-round33";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -607,6 +608,10 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   // ---- آزمون سریع واژگان (دور سی‌ودوم): ۵ پرسش چهارگزینه‌ای از واژه‌های طلایی ----
   const r32 = tutorRound32(q);
   if (r32) return withCtx(r32, ctx);
+
+  // ---- آزمون هم‌آواها (دور سی‌وسوم): ۵ پرسش چهارگزینه‌ای معنی ← املا ----
+  const r33 = tutorRound33(q);
+  if (r33) return withCtx(r33, ctx);
 
   // ---- مهارت‌های تازه (تکیه/لحن/گفت‌وگوی روزمره): درخواست صریح، پس اول از همه ----
   const extra6 = tutorExtra6(q);
