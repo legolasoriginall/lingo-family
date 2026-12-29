@@ -30,6 +30,7 @@ export default function KidsErrorsPage() {
 
       <div className="mt-4 flex gap-2 justify-center flex-wrap no-print">
         <Link href="/kids" className="px-5 py-2.5 rounded-2xl bg-white border font-black text-sm">👶 پایهٔ کودکان</Link>
+        <button type="button" onClick={() => { const txt = topics.map((t) => `${t.shortLabel}: ⭐${t.stars} ${t.accuracy === null ? "-" : t.accuracy + "%"}`).join("\n"); navigator.clipboard?.writeText(txt); }} className="px-5 py-2.5 rounded-2xl bg-white border font-black text-sm">📋 کپی خلاصه</button>
         <button
           type="button"
           onClick={handleClear}
