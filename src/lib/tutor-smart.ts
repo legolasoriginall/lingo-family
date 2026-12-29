@@ -4,6 +4,7 @@ import { tutorRound12, round12Answer } from "./tutor-round12";
 import { tutorRound14 } from "./tutor-round14";
 import { tutorRound15 } from "./tutor-round15";
 import { tutorRound16 } from "./tutor-round16";
+import { tutorRound17 } from "./tutor-round17";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -632,6 +633,10 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
   // ---- مسیر تمرین موضوعی (دور شانزدهم): نکته + عبارت/اصطلاح مرتبط + مرور فاصله‌دار ----
   const r16 = tutorRound16(q);
   if (r16) return withCtx(r16, ctx);
+
+  // ---- موضوعیاب هدف‌محور (دور هفدهم): از هدفِ کاربر → نزدیک‌ترین موضوع + دو نکته + مسیر کوتاه ----
+  const r17 = tutorRound17(q);
+  if (r17) return withCtx(r17, ctx);
 
   // ---- توانایی‌های تکمیلی (زودهنگام، چون درخواست صریح‌اند): «چطور بگم…»، کالبدشکافی جمله، «من کجای مسیرم؟» ----
   // سؤال‌های «چطور ساعت/تاریخ/عدد را بگویم» پیش از جست‌وجوی جملهٔ عمومی، راهنمای عدد و ساعت بگیرند.
