@@ -20,6 +20,7 @@ import { ROUND12_TIP_CATS, TIPS_ROUND12 } from "./tips-round12";
 import { ROUND15_TIP_CATS, TIPS_ROUND15 } from "./tips-round15";
 import { ROUND16_TIP_CATS, TIPS_ROUND16 } from "./tips-round16";
 import { ROUND17_TIP_CATS, TIPS_ROUND17 } from "./tips-round17";
+import { ROUND18_TIP_CATS, TIPS_ROUND18 } from "./tips-round18";
 import { dailySeed, seededPick } from "./advanced";
 import { TIPS_COMPLETE } from "./tips-complete";
 
@@ -54,6 +55,7 @@ export const EXTRA_TIP_CATS = [
   ...ROUND15_TIP_CATS,
   ...ROUND16_TIP_CATS,
   ...ROUND17_TIP_CATS,
+  ...ROUND18_TIP_CATS,
 ] as const;
 
 export const ALL_TIP_CATS = [...TIP_CATS, ...EXTRA_TIP_CATS];
@@ -165,6 +167,7 @@ export const ALL_TIPS: StudyTip[] = uniqueTips([
   ...TIPS_ROUND15,
   ...TIPS_ROUND16,
   ...TIPS_ROUND17,
+  ...TIPS_ROUND18,
 ]);
 
 export function tipCountByCat(): Record<string, number> {

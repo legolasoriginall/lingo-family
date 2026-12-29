@@ -5,6 +5,7 @@ import { tutorRound14 } from "./tutor-round14";
 import { tutorRound15 } from "./tutor-round15";
 import { tutorRound16 } from "./tutor-round16";
 import { tutorRound17 } from "./tutor-round17";
+import { tutorRound18 } from "./tutor-round18";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -625,6 +626,10 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
       }, t);
     }
   }
+
+  // ---- موضوع‌نامه (دور هجدهم): فهرستِ صریحِ موضوع/دستهٔ نکته‌ها (پیش از بازیابی موضوعی تا «فهرست نکته‌ها» را نبلعد) ----
+  const r18 = tutorRound18(q);
+  if (r18) return withCtx(r18, ctx);
 
   // ---- نکتهٔ موضوعی (دور پانزدهم): بازیابی مرتبط‌ترین نکته‌ها از میان همهٔ دسته‌ها ----
   const r15 = tutorRound15(q);
