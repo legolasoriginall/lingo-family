@@ -9,6 +9,7 @@ import { tutorRound18 } from "./tutor-round18";
 import { tutorRound19 } from "./tutor-round19";
 import { tutorRound20 } from "./tutor-round20";
 import { tutorRound21 } from "./tutor-round21";
+import { tutorRound22 } from "./tutor-round22";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -551,6 +552,11 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
       chips: ["گام بعدی ▶️", "📅 برنامهٔ امروز", "💡 یه نکته بگو"],
     }, ctx);
   }
+
+  // ---- مینی‌آزمون موضوعی (دور بیست‌ودوم): پنج پرسشِ کوتاه از نکته‌های یک موضوعِ نام‌برده ----
+  // (پیش از هندلرهای عمومیِ «آزمون/کوییز/تست» صدا زده می‌شود تا عبارتِ «آزمون موضوعی» را نبلعد.)
+  const r22 = tutorRound22(q);
+  if (r22) return withCtx(r22, ctx);
 
   // ---- مهارت‌های تازه (تکیه/لحن/گفت‌وگوی روزمره): درخواست صریح، پس اول از همه ----
   const extra6 = tutorExtra6(q);
