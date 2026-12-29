@@ -41,9 +41,15 @@ export default function Progress() {
 
   const downloadBackup = () => {
     try {
-      const keys = ["lf_profile", "lf_done", "lf_daily", "lf_leitner", "lf_daily_done", "lf_daily_score", "lf_reminder", "lf_pwa_dismiss"];
-      const data: Record<string, unknown> = { app: "lingo-family", v: 1, at: new Date().toISOString(), store: {} };
-      for (const k of keys) { try { const v = localStorage.getItem(k); if (v !== null) (data.store as Record<string, unknown>)[k] = JSON.parse(v); } catch {} }
+      const store: Record<string, string> = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("lf_")) {
+          const v = localStorage.getItem(k);
+          if (v !== null) store[k] = v;
+        }
+      }
+      const data = { app: "lingo-family", v: 2, at: new Date().toISOString(), store };
       const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -61,10 +67,15 @@ export default function Progress() {
         const data = JSON.parse(String(rd.result));
         if (!data || data.app !== "lingo-family" || typeof data.store !== "object") { alert("❌ فایل پشتیبان معتبر نیست"); return; }
         for (const [k, v] of Object.entries(data.store as Record<string, unknown>)) {
-          try { if (k.startsWith("lf_")) localStorage.setItem(k, JSON.stringify(v)); } catch {}
+          try {
+            if (!k.startsWith("lf_")) continue;
+            if (typeof v === "string") localStorage.setItem(k, v);
+            else if (v !== null) localStorage.setItem(k, JSON.stringify(v));
+          } catch {}
         }
         setProfile(getProfile()); setDone(getDone()); setWeek(weeklySeries());
-        alert("✅ پشتیبان بازیابی شد!");
+        alert("✅ پشتیبان بازیابی شد! صفحه برای اعمال همهٔ داده‌ها بارگذاری مجدد می‌شود.");
+        window.location.reload();
       } catch { alert("❌ فایل پشتیبان معتبر نیست"); }
     };
     rd.readAsText(f);
