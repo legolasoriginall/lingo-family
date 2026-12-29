@@ -71,6 +71,9 @@ export default function KidsPage() {
       setCbMode(localStorage.getItem("lf_kids_cb") === "1");
       const raw = localStorage.getItem("lf_kids_streak");
       const s = raw ? JSON.parse(raw) : {};
+      let fr = Number(localStorage.getItem("lf_kids_freeze") || 0);
+      if (!localStorage.getItem("lf_kids_freeze")) { fr = 1; localStorage.setItem("lf_kids_freeze", "1"); }
+      setFreeze(fr);
       const today = new Date().toISOString().slice(0, 10);
       if (s && s.lastDate === today) { setStreak(s.streak || 0); setDailyDone(true); }
       else { setStreak(s?.streak || 0); setDailyDone(false); }
@@ -119,6 +122,7 @@ export default function KidsPage() {
   const [currentPlayer, setCurrentPlayer] = useState(0);
   const [cbMode, setCbMode] = useState(false);
   const [streak, setStreak] = useState(0);
+  const [freeze, setFreeze] = useState(0);
   const [dailyDone, setDailyDone] = useState(false);
   const matchItems = useMemo(() => {
     const pool =
@@ -170,11 +174,15 @@ export default function KidsPage() {
           try {
             const today = new Date().toISOString().slice(0, 10);
             const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+            const twoDays = new Date(Date.now() - 172800000).toISOString().slice(0, 10);
             const raw = localStorage.getItem("lf_kids_streak");
             const s = raw ? JSON.parse(raw) : {};
             let newStreak = 1;
+            let freeze = Number(localStorage.getItem("lf_kids_freeze") || 0);
             if (s.lastDate === today) newStreak = s.streak || 1;
             else if (s.lastDate === yesterday) newStreak = (s.streak || 0) + 1;
+            else if (s.lastDate === twoDays && freeze > 0) { newStreak = (s.streak || 0); freeze -= 1; localStorage.setItem("lf_kids_freeze", String(freeze)); }
+            else newStreak = 1;
             const ns = { lastDate: today, streak: newStreak, dailyDone: true };
             localStorage.setItem("lf_kids_streak", JSON.stringify(ns));
             setStreak(newStreak); setDailyDone(true);
@@ -474,6 +482,7 @@ export default function KidsPage() {
           </div>
           <div className="mb-3 flex flex-wrap gap-2 justify-center text-xs font-black">
             <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">🔥 استریک: {faNum(streak)} روز</span>
+            <button onClick={() => { setFreeze((f) => { const n = Math.min(3, f + 1); try { localStorage.setItem("lf_kids_freeze", String(n)); } catch {} return n; }); }} className="px-3 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-700">🧊 فریز: {faNum(freeze)}</button>
             <span className={`px-3 py-1 rounded-xl border ${dailyDone ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-white"}`}>🎯 هدف امروز: {dailyDone ? "✓" : "○"}</span>
             {twoPlayer && <span className="px-3 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700">بازیکن ۱: {faNum(players[0])} | بازیکن ۲: {faNum(players[1])} (نوبت: {faNum(currentPlayer + 1)})</span>}
           </div>
