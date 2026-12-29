@@ -8,6 +8,7 @@ import { tutorRound17 } from "./tutor-round17";
 import { tutorRound18 } from "./tutor-round18";
 import { tutorRound19 } from "./tutor-round19";
 import { tutorRound20 } from "./tutor-round20";
+import { tutorRound21 } from "./tutor-round21";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -644,6 +645,10 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
   // ---- نکتهٔ موضوعی (دور پانزدهم): بازیابی مرتبط‌ترین نکته‌ها از میان همهٔ دسته‌ها ----
   const r15 = tutorRound15(q);
   if (r15) return withCtx(r15, ctx);
+
+  // ---- برنامهٔ مرور فاصله‌دارِ موضوعی (دور بیست‌ویکم): زمان‌بندی ۱-۳-۷ + نکتهٔ همان موضوع ----
+  const r21 = tutorRound21(q);
+  if (r21) return withCtx(r21, ctx);
 
   // ---- مسیر تمرین موضوعی (دور شانزدهم): نکته + عبارت/اصطلاح مرتبط + مرور فاصله‌دار ----
   const r16 = tutorRound16(q);
