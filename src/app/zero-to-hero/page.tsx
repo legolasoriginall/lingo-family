@@ -240,16 +240,11 @@ export default function ZeroToHeroPage() {
     const stored = readJson<HeroLevel[]>(UNLOCK_KEY, ["A1"]);
     const keep: HeroLevel[] = Array.isArray(stored) && stored.length ? stored : ["A1"];
     // کاربرانی که از قبل درس‌هایی را کامل کرده‌اند نباید دسترسی سطح‌هایشان را از دست بدهند.
+    // سطح بعد فقط با آزمون پایان سطح (یا دسترسی ذخیره‌شدهٔ قبلی) باز می‌شود.
     const derived = new Set<HeroLevel>(["A1", ...keep]);
-    HERO_LEVELS.forEach((lv, i) => {
+    HERO_LEVELS.forEach((lv) => {
       const ls = HERO_LESSONS.filter((l) => l.level === lv.level);
-      const anyDone = ls.some((l) => p[l.id]);
-      const allDone = ls.length > 0 && ls.every((l) => p[l.id]);
-      if (anyDone || allDone) {
-        derived.add(lv.level);
-        const nextLv = HERO_LEVELS[i + 1]?.level;
-        if (nextLv && (allDone || anyDone)) derived.add(nextLv);
-      }
+      if (ls.some((l) => p[l.id])) derived.add(lv.level);
     });
     const merged = HERO_LEVELS.map((lv) => lv.level).filter((lv) => derived.has(lv));
     setUnlocked(merged);
