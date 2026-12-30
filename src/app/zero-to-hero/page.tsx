@@ -242,9 +242,14 @@ export default function ZeroToHeroPage() {
     // کاربرانی که از قبل درس‌هایی را کامل کرده‌اند نباید دسترسی سطح‌هایشان را از دست بدهند.
     // سطح بعد فقط با آزمون پایان سطح (یا دسترسی ذخیره‌شدهٔ قبلی) باز می‌شود.
     const derived = new Set<HeroLevel>(["A1", ...keep]);
-    HERO_LEVELS.forEach((lv) => {
+    HERO_LEVELS.forEach((lv, i) => {
       const ls = HERO_LESSONS.filter((l) => l.level === lv.level);
       if (ls.some((l) => p[l.id])) derived.add(lv.level);
+      // سطح بعد فقط وقتی از پیشرفت قدیمی باز شود که همهٔ درس‌های این سطح کامل شده باشند.
+      if (ls.length > 0 && ls.every((l) => p[l.id])) {
+        const next = HERO_LEVELS[i + 1]?.level;
+        if (next) derived.add(next);
+      }
     });
     const merged = HERO_LEVELS.map((lv) => lv.level).filter((lv) => derived.has(lv));
     setUnlocked(merged);
