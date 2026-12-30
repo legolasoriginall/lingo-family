@@ -25,6 +25,10 @@ const EMBEDS = [
   { title: "Stories", q: "short english stories for beginners" },
   { title: "Vocabulary", q: "english vocabulary for beginners" },
   { title: "Grammar", q: "basic english grammar for beginners" },
+  { title: "Listening", q: "english listening practice for beginners" },
+  { title: "Speaking", q: "english speaking practice daily conversation" },
+  { title: "Idioms", q: "common english idioms and phrases" },
+  { title: "IELTS", q: "ielts speaking practice" },
 ];
 
 const ANIMS = [
