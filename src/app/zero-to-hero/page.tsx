@@ -32,7 +32,7 @@ const GOALS: { id: string; label: string; levels: HeroLevel[] }[] = [
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
 
-function LessonView({ lesson, onQuizDone }: { lesson: HeroLesson; onQuizDone: (correct: number, total: number, picks: { q: string; wrong: string; right: string }[]) => void }) {
+function LessonView({ lesson, weak, onQuizDone }: { lesson: HeroLesson; weak: boolean; onQuizDone: (correct: number, total: number, picks: { q: string; wrong: string; right: string }[]) => void }) {
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [shown, setShown] = useState<Record<number, boolean>>({});
   const [picked, setPicked] = useState<Record<number, number>>({});
@@ -81,6 +81,11 @@ function LessonView({ lesson, onQuizDone }: { lesson: HeroLesson; onQuizDone: (c
           <span className="font-en text-xs text-slate-400" dir="ltr">{lesson.titleEn}</span>
         </div>
         <p className="text-sm text-slate-600 mt-2 leading-7">🎯 هدف: {lesson.goal}</p>
+        {weak && (
+          <p className="mt-2 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-6">
+            🔁 در آزمون قبلی این درس ضعیف بودی. اول نکته‌ها و مثال‌ها را دوباره بخوان، بعد آزمون را تکرار کن.
+          </p>
+        )}
       </div>
 
       <section>
@@ -306,6 +311,22 @@ export default function ZeroToHeroPage() {
         </div>
       )}
 
+      {(() => {
+        const week = Object.values(stats).filter((s) => Date.now() - s.at < 7 * 86400000);
+        if (!week.length) return null;
+        const c = week.reduce((n, s) => n + s.correct, 0);
+        const t = week.reduce((n, s) => n + s.total, 0);
+        return (
+          <div className="rounded-3xl border bg-white p-4 mb-6 text-sm">
+            <p className="font-black text-xs text-emerald-700">📊 گزارش هفتهٔ گذشته</p>
+            <p className="mt-1 leading-7 text-slate-700">
+              {faNum(week.length)} آزمون دادی و {faNum(c)} از {faNum(t)} پاسخ درست بود ({faNum(t ? Math.round((c / t) * 100) : 0)}٪).
+              {t && c / t < 0.7 ? " این هفته درس‌های ضعیف را دوباره مرور کن." : " پیشرفت خوبی داری، ادامه بده!"}
+            </p>
+          </div>
+        );
+      })()}
+
       <div className="flex flex-wrap justify-center gap-2 mb-4">
         {HERO_LEVELS.map((lv) => {
           const count = HERO_LESSONS.filter((l) => l.level === lv.level && progress[l.id]).length;
@@ -344,7 +365,7 @@ export default function ZeroToHeroPage() {
               <button onClick={() => setExamOpen(true)} className="w-full rounded-2xl bg-amber-500 text-white p-3 text-sm font-black">🏅 آزمون پایان سطح {level}</button>
             )}
           </div>
-          <LessonView lesson={active} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} />
+          <LessonView lesson={active} weak={!!stats[active.id] && stats[active.id].correct < stats[active.id].total} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} />
         </div>
       )}
     </div>
