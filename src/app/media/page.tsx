@@ -29,6 +29,8 @@ const EMBEDS = [
   { title: "Speaking", q: "english speaking practice daily conversation" },
   { title: "Idioms", q: "common english idioms and phrases" },
   { title: "IELTS", q: "ielts speaking practice" },
+  { title: "Pronunciation", q: "english pronunciation practice" },
+  { title: "Travel English", q: "english for travel beginners" },
 ];
 
 const ANIMS = [
