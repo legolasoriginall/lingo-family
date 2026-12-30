@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import { ALL_PACK_WORDS } from "@/lib/word-packs";
 import { getLeitner, isDue } from "@/lib/advanced";
+import { readHeroReviewWords } from "@/lib/hero-review";
 
 type DueCard = { key: string; en: string; fa: string };
 
@@ -19,6 +20,9 @@ function buildWordMap(): Map<string, { en: string; fa: string }> {
   }
   for (const w of ALL_PACK_WORDS) {
     map.set(`pack:${w.pack}:${w.en}`, { en: w.en, fa: w.fa });
+  }
+  for (const [key, w] of Object.entries(readHeroReviewWords())) {
+    map.set(key, { en: w.en, fa: w.fa });
   }
   return map;
 }
