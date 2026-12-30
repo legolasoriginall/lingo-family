@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { HERO_LESSONS, HERO_LEVELS, type HeroLesson, type HeroLevel } from "@/lib/hero-course";
 import { faNum } from "@/lib/fa-num";
-import { addXP } from "@/lib/client";
+import { addXP, speak } from "@/lib/client";
 import { ERROR_LOG_KEY, readErrorLog, upsertErrors } from "@/lib/error-log";
 
 const KEY = "lf-hero-course-v1";
@@ -106,6 +106,7 @@ function LessonView({ lesson, weak, onQuizDone }: { lesson: HeroLesson; weak: bo
                 <p className="font-en text-sm font-bold" dir="ltr">{e.en}</p>
                 <p className="text-xs text-slate-500 mt-1">{e.fa}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <button onClick={() => speak(e.en)} className="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-black">🔊 گوش بده</button>
                   <button onClick={() => listen(i, e.en)} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">
                     {listening === i ? "🎙️ گوش می‌دهم..." : "🎤 بگو"}
                   </button>
@@ -283,7 +284,7 @@ export default function ZeroToHeroPage() {
     <div className="max-w-5xl mx-auto px-4 py-8">
       <div className="text-center mb-6">
         <h1 className="text-3xl md:text-4xl font-black">🏆 دورهٔ کامل صفر تا صد (A1 تا C2)</h1>
-        <p className="text-slate-500 mt-2 text-sm">۲۴ درس، از الفبا تا تسلط؛ هر درس با نکته، مثال، تمرین و آزمون کوتاه</p>
+        <p className="text-slate-500 mt-2 text-sm">۳۰ درس، از الفبا تا تسلط؛ هر درس با نکته، مثال، تمرین و آزمون کوتاه</p>
         <p className="text-xs font-black text-indigo-700 mt-2">پیشرفت تو: {faNum(doneCount)} از {faNum(HERO_LESSONS.length)} درس</p>
       </div>
 
