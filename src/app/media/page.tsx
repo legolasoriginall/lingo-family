@@ -15,22 +15,31 @@ const VIDEOS = [
   { title: "News in English", channel: "VOA Learning English", url: "https://www.youtube.com/@VOALearningEnglish", emoji: "📰" },
 ];
 
+const CHANNEL = {
+  bbc: "https://www.youtube.com/@bbclearningenglish",
+  lucy: "https://www.youtube.com/@EnglishwithLucy",
+  rachel: "https://www.youtube.com/@rachelsenglish",
+  voa: "https://www.youtube.com/@VOALearningEnglish",
+  ted: "https://www.youtube.com/@TEDEd",
+  sss: "https://www.youtube.com/@SuperSimpleSongs",
+};
+
+/** لینک‌های پایدار کانال به‌جای امبد جست‌وجویی یوتیوب (امبد جست‌وجو ممکن است خطا بدهد). */
 const EMBEDS = [
-  { title: "Alphabet songs", q: "english alphabet song for kids" },
-  { title: "Colors", q: "learn colors in english for kids" },
-  { title: "Numbers", q: "counting 1 to 10 english song" },
-  { title: "Phonics", q: "phonics for kids english" },
-  { title: "Greetings", q: "english greetings for beginners" },
-  { title: "Phonics", q: "phonics sounds for kids" },
-  { title: "Stories", q: "short english stories for beginners" },
-  { title: "Vocabulary", q: "english vocabulary for beginners" },
-  { title: "Grammar", q: "basic english grammar for beginners" },
-  { title: "Listening", q: "english listening practice for beginners" },
-  { title: "Speaking", q: "english speaking practice daily conversation" },
-  { title: "Idioms", q: "common english idioms and phrases" },
-  { title: "IELTS", q: "ielts speaking practice" },
-  { title: "Pronunciation", q: "english pronunciation practice" },
-  { title: "Travel English", q: "english for travel beginners" },
+  { title: "Alphabet songs", channel: "BBC Learning English", url: CHANNEL.bbc, emoji: "🔤" },
+  { title: "Colors", channel: "Super Simple Songs", url: CHANNEL.sss, emoji: "🎨" },
+  { title: "Numbers", channel: "Super Simple Songs", url: CHANNEL.sss, emoji: "🔢" },
+  { title: "Phonics", channel: "BBC Learning English", url: CHANNEL.bbc, emoji: "🔊" },
+  { title: "Greetings", channel: "English with Lucy", url: CHANNEL.lucy, emoji: "👋" },
+  { title: "Stories", channel: "TED-Ed", url: CHANNEL.ted, emoji: "📖" },
+  { title: "Vocabulary", channel: "VOA Learning English", url: CHANNEL.voa, emoji: "📚" },
+  { title: "Grammar", channel: "English with Lucy", url: CHANNEL.lucy, emoji: "🧠" },
+  { title: "Listening", channel: "TED-Ed", url: CHANNEL.ted, emoji: "🎧" },
+  { title: "Speaking", channel: "English with Lucy", url: CHANNEL.lucy, emoji: "🗣️" },
+  { title: "Idioms", channel: "BBC Learning English", url: CHANNEL.bbc, emoji: "💬" },
+  { title: "IELTS", channel: "English with Lucy", url: CHANNEL.lucy, emoji: "🎓" },
+  { title: "Pronunciation", channel: "Rachel's English", url: CHANNEL.rachel, emoji: "🎤" },
+  { title: "Travel English", channel: "VOA Learning English", url: CHANNEL.voa, emoji: "✈️" },
 ];
 
 const ANIMS = [
@@ -101,21 +110,15 @@ export default function MediaPage() {
       </section>
 
       <section className="mb-10">
-        <h2 className="text-xl font-black mb-4">🎬 ویدیو در صفحه (جستجوی یوتیوب)</h2>
-        <div className="grid md:grid-cols-3 gap-4">
+        <h2 className="text-xl font-black mb-4">🎬 ویدیوهای پیشنهادی هر موضوع (لینک پایدار کانال)</h2>
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
           {EMBEDS.map((e) => (
-            <div key={e.title} className="rounded-2xl bg-white border shadow overflow-hidden">
-              <div className="aspect-video">
-                <iframe
-                  title={e.title}
-                  src={`https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(e.q)}`}
-                  className="w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-              <div className="p-3 font-black text-sm">{e.title}</div>
-            </div>
+            <a key={e.title} href={e.url} target="_blank" rel="noopener noreferrer" className="rounded-2xl bg-white border shadow p-4 card-hover block">
+              <div className="text-3xl">{e.emoji}</div>
+              <div className="font-black text-sm mt-2">{e.title}</div>
+              <div className="font-en text-xs text-slate-500 mt-1" dir="ltr">{e.channel}</div>
+              <div className="mt-2 text-indigo-600 font-bold text-xs">تماشا در یوتیوب ←</div>
+            </a>
           ))}
         </div>
       </section>
