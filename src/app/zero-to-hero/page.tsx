@@ -5,6 +5,7 @@ import { HERO_LESSONS, HERO_LEVELS, type HeroLesson, type HeroLevel } from "@/li
 import { faNum } from "@/lib/fa-num";
 import { addXP, speak } from "@/lib/client";
 import { ERROR_LOG_KEY, readErrorLog, upsertErrors } from "@/lib/error-log";
+import { addLessonWordsToReview, removeLessonWordsFromReview } from "@/lib/hero-review";
 
 const KEY = "lf-hero-course-v1";
 const STATS_KEY = "lf-hero-stats-v1";
@@ -32,7 +33,7 @@ const GOALS: { id: string; label: string; levels: HeroLevel[] }[] = [
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
 
-function LessonView({ lesson, weak, done, onDone, onQuizDone }: { lesson: HeroLesson; weak: boolean; done: boolean; onDone: () => void; onQuizDone: (correct: number, total: number, picks: { q: string; wrong: string; right: string }[]) => void }) {
+function LessonView({ lesson, weak, done, note, onDone, onQuizDone }: { lesson: HeroLesson; weak: boolean; done: boolean; note: string; onDone: () => void; onQuizDone: (correct: number, total: number, picks: { q: string; wrong: string; right: string }[]) => void }) {
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [shown, setShown] = useState<Record<number, boolean>>({});
   const [picked, setPicked] = useState<Record<number, number>>({});
@@ -173,6 +174,7 @@ function LessonView({ lesson, weak, done, onDone, onQuizDone }: { lesson: HeroLe
         {quizPicked > 0 && <p className="mt-3 text-sm font-black text-indigo-700">نتیجهٔ آزمون: {faNum(quizCorrect)} از {faNum(lesson.quiz.length)} درست</p>}
       </section>
 
+      {note && <p className="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2">{note}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <button onClick={onDone} className={`px-4 py-2 rounded-xl text-sm font-black ${done ? "bg-emerald-100 text-emerald-700" : "bg-indigo-600 text-white"}`}>
           {done ? "✅ این درس را کامل کردی (برای لغو کلیک کن)" : "درس را کامل کردم ✓"}
@@ -227,6 +229,9 @@ export default function ZeroToHeroPage() {
   const [activeId, setActiveId] = useState(HERO_LESSONS[0].id);
   const [goal, setGoal] = useState("all");
   const [examOpen, setExamOpen] = useState(false);
+  const [reviewNote, setReviewNote] = useState("");
+
+  useEffect(() => { setReviewNote(""); }, [activeId]);
 
   useEffect(() => {
     setProgress(readJson<Progress>(KEY, {}));
@@ -264,8 +269,21 @@ export default function ZeroToHeroPage() {
   }
 
   function toggleDone(id: string, force?: boolean) {
-    if (progress[id] && force !== true) { const n = { ...progress }; delete n[id]; persistProgress(n); return; }
-    if (!progress[id]) { persistProgress({ ...progress, [id]: true }); addXP(15, "hero-course"); }
+    const lesson = HERO_LESSONS.find((l) => l.id === id);
+    if (progress[id] && force !== true) {
+      const n = { ...progress }; delete n[id]; persistProgress(n);
+      if (lesson) removeLessonWordsFromReview(lesson);
+      return;
+    }
+    if (!progress[id]) {
+      persistProgress({ ...progress, [id]: true });
+      addXP(15, "hero-course");
+      if (lesson) {
+        const added = addLessonWordsToReview(lesson);
+        if (added > 0) setReviewNote(`${faNum(added)} واژه از این درس به کارت‌های مرور اضافه شد.`);
+        else setReviewNote("واژه‌های این درس از قبل در کارت‌های مرور بودند.");
+      }
+    }
   }
 
   function quizDone(lesson: HeroLesson, correct: number, total: number, wrongs: { q: string; wrong: string; right: string }[]) {
@@ -387,7 +405,7 @@ export default function ZeroToHeroPage() {
               <button onClick={() => setExamOpen(true)} className="w-full rounded-2xl bg-amber-500 text-white p-3 text-sm font-black">🏅 آزمون پایان سطح {level}</button>
             )}
           </div>
-          <LessonView lesson={active} weak={!!stats[active.id] && stats[active.id].correct < stats[active.id].total} done={!!progress[active.id]} onDone={() => toggleDone(active.id)} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} />
+          <LessonView lesson={active} weak={!!stats[active.id] && stats[active.id].correct < stats[active.id].total} done={!!progress[active.id]} note={reviewNote} onDone={() => toggleDone(active.id)} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} />
         </div>
       )}
     </div>
