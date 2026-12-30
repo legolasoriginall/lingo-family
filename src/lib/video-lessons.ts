@@ -1,4 +1,5 @@
 import { KIDS_ALPHABET, KIDS_COLORS, KIDS_NUMBERS, KIDS_FAMILY } from "./kids";
+import { VIDEO_LESSONS_MORE } from "./video-lessons-more";
 
 /**
  * ویدیوهای آموزشی متحرک — هر قسمت یک خط زمانی از گام‌هاست که با انیمیشن،
@@ -112,5 +113,8 @@ export const VIDEO_LESSONS: VideoLesson[] = [
     ],
   },
 ];
+
+// قسمت‌های تازه (دور ۴۳) در فایل جدا نگه داشته شده‌اند تا این فایل بزرگ نشود.
+VIDEO_LESSONS.push(...VIDEO_LESSONS_MORE);
 
 export const VIDEO_TOTAL_STEPS = VIDEO_LESSONS.reduce((n, v) => n + v.steps.length, 0);
