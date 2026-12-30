@@ -7,9 +7,10 @@ import { getLeitner, leitnerReview, isDue, LEITNER_GAPS } from "@/lib/advanced";
 
 import { SpeakButtons } from "@/components/speak";
 import { addXP, shuffle, syncWord } from "@/lib/client";
+import { heroWordCards } from "@/lib/hero-review";
 
-type Card = { key: string; en: string; fa: string; ph: string; exEn: string; emoji: string; label: string; kind: "book" | "pack" };
-type Source = "books" | "packs" | "both";
+type Card = { key: string; en: string; fa: string; ph: string; exEn: string; emoji: string; label: string; kind: "book" | "pack" | "hero" };
+type Source = "books" | "packs" | "hero" | "both";
 
 const BOX_NAMES = ["🆕 جدید", "📦 جعبه ۱", "📦 جعبه ۲", "📦 جعبه ۳", "📦 جعبه ۴", "🏆 حفظ شده"];
 type Dir = "en2fa" | "fa2en";
@@ -36,10 +37,15 @@ function packCards(level: string): Card[] {
   return out;
 }
 
+function heroCards(): Card[] {
+  return heroWordCards().map((v) => ({ ...v, kind: "hero" as const }));
+}
+
 function pool(source: Source, book: string, packLevel: string): Card[] {
   if (source === "books") return bookCards(book);
   if (source === "packs") return packCards(packLevel);
-  return [...bookCards("all"), ...packCards("all")];
+  if (source === "hero") return heroCards();
+  return [...bookCards("all"), ...packCards("all"), ...heroCards()];
 }
 
 export default function Flashcards() {
@@ -106,7 +112,7 @@ export default function Flashcards() {
    }, [selection, ver]);
 
   const totalCards = selection.length;
-  const sourceLabel = source === "books" ? "کتاب‌ها" : source === "packs" ? "بسته‌های موضوعی" : "کتاب‌ها + بسته‌ها";
+  const sourceLabel = source === "books" ? "کتاب‌ها" : source === "packs" ? "بسته‌های موضوعی" : source === "hero" ? "دورهٔ صفر تا صد" : "کتاب‌ها + بسته‌ها + دوره";
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
@@ -116,6 +122,7 @@ export default function Flashcards() {
       <div className="mt-4 flex gap-2 justify-center flex-wrap">
         <button onClick={() => setSource("books")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "books" ? "btn-magic text-white" : "bg-white"}`}>📚 کتاب‌ها</button>
         <button onClick={() => setSource("packs")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "packs" ? "btn-magic text-white" : "bg-white"}`}>🗂️ بسته‌های موضوعی</button>
+        <button onClick={() => setSource("hero")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "hero" ? "btn-magic text-white" : "bg-white"}`}>🏆 دورهٔ صفر تا صد</button>
         <button onClick={() => setSource("both")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "both" ? "btn-magic text-white" : "bg-white"}`}>🌍 هر دو</button>
       </div>
 
