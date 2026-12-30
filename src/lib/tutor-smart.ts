@@ -1,35 +1,4 @@
 import { round5Answer } from "./tutor-round5";
-import { round11Answer } from "./tutor-round11";
-import { tutorRound12, round12Answer } from "./tutor-round12";
-import { tutorRound14 } from "./tutor-round14";
-import { tutorRound15 } from "./tutor-round15";
-import { tutorRound16 } from "./tutor-round16";
-import { tutorRound17 } from "./tutor-round17";
-import { tutorRound18 } from "./tutor-round18";
-import { tutorRound19 } from "./tutor-round19";
-import { tutorRound20 } from "./tutor-round20";
-import { tutorRound21 } from "./tutor-round21";
-import { tutorRound22 } from "./tutor-round22";
-import { tutorRound23 } from "./tutor-round23";
-import { tutorRound24 } from "./tutor-round24";
-import { tutorRound25 } from "./tutor-round25";
-import { tutorRound26 } from "./tutor-round26";
-import { tutorRound27 } from "./tutor-round27";
-import { tutorRound28 } from "./tutor-round28";
-import { tutorRound29 } from "./tutor-round29";
-import { tutorRound30 } from "./tutor-round30";
-import { tutorRound31 } from "./tutor-round31";
-import { tutorRound32 } from "./tutor-round32";
-import { tutorRound33 } from "./tutor-round33";
-import { tutorRound34 } from "./tutor-round34";
-import { tutorRound35 } from "./tutor-round35";
-import { tutorRound36 } from "./tutor-round36";
-import { tutorRound37 } from "./tutor-round37";
-import { tutorRound38 } from "./tutor-round38";
-import { tutorRound39 } from "./tutor-round39";
-import { tutorRound40 } from "./tutor-round40";
-import { tutorRound41 } from "./tutor-round41";
-import { tutorRound42 } from "./tutor-round42";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
@@ -44,7 +13,6 @@ import { ALL_PACK_WORDS } from "./word-packs";
 import { SITUATIONS } from "./situations";
 import { ESSENTIAL_PHRASES, PHRASE_CATS, type Phrase } from "./essential-phrases";
 import { MORE_PHRASES, MORE_PHRASE_CATS } from "./essential-phrases-more";
-import { MORE2_PHRASES, MORE2_PHRASE_CATS } from "./essential-phrases-more2";
 import { IDIOMS } from "./idioms";
 import { WRITING_PROMPTS } from "./writing";
 import { PHRASAL_VERBS, findPhrasalVerb, findPhrasalByBase } from "./phrasal-verbs";
@@ -70,6 +38,7 @@ import { tutorCoach } from "./tutor-coach";
 import { TIP_A1, TIP_A2, TIP_B1, TIP_B2, TIP_C1C2, TIP_PHONICS, TIPS_LEVELS } from "./tips-levels";
 import { TIPS_STRATEGIES, TIP_LISTEN, TIP_SPEAK, TIP_EXAM, TIP_VOCAB, TIP_GRAMMAR } from "./tips-strategies";
 import { HOMOPHONES } from "./homophones";
+import { HERO_LESSONS } from "./hero-course";
 import type { StudyTip } from "./study-tips";
 
 const faD = (x: string) => x.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
@@ -150,18 +119,6 @@ const GUIDE_REDIRECTS: {
   link: { href: string; label: string };
   chips: string[];
 }[] = [
-  {
-    re: /رنگ.?آمیزی|نقاشی بکشم|رنگ کنم/i,
-    text: "🎨 رنگ‌آمیزی جادویی اینجاست! ۸ تصویر تعاملی (خانه، گربه، ماهی، پروانه، ماشین، گل، ربات، بستنی) — رنگ انتخاب کن، روی هر قسمت بزن، واژه‌های انگلیسی‌اش را بشنو و نقاشی‌ات را دانلود کن. پیشرفتت ذخیره می‌شود!",
-    link: { href: "/coloring", label: "شروع رنگ‌آمیزی 🎨" },
-    chips: ["🎬 ویدیوی آموزشی", "👶 پایهٔ کودکان", "یه کلمه یادم بده 🎲"],
-  },
-  {
-    re: /ویدیو|فیلم آموزشی|کارتون|انیمیشن/i,
-    text: "🎬 ویدیوهای آموزشی متحرک: ۸ قسمت (الفبا، رنگ‌ها، اعداد، خانواده، سلام، حیوانات، بدن، میوه‌ها) با گویندگی انگلیسی، زیرنویس فارسی، کنترل سرعت و صدا — مثل کارتون‌های کتاب ولی تعاملی و آفلاین!",
-    link: { href: "/video-lessons", label: "تماشای ویدیوها 🎬" },
-    chips: ["🎨 رنگ‌آمیزی", "🔤 فونیکس", "از من آزمون بگیر 📝"],
-  },
   {
     re: /نکتهٔ شنیداری|نکته‌های شنیداری|نکات شنیداری/i,
     text: "🎧 نکته‌های شنیداری در دستهٔ «شنیداری» صفحهٔ نکته‌ها آمده‌اند. یک تمرین کوتاه از همین‌جا شروع کن.",
@@ -515,24 +472,6 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   const ctx = opts.ctx ?? null;
   if (!q) return withCtx({ text: "", chips: [], noMatch: true }, ctx);
 
-  // ---- پیگیری تمرین‌های تعاملی دور یازدهم (لایتنر / مکالمه آزاد / هجی) — پیش از extra6 ----
-  if (ctx?.kind === "leitner-review" || ctx?.kind === "free-talk" || ctx?.kind === "spelling-bee") {
-    const r11 = round11Answer(q, opts);
-    if (r11) return r11;
-  }
-
-  // ---- تمرین‌های تایپی دور دوازدهم (جای خالی / ترجمه): پیگیری و ورودی، پیش از intentهای عمومی ----
-  if (ctx?.kind === "gap-drill" || ctx?.kind === "translate-drill") {
-    const r12 = round12Answer(q, opts);
-    if (r12) return r12;
-  }
-  const r12start = tutorRound12(q);
-  if (r12start) return r12start;
-
-  // ---- پرسش‌های واژه‌ای دور چهاردهم (متضاد / مترادف / جمع) — پیش از جست‌وجوی واژه ----
-  const r14 = tutorRound14(q);
-  if (r14) return r14;
-
   // ---- مسیر «صفر تا صد»: نقشهٔ ۱۲ گامی و گام بعدی بر اساس پیشرفت کاربر ----
   // پیش از extra6 تا «صفر تا صد» به مسیر ۱۲۰ گامی قدیمی نرود.
   const zero = tutorZero(q, { ...opts, step: nextHeroStepNumber() });
@@ -562,6 +501,33 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
     return withCtx({ text: g.text, link: g.link, chips: g.chips }, ctx);
   }
 
+  // ---- حافظهٔ دورهٔ صفر تا صد: معلم پیشرفت و درس‌های ضعیف کاربر را می‌داند ----
+  if (/دورهٔ? صفر تا صد|پیشرفت (?:من|دوره)|درس.?های ضعیف|کجا ضعیف|ضعیف.?ترین (?:درس|مهارت)|از دوره چ|کدام درس/.test(q)) {
+    type HStats = Record<string, { correct: number; total: number; at: number }>;
+    let stats: HStats = {};
+    let done: Record<string, boolean> = {};
+    try {
+      if (typeof window !== "undefined") {
+        stats = JSON.parse(window.localStorage.getItem("lf-hero-stats-v1") || "{}") as HStats;
+        done = JSON.parse(window.localStorage.getItem("lf-hero-course-v1") || "{}") as Record<string, boolean>;
+      }
+    } catch { /* ignore */ }
+    const doneCount = Object.keys(done).length;
+    const entries = Object.entries(stats);
+    const weak = entries.filter(([, s]) => s.correct < s.total).sort((a, b) => a[1].correct / a[1].total - b[1].correct / b[1].total).slice(0, 3);
+    const lines = weak.map(([id, s]) => {
+      const l = HERO_LESSONS.find((x) => x.id === id);
+      return `• ${l ? `${l.titleFa} (${l.level})` : id} — ${faNum(s.correct)} از ${faNum(s.total)} درست`;
+    });
+    return withCtx({
+      text: weak.length
+        ? `🏆 در دورهٔ صفر تا صد ${faNum(doneCount)} درس را کامل کرده‌ای.\n\n🔁 درس‌هایی که باید مرور کنی:\n${lines.join("\n")}\n\nپیشنهاد: همان درس را باز کن، نکته‌ها را یک بار بخوان و آزمون کوتاهش را دوباره بده. بعد به سراغ درس بعدی برو! 💪`
+        : `🏆 در دورهٔ صفر تا صد ${faNum(doneCount)} درس را کامل کرده‌ای. آزمون ضعیفی ثبت نشده است. یک درس تازه را باز کن و آزمون کوتاهش را بده تا پیشنهاد دقیق بدهم!`,
+      link: { href: "/zero-to-hero", label: "باز کردن دورهٔ صفر تا صد 🏆" },
+      chips: ["📅 برنامه امروز", "از من آزمون بگیر 📝", "یه نکته بگو 💡"],
+    }, ctx);
+  }
+
   // ---- راهنمای صفر تا صد کامل (فازها، برنامهٔ روزانه، اشتباه‌های رایج، نکته‌ها) ----
   if (/صفر تا صد|صفر تا صد کامل|نقشهٔ کامل|برنامهٔ کامل|از صفر|یادگیری کامل|مسیر کامل|فازهای یادگیری|برنامهٔ روزانه/i.test(q)) {
     const phase = LEARN_PHASES[Math.min(Math.max(nextHeroStepNumber() - 1, 0), LEARN_PHASES.length - 1)];
@@ -572,91 +538,6 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
       chips: ["گام بعدی ▶️", "📅 برنامهٔ امروز", "💡 یه نکته بگو"],
     }, ctx);
   }
-
-  // ---- مینی‌آزمون موضوعی (دور بیست‌ودوم): پنج پرسشِ کوتاه از نکته‌های یک موضوعِ نام‌برده ----
-  // (پیش از هندلرهای عمومیِ «آزمون/کوییز/تست» صدا زده می‌شود تا عبارتِ «آزمون موضوعی» را نبلعد.)
-  const r22 = tutorRound22(q);
-  if (r22) return withCtx(r22, ctx);
-
-  // ---- مقایسهٔ دو موضوع (دور بیست‌وسوم): یک نکته از هر موضوع کنار هم + جمع‌بندی ----
-  const r23 = tutorRound23(q);
-  if (r23) return withCtx(r23, ctx);
-
-  // ---- برنامهٔ دو هفته‌ای (دور بیست‌وچهارم): نقشهٔ ۱۴ روزهٔ متعادل بین مهارت‌ها ----
-  const r24 = tutorRound24(q);
-  if (r24) return withCtx(r24, ctx);
-
-  // ---- برآورد زمان تا سطح هدف (دور بیست‌وششم): سؤال زمانیِ همراه با سطح ----
-  const r26 = tutorRound26(q, opts);
-  if (r26) return withCtx(r26, ctx);
-
-  // ---- مسیر موضوع در سطح من (دور بیست‌وپنجم): راهنمای سطح + نکتهٔ موضوعِ نام‌برده ----
-  const r25 = tutorRound25(q);
-  if (r25) return withCtx(r25, ctx);
-
-  // ---- نقشهٔ راه سه‌ماهه (دور بیست‌وهفتم): نقشهٔ ۹۰ روزه در سه فاز ماهانه ----
-  const r27 = tutorRound27(q);
-  if (r27) return withCtx(r27, ctx);
-
-  // ---- سازندهٔ هدف هوشمند SMART (دور بیست‌وهشتم): هدف دقیق + سه کار هفتگی ----
-  const r28 = tutorRound28(q);
-  if (r28) return withCtx(r28, ctx);
-
-  // ---- کارت مطالعهٔ واژه (دور بیست‌ونهم): معنی + تلفظ + سطح + مثال + تمرین ----
-  const r29 = tutorRound29(q);
-  if (r29) return withCtx(r29, ctx);
-
-  // ---- تخمین دایرهٔ واژگان (دور سی‌ام): نمونهٔ ۱۲ واژه‌ای + جدول سطح ----
-  const r30 = tutorRound30(q);
-  if (r30) return withCtx(r30, ctx);
-
-  // ---- ۵ واژهٔ کلیدی برای موقعیت (دور سی‌ویکم): نزدیک‌ترین بستهٔ واژه ----
-  const r31 = tutorRound31(q);
-  if (r31) return withCtx(r31, ctx);
-
-  // ---- آزمون سریع واژگان (دور سی‌ودوم): ۵ پرسش چهارگزینه‌ای از واژه‌های طلایی ----
-  const r32 = tutorRound32(q);
-  if (r32) return withCtx(r32, ctx);
-
-  // ---- آزمون هم‌آواها (دور سی‌وسوم): ۵ پرسش چهارگزینه‌ای معنی ← املا ----
-  const r33 = tutorRound33(q);
-  if (r33) return withCtx(r33, ctx);
-
-  // ---- آزمون متضادها (دور سی‌وچهارم): ۵ پرسش چهارگزینه‌ای واژه ← متضاد ----
-  const r34 = tutorRound34(q);
-  if (r34) return withCtx(r34, ctx);
-
-  // ---- آزمون مترادف‌ها (دور سی‌وپنجم): ۵ پرسش چهارگزینه‌ای واژه ← مترادف ----
-  const r35 = tutorRound35(q);
-  if (r35) return withCtx(r35, ctx);
-
-  // ---- آزمون جمع‌ها (دور سی‌وششم): ۵ پرسش چهارگزینه‌ای مفرد ← جمع ----
-  const r36 = tutorRound36(q);
-  if (r36) return withCtx(r36, ctx);
-
-  // ---- آزمون حروف تعریف a/an/the (دور سی‌وهفتم): ۵ جمله با جای خالی ----
-  const r37 = tutorRound37(q);
-  if (r37) return withCtx(r37, ctx);
-
-  // ---- آزمون مقایسهٔ موضوع‌ها (دور سی‌وهشتم): ۵ نکته ← انتخاب دستهٔ درست ----
-  const r38 = tutorRound38(q);
-  if (r38) return withCtx(r38, ctx);
-
-  // ---- شبکهٔ واژه (دور سی‌ونهم): مترادف + متضاد + هم‌نشینی برای یک واژه ----
-  const r39 = tutorRound39(q);
-  if (r39) return withCtx(r39, ctx);
-
-  // ---- آزمون صفت‌های مقایسه‌ای و عالی (دور چهلم): ۵ پرسش چهارگزینه‌ای ----
-  const r40 = tutorRound40(q);
-  if (r40) return withCtx(r40, ctx);
-
-  // ---- آزمون حروف اضافه (دور چهل‌ویکم): ۵ پرسش چهارگزینه‌ای ----
-  const r41 = tutorRound41(q);
-  if (r41) return withCtx(r41, ctx);
-
-  // ---- آزمون فعل‌های بی‌قاعده (دور چهل‌ودوم): ۵ پرسش چهارگزینه‌ای ----
-  const r42 = tutorRound42(q);
-  if (r42) return withCtx(r42, ctx);
 
   // ---- مهارت‌های تازه (تکیه/لحن/گفت‌وگوی روزمره): درخواست صریح، پس اول از همه ----
   const extra6 = tutorExtra6(q);
@@ -736,34 +617,6 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
     }
   }
 
-  // ---- موضوع‌نامه (دور هجدهم): فهرستِ صریحِ موضوع/دستهٔ نکته‌ها (پیش از بازیابی موضوعی تا «فهرست نکته‌ها» را نبلعد) ----
-  const r18 = tutorRound18(q);
-  if (r18) return withCtx(r18, ctx);
-
-  // ---- چالش موضوعی ۷ روزه (دور نوزدهم): عبارتِ صریحِ «چالش» + موضوع → برنامهٔ هفت‌روزه ----
-  const r19 = tutorRound19(q);
-  if (r19) return withCtx(r19, ctx);
-
-  // ---- کشف موضوع برای امروز (دور بیستم): موضوعِ تصادفی + نکتهٔ عملی + تمرین ۱۵ دقیقه‌ای ----
-  const r20 = tutorRound20(q);
-  if (r20) return withCtx(r20, ctx);
-
-  // ---- نکتهٔ موضوعی (دور پانزدهم): بازیابی مرتبط‌ترین نکته‌ها از میان همهٔ دسته‌ها ----
-  const r15 = tutorRound15(q);
-  if (r15) return withCtx(r15, ctx);
-
-  // ---- برنامهٔ مرور فاصله‌دارِ موضوعی (دور بیست‌ویکم): زمان‌بندی ۱-۳-۷ + نکتهٔ همان موضوع ----
-  const r21 = tutorRound21(q);
-  if (r21) return withCtx(r21, ctx);
-
-  // ---- مسیر تمرین موضوعی (دور شانزدهم): نکته + عبارت/اصطلاح مرتبط + مرور فاصله‌دار ----
-  const r16 = tutorRound16(q);
-  if (r16) return withCtx(r16, ctx);
-
-  // ---- موضوعیاب هدف‌محور (دور هفدهم): از هدفِ کاربر → نزدیک‌ترین موضوع + دو نکته + مسیر کوتاه ----
-  const r17 = tutorRound17(q);
-  if (r17) return withCtx(r17, ctx);
-
   // ---- توانایی‌های تکمیلی (زودهنگام، چون درخواست صریح‌اند): «چطور بگم…»، کالبدشکافی جمله، «من کجای مسیرم؟» ----
   // سؤال‌های «چطور ساعت/تاریخ/عدد را بگویم» پیش از جست‌وجوی جملهٔ عمومی، راهنمای عدد و ساعت بگیرند.
   if (/(?:چطور|چگونه|چجوری|چه جوری|چطوری).{0,15}(?:ساعت|عدد|اعداد|تاریخ|شماره|سال|درصد|تلفن|ترتیبی).{0,15}(?:بگم|بگویم|بخوانم|بنویسم|بگویی|بگیم)|(?:ساعت|عدد|اعداد|تاریخ|شماره تلفن|درصد|سال|شماره|تلفن).{0,25}(?:چطور|چگونه|چجوری|چطوری).{0,20}(?:بگم|بگویم|بخوانم|بنویسم|بگویی|بگیم)/.test(q)) {
@@ -801,7 +654,7 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
   // ---- کتابچهٔ جمله‌های کاربردی (با آمار به‌روز) ----
   if (/جمله.?های کاربردی|عبارت.?های پرکاربرد|کتابچهٔ? جمله|مکالمهٔ? روزمره/.test(q)) {
     return withCtx({
-      text: `🗣️ کتابچهٔ جمله‌های کاربردی: ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length + MORE2_PHRASES.length} جملهٔ ضروری در ${PHRASE_CATS.length + MORE_PHRASE_CATS.length + MORE2_PHRASE_CATS.length} دسته — سلام، مدرسه، خانه، غذا، بازی، کمک، طبیعت، سفر، سلامت، کار و احساسات. همه با تلفظ و حالت آهسته!`,
+      text: `🗣️ کتابچهٔ جمله‌های کاربردی: ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length} جملهٔ ضروری در ${PHRASE_CATS.length + MORE_PHRASE_CATS.length} دسته — سلام، مدرسه، خانه، غذا، بازی، کمک، طبیعت، سفر، سلامت، کار و احساسات. همه با تلفظ و حالت آهسته!`,
       link: { href: "/phrases", label: "باز کردن کتابچه 🗣️" },
       chips: ["📅 برنامه امروز", "از من آزمون بگیر 📝", "🧭 مسیر صفر تا صد"],
     }, ctx);
@@ -821,7 +674,7 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
 🧩 ${PHRASAL_VERBS.length} فعل عبارتی + ${IDIOMS.length} اصطلاح • 🔀 ${STATS.confusingPairs} جفت کلمهٔ گیج‌کننده
 🚫 ${MISTAKES.length} اشتباه رایج • 📕 ${IRREGULAR_VERBS.length} فعل بی‌قاعده
 🧱 ${COLLOCATIONS.length} هم‌نشینی • 📍 ${PREPOSITIONS.length} حرف اضافه • 🔗 ${LINKING_WORDS.length} کلمهٔ ربط • 🧩 ${VERB_PATTERNS.length} الگوی فعل\n🏗️ ${SENTENCE_BUILDERS.length} الگوی جمله • 🧬 ${WORD_FORMS.length} پیشوند/پسوند/ریشه\n🔤 ${SPELLING_ITEMS.length} قاعدهٔ املا • 🎧 ${MINIMAL_PAIRS.length} جفت صدا • ✉️ ${WRITING_TEMPLATES.length} قالب نوشتاری • 📖 ${READING_PASSAGES.length} متن خواندنی (${STATS.readingQuestions} سؤال)
-🗣️ ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length + MORE2_PHRASES.length} جملهٔ کاربردی • ${sitLines} جملهٔ موقعیتی در ${SITUATIONS.length} موقعیت
+🗣️ ${ESSENTIAL_PHRASES.length + MORE_PHRASES.length} جملهٔ کاربردی • ${sitLines} جملهٔ موقعیتی در ${SITUATIONS.length} موقعیت
 ✍️ ${WRITING_PROMPTS.length} موضوع نوشتن • 💡 ${ALL_TIPS.length} نکتهٔ یکتای یادگیری در ${ALL_TIP_CATS.length} دسته
 🧭 مسیر صفر تا صد A1 تا C2 + چالش ۳۰ روزه
 🗣️ «چطور بگم …؟»: ترجمهٔ فارسی ← انگلیسی با جست‌وجو در ${STATS.translateSentences} جملهٔ آماده
@@ -832,9 +685,9 @@ ${t.summary}${first ? `\n\nمثال: ${first}` : ""}${t.tip ? `\n💡 ${t.tip}` 
 🚀 «از صفر شروع کن»: نقشهٔ ۴ ایستگاهه از الفبا تا روانی + وضعیت فعلی تو
 💎 ${faNum(STATS.coreWords)} واژهٔ طلایی در ۶ باند • 🎤 صحبت با تشخیص گفتار (${faNum(STATS.speakingSentences)} جمله) • 🎧 درک مطلب شنیداری • 📋 آزمون آزمایشی ${faNum(STATS.examLevels)} سطحی CEFR
 
-📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه • «رنگ‌آمیزی» → تصاویر تعاملی • «ویدیوی آموزشی» → کارتون‌های درسی
+📱 راهنمای سریع اپ: «از صفر شروع کن» → beginner • «مسیر صفر تا صد» → journey • «برنامه امروز» → برنامهٔ روز • «از من آزمون بگیر» → آزمون • «تدریس قدم‌به‌قدم» → درس تعاملی • «نقش‌بازی» → تمرین مکالمه
 
-فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»، «از صفر شروع کن»، «آزمون آزمایشی»، «گزارش پیشرفتم»، «چرا اشتباه کردم: I have 20 years old.»، «برنامه هفتگی ۳۰ دقیقه بساز»، «این جمله را حرفه‌ای‌تر کن: I want to talk to you.»، «یک واژه پیشرفته یادم بده»، «دفتر اشتباهاتم را مرور کن»، «مجهول‌سازی تمرین کن»، «چالش واژهٔ امروز»، «تکیهٔ education»، «عذرخواهی مؤدبانه»، «small talk»، «فرق however و but»، «مرور لایتنر»، «مکالمه آزاد»، «هجی بگیر»، «تمرین جای خالی»، «تمرین ترجمه»`,
+فقط بپرس! مثلاً: «معنی get over»، «فرق affect و effect»، «حال کامل استمراری»، «گذشتهٔ go»، «ترکیب‌های make»، «حرف اضافهٔ depend»، «فرق however و but»، «بعد از enjoy چی میاد؟»، «شرطی نوع سوم»، «پسوند -ness»، «املای because»، «فرق v و w»، «قالب ایمیل رسمی»، «متن A2 بخوان»، «برنامه ۲۰ دقیقه برای مکالمه»، «قبض آب را چطور بگم؟»، «این جمله را تحلیل کن: I have a red car.»، «من کجای مسیرم؟»، «این متن را تصحیح کن: I am agree with you.»، «مرور امروز»، «از صفر شروع کن»، «آزمون آزمایشی»، «گزارش پیشرفتم»، «چرا اشتباه کردم: I have 20 years old.»، «برنامه هفتگی ۳۰ دقیقه بساز»، «این جمله را حرفه‌ای‌تر کن: I want to talk to you.»، «یک واژه پیشرفته یادم بده»، «دفتر اشتباهاتم را مرور کن»، «مجهول‌سازی تمرین کن»، «چالش واژهٔ امروز»، «تکیهٔ education»، «عذرخواهی مؤدبانه»، «small talk»، «فرق however و but»`,
       link: { href: "/journey", label: "مسیر کامل صفر تا صد 🧭" },
       chips: ["🧩 فعل عبارتی", "🔀 فرق کلمات", "🕰️ ۱۲ زمان", "💡 یه نکته بگو"],
     }, ctx);
@@ -1572,7 +1425,7 @@ function cleanTarget(raw: string): string {
 
 /** «چطور بگم X؟» → جمله‌های آماده از جمله‌های ضروری + پاسخ آماده. */
 function dailyPhraseAnswer(q: string): TutorReply | null {
-  const all = [...ESSENTIAL_PHRASES, ...MORE_PHRASES, ...MORE2_PHRASES];
+  const all = [...ESSENTIAL_PHRASES, ...MORE_PHRASES];
   const stripped = q
     .replace(/[\u0600-\u06FF\u200c]+/g, (m) => m)
     .replace(/(?:چطور|چگونه|چجوری|چه جوری|چطوری)\s*(?:بگم|بگویم|بگیم|بگه|می.?شه|بگو)?/g, " ")
