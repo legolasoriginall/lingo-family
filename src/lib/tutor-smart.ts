@@ -501,8 +501,8 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
     return withCtx({ text: g.text, link: g.link, chips: g.chips }, ctx);
   }
 
-  // ---- حافظهٔ دورهٔ صفر تا صد: معلم پیشرفت و درس‌های ضعیف کاربر را می‌داند ----
-  if (/دورهٔ? صفر تا صد|پیشرفت (?:من|دوره)|درس.?های ضعیف|کجا ضعیف|ضعیف.?ترین (?:درس|مهارت)|از دوره چ|کدام درس/.test(q)) {
+  // ---- حافظهٔ دورهٔ صفر تا صد: معلم پیشرفت، درس‌های ضعیف و درس بعدی را می‌داند ----
+  if (/دورهٔ? صفر تا صد|پیشرفت (?:من|دوره)|درس.?های ضعیف|کجا ضعیف|ضعیف.?ترین (?:درس|مهارت)|از دوره چ|کدام درس|درس بعدی دوره|تمرین بعدی دوره|مرور دوره|واژه.?های دوره|\(?:درس|تمرین\) بعدی (?:دوره|صفر)/.test(q)) {
     type HStats = Record<string, { correct: number; total: number; at: number }>;
     let stats: HStats = {};
     let done: Record<string, boolean> = {};
@@ -519,12 +519,17 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
       const l = HERO_LESSONS.find((x) => x.id === id);
       return `• ${l ? `${l.titleFa} (${l.level})` : id} — ${faNum(s.correct)} از ${faNum(s.total)} درست`;
     });
+    const weakLesson = weak.length ? HERO_LESSONS.find((x) => x.id === weak[0][0]) : undefined;
+    const nextLesson = weakLesson ?? HERO_LESSONS.find((l) => !done[l.id]);
+    const nextBlock = nextLesson
+      ? `\n\n${weakLesson ? "🔁 پیشنهاد تمرین: اول این درس ضعیف را دوباره کار کن" : "📚 درس بعدی پیشنهادی"}: «${nextLesson.titleFa}» (${nextLesson.level})\n🎯 هدف: ${nextLesson.goal}\n✍️ تمرین: ${nextLesson.practice[0]?.prompt ?? "نکته‌ها را بخوان و یک جمله بساز."}\n📝 بعد از خواندن درس، آزمون کوتاه آن را بده.`
+      : "\n\n🎉 همهٔ درس‌ها را تمام کرده‌ای! حالا درس‌های ضعیف را مرور کن یا یک آزمون پایان سطح بده.";
     return withCtx({
       text: weak.length
-        ? `🏆 در دورهٔ صفر تا صد ${faNum(doneCount)} درس را کامل کرده‌ای.\n\n🔁 درس‌هایی که باید مرور کنی:\n${lines.join("\n")}\n\nپیشنهاد: همان درس را باز کن، نکته‌ها را یک بار بخوان و آزمون کوتاهش را دوباره بده. بعد به سراغ درس بعدی برو! 💪`
-        : `🏆 در دورهٔ صفر تا صد ${faNum(doneCount)} درس را کامل کرده‌ای. آزمون ضعیفی ثبت نشده است. یک درس تازه را باز کن و آزمون کوتاهش را بده تا پیشنهاد دقیق بدهم!`,
+        ? `🏆 در دورهٔ صفر تا صد ${faNum(doneCount)} از ${faNum(HERO_LESSONS.length)} درس را کامل کرده‌ای.\n\n🔁 درس‌هایی که باید مرور کنی:\n${lines.join("\n")}${nextBlock}\n\nبرای باز کردن درس بگو «درس بعدی دوره» یا روی لینک زیر بزن. 💪`
+        : `🏆 در دورهٔ صفر تا صد ${faNum(doneCount)} از ${faNum(HERO_LESSONS.length)} درس را کامل کرده‌ای. آزمون ضعیفی ثبت نشده است.${nextBlock}`,
       link: { href: "/zero-to-hero", label: "باز کردن دورهٔ صفر تا صد 🏆" },
-      chips: ["📅 برنامه امروز", "از من آزمون بگیر 📝", "یه نکته بگو 💡"],
+      chips: ["تمرین بعدی دوره", "کجا ضعیفم؟", "📅 برنامه امروز"],
     }, ctx);
   }
 
