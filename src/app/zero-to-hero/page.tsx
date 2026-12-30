@@ -161,7 +161,7 @@ export default function ZeroToHeroPage() {
     <div className="max-w-5xl mx-auto px-4 py-8">
       <div className="text-center mb-6">
         <h1 className="text-3xl md:text-4xl font-black">🏆 دورهٔ کامل صفر تا صد (A1 تا C2)</h1>
-        <p className="text-slate-500 mt-2 text-sm">۱۸ درس، از الفبا تا تسلط؛ هر درس با نکته، مثال، تمرین و آزمون کوتاه</p>
+        <p className="text-slate-500 mt-2 text-sm">۲۴ درس، از الفبا تا تسلط؛ هر درس با نکته، مثال، تمرین و آزمون کوتاه</p>
         <p className="text-xs font-black text-indigo-700 mt-2">پیشرفت تو: {faNum(doneCount)} از {faNum(HERO_LESSONS.length)} درس</p>
       </div>
 
