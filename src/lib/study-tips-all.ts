@@ -11,11 +11,13 @@ import { TIPS_ROUND40 } from "./tips-round40";
 import { TIPS_ROUND41 } from "./tips-round41";
 import { TIPS_ROUND42, ROUND42_TIP_CATS } from "./tips-round42";
 import { TIPS_ROUND43, ROUND43_TIP_CATS } from "./tips-round43";
+import { TIPS_ROUND45, ROUND45_TIP_CATS } from "./tips-round45";
 
 export const EXTRA_TIP_CATS = [
   ...KIDS_GOALS_TIP_CATS,
   ...ROUND42_TIP_CATS,
   ...ROUND43_TIP_CATS,
+  ...ROUND45_TIP_CATS,
 ] as const;
 
 export const TIP_CATS = [...BASE_TIP_CATS, ...EXTRA_TIP_CATS] as const;
@@ -34,9 +36,9 @@ export const ALL_TIPS = [
   ...TIPS_ROUND41,
   ...TIPS_ROUND42,
   ...TIPS_ROUND43,
+  ...TIPS_ROUND45,
 ];
 
-// unique by title+desc
 export function uniqueTips(tips: typeof ALL_TIPS) {
   const seen = new Set<string>();
   const out: typeof ALL_TIPS = [];
