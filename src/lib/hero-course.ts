@@ -440,6 +440,108 @@ export const HERO_LESSONS: HeroLesson[] = [
       { q: "«cozy» چه حسی می‌دهد؟", options: ["منفی و سرد", "مثبت و گرم", "خنثی", "رسمی"], answer: 1, explain: "cozy یعنی دنج و گرم." },
     ],
   },
+  {
+    id: "a1-colors-objects", level: "A1", titleFa: "رنگ‌ها و چیزهای اطراف", titleEn: "Colors and everyday objects",
+    goal: "رنگ و چیزهای کلاس و خانه را با صفت و a/an توصیف کنی.",
+    points: ["صفت پیش از اسم می‌آید: a red pen.", "a پیش از صامت، an پیش از حرف صدادار: an apple.", "پرسش: What color is it? / What is this?"],
+    examples: [
+      { en: "This is a blue bag and an orange pencil.", fa: "این یک کیسهٔ آبی و یک مدادِ نارنجی است." },
+      { en: "What color is your car? — It is white.", fa: "رنگ ماشینت چیست؟ — سفید است." },
+    ],
+    practice: [
+      { prompt: "a یا an؟ ___ book", answer: "a", hint: "صامت" },
+      { prompt: "به انگلیسی بنویس: «یک سیب قرمز»", answer: "a red apple", hint: "صفت + اسم" },
+    ],
+    quiz: [
+      { q: "کدام جمله درست است؟", options: ["an red pen", "a red pen", "red a pen", "pen red a"], answer: 1, explain: "صفت پیش از اسم می‌آید و a پیش از صامت." },
+      { q: "کدام درست است؟", options: ["a apple", "an apple", "an car", "a hour"], answer: 1, explain: "apple با حرف صدادار شروع می‌شود: an apple." },
+    ],
+  },
+  {
+    id: "a2-weather", level: "A2", titleFa: "هوا و فصل", titleEn: "Weather and seasons",
+    goal: "دربارهٔ هوا بپرسی و برنامه‌ات را با آن تطبیق بدهی.",
+    points: ["فعل هوا: It is sunny / rainy / cold. / It is raining.", "پرسش: What is the weather like?", "وقتی: when it rains... / if it is cold..."],
+    examples: [
+      { en: "What is the weather like today? — It is windy and cold.", fa: "هوا امروز چطور است؟ — باد است و سرد." },
+      { en: "When it rains, we stay at home.", fa: "وقتی باران می‌آید، خانه می‌مانیم." },
+    ],
+    practice: [
+      { prompt: "به انگلیسی بنویس: «هوا آفتابی است.»", answer: "It is sunny.", hint: "It is + sunny" },
+      { prompt: "جای خالی را پر کن: When it ___ (rain), the streets get wet.", answer: "rains", hint: "سوم‌شخص مفرد" },
+    ],
+    quiz: [
+      { q: "«It is foggy» یعنی چه؟", options: ["مه‌آلود است", "آفتابی است", "برفی است", "باد است"], answer: 0, explain: "fog یعنی مه." },
+      { q: "کدام پرسش دربارهٔ هوا درست است؟", options: ["How is weather like?", "What is the weather like?", "What weather it is?", "How weather is?"], answer: 1, explain: "الگوی ثابت: What is the weather like?" },
+    ],
+  },
+  {
+    id: "b1-travel", level: "B1", titleFa: "سفر و رزرو", titleEn: "Travel and booking",
+    goal: "بلیت و هتل رزرو کنی و دربارهٔ سفرت حرف بزنی.",
+    points: ["رزرو: I would like to book a room for two nights.", "مقصد: I am going to Shiraz on Friday.", "تفاوت trip (کوتاه) و journey (مسیر)."],
+    examples: [
+      { en: "I would like to book a double room for three nights.", fa: "می‌خواهم یک اتاق دو تخته برای سه شب رزرو کنم." },
+      { en: "Our flight was delayed, so we missed the last train.", fa: "پرواز ما تأخیر داشت، پس قطار آخر را از دست دادیم." },
+    ],
+    practice: [
+      { prompt: "کامل کن: I would like to ___ a table for two.", answer: "book", hint: "رزرو کردن" },
+      { prompt: "به انگلیسی بنویس: «دو شب می‌مانم.»", answer: "I am staying for two nights.", hint: "for + مدت" },
+    ],
+    quiz: [
+      { q: "«The flight was delayed» یعنی چه؟", options: ["پرواز لغو شد", "پرواز تأخیر داشت", "پرواز ارزان شد", "پرواز زود رسید"], answer: 1, explain: "delay یعنی تأخیر." },
+      { q: "کدام جمله برای رزرو مؤدبانه‌تر است؟", options: ["Give me a room.", "I would like to book a room.", "I want room now.", "Room!"], answer: 1, explain: "I would like to ... مؤدبانه است." },
+    ],
+  },
+  {
+    id: "b2-argument", level: "B2", titleFa: "مقالهٔ استدلالی", titleEn: "Argument essay",
+    goal: "یک نظر را با دلیل و مثال در چند پاراگراف بنویسی.",
+    points: ["ساختار: مقدمه و نظر، دو پاراگراف دلیل، نتیجه‌گیری.", "هر پاراگراف یک ایدهٔ اصلی داشته باشد.", "از مثال و آمار ساختگی و گمراه‌کننده استفاده نکن؛ مثال واقعی و ساده بیاور."],
+    examples: [
+      { en: "Firstly, public transport reduces traffic. For example, more buses mean fewer cars.", fa: "اول، حمل‌ونقل عمومی ترافیک را کم می‌کند. مثلاً اتوبوس بیشتر یعنی ماشین کمتر." },
+      { en: "In conclusion, the benefits outweigh the costs.", fa: "در نتیجه، سودها بیشتر از هزینه‌هاست." },
+    ],
+    practice: [
+      { prompt: "عبارت نتیجه‌گیری را کامل کن: In ___, the plan is useful.", answer: "conclusion", hint: "در نتیجه" },
+      { prompt: "عبارت شروع دلیل اول را بنویس.", answer: "Firstly", hint: "اول" },
+    ],
+    quiz: [
+      { q: "کدام بخش در مقالهٔ استدلالی لازم است؟", options: ["فقط نظر بدون دلیل", "نظر + دلیل + مثال", "فقط مثال", "فقط نتیجه‌گیری"], answer: 1, explain: "نظر بدون دلیل کافی نیست." },
+      { q: "«outweigh» چه معنایی دارد؟", options: ["کمتر بودن", "بیشتر بودن از نظر اهمیت", "تساوی", "حذف شدن"], answer: 1, explain: "outweigh یعنی سنگین‌تر/مهم‌تر بودن." },
+    ],
+  },
+  {
+    id: "c1-argument", level: "C1", titleFa: "نقد و بحث", titleEn: "Critique and debate",
+    goal: "نظر مخالف را خلاصه کنی، نقد کنی و پاسخ قوی بدهی.",
+    points: ["اول نظر مخالف را منصفانه خلاصه کن: Critics argue that ...", "نقد با دلیل: This argument overlooks ...", "پاسخ متعادل: While X is true, Y remains ..."],
+    examples: [
+      { en: "Critics argue that remote work reduces teamwork; however, this overlooks the value of focused time.", fa: "منتقدان می‌گویند دورکاری کار تیمی را کم می‌کند؛ اما این نکته ارزش تمرکز را نادیده می‌گیرد." },
+      { en: "While the cost is high, the long-term savings remain significant.", fa: "با اینکه هزینه زیاد است، صرفه‌جویی بلندمدت همچنان چشمگیر است." },
+    ],
+    practice: [
+      { prompt: "کامل کن: Critics ___ that the plan is too costly.", answer: "argue", hint: "استدلال کردن" },
+      { prompt: "کامل کن: This argument ___ (overlook) the real cause.", answer: "overlooks", hint: "سوم‌شخص مفرد" },
+    ],
+    quiz: [
+      { q: "«This argument overlooks ...» یعنی چه؟", options: ["این استدلال ... را نادیده می‌گیرد", "این استدلال ... را ثابت می‌کند", "این استدلال ... را رد می‌کند", "این استدلال ... را تکرار می‌کند"], answer: 0, explain: "overlook یعنی نادیده گرفتن." },
+      { q: "کدام جمله نظر مخالف را منصفانه بیان می‌کند؟", options: ["They are totally wrong.", "Critics argue that the policy is too expensive.", "Nobody says anything.", "I do not care."], answer: 1, explain: "اول نظر مخالف را بی‌طرفانه خلاصه کن." },
+    ],
+  },
+  {
+    id: "c2-humor", level: "C2", titleFa: "شوخی و کنایه", titleEn: "Humor and irony",
+    goal: "لحن شوخ و کنایی را در متن و گفتار تشخیص بدهی و به کار ببری.",
+    points: ["کنایه: گفتن برعکس برای تأکید (Great, another meeting!).", "شوخی با خود (self-deprecating) امن‌تر است.", "لحن شوخ با زمینه و مکث ساخته می‌شود، نه فقط با کلمه."],
+    examples: [
+      { en: "Oh great, another meeting that could have been an email.", fa: "عالی شد، یک جلسهٔ دیگر که می‌توانست یک ایمیل باشد! (کنایه)" },
+      { en: "I am not saying I am slow; I just like to think in extra detail.", fa: "نمی‌گویم کندم؛ فقط جزئیات بیشتری را دوست دارم (شوخی با خود)." },
+    ],
+    practice: [
+      { prompt: "کلمه‌ای که کنایه را می‌سازد در جملهٔ «Great, another deadline!» کدام است؟", answer: "great", hint: "معنای مثبت، لحن منفی" },
+      { prompt: "به انگلیسی بنویس: «چه غافلگیری خوبی! (کنایه)»", answer: "What a nice surprise!", hint: "What a nice ..." },
+    ],
+    quiz: [
+      { q: "«Great, another deadline!» در واقع چه حسی را نشان می‌دهد؟", options: ["خوشحالی", "ناراحتی و نارضایتی", "ترس", "غرور"], answer: 1, explain: "این جمله کنایه است و نارضایتی را نشان می‌دهد." },
+      { q: "کدام شوخی امن‌تر است؟", options: ["توهین به یک قوم", "شوخی با خودت", "مسخره کردن ظاهر دیگران", "تمسخر لهجهٔ کسی"], answer: 1, explain: "شوخی با خودت کسی را نمی‌رنجاند." },
+    ],
+  },
 ];
 
 export const HERO_TOTAL_LESSONS = HERO_LESSONS.length;
