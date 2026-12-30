@@ -32,7 +32,7 @@ const GOALS: { id: string; label: string; levels: HeroLevel[] }[] = [
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
 
-function LessonView({ lesson, weak, onQuizDone }: { lesson: HeroLesson; weak: boolean; onQuizDone: (correct: number, total: number, picks: { q: string; wrong: string; right: string }[]) => void }) {
+function LessonView({ lesson, weak, done, onDone, onQuizDone }: { lesson: HeroLesson; weak: boolean; done: boolean; onDone: () => void; onQuizDone: (correct: number, total: number, picks: { q: string; wrong: string; right: string }[]) => void }) {
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [shown, setShown] = useState<Record<number, boolean>>({});
   const [picked, setPicked] = useState<Record<number, number>>({});
@@ -172,6 +172,12 @@ function LessonView({ lesson, weak, onQuizDone }: { lesson: HeroLesson; weak: bo
         </div>
         {quizPicked > 0 && <p className="mt-3 text-sm font-black text-indigo-700">نتیجهٔ آزمون: {faNum(quizCorrect)} از {faNum(lesson.quiz.length)} درست</p>}
       </section>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button onClick={onDone} className={`px-4 py-2 rounded-xl text-sm font-black ${done ? "bg-emerald-100 text-emerald-700" : "bg-indigo-600 text-white"}`}>
+          {done ? "✅ این درس را کامل کردی (برای لغو کلیک کن)" : "درس را کامل کردم ✓"}
+        </button>
+      </div>
     </div>
   );
 }
@@ -225,8 +231,24 @@ export default function ZeroToHeroPage() {
   useEffect(() => {
     setProgress(readJson<Progress>(KEY, {}));
     setStats(readJson<Stats>(STATS_KEY, {}));
-    const u = readJson<HeroLevel[]>(UNLOCK_KEY, ["A1"]);
-    if (Array.isArray(u) && u.length) setUnlocked(u);
+    const p = readJson<Progress>(KEY, {});
+    const stored = readJson<HeroLevel[]>(UNLOCK_KEY, ["A1"]);
+    const keep: HeroLevel[] = Array.isArray(stored) && stored.length ? stored : ["A1"];
+    // کاربرانی که از قبل درس‌هایی را کامل کرده‌اند نباید دسترسی سطح‌هایشان را از دست بدهند.
+    const derived = new Set<HeroLevel>(["A1", ...keep]);
+    HERO_LEVELS.forEach((lv, i) => {
+      const ls = HERO_LESSONS.filter((l) => l.level === lv.level);
+      const anyDone = ls.some((l) => p[l.id]);
+      const allDone = ls.length > 0 && ls.every((l) => p[l.id]);
+      if (anyDone || allDone) {
+        derived.add(lv.level);
+        const nextLv = HERO_LEVELS[i + 1]?.level;
+        if (nextLv && (allDone || anyDone)) derived.add(nextLv);
+      }
+    });
+    const merged = HERO_LEVELS.map((lv) => lv.level).filter((lv) => derived.has(lv));
+    setUnlocked(merged);
+    try { localStorage.setItem(UNLOCK_KEY, JSON.stringify(merged)); } catch { /* ignore */ }
   }, []);
 
   const goalLevels = GOALS.find((g) => g.id === goal)?.levels ?? GOALS[0].levels;
@@ -247,7 +269,6 @@ export default function ZeroToHeroPage() {
   }
 
   function quizDone(lesson: HeroLesson, correct: number, total: number, wrongs: { q: string; wrong: string; right: string }[]) {
-    if (correct >= Math.ceil(total * 2 / 3)) toggleDone(lesson.id, true);
     const next = { ...stats, [lesson.id]: { correct, total, at: Date.now() } };
     setStats(next);
     try { localStorage.setItem(STATS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
@@ -366,7 +387,7 @@ export default function ZeroToHeroPage() {
               <button onClick={() => setExamOpen(true)} className="w-full rounded-2xl bg-amber-500 text-white p-3 text-sm font-black">🏅 آزمون پایان سطح {level}</button>
             )}
           </div>
-          <LessonView lesson={active} weak={!!stats[active.id] && stats[active.id].correct < stats[active.id].total} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} />
+          <LessonView lesson={active} weak={!!stats[active.id] && stats[active.id].correct < stats[active.id].total} done={!!progress[active.id]} onDone={() => toggleDone(active.id)} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} />
         </div>
       )}
     </div>
