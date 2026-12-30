@@ -338,6 +338,108 @@ export const HERO_LESSONS: HeroLesson[] = [
       { q: "«Not only ... but also» چه کاربردی دارد؟", options: ["مخالفت", "تأکید و افزودن", "پرسیدن", "منفی کردن"], answer: 1, explain: "برای تأکید و افزودن نکتهٔ دوم است." },
     ],
   },
+  {
+    id: "a1-family", level: "A1", titleFa: "خانواده و مالکیت", titleEn: "Family and possession",
+    goal: "اعضای خانواده‌ات را معرفی کنی و بگویی چه چیزی مال توست.",
+    points: ["مالکیت با my/your/his/her/our/their.", "داشتن با have/has: I have a sister.", "پرسش: Do you have ...? / How many ...?"] ,
+    examples: [
+      { en: "I have two brothers and one sister. This is my mother.", fa: "دو برادر و یک خواهر دارم. این مادرم است." },
+      { en: "Does she have a car? — Yes, she does.", fa: "او ماشین دارد؟ — بله، دارد." },
+    ],
+    practice: [
+      { prompt: "کامل کن: My sister ___ (have) a new phone.", answer: "has", hint: "سوم‌شخص مفرد" },
+      { prompt: "به انگلیسی بنویس: «این کتاب مال من است.»", answer: "This is my book.", hint: "my book" },
+    ],
+    quiz: [
+      { q: "کدام جمله درست است؟", options: ["She have a brother.", "She has a brother.", "She haves a brother.", "She is a brother."], answer: 1, explain: "با she از has استفاده می‌کنیم." },
+      { q: "پاسخ «Do you have a bike?» کدام است؟", options: ["Yes, I do.", "Yes, I am.", "Yes, I have.", "Yes, I does."], answer: 0, explain: "پاسخ کوتاه با do می‌آید." },
+    ],
+  },
+  {
+    id: "a2-directions", level: "A2", titleFa: "مسیر و جهت", titleEn: "Directions",
+    goal: "مسیر بپرسی و مسیر بدهی، و در شهر گم نشوی.",
+    points: ["پرسش مسیر: How do I get to ...? / Where is ...?", "دستور مسیر با امر: Go straight, turn left, take the second right.", "موقعیت: next to, across from, behind, in front of."],
+    examples: [
+      { en: "How do I get to the station? — Go straight and turn left at the bank.", fa: "چطور به ایستگاه بروم؟ — مستقیم برو و سر بانک به چپ بپیچ." },
+      { en: "The pharmacy is next to the bakery.", fa: "داروخانه کنار نانوایی است." },
+    ],
+    practice: [
+      { prompt: "به انگلیسی بنویس: «مستقیم برو.»", answer: "Go straight.", hint: "امر ساده" },
+      { prompt: "جای خالی را پر کن: The bank is ___ to the park.", answer: "next", hint: "next to = کنار" },
+    ],
+    quiz: [
+      { q: "«turn right» یعنی چه؟", options: ["به راست بپیچ", "مستقیم برو", "به چپ بپیچ", "بایست"], answer: 0, explain: "right یعنی راست." },
+      { q: "کدام پرسش برای مسیر درست است؟", options: ["How do I get to the zoo?", "How much is the zoo?", "Who is the zoo?", "When the zoo?"], answer: 0, explain: "How do I get to ... یعنی چطور به ... بروم." },
+    ],
+  },
+  {
+    id: "b1-health", level: "B1", titleFa: "سلامت و پزشک", titleEn: "Health and the doctor",
+    goal: "دربارهٔ بیماری و درد حرف بزنی و به پزشک توضیح بدهی.",
+    points: ["درد: I have a headache / a sore throat.", "مدت: for two days / since Monday.", "توصیه: You should rest. / You had better see a doctor."],
+    examples: [
+      { en: "I have had a sore throat since Tuesday.", fa: "از سه‌شنبه گلودرد دارم." },
+      { en: "You should drink more water and rest.", fa: "بهتر است آب بیشتر بنوشی و استراحت کنی." },
+    ],
+    practice: [
+      { prompt: "کامل کن: You ___ (should) see a doctor.", answer: "should", hint: "فعل کمکی توصیه" },
+      { prompt: "به انگلیسی بنویس: «سردرد دارم.»", answer: "I have a headache.", hint: "a headache" },
+    ],
+    quiz: [
+      { q: "«I have a fever» یعنی چه؟", options: ["تب دارم", "سرم درد می‌کند", "خسته‌ام", "گرسنه‌ام"], answer: 0, explain: "fever یعنی تب." },
+      { q: "کدام جمله توصیه است؟", options: ["I had a cold last week.", "You should rest for two days.", "He is ill.", "She has a cough."], answer: 1, explain: "should برای توصیه است." },
+    ],
+  },
+  {
+    id: "b2-reported", level: "B2", titleFa: "نقل قول", titleEn: "Reported speech",
+    goal: "حرف دیگران را درست و بدون تغییر معنا نقل کنی.",
+    points: ["زمان یک قدم به گذشته می‌رود: am → was, will → would, have → had.", "ضمیرها را با گوینده هماهنگ کن.", "سؤال با if/whether یا کلمهٔ پرسش نقل می‌شود و ترتیب جمله عادی می‌شود."],
+    examples: [
+      { en: "She said that she was tired.", fa: "او گفت که خسته است." },
+      { en: "He asked me where I lived.", fa: "او از من پرسید کجا زندگی می‌کنم." },
+    ],
+    practice: [
+      { prompt: "نقل قول کن: He said, \"I will come.\" → He said he ___ come.", answer: "would", hint: "will → ?" },
+      { prompt: "نقل قول کن: She asked, \"Are you ready?\" → She asked ___ I was ready.", answer: "if", hint: "برای سؤال بله/خیر" },
+    ],
+    quiz: [
+      { q: "کدام نقل قول درست است؟", options: ["He said he is happy.", "He said he was happy.", "He said he are happy.", "He said he be happy."], answer: 1, explain: "زمان به گذشته می‌رود: is → was." },
+      { q: "«He asked me where I lived.» چه نوع جمله‌ای است؟", options: ["امر", "نقل قول سؤال", "شرط", "مجهول"], answer: 1, explain: "سؤال به شکل جملهٔ عادی نقل شده است." },
+    ],
+  },
+  {
+    id: "c1-collocations", level: "C1", titleFa: "ترکیب‌های طبیعی", titleEn: "Natural collocations",
+    goal: "واژه‌ها را جفت‌شده و طبیعی به کار ببری، نه ترجمهٔ کلمه‌به‌کلمه.",
+    points: ["make a decision (نه do a decision).", "take responsibility / take a risk.", "heavy rain (نه strong rain)."],
+    examples: [
+      { en: "We need to make a decision before Friday.", fa: "باید تا جمعه تصمیمی بگیریم." },
+      { en: "She took full responsibility for the mistake.", fa: "او مسئولیت کامل اشتباه را پذیرفت." },
+    ],
+    practice: [
+      { prompt: "فعل درست را بگذار: ___ a decision", answer: "make", hint: "نه do" },
+      { prompt: "فعل درست را بگذار: ___ responsibility", answer: "take", hint: "پذیرفتن" },
+    ],
+    quiz: [
+      { q: "کدام ترکیب درست است؟", options: ["do a decision", "make a decision", "take a decision", "give a decision"], answer: 1, explain: "make a decision ترکیب طبیعی است." },
+      { q: "کدام ترکیب با «rain» طبیعی است؟", options: ["strong rain", "heavy rain", "big rain", "hard rain"], answer: 1, explain: "heavy rain یعنی باران شدید." },
+    ],
+  },
+  {
+    id: "c2-connotation", level: "C2", titleFa: "بار معنایی واژه", titleEn: "Connotation",
+    goal: "واژه‌هایی را انتخاب کنی که بار مثبت یا منفی درستی دارند.",
+    points: ["thin (مثبت/خنثی) در برابر skinny (منفی).", "confident (مثبت) در برابر arrogant (منفی).", "واژهٔ خنثی را در متن رسمی ترجیح بده."],
+    examples: [
+      { en: "He is confident, not arrogant.", fa: "او با اعتماد به نفس است، نه متکبر." },
+      { en: "The room was small but cozy.", fa: "اتاق کوچک بود، اما دنج." },
+    ],
+    practice: [
+      { prompt: "واژهٔ با بار منفی را انتخاب کن: thin / skinny", answer: "skinny", hint: "یکی توهین‌آمیز است" },
+      { prompt: "واژهٔ با بار مثبت را انتخاب کن: stubborn / determined", answer: "determined", hint: "پشتکار" },
+    ],
+    quiz: [
+      { q: "کدام واژه بار منفی دارد؟", options: ["slim", "slender", "skinny", "lean"], answer: 2, explain: "skinny بار منفی دارد." },
+      { q: "«cozy» چه حسی می‌دهد؟", options: ["منفی و سرد", "مثبت و گرم", "خنثی", "رسمی"], answer: 1, explain: "cozy یعنی دنج و گرم." },
+    ],
+  },
 ];
 
 export const HERO_TOTAL_LESSONS = HERO_LESSONS.length;
