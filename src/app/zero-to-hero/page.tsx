@@ -284,6 +284,7 @@ function LevelExam({ level, onPass, onClose }: { level: HeroLevel; onPass: () =>
 export default function ZeroToHeroPage() {
   const [progress, setProgress] = useState<Progress>({});
   const [stats, setStats] = useState<Stats>({});
+  const [statsLoaded, setStatsLoaded] = useState(false);
   const [unlocked, setUnlocked] = useState<HeroLevel[]>(["A1"]);
   const [level, setLevel] = useState<HeroLevel>("A1");
   const [activeId, setActiveId] = useState(HERO_LESSONS[0].id);
@@ -296,6 +297,7 @@ export default function ZeroToHeroPage() {
   useEffect(() => {
     setProgress(readJson<Progress>(KEY, {}));
     setStats(readJson<Stats>(STATS_KEY, {}));
+    setStatsLoaded(true);
     const p = readJson<Progress>(KEY, {});
     const stored = readJson<HeroLevel[]>(UNLOCK_KEY, ["A1"]);
     const keep: HeroLevel[] = Array.isArray(stored) && stored.length ? stored : ["A1"];
@@ -465,7 +467,7 @@ export default function ZeroToHeroPage() {
               <button onClick={() => setExamOpen(true)} className="w-full rounded-2xl bg-amber-500 text-white p-3 text-sm font-black">🏅 آزمون پایان سطح {level}</button>
             )}
           </div>
-          <LessonView key={active.id} lesson={active} weak={quizMode(stats[active.id]) === "weak"} done={!!progress[active.id]} note={reviewNote} stat={stats[active.id]} onDone={() => toggleDone(active.id)} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} />
+          {statsLoaded ? <LessonView key={active.id} lesson={active} weak={quizMode(stats[active.id]) === "weak"} done={!!progress[active.id]} note={reviewNote} stat={stats[active.id]} onDone={() => toggleDone(active.id)} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} /> : <div className="text-sm text-slate-500 text-center py-8">در حال بارگذاری آزمون...</div>}
         </div>
       )}
     </div>
