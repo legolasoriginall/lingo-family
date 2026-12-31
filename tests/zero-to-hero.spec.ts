@@ -27,6 +27,7 @@ async function answerAllWrong(page: import("@playwright/test").Page) {
       const label = (await buttons.nth(j).textContent())?.trim();
       if (label !== correct) {
         await buttons.nth(j).click();
+        await expect(buttons.nth(j)).toBeDisabled();
         break;
       }
     }
@@ -51,6 +52,9 @@ test.describe("zero to hero quiz restart", () => {
   test("restart does not repeat questions until the lesson pool is used", async ({ page }) => {
     const rounds: string[][] = [];
 
+    // wait for stats to load so the quiz is in the right mode
+    await expect.poll(async () => (await quizQuestionTexts(page)).length).toBe(3);
+
     for (let round = 0; round < 2; round++) {
       const questions = await quizQuestionTexts(page);
       expect(questions.length).toBeGreaterThan(0);
@@ -58,7 +62,13 @@ test.describe("zero to hero quiz restart", () => {
       rounds.push(questions);
 
       await answerAllWrong(page);
+      await page.waitForTimeout(200);
       await page.getByRole("button", { name: /آزمون دوباره/ }).click();
+      await expect(page.getByRole("button", { name: /آزمون دوباره/ })).toBeHidden();
+      await expect.poll(async () => {
+        const qs = await quizQuestionTexts(page);
+        return JSON.stringify(qs);
+      }).not.toBe(JSON.stringify(questions));
     }
 
     const used = rounds.flat();
