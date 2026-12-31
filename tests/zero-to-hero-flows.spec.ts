@@ -241,6 +241,7 @@ test.describe("zero to hero complete, review, undo, restart quiz", () => {
 
     // undo the lesson
     await page.goto("/zero-to-hero");
+    await page.waitForLoadState("networkidle");
     await expect(page.getByTestId("hero-lesson-complete")).toBeVisible();
     await page.getByTestId("hero-lesson-complete").click();
     await expect(page.getByTestId("hero-lesson-complete")).toHaveText(/درس را کامل کردم/);
