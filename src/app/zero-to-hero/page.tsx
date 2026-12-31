@@ -7,7 +7,7 @@ import { faNum } from "@/lib/fa-num";
 import { addXP, speak } from "@/lib/client";
 import { ERROR_LOG_KEY, readErrorLog, upsertErrors } from "@/lib/error-log";
 import { addLessonWordsToReview, removeLessonWordsFromReview } from "@/lib/hero-review";
-import { HERO_LISTENING } from "@/lib/hero-listening";
+import { HERO_LISTENING, recordListeningUnderstanding } from "@/lib/hero-listening";
 
 const KEY = "lf-hero-course-v1";
 const STATS_KEY = "lf-hero-stats-v1";
@@ -43,8 +43,10 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
   const [heard, setHeard] = useState<Record<number, string>>({});
   const [listening, setListening] = useState<number | null>(null);
   const [micError, setMicError] = useState("");
+  const [listenMark, setListenMark] = useState<"yes" | "no" | null>(null);
+  const [listenNote, setListenNote] = useState("");
 
-  useEffect(() => { setAnswers({}); setShown({}); setPicked({}); setHeard({}); setMicError(""); }, [lesson.id]);
+  useEffect(() => { setAnswers({}); setShown({}); setPicked({}); setHeard({}); setMicError(""); setListenMark(null); setListenNote(""); }, [lesson.id]);
   useEffect(() => { recordHeroAsked(lesson, round.qs); }, [lesson, round]);
 
   const quizPicked = Object.keys(picked).length;
@@ -80,6 +82,16 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
     rec.onerror = () => { setListening(null); setMicError("صدا را نگرفتم. دوباره تلاش کن."); };
     setListening(i);
     rec.start();
+  }
+
+  function markListen(ok: boolean) {
+    setListenMark(ok ? "yes" : "no");
+    if (!ok) {
+      recordListeningUnderstanding(lesson, false, HERO_LISTENING[lesson.id], lesson.titleFa);
+      setListenNote("📓 متوجه نشدن در دفتر اشتباهات ثبت شد تا دوباره مرور کنی.");
+    } else {
+      setListenNote("🎉 عالی! اگر بخشی را نفهمیدی، دوباره گوش بده.");
+    }
   }
 
   return (
@@ -139,9 +151,12 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
           <div className="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-3">
             <p className="font-en text-sm font-bold leading-7" dir="ltr">{HERO_LISTENING[lesson.id].en}</p>
             <p className="text-xs text-slate-600 mt-1 leading-6">ترجمه: {HERO_LISTENING[lesson.id].fa}</p>
-            <div className="mt-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <button onClick={() => speak(HERO_LISTENING[lesson.id].en)} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">🔊 پخش صدا</button>
+              <button onClick={() => markListen(true)} className={`px-3 py-1.5 rounded-xl text-xs font-black ${listenMark === "yes" ? "bg-emerald-600 text-white" : "bg-emerald-100 text-emerald-700"}`}>✅ متوجه شدم</button>
+              <button onClick={() => markListen(false)} className={`px-3 py-1.5 rounded-xl text-xs font-black ${listenMark === "no" ? "bg-rose-600 text-white" : "bg-rose-100 text-rose-700"}`}>❌ متوجه نشدم</button>
             </div>
+            {listenNote && <p className="mt-2 text-xs font-bold text-slate-600 leading-6">{listenNote}</p>}
           </div>
         )}
       </section>
