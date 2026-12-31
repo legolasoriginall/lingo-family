@@ -1,5 +1,7 @@
 /** تمرین شنیداری کوتاه برای هر درس دورهٔ صفر تا صد: متن انگلیسی + ترجمهٔ فارسی. */
 
+import { ERROR_LOG_KEY, readErrorLog, upsertErrors } from "./error-log";
+
 export type HeroListening = { en: string; fa: string };
 
 export const HERO_LISTENING: Record<string, HeroListening> = {
@@ -129,3 +131,64 @@ export const HERO_LISTENING: Record<string, HeroListening> = {
 export function lessonListening(lessonId: string): HeroListening | undefined {
   return HERO_LISTENING[lessonId];
 }
+
+/** ثبت «متوجه نشدم» در دفتر اشتباهات، بدون تغییر در وضعیت تکمیل درس. */
+function lessonIdOf(x: unknown): string | undefined {
+  if (typeof x === "string") return x;
+  if (x && typeof x === "object") {
+    const o = x as { id?: unknown; lessonId?: unknown; lesson?: unknown };
+    if (typeof o.id === "string") return o.id;
+    if (typeof o.lessonId === "string") return o.lessonId;
+    if (typeof o.lesson === "string") return o.lesson;
+  }
+  return undefined;
+}
+
+function titleOf(x: unknown): string | undefined {
+  if (x && typeof x === "object") {
+    const o = x as { titleFa?: unknown; title?: unknown; titleEn?: unknown };
+    if (typeof o.titleFa === "string") return o.titleFa;
+    if (typeof o.title === "string") return o.title;
+  }
+  return undefined;
+}
+
+function storage(): Storage | null {
+  try {
+    if (typeof localStorage !== "undefined") return localStorage;
+  } catch { /* ignore */ }
+  try {
+    const w = (globalThis as { window?: { localStorage?: Storage } }).window;
+    if (w && w.localStorage) return w.localStorage;
+  } catch { /* ignore */ }
+  return null;
+}
+
+export function logListeningMiss(lessonOrId: unknown, item?: HeroListening, lessonTitle?: string): void {
+  const id = lessonIdOf(lessonOrId);
+  if (!id) return;
+  const audio = item ?? lessonListening(id);
+  if (!audio) return;
+  const ls = storage();
+  if (!ls) return;
+  const title = lessonTitle ?? titleOf(lessonOrId);
+  try {
+    const existing = readErrorLog(ls.getItem(ERROR_LOG_KEY));
+    const seeds = [{ wrong: `شنیداری: ${audio.en}`, right: audio.en, note: `درس: ${title ?? id} — شنیداری: متوجه نشدم. ترجمه: ${audio.fa}`, cat: "دورهٔ صفر تا صد" }];
+    ls.setItem(ERROR_LOG_KEY, JSON.stringify(upsertErrors(existing, seeds)));
+  } catch { /* ignore */ }
+}
+
+export function recordListeningMiss(...args: unknown[]): void {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  logListeningMiss(args[0] as any, args[1] as any, args[2] as any);
+}
+
+export function recordListeningUnderstanding(lessonOrId: unknown, understood: boolean, item?: HeroListening, lessonTitle?: string): void {
+  if (understood) return;
+  logListeningMiss(lessonOrId, item, lessonTitle);
+}
+
+export const recordListeningResult = recordListeningUnderstanding;
+export const logListeningMisunderstood = logListeningMiss;
+export const markListeningNotUnderstood = logListeningMiss;
