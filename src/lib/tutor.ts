@@ -158,11 +158,6 @@ export type TutorCtx =
   | { kind: "transform"; id: string; sourceEn: string; promptFa: string; answerEn: string; alternatives?: string[] }
   | { kind: "error-review"; id: string; wrong: string; right: string; note: string }
   | { kind: "word-drill"; en: string; fa: string; exEn: string }
-  | { kind: "leitner-review"; key: string; en: string; fa: string; exEn: string; stage: "ask" | "grade"; reviewed: number }
-  | { kind: "free-talk"; turn: number; lastQ: string }
-  | { kind: "spelling-bee"; en: string; fa: string; tries: number; score: number }
-  | { kind: "gap-drill"; id: string; before: string; after: string; answer: string; hint: string; fa: string; tries: number; score: number; answered: number }
-  | { kind: "translate-drill"; en: string; fa: string; tries: number; score: number; answered: number }
   | null;
 
 export type TutorOpts = {
@@ -202,7 +197,7 @@ export function relatedWords(en: string, n = 4): { en: string; fa: string }[] {
 /** First incomplete unit; brand-new learners with a known CEFR start at their own book. */
 export function recommendLesson(done: Record<string, unknown>, cefr?: string): LessonPick {
   if (Object.keys(done).length === 0 && cefr) {
-    const lv = cefr === "B2" || cefr === "B1+" ? 6 : cefr === "B1" ? 5 : cefr === "A2+" ? 4 : cefr === "A2" ? 3 : cefr === "A1+" ? 2 : cefr === "A1" ? 1 : 0;
+    const lv = cefr === "B1" ? 5 : cefr === "A2+" ? 4 : cefr === "A2" ? 3 : cefr === "A1+" ? 2 : cefr === "A1" ? 1 : 0;
     const sb = SEED_BOOKS.find((x) => x.level === lv) ?? SEED_BOOKS[0];
     const su = sb.units[0];
     return { slug: sb.slug, level: sb.level, pos: su.position, titleFa: su.titleFa, titleEn: su.titleEn, bookFa: sb.titleFa, review: false };
@@ -286,11 +281,11 @@ export function antonymQuiz(n = 5): TutorQuizQ[] {
   const pool = [...PAIRS];
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   return pool.slice(0, n).map((pr) => {
-    const others = PAIRS.filter((x) => x[3] !== pr[3]).map((x) => x[3]);
+    const others = Array.from(new Set(PAIRS.filter((x) => x[3] !== pr[3]).map((x) => x[3])));
     for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
     const options = [pr[3], ...others.slice(0, 3)];
     for (let i = options.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [options[i], options[j]] = [options[j], options[i]]; }
-    return { qEn: `What is the opposite of "${pr[0]}"?`, qFa: `متضاد «${pr[0]}» چیست؟`, options, answer: options.indexOf(pr[3]), explainFa: `${pr[0]} یعنی ${pr[1]} و متضادش ${pr[2]} یعنی ${pr[3]}.`, bookFa: "معلم هوشمند", unitFa: "متضادها", level: 0, pos: 0 };
+    return { qEn: `What is the opposite of "${pr[0]}"?`, qFa: `متضاد «${pr[0]}» چیست؟`, options: Array.from(new Set(options)), answer: options.indexOf(pr[3]), explainFa: `${pr[0]} یعنی ${pr[1]} و متضادش ${pr[2]} یعنی ${pr[3]}.`, bookFa: "معلم هوشمند", unitFa: "متضادها", level: 0, pos: 0 };
   });
 }
 
@@ -359,10 +354,10 @@ export function randomWord() {
   return w[Math.floor(Math.random() * w.length)];
 }
 
-/** Level-filtered quiz pool: easy (Starter-1), mid (2-3), hard (4-6). */
+/** Level-filtered quiz pool: easy (Starter-1), mid (2-3), hard (4-5). */
 export function quizForLevel(q: string, n = 5): { list: TutorQuizQ[]; label: string } | null {
   const lvls: { re: RegExp; levels: number[]; label: string }[] = [
-    { re: /سخت|پیشرفته|سطح (۴|4|۵|5|۶|6)|B1|A2\+/, levels: [4, 5, 6], label: "سخت (سطح ۴ تا ۶)" },
+    { re: /سخت|پیشرفته|سطح (۴|4|۵|5)|B1|A2\+/, levels: [4, 5], label: "سخت (سطح ۴ و ۵)" },
     { re: /متوسط|سطح (۲|2|۳|3)|A1|A2/, levels: [2, 3], label: "متوسط (سطح ۲ و ۳)" },
     { re: /آسان|راحت|استارتر|سطح (۱|1)|Pre-A1/, levels: [0, 1], label: "آسان (استارتر و سطح ۱)" },
   ];
@@ -471,8 +466,6 @@ function findPair(w: string): string[] | null {
   }
   return null;
 }
-
-export { PAIRS as ANTONYM_PAIRS, findPair as findAntonymPair };
 
 export type RpTurn = { say: string; fa: string };
 export type RoleplayKey = "shop" | "school" | "restaurant";
