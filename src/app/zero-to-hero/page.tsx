@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { HERO_LESSONS, HERO_LEVELS, type HeroLesson, type HeroLevel } from "@/lib/hero-course";
+import { HERO_LESSONS, HERO_LEVELS, type HeroLesson, type HeroLevel, type HeroQuiz } from "@/lib/hero-course";
+import { adaptiveLessonQuiz, quizMode, type HeroQuizStat } from "@/lib/hero-quiz";
 import { faNum } from "@/lib/fa-num";
 import { addXP, speak } from "@/lib/client";
 import { ERROR_LOG_KEY, readErrorLog, upsertErrors } from "@/lib/error-log";
@@ -33,7 +34,8 @@ const GOALS: { id: string; label: string; levels: HeroLevel[] }[] = [
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
 
-function LessonView({ lesson, weak, done, note, onDone, onQuizDone }: { lesson: HeroLesson; weak: boolean; done: boolean; note: string; onDone: () => void; onQuizDone: (correct: number, total: number, picks: { q: string; wrong: string; right: string }[]) => void }) {
+function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { lesson: HeroLesson; weak: boolean; done: boolean; note: string; stat?: HeroQuizStat; onDone: () => void; onQuizDone: (correct: number, total: number, picks: { q: string; wrong: string; right: string }[]) => void }) {
+  const [round, setRound] = useState<{ qs: HeroQuiz[]; mode: ReturnType<typeof quizMode> }>(() => ({ qs: adaptiveLessonQuiz(lesson, stat), mode: quizMode(stat) }));
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [shown, setShown] = useState<Record<number, boolean>>({});
   const [picked, setPicked] = useState<Record<number, number>>({});
@@ -44,19 +46,24 @@ function LessonView({ lesson, weak, done, note, onDone, onQuizDone }: { lesson: 
   useEffect(() => { setAnswers({}); setShown({}); setPicked({}); setHeard({}); setMicError(""); }, [lesson.id]);
 
   const quizPicked = Object.keys(picked).length;
-  const quizCorrect = lesson.quiz.filter((q, i) => picked[i] === q.answer).length;
+  const quizCorrect = round.qs.filter((q, i) => picked[i] === q.answer).length;
 
   function pick(i: number, j: number) {
     if (picked[i] !== undefined) return;
     const next = { ...picked, [i]: j };
     setPicked(next);
-    if (Object.keys(next).length === lesson.quiz.length) {
-      const wrongs = lesson.quiz
+    if (Object.keys(next).length === round.qs.length) {
+      const wrongs = round.qs
         .map((q, k) => ({ q: q.q, wrong: q.options[next[k]], right: q.options[q.answer] }))
         .filter((x) => !x.wrong.startsWith(x.right) && x.wrong !== x.right);
-      const ok = lesson.quiz.filter((q, k) => next[k] === q.answer).length;
-      onQuizDone(ok, lesson.quiz.length, wrongs);
+      const ok = round.qs.filter((q, k) => next[k] === q.answer).length;
+      onQuizDone(ok, round.qs.length, wrongs);
     }
+  }
+
+  function restartQuiz() {
+    setRound({ qs: adaptiveLessonQuiz(lesson, stat), mode: quizMode(stat) });
+    setPicked({});
   }
 
   function listen(i: number, text: string) {
@@ -149,8 +156,18 @@ function LessonView({ lesson, weak, done, note, onDone, onQuizDone }: { lesson: 
 
       <section>
         <h3 className="font-black text-sm mb-2">📝 آزمون کوتاه</h3>
+        {round.mode === "weak" && (
+          <p className="mb-2 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-6">
+            🔁 حالت مرور: چون نتیجهٔ قبلی‌ات در این درس ضعیف بود، سؤال‌های ساده‌تر آمد. با پاسخ درست، دورهٔ بعد سخت‌تر می‌شود.
+          </p>
+        )}
+        {round.mode === "strong" && (
+          <p className="mb-2 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 leading-6">
+            🔥 حالت چالش: چون نتیجهٔ قبلی‌ات در این درس خوب بود، سؤال‌های سخت‌تر آمد.
+          </p>
+        )}
         <div className="space-y-3">
-          {lesson.quiz.map((q, i) => {
+          {round.qs.map((q, i) => {
             const p = picked[i];
             return (
               <div key={i} className="rounded-2xl border p-3">
@@ -171,7 +188,14 @@ function LessonView({ lesson, weak, done, note, onDone, onQuizDone }: { lesson: 
             );
           })}
         </div>
-        {quizPicked > 0 && <p className="mt-3 text-sm font-black text-indigo-700">نتیجهٔ آزمون: {faNum(quizCorrect)} از {faNum(lesson.quiz.length)} درست</p>}
+        {quizPicked > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <p className="text-sm font-black text-indigo-700">نتیجهٔ آزمون: {faNum(quizCorrect)} از {faNum(round.qs.length)} درست</p>
+            {quizPicked === round.qs.length && (
+              <button onClick={restartQuiz} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">🔄 آزمون دوباره</button>
+            )}
+          </div>
+        )}
       </section>
 
       {note && <p className="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2">{note}</p>}
@@ -405,7 +429,7 @@ export default function ZeroToHeroPage() {
               <button onClick={() => setExamOpen(true)} className="w-full rounded-2xl bg-amber-500 text-white p-3 text-sm font-black">🏅 آزمون پایان سطح {level}</button>
             )}
           </div>
-          <LessonView lesson={active} weak={!!stats[active.id] && stats[active.id].correct < stats[active.id].total} done={!!progress[active.id]} note={reviewNote} onDone={() => toggleDone(active.id)} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} />
+          <LessonView key={active.id} lesson={active} weak={!!stats[active.id] && stats[active.id].correct < stats[active.id].total} done={!!progress[active.id]} note={reviewNote} stat={stats[active.id]} onDone={() => toggleDone(active.id)} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} />
         </div>
       )}
     </div>
