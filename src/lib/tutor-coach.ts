@@ -43,8 +43,9 @@ function buildQuiz(seed: string): QuizItem[] {
   const words = seededPick(ALL_PACK_WORDS, 2, `${seed}-quiz-words`);
   for (const w of words) {
     const others = seededPick(ALL_PACK_WORDS.filter((x) => x.en !== w.en && x.fa !== w.fa), 3, `${seed}-q-${w.en}`);
-    const opts = [w.fa, ...others.map((o) => o.fa)];
-    const order = seededPick([0, 1, 2, 3], 4, `${seed}-ord-${w.en}`);
+    const wrongs = Array.from(new Set(others.map((o) => o.fa).filter((f) => f !== w.fa)));
+    const opts = [w.fa, ...wrongs.slice(0, 3)];
+    const order = seededPick([0, 1, 2, 3].slice(0, opts.length), opts.length, `${seed}-ord-${w.en}`);
     const options = order.map((i) => opts[i]);
     items.push({
       q: `معنی «${w.en}» چیست؟`,
@@ -57,8 +58,9 @@ function buildQuiz(seed: string): QuizItem[] {
   const idiom = seededPick(IDIOMS, 1, `${seed}-quiz-idiom`)[0];
   if (idiom) {
     const others = seededPick(IDIOMS.filter((i) => i.en !== idiom.en && i.fa !== idiom.fa), 3, `${seed}-idiom-other`);
-    const opts = [idiom.fa, ...others.map((o) => o.fa)];
-    const order = seededPick([0, 1, 2, 3], 4, `${seed}-idiom-ord`);
+    const wrongs = Array.from(new Set(others.map((o) => o.fa).filter((f) => f !== idiom.fa)));
+    const opts = [idiom.fa, ...wrongs.slice(0, 3)];
+    const order = seededPick([0, 1, 2, 3].slice(0, opts.length), opts.length, `${seed}-idiom-ord`);
     const options = order.map((i) => opts[i]);
     items.push({
       q: `اصطلاح «${idiom.en}» یعنی چه؟`,
@@ -99,8 +101,9 @@ function buildQuiz(seed: string): QuizItem[] {
   const verb = seededPick(IRREGULAR_VERBS, 1, `${seed}-quiz-verb`)[0];
   if (verb) {
     const others = seededPick(IRREGULAR_VERBS.filter((v) => v.p !== verb.p), 3, `${seed}-verb-other`);
-    const opts = [verb.p, ...others.map((o) => o.p)];
-    const order = seededPick([0, 1, 2, 3], 4, `${seed}-verb-ord`);
+    const wrongs = Array.from(new Set(others.map((o) => o.p).filter((p) => p !== verb.p)));
+    const opts = [verb.p, ...wrongs.slice(0, 3)];
+    const order = seededPick([0, 1, 2, 3].slice(0, opts.length), opts.length, `${seed}-verb-ord`);
     const options = order.map((i) => opts[i]);
     items.push({
       q: `گذشتهٔ «${verb.b}» چیست؟`,
