@@ -132,6 +132,21 @@ test("quiz rounds do not repeat questions until the lesson pool is used up", () 
   assert.ok(seen.includes(next[0].q));
 });
 
+test("retry after a mode change starts a full round in the right order", () => {
+  const l = HERO_LESSONS[0];
+  const ex = HERO_QUIZ_EXTRAS[l.id];
+  // یک دور قوی، سؤال‌های سخت و اصلی را پرسیده است؛ حالا فقط دو سؤال سادهٔ تازه مانده.
+  const asked = [...ex.hard, ...l.quiz].map((q) => q.q);
+  const strong = adaptiveLessonQuiz(l, { correct: 4, total: 4 }, asked);
+  assert.equal(strong.length, 4, "strong retry must be a full round, not a short leftover");
+  assert.deepEqual(strong.slice(0, 2), ex.hard, "strong retry must start with hard questions");
+  // حالت ضعیف پس از دو دور، فقط یک سؤال تازه دارد؛ دور بعد باید کامل و با سؤال ساده شروع شود.
+  const asked2 = [l.quiz[0].q, l.quiz[1].q, ex.easy[0].q, ex.easy[1].q, ex.hard[0].q];
+  const weak = adaptiveLessonQuiz(l, { correct: 0, total: 3 }, asked2);
+  assert.equal(weak.length, 3, "weak retry must be a full round");
+  assert.deepEqual(weak.slice(0, 2), ex.easy, "weak retry must start with easy questions");
+});
+
 test("asked questions persist per lesson and reset after the pool is used", () => {
   mem.clear();
   const l = HERO_LESSONS[0];
