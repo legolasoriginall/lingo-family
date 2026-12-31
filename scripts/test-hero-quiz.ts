@@ -159,3 +159,41 @@ test("asked questions persist per lesson and reset after the pool is used", () =
     assert.ok(stored.length <= total, "stored asked list must not grow past the pool");
   }
 });
+
+test("restart quiz does not repeat questions until the full pool is used", () => {
+  mem.clear();
+  const lesson = HERO_LESSONS[0];
+  const total = allLessonQuestions(lesson).length;
+
+  // Simulate a full round of quiz completion
+  const firstRound = adaptiveLessonQuiz(lesson, { correct: 0, total: 3 });
+  const askedAfterFirst = firstRound.map((q) => q.q);
+  recordHeroAsked(lesson, firstRound);
+
+  // Verify first round has no duplicates
+  assert.equal(new Set(firstRound.map((q) => q.q)).size, firstRound.length, "first round must have no duplicates");
+
+  // Simulate restart: get fresh questions excluding already asked ones
+  const secondRound = adaptiveLessonQuiz(lesson, { correct: 0, total: 3 }, askedAfterFirst);
+
+  // Verify second round does not include questions from first round
+  for (const q of secondRound) {
+    assert.ok(!askedAfterFirst.includes(q.q), `restart repeated question: ${q.q}`);
+  }
+
+  // Simulate completing all questions until pool is exhausted
+  let allAsked: string[] = [...askedAfterFirst];
+  let rounds = 1;
+  while (allAsked.length < total && rounds < 10) {
+    const round = adaptiveLessonQuiz(lesson, { correct: 0, total: 3 }, allAsked);
+    for (const q of round) {
+      if (!allAsked.includes(q.q)) allAsked.push(q.q);
+    }
+    rounds += 1;
+  }
+
+  // After pool is exhausted, next round should cycle back to start
+  const afterPoolExhausted = adaptiveLessonQuiz(lesson, { correct: 0, total: 3 }, allAsked);
+  assert.ok(afterPoolExhausted.length > 0, "quiz must not be empty after pool exhaustion");
+  assert.ok(askedAfterFirst.includes(afterPoolExhausted[0].q), "after pool exhaustion, quiz should cycle back to first asked question");
+});
