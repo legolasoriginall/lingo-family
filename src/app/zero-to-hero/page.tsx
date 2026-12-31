@@ -7,6 +7,7 @@ import { faNum } from "@/lib/fa-num";
 import { addXP, speak } from "@/lib/client";
 import { ERROR_LOG_KEY, readErrorLog, upsertErrors } from "@/lib/error-log";
 import { addLessonWordsToReview, removeLessonWordsFromReview } from "@/lib/hero-review";
+import { HERO_LISTENING } from "@/lib/hero-listening";
 
 const KEY = "lf-hero-course-v1";
 const STATS_KEY = "lf-hero-stats-v1";
@@ -129,6 +130,19 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
           })}
         </div>
         {micError && <p className="text-xs text-rose-600 mt-2">{micError}</p>}
+      </section>
+
+      <section>
+        <h3 className="font-black text-sm mb-2">🎧 گوش کن (شنیداری)</h3>
+        {HERO_LISTENING[lesson.id] && (
+          <div className="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-3">
+            <p className="font-en text-sm font-bold leading-7" dir="ltr">{HERO_LISTENING[lesson.id].en}</p>
+            <p className="text-xs text-slate-600 mt-1 leading-6">ترجمه: {HERO_LISTENING[lesson.id].fa}</p>
+            <div className="mt-2">
+              <button onClick={() => speak(HERO_LISTENING[lesson.id].en)} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">🔊 پخش صدا</button>
+            </div>
+          </div>
+        )}
       </section>
 
       <section>
