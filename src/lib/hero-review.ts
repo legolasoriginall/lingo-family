@@ -7,7 +7,7 @@ import { getLeitner, setLeitner } from "./advanced";
 export const HERO_REVIEW_KEY = "lf_hero_review_words";
 export const HERO_KEY_PREFIX = "hero:";
 
-export type HeroReviewWord = { en: string; fa: string; ph: string; exEn: string; emoji: string; lessonId: string };
+export type HeroReviewWord = { en: string; fa: string; ph: string; exEn: string; emoji: string; lessonId: string; leitnerKey?: string };
 
 const STOP = new Set([
   "the", "and", "but", "for", "with", "that", "this", "have", "has", "was", "were", "are", "not",
@@ -49,7 +49,7 @@ export function readHeroReviewWords(): Record<string, HeroReviewWord> {
 export function heroWordCards(): { key: string; en: string; fa: string; ph: string; exEn: string; emoji: string; label: string }[] {
   const stored = readHeroReviewWords();
   return Object.entries(stored).map(([key, w]) => ({
-    key, en: w.en, fa: w.fa, ph: w.ph || "", exEn: w.exEn || "", emoji: w.emoji || "⭐", label: "دورهٔ صفر تا صد",
+    key: w.leitnerKey || key, en: w.en, fa: w.fa, ph: w.ph || "", exEn: w.exEn || "", emoji: w.emoji || "⭐", label: "دورهٔ صفر تا صد",
   }));
 }
 
@@ -134,20 +134,41 @@ export function addLessonWordsToReview(lesson: HeroLesson): number {
     const leitner = getLeitner();
     const stored = readHeroReviewWords();
     const existingWords = new Set<string>();
+    const existingKeyByWord = new Map<string, string>();
     // واژه‌هایی که از قبل در کتاب‌ها یا بسته‌ها در لایتنر هستند دوباره اضافه نمی‌شوند.
     for (const k of Object.keys(leitner)) {
       const parts = k.split(":");
       const w = (parts[parts.length - 1] || "").toLowerCase();
-      if (w) existingWords.add(w);
+      if (w) {
+        existingWords.add(w);
+        if (!existingKeyByWord.has(w)) existingKeyByWord.set(w, k);
+      }
     }
     let added = 0;
     let changed = false;
     for (const w of words) {
       const key = heroKey(w.en);
-      if (leitner[key] || existingWords.has(w.en.toLowerCase())) continue;
+      // اگر کارت دوره برای این واژه از قبل هست، دوباره اضافه نمی‌شود.
+      if (stored[key]) continue;
+      const low = w.en.toLowerCase();
+      const existingKey = existingKeyByWord.get(low);
+      if (existingKey) {
+        // واژه از قبل در یک دستهٔ دیگر هست: کارت دوره نمایش داده می‌شود، اما ورودی تکراری در لایتنر ساخته نمی‌شود.
+        stored[key] = { ...w, lessonId: lesson.id, leitnerKey: existingKey };
+        added += 1;
+        changed = true;
+        continue;
+      }
+      if (leitner[key]) {
+        stored[key] = { ...w, lessonId: lesson.id, leitnerKey: key };
+        added += 1;
+        changed = true;
+        continue;
+      }
       leitner[key] = { box: 0, next: Date.now() };
-      stored[key] = { ...w, lessonId: lesson.id };
-      existingWords.add(w.en.toLowerCase());
+      stored[key] = { ...w, lessonId: lesson.id, leitnerKey: key };
+      existingKeyByWord.set(low, key);
+      existingWords.add(low);
       added += 1;
       changed = true;
     }
@@ -172,8 +193,11 @@ export function removeLessonWordsFromReview(lesson: HeroLesson): void {
       if (w.lessonId !== lesson.id) continue;
       const inOtherLesson = Object.entries(stored).some(([k, x]) => k !== key && x.lessonId !== lesson.id && x.en === w.en);
       if (inOtherLesson) continue;
+      const lk = w.leitnerKey || key;
+      const otherUses = Object.entries(stored).some(([k, x]) => k !== key && (x.leitnerKey || k) === lk);
       delete stored[key];
-      delete leitner[key];
+      // فقط ورودی‌هایی که خود دوره ساخته است (کلید hero:) حذف می‌شوند؛ ورودی‌های کتاب/بسته دست نخورده می‌مانند.
+      if (!otherUses && lk.startsWith(HERO_KEY_PREFIX)) delete leitner[lk];
       changed = true;
     }
     if (changed) {
