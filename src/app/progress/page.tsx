@@ -7,6 +7,7 @@ import { weeklySeries, dailySeed } from "@/lib/advanced";
 import { PAGES_EXPORT } from "@/lib/asset";
 import { faNum } from "@/lib/fa-num";
 import { ResponsiveImg } from "@/components/responsive-img";
+import { BackupRestore } from "@/components/backup-restore";
 
 const EMOJIS = ["🦊", "🐼", "🦁", "🐻", "🦄", "🐯", "🐬", "🦋", "🐸", "🐰", "🐨", "🦉"];
 
@@ -38,48 +39,6 @@ export default function Progress() {
       if (d && typeof d.totalXp === "number") setCloudXp(d.totalXp);
     }).catch(() => {});
   }, []);
-
-  const downloadBackup = () => {
-    try {
-      const store: Record<string, string> = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("lf_")) {
-          const v = localStorage.getItem(k);
-          if (v !== null) store[k] = v;
-        }
-      }
-      const data = { app: "lingo-family", v: 2, at: new Date().toISOString(), store };
-      const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `lingo-family-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    } catch {}
-  };
-
-  const restoreBackup = (f: File | undefined) => {
-    if (!f) return;
-    const rd = new FileReader();
-    rd.onload = () => {
-      try {
-        const data = JSON.parse(String(rd.result));
-        if (!data || data.app !== "lingo-family" || typeof data.store !== "object") { alert("❌ فایل پشتیبان معتبر نیست"); return; }
-        for (const [k, v] of Object.entries(data.store as Record<string, unknown>)) {
-          try {
-            if (!k.startsWith("lf_")) continue;
-            if (typeof v === "string") localStorage.setItem(k, v);
-            else if (v !== null) localStorage.setItem(k, JSON.stringify(v));
-          } catch {}
-        }
-        setProfile(getProfile()); setDone(getDone()); setWeek(weeklySeries());
-        alert("✅ پشتیبان بازیابی شد! صفحه برای اعمال همهٔ داده‌ها بارگذاری مجدد می‌شود.");
-        window.location.reload();
-      } catch { alert("❌ فایل پشتیبان معتبر نیست"); }
-    };
-    rd.readAsText(f);
-  };
 
   const totalUnits = SEED_BOOKS.reduce((s, b) => s + b.units.length, 0);
   const doneCount = Object.keys(done).length;
@@ -230,8 +189,7 @@ export default function Progress() {
         <p className="text-xs text-slate-500 w-full">چاپ شامل نمرات هر درس، XP و مدال‌هاست — مناسب ارائه به معلم.</p>
         <button onClick={() => window.print()} className="px-6 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-black">چاپ کارنامه 🖨️</button>
         <Link href="/flashcards" className="px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 text-sm font-black">مرور فلش‌کارت 🃏</Link>
-        <button onClick={downloadBackup} className="px-6 py-2.5 rounded-2xl bg-emerald-100 text-emerald-700 text-sm font-black">💾 دانلود پشتیبان</button>
-        <label className="px-6 py-2.5 rounded-2xl bg-amber-100 text-amber-800 text-sm font-black cursor-pointer">📥 بازیابی<input type="file" accept="application/json" className="hidden" onChange={(e) => { restoreBackup(e.target.files?.[0]); e.target.value = ""; }} /></label>
+        <BackupRestore />
       </div>
 
       <div className="mt-4 rounded-3xl bg-slate-900 text-white p-6">
