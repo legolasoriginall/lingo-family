@@ -8,6 +8,7 @@ const isPagesExport = process.env.LINGO_PAGES_EXPORT === "1";
 const basePath = isPagesExport ? "/lingo-family" : "";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   ...(isPagesExport
     ? {
         output: "export",
