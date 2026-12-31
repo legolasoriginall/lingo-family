@@ -6,124 +6,124 @@ export type HeroListening = { en: string; fa: string };
 
 export const HERO_LISTENING: Record<string, HeroListening> = {
   "a1-hello": {
-    en: "Good morning! My name is Ali. I am a student. Nice to meet you.",
-    fa: "صبح بخیر! اسم من علی است. دانش‌آموزم. از آشنایی با تو خوشحالم.",
+    en: "Hi! My name is Reza. I am a teacher and I live in Mashhad.",
+    fa: "سلام! اسم من رضا است. معلم هستم و در مشهد زندگی می‌کنم.",
   },
   "a1-alphabet": {
-    en: "Please spell your last name for me. Is it R-A-M-I-N?",
-    fa: "لطفاً نام خانوادگی‌ات را برایم هجی کن. آیا R-A-M-I-N است؟",
+    en: "Can you spell your street name? It has eight letters.",
+    fa: "می‌توانی نام خیابانت را هجی کنی؟ هشت حرف دارد.",
   },
   "a1-numbers": {
-    en: "I am fourteen years old. My brother is forty. We live at number twelve.",
-    fa: "من چهارده سال دارم. برادرم چهل ساله است. در شمارهٔ دوازده زندگی می‌کنیم.",
+    en: "I am fifteen years old. My sister is thirty and my brother is seven.",
+    fa: "من پانزده سال دارم. خواهرم سی ساله است و برادرم هفت ساله.",
   },
   "a1-family": {
-    en: "This is my family. My mother is a nurse and my father is a teacher.",
-    fa: "این خانوادهٔ من است. مادرم پرستار است و پدرم معلم.",
+    en: "My family has four people. My mother is a nurse and my father is a driver.",
+    fa: "خانوادهٔ من چهار نفر است. مادرم پرستار است و پدرم راننده.",
   },
   "a1-colors-objects": {
-    en: "My bag is green and my shoes are white. What color is your bag?",
-    fa: "کیسهٔ من سبز است و کفش‌هایم سفید. رنگ کیسهٔ تو چیست؟",
+    en: "My bag is green and my shoes are white. The book on the table is red.",
+    fa: "کیسهٔ من سبز است و کفش‌هایم سفید. کتاب روی میز قرمز است.",
   },
   "a2-routine": {
-    en: "I wake up at six, eat breakfast, and go to work at seven thirty.",
-    fa: "ساعت شش بیدار می‌شوم، صبحانه می‌خورم و ساعت هفت و نیم سر کار می‌روم.",
+    en: "I usually cook dinner at seven and read a book before bed.",
+    fa: "معمولاً ساعت هفت شام می‌پزم و پیش از خواب کتاب می‌خوانم.",
   },
   "a2-past": {
-    en: "Last night we watched a film and went to bed very late.",
-    fa: "دیشب یک فیلم دیدیم و خیلی دیر خوابیدیم.",
+    en: "Yesterday I visited my grandparents and helped them in the garden.",
+    fa: "دیروز به دیدن پدربزرگ و مادربزرگ رفتم و در باغ به آن‌ها کمک کردم.",
   },
   "a2-shopping": {
-    en: "How much is this shirt? I would like to pay by card, please.",
-    fa: "این پیراهن چند است؟ لطفاً می‌خواهم با کارت پرداخت کنم.",
+    en: "Excuse me, do you have this jacket in blue? I will pay in cash.",
+    fa: "ببخشید، این کاپشن را در رنگ آبی دارید؟ نقدی پرداخت می‌کنم.",
   },
   "a2-directions": {
-    en: "Go straight, turn left at the bank, and the park is next to the bakery.",
-    fa: "مستقیم برو، سر بانک به چپ بپیچ، و پارک کنار نانوایی است.",
+    en: "How do I get to the train station? Go straight, then turn left at the bank.",
+    fa: "چطور به ایستگاه قطار بروم؟ مستقیم برو، بعد سر بانک به چپ بپیچ.",
   },
   "a2-weather": {
-    en: "It is windy and cold today. When it rains, we stay at home.",
-    fa: "امروز باد است و سرد. وقتی باران می‌آید، خانه می‌مانیم.",
+    en: "The sky is cloudy and it may snow tonight. Take a warm coat.",
+    fa: "آسمان ابری است و ممکن است امشب برف بیاید. کت گرم بپوش.",
   },
   "b1-opinion": {
-    en: "In my opinion, reading every day is the best way to learn a language.",
-    fa: "به نظر من، خواندن هر روز بهترین راه یادگیری زبان است.",
+    en: "I think online classes save time, but they need good discipline.",
+    fa: "فکر می‌کنم کلاس‌های آنلاین وقت را ذخیره می‌کنند، اما نظم خوبی می‌خواهند.",
   },
   "b1-present-perfect": {
-    en: "I have worked here for five years. I have never been to Paris.",
-    fa: "پنج سال است اینجا کار کرده‌ام. هرگز به پاریس نرفته‌ام.",
+    en: "She has finished her report, so she can go home now.",
+    fa: "او گزارشش را تمام کرده است، پس حالا می‌تواند به خانه برود.",
   },
   "b1-future": {
-    en: "We are going to move next spring. I will call you tomorrow morning.",
-    fa: "بهار آینده نقل مکان می‌کنیم. فردا صبح به تو زنگ می‌زنم.",
-  },
-  "b1-health": {
-    en: "I have had a sore throat since Tuesday. I think I should see a doctor.",
-    fa: "از سه‌شنبه گلودرد دارم. فکر می‌کنم باید پزشک ببینم.",
+    en: "I am meeting my friend at five. After that, I will cook dinner.",
+    fa: "ساعت پنج با دوستم قرار دارم. بعد از آن شام می‌پزم.",
   },
   "b1-travel": {
-    en: "I would like to book a room for three nights. Our flight was delayed.",
-    fa: "می‌خواهم یک اتاق برای سه شب رزرو کنم. پرواز ما تأخیر داشت.",
+    en: "We are going to the airport at eight. The flight leaves at ten.",
+    fa: "ساعت هشت به فرودگاه می‌رویم. پرواز ساعت ده پرواز می‌کند.",
+  },
+  "b1-health": {
+    en: "My brother has a fever today. He should rest and drink water.",
+    fa: "برادرم امروز تب دارد. باید استراحت کند و آب بنوشد.",
   },
   "b2-conditionals": {
-    en: "If I had more time, I would learn another language. If it rains, we will stay home.",
-    fa: "اگر وقت بیشتری داشتم، زبان دیگری یاد می‌گرفتم. اگر باران بیاید، خانه می‌مانیم.",
+    en: "If she studied more, she would pass the exam. If it is sunny, we will go out.",
+    fa: "اگر بیشتر درس می‌خواند، در آزمون قبول می‌شد. اگر آفتابی باشد، بیرون می‌رویم.",
   },
   "b2-passive": {
-    en: "The bridge was built in 1920. The results will be announced on Monday.",
-    fa: "پل در سال ۱۹۲۰ ساخته شد. نتایج دوشنبه اعلام می‌شود.",
+    en: "The old house was painted last week. The new bridge will be opened soon.",
+    fa: "خانهٔ قدیمی هفتهٔ گذشته رنگ شد. پل جدید به‌زودی افتتاح می‌شود.",
   },
   "b2-formal": {
-    en: "Dear Ms Brown, I am writing about the course. I look forward to hearing from you.",
-    fa: "خانم براون عزیز، دربارهٔ دوره می‌نویسم. مشتاق شنیدن پاسخ شما هستم.",
+    en: "Dear Ms Brown, I am writing to request more information about the workshop. Thank you for your time.",
+    fa: "خانم براون عزیز، می‌نویسم تا اطلاعات بیشتری دربارهٔ کارگاه بخواهم. از وقت شما متشکرم.",
   },
   "b2-reported": {
-    en: "She said that she was tired. He asked me where I lived.",
-    fa: "او گفت که خسته است. او از من پرسید کجا زندگی می‌کنم.",
+    en: "The manager said that the meeting was cancelled. She asked us to wait.",
+    fa: "مدیر گفت جلسه لغو شده است. از ما خواست منتظر بمانیم.",
   },
   "b2-argument": {
-    en: "Firstly, more buses mean fewer cars. In conclusion, the plan is good.",
-    fa: "اول، اتوبوس بیشتر یعنی ماشین کمتر. در نتیجه، این طرح خوب است.",
+    en: "Firstly, public transport saves money. In conclusion, the city should invest more.",
+    fa: "اول، حمل‌ونقل عمومی پول ذخیره می‌کند. در نتیجه، شهر باید بیشتر سرمایه‌گذاری کند.",
   },
   "c1-linking": {
-    en: "The plan was cheap; however, it carried serious risks. It rained; consequently, the match was cancelled.",
-    fa: "این طرح ارزان بود؛ با این حال، خطرهای جدی داشت. باران آمد؛ در نتیجه مسابقه لغو شد.",
+    en: "The idea was simple; however, it needed more time. The road was closed; consequently, we arrived late.",
+    fa: "ایده ساده بود؛ با این حال، وقت بیشتری می‌خواست. جاده بسته بود؛ در نتیجه دیر رسیدیم.",
   },
   "c1-hedging": {
-    en: "The data suggest that the policy might not work as intended. It seems that prices are rising.",
-    fa: "داده‌ها نشان می‌دهند که سیاست ممکن است آن‌طور که می‌خواستیم کار نکند. به نظر می‌رسد قیمت‌ها بالا می‌روند.",
+    en: "The results may not be accurate. It seems that more research is needed.",
+    fa: "نتایج ممکن است دقیق نباشند. به نظر می‌رسد پژوهش بیشتری لازم است.",
   },
   "c1-phrasal": {
-    en: "They called off the meeting. It took me a while to catch up with the new system.",
-    fa: "جلسه را لغو کردند. کمی طول کشید تا با سیستم جدید هم‌سطح شوم.",
-  },
-  "c1-collocations": {
-    en: "We need to make a decision before Friday. She took full responsibility for the mistake.",
-    fa: "باید تا جمعه تصمیمی بگیریم. او مسئولیت کامل اشتباه را پذیرفت.",
-  },
-  "c1-argument": {
-    en: "Critics argue that remote work reduces teamwork. This argument overlooks the value of focused time.",
-    fa: "منتقدان می‌گویند دورکاری کار تیمی را کم می‌کند. این استدلال ارزش تمرکز را نادیده می‌گیرد.",
+    en: "They called off the trip at the last minute. I need time to catch up with the new software.",
+    fa: "سفر را در آخرین لحظه لغو کردند. برای هم‌سطح شدن با نرم‌افزار جدید به وقت نیاز دارم.",
   },
   "c2-register": {
-    en: "We regret to inform you that the event has been postponed. Sorry, they pushed it back.",
-    fa: "متأسفانه به اطلاع می‌رسانیم که رویداد به تعویق افتاده است. ببخشید، آن را عقب انداختند.",
+    en: "We regret to inform you that the flight has been cancelled. Sorry, they called it off.",
+    fa: "متأسفانه به اطلاع می‌رسانیم که پرواز لغو شده است. ببخشید، آن را لغو کردند.",
   },
   "c2-idioms": {
-    en: "She let the cat out of the bag. The project is on the back burner for now.",
-    fa: "او راز را لو داد. این پروژه فعلاً در اولویت پایین است.",
+    en: "He let the cat out of the bag about the surprise. The plan is on the back burner for now.",
+    fa: "او راز سورپرایز را لو داد. این طرح فعلاً در اولویت پایین است.",
   },
   "c2-style": {
-    en: "Never have I seen such a result. Not only did she finish first, but she also helped others.",
-    fa: "هرگز چنین نتیجه‌ای ندیده‌ام. نه تنها اول شد، بلکه به دیگران هم کمک کرد.",
+    en: "Never have I seen such a result. Not only did he win, but he also helped his team.",
+    fa: "هرگز چنین نتیجه‌ای ندیده‌ام. نه تنها برنده شد، بلکه به تیمش هم کمک کرد.",
+  },
+  "c1-collocations": {
+    en: "We need to make a decision today. He took full responsibility for the error.",
+    fa: "باید امروز تصمیمی بگیریم. او مسئولیت کامل خطا را پذیرفت.",
   },
   "c2-connotation": {
-    en: "He is confident, not arrogant. The room was small but cozy.",
-    fa: "او با اعتماد به نفس است، نه متکبر. اتاق کوچک بود، اما دنج.",
+    en: "She is determined, not stubborn. The flat is small but cozy.",
+    fa: "او با اراده است، نه لجباز. آپارتمان کوچک است اما دنج.",
+  },
+  "c1-argument": {
+    en: "Critics argue that the plan costs too much. This overlooks the long-term savings.",
+    fa: "منتقدان می‌گویند طرح خیلی گران است. این نکته صرفه‌جویی بلندمدت را نادیده می‌گیرد.",
   },
   "c2-humor": {
-    en: "Oh great, another meeting that could have been an email. I just like to think in extra detail.",
-    fa: "عالی شد، یک جلسهٔ دیگر که می‌توانست یک ایمیل باشد! فقط جزئیات بیشتری را دوست دارم.",
+    en: "Oh great, another deadline on Friday. I am not slow; I just like to think in extra detail.",
+    fa: "عالی شد، یک مهلت دیگر در جمعه. کند نیستم؛ فقط جزئیات بیشتری را دوست دارم.",
   },
 };
 
@@ -132,7 +132,6 @@ export function lessonListening(lessonId: string): HeroListening | undefined {
   return HERO_LISTENING[lessonId];
 }
 
-/** ثبت «متوجه نشدم» در دفتر اشتباهات، بدون تغییر در وضعیت تکمیل درس. */
 function lessonIdOf(x: unknown): string | undefined {
   if (typeof x === "string") return x;
   if (x && typeof x === "object") {
@@ -180,7 +179,6 @@ export function logListeningMiss(lessonOrId: unknown, item?: HeroListening, less
 }
 
 export function recordListeningMiss(...args: unknown[]): void {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   logListeningMiss(args[0] as any, args[1] as any, args[2] as any);
 }
 
