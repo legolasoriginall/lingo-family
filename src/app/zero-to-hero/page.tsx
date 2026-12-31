@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { HERO_LESSONS, HERO_LEVELS, type HeroLesson, type HeroLevel, type HeroQuiz } from "@/lib/hero-course";
-import { adaptiveLessonQuiz, quizMode, readHeroAsked, recordHeroAsked, type HeroQuizStat } from "@/lib/hero-quiz";
+import { adaptiveLessonQuiz, quizMode, readHeroAsked, recordHeroAsked, recordQuizStat, type HeroQuizStat } from "@/lib/hero-quiz";
 import { faNum } from "@/lib/fa-num";
 import { addXP, speak } from "@/lib/client";
 import { ERROR_LOG_KEY, readErrorLog, upsertErrors } from "@/lib/error-log";
@@ -13,7 +13,7 @@ const KEY = "lf-hero-course-v1";
 const STATS_KEY = "lf-hero-stats-v1";
 const UNLOCK_KEY = "lf-hero-unlocked-v1";
 type Progress = Record<string, boolean>;
-type Stats = Record<string, { correct: number; total: number; at: number }>;
+type Stats = Record<string, HeroQuizStat>;
 
 type SR = { lang: string; onresult: (e: { results: { transcript: string }[][] }) => void; onend: () => void; onerror: () => void; start: () => void };
 
@@ -93,7 +93,7 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
         <p className="text-sm text-slate-600 mt-2 leading-7">🎯 هدف: {lesson.goal}</p>
         {weak && (
           <p className="mt-2 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-6">
-            🔁 در آزمون قبلی این درس ضعیف بودی. اول نکته‌ها و مثال‌ها را دوباره بخوان، بعد آزمون را تکرار کن.
+            🔁 طبق کارنامهٔ این درس هنوز ضعیف هستی. اول نکته‌ها و مثال‌ها را دوباره بخوان، بعد آزمون را تکرار کن.
           </p>
         )}
       </div>
@@ -173,12 +173,12 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
         <h3 className="font-black text-sm mb-2">📝 آزمون کوتاه</h3>
         {round.mode === "weak" && (
           <p className="mb-2 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-6">
-            🔁 حالت مرور: چون نتیجهٔ قبلی‌ات در این درس ضعیف بود، سؤال‌های ساده‌تر اول آمدند. با پاسخ درست، دورهٔ بعد سخت‌تر می‌شود.
+            🔁 حالت مرور: طبق کارنامهٔ این درس ضعیف هستی، پس سؤال‌های ساده‌تر اول آمدند. با پاسخ‌های درست در دورهای بعد، آزمون سخت‌تر می‌شود.
           </p>
         )}
         {round.mode === "strong" && (
           <p className="mb-2 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 leading-6">
-            🔥 حالت چالش: چون نتیجهٔ قبلی‌ات در این درس خوب بود، سؤال‌های سخت‌تر اول آمدند.
+            🔥 حالت چالش: طبق کارنامهٔ این درس قوی هستی، پس سؤال‌های سخت‌تر اول آمدند.
           </p>
         )}
         <div className="space-y-3">
@@ -326,7 +326,7 @@ export default function ZeroToHeroPage() {
   }
 
   function quizDone(lesson: HeroLesson, correct: number, total: number, wrongs: { q: string; wrong: string; right: string }[]) {
-    const next = { ...stats, [lesson.id]: { correct, total, at: Date.now() } };
+    const next = { ...stats, [lesson.id]: recordQuizStat(stats[lesson.id], correct, total) };
     setStats(next);
     try { localStorage.setItem(STATS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
     if (wrongs.length) {
@@ -352,11 +352,11 @@ export default function ZeroToHeroPage() {
   // پیشنهاد امروز: درس ناتمام، اولویت با درس‌هایی که آزمونشان ضعیف بوده.
   const nextLesson = useMemo(() => {
     const pool = HERO_LESSONS.filter((l) => unlocked.includes(l.level) && !progress[l.id]);
-    const weak = pool.find((l) => stats[l.id] && stats[l.id].correct < stats[l.id].total);
+    const weak = pool.find((l) => quizMode(stats[l.id]) === "weak");
     return weak ?? pool[0] ?? null;
   }, [progress, unlocked, stats]);
 
-  const weakLessons = Object.values(stats).filter((s) => s.correct < s.total).length;
+  const weakLessons = Object.values(stats).filter((s) => quizMode(s) === "weak").length;
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
@@ -391,7 +391,7 @@ export default function ZeroToHeroPage() {
       )}
 
       {(() => {
-        const week = Object.values(stats).filter((s) => Date.now() - s.at < 7 * 86400000);
+        const week = Object.values(stats).filter((s) => Date.now() - (s.at ?? 0) < 7 * 86400000);
         if (!week.length) return null;
         const c = week.reduce((n, s) => n + s.correct, 0);
         const t = week.reduce((n, s) => n + s.total, 0);
@@ -444,7 +444,7 @@ export default function ZeroToHeroPage() {
               <button onClick={() => setExamOpen(true)} className="w-full rounded-2xl bg-amber-500 text-white p-3 text-sm font-black">🏅 آزمون پایان سطح {level}</button>
             )}
           </div>
-          <LessonView key={active.id} lesson={active} weak={!!stats[active.id] && stats[active.id].correct < stats[active.id].total} done={!!progress[active.id]} note={reviewNote} stat={stats[active.id]} onDone={() => toggleDone(active.id)} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} />
+          <LessonView key={active.id} lesson={active} weak={quizMode(stats[active.id]) === "weak"} done={!!progress[active.id]} note={reviewNote} stat={stats[active.id]} onDone={() => toggleDone(active.id)} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} />
         </div>
       )}
     </div>
