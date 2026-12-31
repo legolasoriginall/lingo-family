@@ -278,8 +278,8 @@ const shuffle = <T,>(arr: T[]): T[] => {
 export function academicQuiz(n = 5, field?: AcademicField): TutorQuizQ[] {
   const pool = ACADEMIC_WORDS.filter((w) => !field || w.field === field);
   return shuffle(pool).slice(0, n).map((w) => {
-    const wrong = shuffle(ACADEMIC_WORDS.filter((x) => x.en !== w.en && x.fa !== w.fa)).slice(0, 3).map((x) => x.fa);
-    const options = shuffle([w.fa, ...wrong]);
+    const wrong = shuffle(Array.from(new Set(ACADEMIC_WORDS.filter((x) => x.en !== w.en && x.fa !== w.fa).map((x) => x.fa)))).slice(0, 3);
+    const options = shuffle(Array.from(new Set([w.fa, ...wrong])));
     return {
       qEn: `What does "${w.en}" mean?`,
       qFa: `«${w.en}» در زمینهٔ ${w.field} به چه معناست؟`,
