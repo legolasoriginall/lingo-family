@@ -427,8 +427,7 @@ export function recordHeroAsked(lesson: HeroLesson, qs: HeroQuiz[]): void {
     const all = readHeroAsked();
     const prev = Array.isArray(all[lesson.id]) ? all[lesson.id] : [];
     const merged = Array.from(new Set([...prev, ...qs.map((q) => q.q)]));
-    const total = allLessonQuestions(lesson).length;
-    all[lesson.id] = merged.length >= total ? qs.map((q) => q.q) : merged;
+    all[lesson.id] = merged;
     localStorage.setItem(HERO_ASKED_KEY, JSON.stringify(all));
   } catch { /* ignore */ }
 }
