@@ -44,3 +44,38 @@ test("finishing a lesson adds key words to leitner once, and undo removes them",
   removeLessonWordsFromReview(lesson);
   assert.equal(Object.keys(readHeroReviewWords()).length, 0);
 });
+
+test("a word already in the review cards is not added again, and a second completion adds nothing", () => {
+  mem.clear();
+  const firstLesson = HERO_LESSONS[0];
+  const secondLesson = HERO_LESSONS.find((l) => l.id === "a1-alphabet")!;
+  const firstWords = keyWordsOfLesson(firstLesson);
+  const secondWords = keyWordsOfLesson(secondLesson);
+  const shared = secondWords.filter((w) => firstWords.some((x) => x.en === w.en));
+  assert.ok(shared.length > 0, "lessons must share at least one key word for this test");
+
+  const firstAdded = addLessonWordsToReview(firstLesson);
+  assert.equal(firstAdded, firstWords.length);
+  const afterFirst = Object.keys(readHeroReviewWords()).length;
+  assert.equal(afterFirst, firstWords.length);
+
+  const secondAdded = addLessonWordsToReview(secondLesson);
+  assert.equal(secondAdded, secondWords.length - shared.length, "shared words must not be added twice");
+  const stored = readHeroReviewWords();
+  assert.equal(Object.keys(stored).length, afterFirst + secondAdded);
+  for (const w of shared) {
+    assert.ok(stored[heroKey(w.en)], `shared word ${w.en} must stay in the cards`);
+    assert.equal(stored[heroKey(w.en)].lessonId, firstLesson.id, "shared word must keep its first lesson");
+  }
+  for (const w of secondWords) assert.ok(stored[heroKey(w.en)]);
+  const leit = JSON.parse(ls.getItem("lf_leitner") || "{}");
+  assert.equal(Object.keys(leit).length, Object.keys(stored).length);
+
+  // تکمیل دوبارهٔ همان درس چیزی اضافه نمی‌کند.
+  const beforeCards = ls.getItem("lf_hero_review_words");
+  const beforeLeit = ls.getItem("lf_leitner");
+  assert.equal(addLessonWordsToReview(firstLesson), 0);
+  assert.equal(addLessonWordsToReview(secondLesson), 0);
+  assert.equal(ls.getItem("lf_hero_review_words"), beforeCards);
+  assert.equal(ls.getItem("lf_leitner"), beforeLeit);
+});
