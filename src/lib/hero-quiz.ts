@@ -317,16 +317,68 @@ export function quizMode(stat?: HeroQuizStat): QuizMode {
   return "normal";
 }
 
-/** سؤال‌های آزمون درس: ضعیف → مرور ساده‌تر، قوی → چالش سخت‌تر، معمولی → سؤال‌های اصلی. */
-export function adaptiveLessonQuiz(lesson: HeroLesson, stat?: HeroQuizStat): HeroQuiz[] {
+function dedupeQuiz(qs: HeroQuiz[]): HeroQuiz[] {
+  const seen = new Set<string>();
+  return qs.filter((q) => {
+    if (seen.has(q.q)) return false;
+    seen.add(q.q);
+    return true;
+  });
+}
+
+/** همهٔ سؤال‌های یک درس: سؤال‌های اصلی + ساده + سخت، بدون تکرار. */
+export function allLessonQuestions(lesson: HeroLesson): HeroQuiz[] {
+  const ex = HERO_QUIZ_EXTRAS[lesson.id];
+  return dedupeQuiz([...lesson.quiz, ...(ex?.easy ?? []), ...(ex?.hard ?? [])]);
+}
+
+/**
+ * سؤال‌های آزمون درس: ضعیف → سؤال‌های ساده اول، قوی → سؤال‌های سخت اول، معمولی → سؤال‌های اصلی.
+ * سؤال‌هایی که در asked هستند دوباره نمی‌آیند؛ وقتی همهٔ سؤال‌های درس پرسیده شدند، دورهٔ جدید شروع می‌شود.
+ */
+export function adaptiveLessonQuiz(lesson: HeroLesson, stat?: HeroQuizStat, asked: string[] = []): HeroQuiz[] {
   const mode = quizMode(stat);
   const extras = HERO_QUIZ_EXTRAS[lesson.id];
-  const base = lesson.quiz;
-  if (mode === "weak" && extras?.easy.length) {
-    return [...extras.easy.slice(0, 2), base[0]].filter(Boolean);
+  const base = dedupeQuiz(lesson.quiz);
+  const easy = dedupeQuiz(extras?.easy ?? []);
+  const hard = dedupeQuiz(extras?.hard ?? []);
+  const ordered = dedupeQuiz(
+    mode === "weak" ? [...easy, ...base, ...hard]
+      : mode === "strong" ? [...hard, ...base, ...easy]
+        : [...base, ...easy, ...hard],
+  );
+  const limit = mode === "weak" ? Math.min(3, ordered.length)
+    : mode === "strong" ? Math.min(4, ordered.length)
+      : Math.min(base.length || ordered.length, ordered.length);
+  const askedSet = new Set(asked);
+  const fresh = ordered.filter((q) => !askedSet.has(q.q));
+  // اگر همهٔ سؤال‌های درس پرسیده شده‌اند، از اول شروع کن.
+  const pool = fresh.length ? fresh : ordered;
+  return pool.slice(0, limit);
+}
+
+export const HERO_ASKED_KEY = "lf-hero-quiz-asked-v1";
+
+/** سؤال‌هایی که برای هر درس پرسیده شده‌اند (برای جلوگیری از تکرار). */
+export function readHeroAsked(): Record<string, string[]> {
+  try {
+    const raw = typeof window !== "undefined" ? localStorage.getItem(HERO_ASKED_KEY) : null;
+    const obj = raw ? JSON.parse(raw) : {};
+    return obj && typeof obj === "object" ? (obj as Record<string, string[]>) : {};
+  } catch {
+    return {};
   }
-  if (mode === "strong" && extras?.hard.length) {
-    return [...base, ...extras.hard.slice(0, 2)];
-  }
-  return base;
+}
+
+/** ثبت سؤال‌های یک دور آزمون تا در دورهای بعد تکرار نشوند. */
+export function recordHeroAsked(lesson: HeroLesson, qs: HeroQuiz[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    const all = readHeroAsked();
+    const prev = Array.isArray(all[lesson.id]) ? all[lesson.id] : [];
+    const merged = Array.from(new Set([...prev, ...qs.map((q) => q.q)]));
+    const total = allLessonQuestions(lesson).length;
+    all[lesson.id] = merged.length >= total ? qs.map((q) => q.q) : merged;
+    localStorage.setItem(HERO_ASKED_KEY, JSON.stringify(all));
+  } catch { /* ignore */ }
 }
