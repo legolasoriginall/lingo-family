@@ -12,6 +12,8 @@ const store: Record<string, string> = {};
 
 import { smartAnswer } from "../src/lib/tutor-smart";
 import { MISTAKES } from "../src/lib/mistakes";
+import { HERO_LESSONS } from "../src/lib/hero-course";
+import { faNum } from "../src/lib/fa-num";
 import {
   learningGuideOverview, DAILY_PLAN, WEEKLY_PLAN,
   PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY,
@@ -196,4 +198,60 @@ describe("learning-guide tutor intents", () => {
       assert.equal(lines.length, new Set(lines).size, "reply must not contain duplicate lines");
     });
   }
+});
+
+describe("zero-to-hero progress replies", () => {
+  const g = globalThis as any;
+
+  function withWindow(fn: () => void) {
+    const prevWindow = g.window;
+    g.window = { localStorage: g.localStorage };
+    try {
+      fn();
+    } finally {
+      g.window = prevWindow;
+      for (const k of Object.keys(store)) delete store[k];
+    }
+  }
+
+  test("weak lesson shows progress, weak score, and practice suggestion", () => {
+    withWindow(() => {
+      store["lf-hero-course-v1"] = JSON.stringify({ "a1-hello": true });
+      store["lf-hero-stats-v1"] = JSON.stringify({ "a1-hello": { correct: 1, total: 2, at: Date.now() } });
+      const r = smartAnswer("کجا ضعیفم؟", {});
+      assert.ok(r);
+      assert.equal(r.link?.href, "/zero-to-hero");
+      assert.equal(r.link?.label, "باز کردن دورهٔ صفر تا صد 🏆");
+      assert.ok(r.text.includes(`در دورهٔ صفر تا صد ${faNum(1)} از ${faNum(HERO_LESSONS.length)} درس را کامل کرده‌ای`));
+      assert.ok(r.text.includes(faD(`${HERO_LESSONS[0].titleFa} (${HERO_LESSONS[0].level})`)));
+      assert.ok(r.text.includes(`${faNum(1)} از ${faNum(2)} درست`));
+      assert.ok(r.text.includes("پیشنهاد تمرین"));
+      assert.deepEqual(r.chips, ["تمرین بعدی دوره", "کجا ضعیفم؟", "📅 برنامه امروز"]);
+    });
+  });
+
+  test("no weak score suggests the next unfinished lesson", () => {
+    withWindow(() => {
+      store["lf-hero-course-v1"] = JSON.stringify({ "a1-hello": true });
+      store["lf-hero-stats-v1"] = "{}";
+      const next = HERO_LESSONS.find((l) => l.id !== "a1-hello")!;
+      const r = smartAnswer("درس بعدی دوره", {});
+      assert.ok(r);
+      assert.equal(r.link?.href, "/zero-to-hero");
+      assert.ok(r.text.includes("آزمون ضعیفی ثبت نشده است"));
+      assert.ok(r.text.includes("درس بعدی پیشنهادی"));
+      assert.ok(r.text.includes(faD(`«${next.titleFa}» (${next.level})`)));
+    });
+  });
+
+  test("broad guide questions are not taken by the progress reply", () => {
+    withWindow(() => {
+      store["lf-hero-course-v1"] = JSON.stringify({ "a1-hello": true });
+      for (const q of ["دورهٔ صفر تا صد", "کدام درس"]) {
+        const r = smartAnswer(q, {});
+        assert.notEqual(r?.link?.href, "/zero-to-hero", `"${q}" must not get the progress reply`);
+        assert.ok(!(r?.text || "").includes("درس را کامل کرده‌ای"), `"${q}" must not get the progress reply`);
+      }
+    });
+  });
 });
