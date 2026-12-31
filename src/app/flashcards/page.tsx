@@ -122,7 +122,7 @@ export default function Flashcards() {
       <div className="mt-4 flex gap-2 justify-center flex-wrap">
         <button onClick={() => setSource("books")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "books" ? "btn-magic text-white" : "bg-white"}`}>📚 کتاب‌ها</button>
         <button onClick={() => setSource("packs")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "packs" ? "btn-magic text-white" : "bg-white"}`}>🗂️ بسته‌های موضوعی</button>
-        <button onClick={() => setSource("hero")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "hero" ? "btn-magic text-white" : "bg-white"}`}>🏆 دورهٔ صفر تا صد</button>
+        <button data-testid="flashcards-source-hero" onClick={() => setSource("hero")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "hero" ? "btn-magic text-white" : "bg-white"}`}>🏆 دورهٔ صفر تا صد</button>
         <button onClick={() => setSource("both")} className={`px-5 py-2 rounded-full text-xs font-black border ${source === "both" ? "btn-magic text-white" : "bg-white"}`}>🌍 هر دو</button>
       </div>
 
