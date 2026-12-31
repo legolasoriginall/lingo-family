@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HERO_LESSONS } from "../src/lib/hero-course";
-import { keyWordsOfLesson, addLessonWordsToReview, removeLessonWordsFromReview, readHeroReviewWords, heroKey } from "../src/lib/hero-review";
+import { keyWordsOfLesson, addLessonWordsToReview, removeLessonWordsFromReview, readHeroReviewWords, heroWordCards, heroKey } from "../src/lib/hero-review";
 
 // localStorage ساده برای تست بدون مرورگر.
 const mem = new Map<string, string>();
@@ -78,4 +78,46 @@ test("a word already in the review cards is not added again, and a second comple
   assert.equal(addLessonWordsToReview(secondLesson), 0);
   assert.equal(ls.getItem("lf_hero_review_words"), beforeCards);
   assert.equal(ls.getItem("lf_leitner"), beforeLeit);
+});
+
+test("auto review-card add and remove flow keeps other lessons' cards", () => {
+  mem.clear();
+  const l1 = HERO_LESSONS[0];
+  const l2 = HERO_LESSONS.find((l) => l.id === "a2-routine")!;
+  const w1 = keyWordsOfLesson(l1);
+  const w2 = keyWordsOfLesson(l2);
+  assert.equal(
+    new Set([...w1, ...w2].map((w) => w.en)).size,
+    w1.length + w2.length,
+    "the two test lessons must not share key words",
+  );
+
+  // تکمیل دو درس: کارت‌های هر دو اضافه می‌شوند.
+  assert.equal(addLessonWordsToReview(l1), w1.length);
+  assert.equal(addLessonWordsToReview(l2), w2.length);
+  assert.equal(heroWordCards().length, w1.length + w2.length);
+  assert.equal(Object.keys(JSON.parse(ls.getItem("lf_leitner") || "{}")).length, w1.length + w2.length);
+
+  // لغو تکمیل درس اول: فقط کارت‌های همان درس حذف می‌شوند.
+  removeLessonWordsFromReview(l1);
+  let cards = heroWordCards();
+  assert.equal(cards.length, w2.length);
+  for (const w of w2) assert.ok(cards.some((c) => c.key === heroKey(w.en)), `card for ${w.en} must stay`);
+  for (const w of w1) assert.ok(!cards.some((c) => c.key === heroKey(w.en)), `card for ${w.en} must be removed`);
+  let leit = JSON.parse(ls.getItem("lf_leitner") || "{}");
+  assert.equal(Object.keys(leit).length, w2.length);
+  for (const w of w1) assert.ok(!leit[heroKey(w.en)], `schedule for ${w.en} must be removed`);
+
+  // تکمیل دوبارهٔ درس اول: کارت‌هایش برمی‌گردند و تکراری نمی‌شوند.
+  assert.equal(addLessonWordsToReview(l1), w1.length);
+  cards = heroWordCards();
+  assert.equal(cards.length, w1.length + w2.length);
+  assert.equal(new Set(cards.map((c) => c.key)).size, cards.length);
+
+  // لغو تکمیل هر دو درس: همهٔ کارت‌ها و زمان‌بندی‌ها پاک می‌شوند.
+  removeLessonWordsFromReview(l1);
+  removeLessonWordsFromReview(l2);
+  assert.equal(Object.keys(readHeroReviewWords()).length, 0);
+  leit = JSON.parse(ls.getItem("lf_leitner") || "{}");
+  assert.equal(Object.keys(leit).length, 0);
 });
