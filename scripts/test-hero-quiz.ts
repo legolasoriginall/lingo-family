@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HERO_LESSONS } from "../src/lib/hero-course";
-import { HERO_QUIZ_EXTRAS, adaptiveLessonQuiz, allLessonQuestions, quizMode, readHeroAsked, recordHeroAsked } from "../src/lib/hero-quiz";
+import { HERO_QUIZ_EXTRAS, adaptiveLessonQuiz, allLessonQuestions, quizAverage, quizMode, readHeroAsked, recordHeroAsked, recordQuizStat } from "../src/lib/hero-quiz";
 
 const mem = new Map<string, string>();
 const ls = {
@@ -53,6 +53,49 @@ test("weak lessons get easier review questions, strong lessons get harder ones",
   assert.equal(quizMode({ correct: 0, total: 3 }), "weak");
   assert.equal(quizMode({ correct: 2, total: 3 }), "normal");
   assert.equal(quizMode({ correct: 4, total: 4 }), "strong");
+});
+
+test("quiz mode uses the whole record, not only the last attempt", () => {
+  const strong = { correct: 1, total: 4, at: 4, history: [
+    { correct: 4, total: 4, at: 1 }, { correct: 4, total: 4, at: 2 }, { correct: 4, total: 4, at: 3 }, { correct: 1, total: 4, at: 4 },
+  ] };
+  assert.equal(quizMode(strong), "strong", "one bad attempt must not hide a strong record");
+  const weak = { correct: 4, total: 4, at: 4, history: [
+    { correct: 1, total: 4, at: 1 }, { correct: 1, total: 4, at: 2 }, { correct: 1, total: 4, at: 3 }, { correct: 4, total: 4, at: 4 },
+  ] };
+  assert.equal(quizMode(weak), "weak", "one lucky pass must not hide a weak record");
+  const l = HERO_LESSONS[0];
+  assert.deepEqual(adaptiveLessonQuiz(l, weak).slice(0, 2), HERO_QUIZ_EXTRAS[l.id].easy);
+  assert.deepEqual(adaptiveLessonQuiz(l, strong).slice(0, 2), HERO_QUIZ_EXTRAS[l.id].hard);
+});
+
+test("new attempts change the mode over time and the record is capped", () => {
+  let s = recordQuizStat(undefined, 1, 4, 1);
+  assert.equal(quizMode(s), "weak");
+  s = recordQuizStat(s, 1, 4, 2);
+  s = recordQuizStat(s, 4, 4, 3);
+  assert.equal(quizMode(s), "weak", "one lucky pass after two bad attempts stays weak");
+  s = recordQuizStat(s, 4, 4, 4);
+  s = recordQuizStat(s, 4, 4, 5);
+  s = recordQuizStat(s, 4, 4, 6);
+  let stat: typeof s | undefined = s;
+  for (let i = 0; i < 10; i += 1) stat = recordQuizStat(stat, 4, 4, 10 + i);
+  assert.equal(stat!.history!.length, 8, "history keeps only the last 8 attempts");
+  assert.equal(stat!.correct, 4);
+  assert.equal(stat!.total, 4);
+  const avg = quizAverage(stat);
+  assert.ok(avg !== null && avg >= 0.85, `recent strong work must lift the average, got ${avg}`);
+  assert.equal(quizMode(stat), "strong");
+});
+
+test("legacy stats without history still work and become history after one attempt", () => {
+  const legacy = { correct: 4, total: 4, at: 1 };
+  assert.equal(quizMode(legacy), "strong");
+  const next = recordQuizStat(legacy, 0, 4, 2);
+  assert.equal(next.history?.length, 2);
+  assert.equal(next.history?.[0].correct, 4);
+  assert.equal(next.correct, 0);
+  assert.equal(quizMode(next), "weak", "one good and one bad attempt average to 50 percent");
 });
 
 test("weak quiz starts with easy questions and strong quiz starts with hard ones", () => {
