@@ -430,7 +430,7 @@ export default function TutorPage() {
     if (r.noMatch) {
       push({ role: "tutor", text: "🤔 دارم فکر می‌کنم..." });
       void (async () => {
-        const ai = await aiTutorAnswer(text, msgs.filter((m) => m.role === "user" || m.role === "tutor").map((m) => ({ role: m.role as "user" | "tutor", text: m.text })), cefr);
+        const ai = await aiTutorAnswer(text);
         if (ai) {
           setMsgs((p) => {
             const copy = [...p];
@@ -536,7 +536,7 @@ export default function TutorPage() {
           {msgs.map((m, i) => (
             <div key={i} className={`flex ${m.role === "user" ? "justify-start flex-row-reverse" : "justify-start"}`}>
               <span className="text-2xl ml-2 shrink-0">{m.role === "user" ? "🧒" : "🦉"}</span>
-              <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-7 whitespace-pre-line shadow ${m.role === "user" ? "btn-magic text-white" : "bg-white border"}`}>
+              <div data-testid="tutor-message" className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-7 whitespace-pre-line shadow ${m.role === "user" ? "btn-magic text-white" : "bg-white border"}`}>
                 <div className="font-bold">{m.text}</div>
                 <div className="mt-1.5 flex gap-1.5 flex-wrap">
                   {m.speakEn && <SpeakButtons text={m.speakEn!} usLabel="🇺🇸 تلفظ" gbLabel="🇬🇧 تلفظ" />}
@@ -604,13 +604,13 @@ export default function TutorPage() {
             ))}
           </div>
           <div className="flex gap-2">
-            <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(input)}
+            <input data-testid="tutor-input" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(input)}
               placeholder="...از استاد بپرس (مثل: apple یعنی چی؟ / قبض آب را چطور بگم؟)" className="flex-1 px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold text-sm" />
-            <button onClick={() => send(input)} className="px-5 py-3 rounded-2xl btn-magic text-white font-black">➤</button>
+            <button data-testid="tutor-send" onClick={() => send(input)} className="px-5 py-3 rounded-2xl btn-magic text-white font-black">➤</button>
           </div>
         </div>
       </div>
-      <p className="text-center text-[11px] text-slate-400 font-bold mt-3">استاد هوهو همه مطالب ۷ کتاب را بلد است و بدون اینترنت هم جواب می‌دهد 🦉✨</p>
+      <p className="text-center text-[11px] text-slate-400 font-bold mt-3">استاد هوهو همه مطالب ۶ کتاب را بلد است و بدون اینترنت هم جواب می‌دهد 🦉✨</p>
     </div>
   );
 }
