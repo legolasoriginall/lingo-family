@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { HERO_LESSONS, HERO_LEVELS, type HeroLesson, type HeroLevel, type HeroQuiz } from "@/lib/hero-course";
-import { adaptiveLessonQuiz, quizMode, type HeroQuizStat } from "@/lib/hero-quiz";
+import { adaptiveLessonQuiz, quizMode, readHeroAsked, recordHeroAsked, type HeroQuizStat } from "@/lib/hero-quiz";
 import { faNum } from "@/lib/fa-num";
 import { addXP, speak } from "@/lib/client";
 import { ERROR_LOG_KEY, readErrorLog, upsertErrors } from "@/lib/error-log";
@@ -36,7 +36,7 @@ const GOALS: { id: string; label: string; levels: HeroLevel[] }[] = [
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
 
 function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { lesson: HeroLesson; weak: boolean; done: boolean; note: string; stat?: HeroQuizStat; onDone: () => void; onQuizDone: (correct: number, total: number, picks: { q: string; wrong: string; right: string }[]) => void }) {
-  const [round, setRound] = useState<{ qs: HeroQuiz[]; mode: ReturnType<typeof quizMode> }>(() => ({ qs: adaptiveLessonQuiz(lesson, stat), mode: quizMode(stat) }));
+  const [round, setRound] = useState<{ qs: HeroQuiz[]; mode: ReturnType<typeof quizMode> }>(() => ({ qs: adaptiveLessonQuiz(lesson, stat, readHeroAsked()[lesson.id] ?? []), mode: quizMode(stat) }));
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [shown, setShown] = useState<Record<number, boolean>>({});
   const [picked, setPicked] = useState<Record<number, number>>({});
@@ -45,6 +45,7 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
   const [micError, setMicError] = useState("");
 
   useEffect(() => { setAnswers({}); setShown({}); setPicked({}); setHeard({}); setMicError(""); }, [lesson.id]);
+  useEffect(() => { recordHeroAsked(lesson, round.qs); }, [lesson, round]);
 
   const quizPicked = Object.keys(picked).length;
   const quizCorrect = round.qs.filter((q, i) => picked[i] === q.answer).length;
@@ -63,7 +64,7 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
   }
 
   function restartQuiz() {
-    setRound({ qs: adaptiveLessonQuiz(lesson, stat), mode: quizMode(stat) });
+    setRound({ qs: adaptiveLessonQuiz(lesson, stat, readHeroAsked()[lesson.id] ?? []), mode: quizMode(stat) });
     setPicked({});
   }
 
@@ -172,12 +173,12 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
         <h3 className="font-black text-sm mb-2">📝 آزمون کوتاه</h3>
         {round.mode === "weak" && (
           <p className="mb-2 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-6">
-            🔁 حالت مرور: چون نتیجهٔ قبلی‌ات در این درس ضعیف بود، سؤال‌های ساده‌تر آمد. با پاسخ درست، دورهٔ بعد سخت‌تر می‌شود.
+            🔁 حالت مرور: چون نتیجهٔ قبلی‌ات در این درس ضعیف بود، سؤال‌های ساده‌تر اول آمدند. با پاسخ درست، دورهٔ بعد سخت‌تر می‌شود.
           </p>
         )}
         {round.mode === "strong" && (
           <p className="mb-2 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 leading-6">
-            🔥 حالت چالش: چون نتیجهٔ قبلی‌ات در این درس خوب بود، سؤال‌های سخت‌تر آمد.
+            🔥 حالت چالش: چون نتیجهٔ قبلی‌ات در این درس خوب بود، سؤال‌های سخت‌تر اول آمدند.
           </p>
         )}
         <div className="space-y-3">
