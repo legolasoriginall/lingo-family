@@ -53,21 +53,73 @@ export function heroWordCards(): { key: string; en: string; fa: string; ph: stri
   }));
 }
 
-/** واژه‌های کلیدی درس را از مثال‌های آن برمی‌دارد (واژه‌های موجود در واژه‌نامهٔ اپ). */
+/** واژه‌های کلیدی هر درس: واژه‌های مهم مثال‌ها با ترجمهٔ فارسی. */
+const LESSON_KEY_WORDS: Record<string, [string, string][]> = {
+  "a1-hello": [["student", "دانش‌آموز"], ["friend", "دوست"], ["teacher", "معلم"], ["name", "نام"]],
+  "a1-alphabet": [["spell", "هجی کردن"], ["letter", "حرف"], ["name", "نام"], ["word", "کلمه"]],
+  "a1-numbers": [["twenty", "بیست"], ["year", "سال"], ["age", "سن"], ["number", "عدد"]],
+  "a1-family": [["mother", "مادر"], ["father", "پدر"], ["sister", "خواهر"], ["brother", "برادر"]],
+  "a1-colors-objects": [["blue", "آبی"], ["orange", "نارنجی"], ["pencil", "مداد"], ["bag", "کیف"]],
+  "a2-routine": [["usually", "معمولاً"], ["walk", "پیاده رفتن"], ["today", "امروز"], ["bus", "اتوبوس"]],
+  "a2-past": [["visit", "بازدید کردن"], ["grandparents", "پدربزرگ و مادربزرگ"], ["last", "گذشته"], ["Friday", "جمعه"]],
+  "a2-shopping": [["jacket", "کت"], ["price", "قیمت"], ["buy", "خریدن"], ["size", "اندازه"]],
+  "a2-directions": [["station", "ایستگاه"], ["straight", "مستقیم"], ["left", "چپ"], ["bank", "بانک"]],
+  "a2-weather": [["weather", "هوا"], ["windy", "بادی"], ["cold", "سرد"], ["season", "فصل"]],
+  "b1-opinion": [["opinion", "نظر"], ["online", "آنلاین"], ["save", "ذخیره کردن"], ["discipline", "نظم"]],
+  "b1-present-perfect": [["live", "زندگی کردن"], ["city", "شهر"], ["since", "از"], ["experience", "تجربه"]],
+  "b1-future": [["plan", "برنامه"], ["move", "رفتن"], ["flat", "آپارتمان"], ["spring", "بهار"]],
+  "b1-health": [["sore", "دردناک"], ["throat", "گلو"], ["doctor", "پزشک"], ["rest", "استراحت"]],
+  "b1-travel": [["book", "رزرو کردن"], ["double room", "اتاق دو نفره"], ["night", "شب"], ["trip", "سفر"]],
+  "b2-conditionals": [["condition", "شرط"], ["learn", "یاد گرفتن"], ["language", "زبان"], ["time", "زمان"]],
+  "b2-passive": [["bridge", "پل"], ["build", "ساختن"], ["passive", "مجهول"], ["century", "قرن"]],
+  "b2-formal": [["formal", "رسمی"], ["course", "دوره"], ["ask", "پرسیدن"], ["training", "آموزش"]],
+  "b2-reported": [["report", "گزارش دادن"], ["say", "گفتن"], ["tired", "خسته"], ["speech", "گفتار"]],
+  "b2-argument": [["public transport", "حمل‌ونقل عمومی"], ["traffic", "ترافیک"], ["reduce", "کم کردن"], ["benefit", "سود"]],
+  "c1-linking": [["however", "با این حال"], ["risk", "خطر"], ["serious", "جدی"], ["plan", "برنامه"]],
+  "c1-hedging": [["suggest", "نشان دادن"], ["policy", "سیاست"], ["might", "ممکن است"], ["data", "داده"]],
+  "c1-phrasal": [["call off", "لغو کردن"], ["meeting", "جلسه"], ["last minute", "لحظهٔ آخر"], ["put off", "به تعویق انداختن"]],
+  "c1-collocations": [["decision", "تصمیم"], ["make a decision", "تصمیم گرفتن"], ["collocation", "همنشینی واژه"], ["natural", "طبیعی"]],
+  "c1-argument": [["critic", "منتقد"], ["remote work", "دورکاری"], ["overlook", "نادیده گرفتن"], ["teamwork", "کار تیمی"]],
+  "c2-register": [["formal", "رسمی"], ["informal", "خودمانی"], ["postpone", "به تعویق انداختن"], ["regret", "متأسف بودن"]],
+  "c2-idioms": [["idiom", "اصطلاح"], ["let the cat out of the bag", "راز را لو دادن"], ["surprise", "غافلگیری"], ["nuance", "ظرافت معنا"]],
+  "c2-style": [["rhetoric", "آرایه‌های ادبی"], ["not only", "نه تنها"], ["finish", "تمام کردن"], ["style", "سبک"]],
+  "c2-connotation": [["confident", "با اعتماد به نفس"], ["arrogant", "متکبر"], ["connotation", "بار معنایی"], ["humble", "فروتن"]],
+  "c2-humor": [["humor", "طنز"], ["irony", "کنایه"], ["meeting", "جلسه"], ["email", "ایمیل"]],
+};
+
+/** واژه‌های کلیدی درس: اول فهرست واژه‌های خود درس، بعد واژه‌های واژه‌نامه‌ای مثال‌ها. */
 export function keyWordsOfLesson(lesson: HeroLesson, limit = 4): { en: string; fa: string; ph: string; exEn: string; emoji: string }[] {
   const map = wordMap();
   const found: { en: string; fa: string; ph: string; exEn: string; emoji: string }[] = [];
   const seen = new Set<string>();
+  const add = (en: string, fa: string) => {
+    const low = en.toLowerCase();
+    if (seen.has(low)) return;
+    seen.add(low);
+    const hit = map.get(low);
+    const exHit = lesson.examples.find((e) => e.en.toLowerCase().includes(low));
+    found.push({
+      en: low,
+      fa,
+      ph: hit?.ph ?? "",
+      exEn: hit?.exEn ?? exHit?.en ?? lesson.examples[0]?.en ?? "",
+      emoji: hit?.emoji ?? "⭐",
+    });
+  };
+  for (const [en, fa] of LESSON_KEY_WORDS[lesson.id] ?? []) {
+    if (found.length >= limit) break;
+    add(en, fa);
+  }
   for (const ex of lesson.examples) {
+    if (found.length >= limit) break;
     const tokens = ex.en.match(/[A-Za-z][A-Za-z'-]*/g) ?? [];
     for (const t of tokens) {
+      if (found.length >= limit) break;
       const low = t.toLowerCase();
       if (low.length < 3 || STOP.has(low) || seen.has(low)) continue;
       const hit = map.get(low);
       if (!hit) continue;
-      seen.add(low);
-      found.push({ en: low, ...hit });
-      if (found.length >= limit) return found;
+      add(low, hit.fa);
     }
   }
   return found;
