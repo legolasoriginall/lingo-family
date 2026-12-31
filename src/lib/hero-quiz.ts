@@ -383,7 +383,8 @@ export function allLessonQuestions(lesson: HeroLesson): HeroQuiz[] {
 
 /**
  * سؤال‌های آزمون درس: ضعیف → سؤال‌های ساده اول، قوی → سؤال‌های سخت اول، معمولی → سؤال‌های اصلی.
- * سؤال‌هایی که در asked هستند دوباره نمی‌آیند؛ وقتی همهٔ سؤال‌های درس پرسیده شدند، دورهٔ جدید شروع می‌شود.
+ * سؤال‌هایی که در asked هستند دوباره نمی‌آیند؛ اگر سؤال تازهٔ کافی برای یک دور کامل نمانده باشد،
+ * دور جدید با ترتیب همان حالت (ساده‌ها یا سخت‌ها اول) شروع می‌شود تا دور کوتاه و بی‌ربط نداشته باشیم.
  */
 export function adaptiveLessonQuiz(lesson: HeroLesson, stat?: HeroQuizStat, asked: string[] = []): HeroQuiz[] {
   const mode = quizMode(stat);
@@ -401,8 +402,8 @@ export function adaptiveLessonQuiz(lesson: HeroLesson, stat?: HeroQuizStat, aske
       : Math.min(base.length || ordered.length, ordered.length);
   const askedSet = new Set(asked);
   const fresh = ordered.filter((q) => !askedSet.has(q.q));
-  // اگر همهٔ سؤال‌های درس پرسیده شده‌اند، از اول شروع کن.
-  const pool = fresh.length ? fresh : ordered;
+  // اگر برای یک دور کامل سؤال تازه نمانده، از اول شروع کن تا ترتیب ساده/سخت درست بماند.
+  const pool = fresh.length >= limit ? fresh : ordered;
   return pool.slice(0, limit);
 }
 
