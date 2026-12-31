@@ -3,6 +3,15 @@ import { KIDS_COLORS } from "../src/lib/kids";
 
 test.describe("kids page", () => {
   test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const noop = () => {};
+      const stub = {
+        speak: noop, cancel: noop, pause: noop, resume: noop,
+        paused: false, speaking: false, pending: false,
+        onvoiceschanged: null, getVoices: () => [],
+      };
+      try { Object.defineProperty(window, "speechSynthesis", { value: stub, configurable: true }); } catch {}
+    });
     await page.goto("/kids");
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -17,19 +26,21 @@ test.describe("kids page", () => {
   });
 
   test("tap matching completes a round", async ({ page }) => {
-    const items = KIDS_COLORS.slice(0, 4);
+    const scope = page.locator("#kids-match");
+    const items = KIDS_COLORS.slice(0, 6);
     for (const it of items) {
-      await page.getByText(it.en, { exact: true }).first().click();
-      await page.getByText(it.fa, { exact: true }).first().click();
+      await scope.getByText(it.en, { exact: true }).first().click();
+      await scope.getByText(it.fa, { exact: true }).first().click();
     }
     await expect(page.getByText(/همه تطبیق یافت/)).toBeVisible();
   });
 
   test("drag and drop matching completes a round", async ({ page }) => {
-    const items = KIDS_COLORS.slice(0, 4);
+    const scope = page.locator("#kids-match");
+    const items = KIDS_COLORS.slice(0, 6);
     for (const it of items) {
-      const left = page.getByText(it.en, { exact: true }).first();
-      const right = page.getByText(it.fa, { exact: true }).first();
+      const left = scope.getByText(it.en, { exact: true }).first();
+      const right = scope.getByText(it.fa, { exact: true }).first();
       await left.dragTo(right);
     }
     await expect(page.getByText(/همه تطبیق یافت/)).toBeVisible();
