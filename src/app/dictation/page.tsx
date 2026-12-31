@@ -115,6 +115,7 @@ export default function DictationPage() {
               <button
                 key={s.v}
                 type="button"
+                data-testid={`dictation-speed-${s.v}`}
                 onClick={() => setSpeed(s.v)}
                 className={`px-4 py-2 rounded-full border ${speed === s.v ? "bg-indigo-600 text-white" : "bg-white"}`}
               >
@@ -162,6 +163,8 @@ export default function DictationPage() {
           </div>
 
           <input
+            data-testid="dictation-input"
+            data-correct={cur.en}
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
             onKeyDown={(e) => {
@@ -182,6 +185,7 @@ export default function DictationPage() {
           {!result ? (
             <button
               type="button"
+              data-testid="dictation-check"
               onClick={check}
               disabled={!typed.trim()}
               className="mt-3 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40"
@@ -209,12 +213,12 @@ export default function DictationPage() {
 
               <div className="mt-3 rounded-2xl bg-slate-50 border p-3 text-center">
                 <div className="text-[11px] font-black text-slate-400">جملهٔ درست</div>
-                <div className="font-en font-black text-indigo-700 mt-1" dir="ltr">{cur.en}</div>
+                <div data-testid="dictation-correct-sentence" className="font-en font-black text-indigo-700 mt-1" dir="ltr">{cur.en}</div>
                 <div className="flex justify-center mt-2">
                   <SpeakButtons text={cur.en} variant="chips" rate={speed} />
                 </div>
                 <div className="mt-2 text-[12px] text-slate-500">
-                  <button type="button" onClick={() => setShowFa((v) => !v)} className="font-black text-indigo-600">
+                  <button type="button" data-testid="dictation-translation-toggle" onClick={() => setShowFa((v) => !v)} className="font-black text-indigo-600">
                     {showFa ? "🙈 مخفی کردن ترجمه" : "🐵 نمایش ترجمهٔ فارسی"}
                   </button>
                   {showFa && <div className="mt-1 font-bold">{cur.fa}</div>}
