@@ -92,8 +92,8 @@ const shuffle = <T,>(arr: T[]): T[] => {
 /** آزمون شناخت قواعد گفتار پیوسته. */
 export function connectedQuiz(n = 5): TutorQuizQ[] {
   return shuffle(CONNECTED_ITEMS).slice(0, n).map((it) => {
-    const wrong = shuffle(CONNECTED_ITEMS.filter((x) => x.id !== it.id)).slice(0, 3).map((x) => x.titleFa);
-    const options = shuffle([it.titleFa, ...wrong]);
+    const wrong = shuffle(Array.from(new Set(CONNECTED_ITEMS.filter((x) => x.id !== it.id).map((x) => x.titleFa)))).slice(0, 3);
+    const options = shuffle(Array.from(new Set([it.titleFa, ...wrong])));
     return {
       qEn: `Connected speech: ${it.example}`,
       qFa: `در جملهٔ «${it.example}» کدام پدیدهٔ گفتار پیوسته رخ می‌دهد؟`,
