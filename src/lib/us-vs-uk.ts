@@ -1,5 +1,4 @@
 import { US_UK_ITEMS_MORE } from "./us-vs-uk-more";
-import { US_UK_ITEMS_MORE2 } from "./us-vs-uk-more2";
 import type { TutorQuizQ } from "./tutor";
 
 export type UsUkCat = "واژگان" | "املا" | "گرامر" | "تلفظ" | "عبارت و اصطلاح" | "فرهنگ و نوشتار";
@@ -133,7 +132,7 @@ const US_UK_ITEMS_BASE: UsUkItem[] = [
   { id: "c08", cat: "فرهنگ و نوشتار", us: "couch / sofa", uk: "sofa / settee", fa: "مبل راحتی", note: "«couch» در بریتانیا کمتر رایج است و «settee» کمی قدیمی‌تر است.", exUs: "He fell asleep on the couch.", exUk: "He fell asleep on the sofa.", level: "A1" },
 ];
 
-export const US_UK_ITEMS: UsUkItem[] = [...US_UK_ITEMS_BASE, ...US_UK_ITEMS_MORE, ...US_UK_ITEMS_MORE2];
+export const US_UK_ITEMS: UsUkItem[] = [...US_UK_ITEMS_BASE, ...US_UK_ITEMS_MORE];
 
 const shuffle = <T,>(arr: T[]): T[] => {
   const a = [...arr];
@@ -148,11 +147,11 @@ export function usUkQuiz(n = 5): TutorQuizQ[] {
     const askUs = Math.random() < 0.5;
     const target = askUs ? it.us : it.uk;
     const source = askUs ? it.uk : it.us;
-    const distractors = shuffle(US_UK_ITEMS
+    const distractors = shuffle(Array.from(new Set(US_UK_ITEMS
       .filter((x) => x.id !== it.id && x.cat === it.cat && x.us !== x.uk)
       .map((x) => (askUs ? x.us : x.uk))
-      .filter((w) => w !== target)).slice(0, 3);
-    const options = shuffle([target, ...distractors]);
+      .filter((w) => w !== target)))).slice(0, 3);
+    const options = shuffle(Array.from(new Set([target, ...distractors])));
     return {
       qEn: `US / UK: "${source.split(" (")[0]}" → ${askUs ? "American 🇺🇸" : "British 🇬🇧"}?`,
       qFa: `معادل ${askUs ? "آمریکایی 🇺🇸" : "بریتانیایی 🇬🇧"}ِ «${source.split(" (")[0]}» (${it.fa}) کدام است؟`,
