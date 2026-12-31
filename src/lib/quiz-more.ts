@@ -29,6 +29,26 @@ function shuffle<T>(arr: T[]): T[] {
 
 const sample = <T,>(arr: T[], n: number): T[] => shuffle(arr).slice(0, n);
 
+const uniq = (items: string[]): string[] => {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const s of items) {
+    const k = s.trim();
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(s);
+  }
+  return out;
+};
+
+/** Build 4 unique options with the correct answer placed at a random index. */
+function makeOptions(correct: string, wrongPool: string[], n = 4): { options: string[]; answer: number } {
+  const wrong = sample(uniq(wrongPool).filter((w) => w !== correct), Math.max(0, n - 1));
+  const options = shuffle([correct, ...wrong]);
+  const answer = options.indexOf(correct);
+  return { options, answer: answer >= 0 ? answer : 0 };
+}
+
 const Q = (qEn: string, qFa: string, options: string[], answer: number, explainFa: string, bookFa: string, unitFa: string): TutorQuizQ => ({
   qEn, qFa, options, answer, explainFa, bookFa, unitFa, level: 0, pos: 0,
 });
@@ -37,13 +57,12 @@ const Q = (qEn: string, qFa: string, options: string[], answer: number, explainF
 export function phrasalQuiz(n = 5): TutorQuizQ[] {
   const faPool = Array.from(new Set(PHRASAL_VERBS.map((x) => x.fa)));
   return sample(PHRASAL_VERBS, n).map((p: PhrasalVerb) => {
-    const wrong = sample(faPool.filter((fa) => fa !== p.fa), 3);
-    const options = shuffle([p.fa, ...wrong]);
+    const { options, answer } = makeOptions(p.fa, faPool.filter((fa) => fa !== p.fa));
     return Q(
       `What does "${p.en}" mean?`,
       `«${p.en}» یعنی چه؟`,
       options,
-      options.indexOf(p.fa),
+      answer,
       `${p.en} = ${p.fa} (${p.meaning}) — مثال: ${p.exEn}`,
       "فعل‌های عبارتی 🧩",
       p.level,
@@ -84,14 +103,13 @@ export function irregularQuiz(n = 5): TutorQuizQ[] {
   return sample(IRREGULAR_VERBS, n).map((v) => {
     const askPast = Math.random() < 0.5;
     const target = askPast ? v.p : v.pp;
-    const pool = IRREGULAR_VERBS.filter((x) => x.b !== v.b && (askPast ? x.p : x.pp) !== target);
-    const wrong = sample(pool, 3).map((x) => (askPast ? x.p : x.pp));
-    const options = shuffle([target, ...wrong]);
+    const wrongPool = IRREGULAR_VERBS.filter((x) => x.b !== v.b && (askPast ? x.p : x.pp) !== target).map((x) => (askPast ? x.p : x.pp));
+    const { options, answer } = makeOptions(target, wrongPool);
     return Q(
       askPast ? `Past simple of "${v.b}"?` : `Past participle (V3) of "${v.b}"?`,
       askPast ? `شکل دوم (گذشتهٔ سادهٔ) «${v.b}» چیست؟` : `شکل سوم «${v.b}» چیست؟`,
       options,
-      options.indexOf(target),
+      answer,
       `${v.b} – ${v.p} – ${v.pp} (${v.fa})`,
       "افعال بی‌قاعده 📕",
       v.pattern,
@@ -102,13 +120,13 @@ export function irregularQuiz(n = 5): TutorQuizQ[] {
 /** آزمون اشتباه‌های رایج: کدام جمله درست است؟ */
 export function mistakesQuiz(n = 5): TutorQuizQ[] {
   return sample(MISTAKES, n).map((m) => {
-    const wrong = sample(MISTAKES.filter((x) => x.right !== m.right && x.wrong !== m.wrong), 3).map((x) => x.wrong);
-    const options = shuffle([m.right, ...wrong]);
+    const wrongPool = MISTAKES.filter((x) => x.right !== m.right && x.wrong !== m.wrong).map((x) => x.wrong);
+    const { options, answer } = makeOptions(m.right, wrongPool);
     return Q(
       "Which sentence is correct?",
       "کدام جمله درست است؟",
       options,
-      options.indexOf(m.right),
+      answer,
       `❌ ${m.wrong} → ✅ ${m.right} — ${m.fa}`,
       "اشتباه‌های رایج 🚫",
       m.cat,
@@ -121,13 +139,13 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** آزمون هم‌نشینی: کدام ترکیب برای این معنی درست است؟ */
 export function collocationQuiz(n = 5): TutorQuizQ[] {
   return sample(COLLOCATIONS, n).map((c) => {
-    const wrong = sample(COLLOCATIONS.filter((x) => x.verb !== c.verb && x.fa !== c.fa), 3).map((x) => x.en);
-    const options = shuffle([c.en, ...wrong]);
+    const wrongPool = COLLOCATIONS.filter((x) => x.verb !== c.verb && x.fa !== c.fa).map((x) => x.en);
+    const { options, answer } = makeOptions(c.en, wrongPool);
     return Q(
       "Which collocation has this meaning?",
       `کدام ترکیب برای «${c.fa}» درست است؟`,
       options,
-      options.indexOf(c.en),
+      answer,
       `${c.en} = ${c.fa} — ${c.exEn}`,
       "هم‌نشینی‌ها 🧱",
       c.verb,
@@ -140,13 +158,12 @@ export function prepositionQuiz(n = 5): TutorQuizQ[] {
   const pool = PREPOSITIONS.filter((p) => p.wrong && p.cat !== "زمان" && p.cat !== "مکان");
   const allWrong = PREPOSITIONS.filter((p) => p.wrong).map((p) => p.wrong as string);
   return sample(pool, n).map((p) => {
-    const wrong = sample(allWrong.filter((w) => w !== p.wrong && w !== p.exEn), 3);
-    const options = shuffle([p.exEn, ...wrong]);
+    const { options, answer } = makeOptions(p.exEn, allWrong.filter((w) => w !== p.wrong && w !== p.exEn));
     return Q(
       "Which sentence is correct?",
       "کدام جمله درست است؟",
       options,
-      options.indexOf(p.exEn),
+      answer,
       `✅ ${p.exEn}\n❌ ${p.wrong}\n${p.tip ?? ""}`,
       "حرف اضافه 📍",
       p.cat,
@@ -161,13 +178,13 @@ export function linkingQuiz(n = 5): TutorQuizQ[] {
     cloze: l.exEn.replace(new RegExp(`(^|[^a-z])${escapeRe(l.word)}([^a-z]|$)`, "i"), "$1___$2"),
   })).filter((x) => x.cloze.includes("___"));
   return sample(pool, n).map(({ l, cloze }) => {
-    const wrong = sample(LINKING_WORDS.filter((x) => x.cat !== l.cat && x.word !== l.word), 3).map((x) => x.word);
-    const options = shuffle([l.word, ...wrong]);
+    const wrongPool = LINKING_WORDS.filter((x) => x.cat !== l.cat && x.word !== l.word).map((x) => x.word);
+    const { options, answer } = makeOptions(l.word, wrongPool);
     return Q(
       cloze,
       "کدام کلمهٔ ربط در جای خالی درست است؟",
       options,
-      options.indexOf(l.word),
+      answer,
       `${l.word} = ${l.fa} — ${l.exEn} (${l.exFa})`,
       "کلمات ربط 🔗",
       l.cat,
@@ -180,13 +197,12 @@ export function verbPatternQuiz(n = 5): TutorQuizQ[] {
   const pool = VERB_PATTERNS.filter((v) => v.wrongEn);
   const wrongPool = pool.map((v) => v.wrongEn as string);
   return sample(pool, n).map((v) => {
-    const wrong = sample(wrongPool.filter((w) => w !== v.wrongEn && w !== v.exEn), 3);
-    const options = shuffle([v.exEn, ...wrong]);
+    const { options, answer } = makeOptions(v.exEn, wrongPool.filter((w) => w !== v.wrongEn && w !== v.exEn));
     return Q(
       "Which sentence is correct?",
       `کدام جمله با «${v.verb}» درست است؟`,
       options,
-      options.indexOf(v.exEn),
+      answer,
       `✅ ${v.exEn}\n❌ ${v.wrongEn}\n${v.note ?? v.form}`,
       "الگوی فعل 🧩",
       PATTERN_KINDS.find((k) => k.kind === v.kind)?.label ?? "",
@@ -199,13 +215,12 @@ export function sentenceQuiz(n = 5): TutorQuizQ[] {
   const pool = SENTENCE_BUILDERS.filter((b) => b.wrongEn);
   const wrongPool = pool.map((b) => b.wrongEn as string);
   return sample(pool, n).map((b) => {
-    const wrong = sample(wrongPool.filter((w) => w !== b.wrongEn && w !== b.exEn), 3);
-    const options = shuffle([b.exEn, ...wrong]);
+    const { options, answer } = makeOptions(b.exEn, wrongPool.filter((w) => w !== b.wrongEn && w !== b.exEn));
     return Q(
       "Which sentence is correct?",
       `کدام جمله با الگوی «${b.fa}» درست است؟`,
       options,
-      options.indexOf(b.exEn),
+      answer,
       `✅ ${b.exEn}\n❌ ${b.wrongEn}\nفرمول: ${b.formula}\n💡 ${b.tip}`,
       "ساختار جمله 🏗️",
       b.level,
@@ -218,14 +233,14 @@ export function wordFormQuiz(n = 5): TutorQuizQ[] {
   const used = new Set<string>();
   const faPool = Array.from(new Set(WORD_FORMS.map((x) => x.fa)));
   return sample(WORD_FORMS, n).map((w) => {
-    const distractors = sample(faPool.filter((fa) => fa !== w.fa && !used.has(fa)), 3);
+    const distractorPool = faPool.filter((fa) => fa !== w.fa && !used.has(fa));
+    const { options, answer } = makeOptions(w.fa, distractorPool);
     used.add(w.fa);
-    const options = shuffle([w.fa, ...distractors]);
     return Q(
       `What does "${w.en}" mean in "${w.derived}"?`,
       `«${w.en}» (${w.kind}) در واژهٔ «${w.derived}» چه معنی می‌دهد؟`,
       options,
-      options.indexOf(w.fa),
+      answer,
       `${w.base} + ${w.en} → ${w.derived} = ${w.derivedFa}\n${w.exEn}\n${w.exFa}${w.note ? `\n💡 ${w.note}` : ""}`,
       "ساخت واژه 🧬",
       w.kind,
@@ -238,13 +253,12 @@ export function spellingQuiz(n = 5): TutorQuizQ[] {
   const pool = SPELLING_ITEMS.filter((s) => !/\s/.test(s.right) && !/\s/.test(s.wrong) && s.right !== s.wrong);
   const wrongPool = Array.from(new Set(pool.map((s) => s.wrong)));
   return sample(pool, n).map((s) => {
-    const wrong = sample(wrongPool.filter((w) => w !== s.wrong && w !== s.right), 3);
-    const options = shuffle([s.right, ...wrong]);
+    const { options, answer } = makeOptions(s.right, wrongPool.filter((w) => w !== s.wrong && w !== s.right));
     return Q(
       `Which spelling is correct? (${s.fa})`,
       `املای درست «${s.fa}» کدام است؟`,
       options,
-      options.indexOf(s.right),
+      answer,
       `✅ ${s.right}  ❌ ${s.wrong}\n${s.rule}\n${s.exEn} — ${s.exFa}`,
       "املای دشوار 🔤",
       s.kind,
@@ -271,15 +285,15 @@ export function minimalPairQuiz(n = 5): TutorQuizQ[] {
     const partnerFa = u.a === word ? u.bFa : u.aFa;
     // گزینه‌ها فقط واژه‌های واقعی با معنی خودشان هستند؛ جفت تلفظیِ همان واژه هرگز گزینه نیست
     // چون معنی متفاوتی دارد و سؤال «کدام واژه به معنی X است» را بی‌جواب می‌کند.
-    const pool = Array.from(new Set(units
+    const pool = units
       .filter((x) => x.a !== word && x.b !== word && x.a !== partner && x.b !== partner && x.aFa !== fa && x.bFa !== fa)
-      .map((x) => (Math.random() < 0.5 ? x.a : x.b))));
-    const options = shuffle([word, ...sample(pool, 3)]);
+      .map((x) => (Math.random() < 0.5 ? x.a : x.b));
+    const { options, answer } = makeOptions(word, pool);
     return Q(
       `Which word means "${fa}"?`,
       `کدام واژه به معنی «${fa}» است؟`,
       options,
-      options.indexOf(word),
+      answer,
       `✅ ${word} = ${fa}\n👂 جفت تلفظی‌اش ${partner} (${partnerFa}) است — این دو فقط در ${u.p.a} / ${u.p.b} فرق دارند.\n⚠️ ${u.p.l1Tip}`,
       "تلفظ مقایسه‌ای 🎧",
       u.p.a + " / " + u.p.b,
@@ -301,9 +315,9 @@ export function writingTemplateQuiz(n = 5): TutorQuizQ[] {
   return picked.map(({ t, phrase }) => {
     const inTemplate = t.template.includes(phrase);
     const cloze = inTemplate ? t.template.replace(phrase, "___") : "";
-    const wrong = sample(Array.from(new Set(WRITING_TEMPLATES.flatMap((x) => x.phrases)))
-      .filter((p) => p !== phrase && !t.template.includes(p)), 3);
-    const options = shuffle([phrase, ...wrong]);
+    const wrongPool = Array.from(new Set(WRITING_TEMPLATES.flatMap((x) => x.phrases)))
+      .filter((p) => p !== phrase && !t.template.includes(p));
+    const { options, answer } = makeOptions(phrase, wrongPool);
     return Q(
       inTemplate
         ? `Complete the sentence: ${cloze.split("\n").find((l) => l.includes("___")) ?? cloze}`
@@ -312,7 +326,7 @@ export function writingTemplateQuiz(n = 5): TutorQuizQ[] {
         ? `در قالب «${t.fa}» کدام عبارت در جای خالی درست است؟`
         : `کدام عبارت برای «${t.fa}» (${t.level}) مناسب است؟`,
       options,
-      options.indexOf(phrase),
+      answer,
       `✅ ${phrase}\n${t.title}: ${t.when}\n💡 ${t.checklist[0]}`,
       "الگوی نوشتاری ✉️",
       t.cat,
@@ -340,11 +354,12 @@ export function mixedQuiz(n = 5): TutorQuizQ[] {
   return sample(gens, Math.min(n, gens.length)).flatMap((g) => {
     if (g !== confusingQuiz) return g(1);
     const q = confusingQuiz(5)[0];
-    const extras = sample(CONFUSING_PAIRS
+    const extras = sample(uniq(CONFUSING_PAIRS
       .filter((p) => !q.options.includes(p.a.w) && !q.options.includes(p.b.w))
       .flatMap((p) => [p.a.w, p.b.w])
-      .filter((w) => !q.options.includes(w)), 2);
-    const options = shuffle([...q.options, ...extras]);
-    return [{ ...q, options, answer: options.indexOf(q.options[q.answer]) }];
+      .filter((w) => !q.options.includes(w))), 2);
+    const options = shuffle(uniq([...q.options, ...extras]));
+    const answer = options.indexOf(q.options[q.answer]);
+    return [{ ...q, options, answer: answer >= 0 ? answer : 0 }];
   });
 }
