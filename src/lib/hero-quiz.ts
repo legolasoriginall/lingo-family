@@ -1,8 +1,10 @@
 /** آزمون تطبیقی دورهٔ صفر تا صد: سؤال‌های سادهٔ مرور برای درس‌های ضعیف و سؤال‌های سخت‌تر برای درس‌های قوی. */
 import type { HeroLesson, HeroQuiz } from "./hero-course";
 
-export type HeroQuizStat = { correct: number; total: number; at?: number };
+export type HeroQuizAttempt = { correct: number; total: number; at?: number };
+export type HeroQuizStat = HeroQuizAttempt & { history?: HeroQuizAttempt[] };
 export type QuizMode = "none" | "normal" | "weak" | "strong";
+export const HERO_QUIZ_HISTORY_LIMIT = 8;
 
 /** برای هر درس: ۲ سؤال ساده (مرور) و ۲ سؤال سخت (چالش). */
 export const HERO_QUIZ_EXTRAS: Record<string, { easy: HeroQuiz[]; hard: HeroQuiz[] }> = {
@@ -308,10 +310,57 @@ export const HERO_QUIZ_EXTRAS: Record<string, { easy: HeroQuiz[]; hard: HeroQuiz
   },
 };
 
-/** حالت آزمون بر اساس نتیجهٔ قبلی درس. */
+function attemptRatio(a: HeroQuizAttempt | undefined): number | null {
+  if (!a || !Number.isFinite(a.correct) || !Number.isFinite(a.total) || a.total <= 0) return null;
+  return Math.min(1, Math.max(0, a.correct / a.total));
+}
+
+/** همهٔ تلاش‌های ثبت‌شدهٔ یک درس؛ آمار قدیمی بدون تاریخچه هم به‌عنوان یک تلاش خوانده می‌شود. */
+export function quizAttempts(stat?: HeroQuizStat): HeroQuizAttempt[] {
+  if (!stat) return [];
+  const list = Array.isArray(stat.history) ? stat.history.filter((a) => attemptRatio(a) !== null) : [];
+  const top = attemptRatio(stat) !== null ? stat : null;
+  if (top) {
+    const last = list[list.length - 1];
+    const same = last && last.correct === top.correct && last.total === top.total && (top.at === undefined || last.at === top.at);
+    if (!same) list.push(top);
+  }
+  return list.slice(-HERO_QUIZ_HISTORY_LIMIT);
+}
+
+/** ثبت یک تلاش تازه و نگه داشتن چند تلاش آخر برای سنجش روند. */
+export function recordQuizStat(prev: HeroQuizStat | undefined, correct: number, total: number, at = Date.now()): HeroQuizStat {
+  const history = [...quizAttempts(prev), { correct, total, at }].slice(-HERO_QUIZ_HISTORY_LIMIT);
+  return { correct, total, at, history };
+}
+
+/**
+ * میانگین وزنی تلاش‌ها: تلاش‌های تازه‌تر وزن بیشتری دارند (به‌جز وقتی فقط دو تلاش هست).
+ * در کارنامه‌های سه‌تلاشی یا بیشتر، یک بهترین و یک بدترین تلاش کنار گذاشته می‌شود
+ * تا یک نتیجهٔ شانسی یا یک روز بد، تصویر کل کارنامه را عوض نکند.
+ */
+export function quizAverage(stat?: HeroQuizStat): number | null {
+  const scored = quizAttempts(stat)
+    .map((a, i) => ({ ratio: attemptRatio(a), weight: i + 1 }))
+    .filter((x): x is { ratio: number; weight: number } => x.ratio !== null);
+  if (!scored.length) return null;
+  let used = scored;
+  if (used.length >= 3) {
+    const sorted = [...used].sort((a, b) => a.ratio - b.ratio || a.weight - b.weight);
+    const drop = new Set([sorted[0], sorted[sorted.length - 1]]);
+    used = used.filter((x) => !drop.has(x));
+  } else {
+    // با فقط دو تلاش، بهترین و بدترین حذف نمی‌شود؛ هر دو وزن برابر دارند.
+    used = used.map((x) => ({ ratio: x.ratio, weight: 1 }));
+  }
+  const totalWeight = used.reduce((n, x) => n + x.weight, 0);
+  return used.reduce((n, x) => n + x.ratio * x.weight, 0) / totalWeight;
+}
+
+/** حالت آزمون بر اساس کل کارنامهٔ درس، نه فقط آخرین نتیجه. */
 export function quizMode(stat?: HeroQuizStat): QuizMode {
-  if (!stat || !stat.total) return "none";
-  const ratio = stat.correct / stat.total;
+  const ratio = quizAverage(stat);
+  if (ratio === null) return "none";
   if (ratio < 0.6) return "weak";
   if (ratio >= 0.85) return "strong";
   return "normal";
