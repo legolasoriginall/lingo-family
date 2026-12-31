@@ -10,6 +10,6 @@ test.describe("tutor progress replies", () => {
   test("replies with zero-to-hero progress", async ({ page }) => {
     await page.getByTestId("tutor-input").fill("پیشرفت دورهٔ صفر تا صد");
     await page.getByTestId("tutor-send").click();
-    await expect(page.getByTestId("tutor-message").last()).toContainText("دورهٔ صفر تا صد");
+    await expect(page.getByTestId("tutor-message").last()).toContainText("صفر تا C1");
   });
 });
