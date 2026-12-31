@@ -45,8 +45,9 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
   const [micError, setMicError] = useState("");
   const [listenMark, setListenMark] = useState<"yes" | "no" | null>(null);
   const [listenNote, setListenNote] = useState("");
+  const [showListenFa, setShowListenFa] = useState(false);
 
-  useEffect(() => { setAnswers({}); setShown({}); setPicked({}); setHeard({}); setMicError(""); setListenMark(null); setListenNote(""); }, [lesson.id]);
+  useEffect(() => { setAnswers({}); setShown({}); setPicked({}); setHeard({}); setMicError(""); setListenMark(null); setListenNote(""); setShowListenFa(false); }, [lesson.id]);
   useEffect(() => { recordHeroAsked(lesson, round.qs); }, [lesson, round]);
 
   const quizPicked = Object.keys(picked).length;
@@ -150,12 +151,17 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
         {HERO_LISTENING[lesson.id] && (
           <div className="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-3">
             <p className="font-en text-sm font-bold leading-7" dir="ltr">{HERO_LISTENING[lesson.id].en}</p>
-            <p className="text-xs text-slate-600 mt-1 leading-6">ترجمه: {HERO_LISTENING[lesson.id].fa}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <button onClick={() => speak(HERO_LISTENING[lesson.id].en)} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">🔊 پخش صدا</button>
+              <button onClick={() => setShowListenFa((v) => !v)} className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-black">
+                {showListenFa ? "پنهان کردن ترجمه" : "ترجمه را ببین"}
+              </button>
               <button onClick={() => markListen(true)} className={`px-3 py-1.5 rounded-xl text-xs font-black ${listenMark === "yes" ? "bg-emerald-600 text-white" : "bg-emerald-100 text-emerald-700"}`}>✅ متوجه شدم</button>
               <button onClick={() => markListen(false)} className={`px-3 py-1.5 rounded-xl text-xs font-black ${listenMark === "no" ? "bg-rose-600 text-white" : "bg-rose-100 text-rose-700"}`}>❌ متوجه نشدم</button>
             </div>
+            {showListenFa && (
+              <p className="text-xs text-slate-600 mt-2 leading-6">ترجمه: {HERO_LISTENING[lesson.id].fa}</p>
+            )}
             {listenNote && <p className="mt-2 text-xs font-bold text-slate-600 leading-6">{listenNote}</p>}
           </div>
         )}
