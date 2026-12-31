@@ -2,18 +2,18 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { HERO_LESSONS, HERO_LEVELS, type HeroLesson, type HeroLevel, type HeroQuiz } from "@/lib/hero-course";
-import { adaptiveLessonQuiz, quizMode, readHeroAsked, recordHeroAsked, recordQuizStat, type HeroQuizStat } from "@/lib/hero-quiz";
 import { faNum } from "@/lib/fa-num";
 import { addXP, speak } from "@/lib/client";
 import { ERROR_LOG_KEY, readErrorLog, upsertErrors } from "@/lib/error-log";
-import { addLessonWordsToReview, removeLessonWordsFromReview } from "@/lib/hero-review";
-import { HERO_LISTENING, recordListeningUnderstanding } from "@/lib/hero-listening";
+import { addLessonWordsToReview, removeLessonWordsFromReview, readHeroReviewWords, heroWordCards, heroKey } from "@/lib/hero-review";
+import { BackupRestore } from "@/components/backup-restore";
+import { HERO_ASKED_KEY, recordHeroAsked, adaptiveLessonQuiz, readHeroAsked, quizMode } from "@/lib/hero-quiz";
 
 const KEY = "lf-hero-course-v1";
 const STATS_KEY = "lf-hero-stats-v1";
 const UNLOCK_KEY = "lf-hero-unlocked-v1";
 type Progress = Record<string, boolean>;
-type Stats = Record<string, HeroQuizStat>;
+type Stats = Record<string, { correct: number; total: number; at: number }>;
 
 type SR = { lang: string; onresult: (e: { results: { transcript: string }[][] }) => void; onend: () => void; onerror: () => void; start: () => void };
 
@@ -35,40 +35,38 @@ const GOALS: { id: string; label: string; levels: HeroLevel[] }[] = [
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
 
-function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { lesson: HeroLesson; weak: boolean; done: boolean; note: string; stat?: HeroQuizStat; onDone: () => void; onQuizDone: (correct: number, total: number, picks: { q: string; wrong: string; right: string }[]) => void }) {
-  const [round, setRound] = useState<{ qs: HeroQuiz[]; mode: ReturnType<typeof quizMode> }>(() => ({ qs: adaptiveLessonQuiz(lesson, stat, readHeroAsked()[lesson.id] ?? []), mode: quizMode(stat) }));
+function LessonView({ lesson, quizQuestions, weak, done, note, onDone, onQuizDone }: { lesson: HeroLesson; quizQuestions: HeroQuiz[]; weak: boolean; done: boolean; note: string; onDone: () => void; onQuizDone: (correct: number, total: number, picks: { q: string; wrong: string; right: string }[], questions: HeroQuiz[]) => void }) {
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [shown, setShown] = useState<Record<number, boolean>>({});
   const [picked, setPicked] = useState<Record<number, number>>({});
   const [heard, setHeard] = useState<Record<number, string>>({});
   const [listening, setListening] = useState<number | null>(null);
   const [micError, setMicError] = useState("");
-  const [listenMark, setListenMark] = useState<"yes" | "no" | null>(null);
-  const [listenNote, setListenNote] = useState("");
-  const [showListenFa, setShowListenFa] = useState(false);
+  const [quizRestartTriggered, setQuizRestartTriggered] = useState(false);
 
-  useEffect(() => { setAnswers({}); setShown({}); setPicked({}); setHeard({}); setMicError(""); setListenMark(null); setListenNote(""); setShowListenFa(false); }, [lesson.id]);
-  useEffect(() => { recordHeroAsked(lesson, round.qs); }, [lesson, round]);
+  useEffect(() => {
+    setAnswers({});
+    setShown({});
+    setPicked({});
+    setHeard({});
+    setMicError("");
+    setQuizRestartTriggered(false);
+  }, [lesson.id, quizRestartTriggered]);
 
   const quizPicked = Object.keys(picked).length;
-  const quizCorrect = round.qs.filter((q, i) => picked[i] === q.answer).length;
+  const quizCorrect = quizQuestions.filter((q, i) => picked[i] === q.answer).length;
 
   function pick(i: number, j: number) {
     if (picked[i] !== undefined) return;
     const next = { ...picked, [i]: j };
     setPicked(next);
-    if (Object.keys(next).length === round.qs.length) {
-      const wrongs = round.qs
+    if (Object.keys(next).length === quizQuestions.length) {
+      const wrongs = quizQuestions
         .map((q, k) => ({ q: q.q, wrong: q.options[next[k]], right: q.options[q.answer] }))
         .filter((x) => !x.wrong.startsWith(x.right) && x.wrong !== x.right);
-      const ok = round.qs.filter((q, k) => next[k] === q.answer).length;
-      onQuizDone(ok, round.qs.length, wrongs);
+      const ok = quizQuestions.filter((q, k) => next[k] === q.answer).length;
+      onQuizDone(ok, quizQuestions.length, wrongs, quizQuestions);
     }
-  }
-
-  function restartQuiz() {
-    setRound({ qs: adaptiveLessonQuiz(lesson, stat, readHeroAsked()[lesson.id] ?? []), mode: quizMode(stat) });
-    setPicked({});
   }
 
   function listen(i: number, text: string) {
@@ -85,16 +83,6 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
     rec.start();
   }
 
-  function markListen(ok: boolean) {
-    setListenMark(ok ? "yes" : "no");
-    if (!ok) {
-      recordListeningUnderstanding(lesson, false, HERO_LISTENING[lesson.id], lesson.titleFa);
-      setListenNote("📓 متوجه نشدن در دفتر اشتباهات ثبت شد تا دوباره مرور کنی.");
-    } else {
-      setListenNote("🎉 عالی! اگر بخشی را نفهمیدی، دوباره گوش بده.");
-    }
-  }
-
   return (
     <div className="rounded-3xl border bg-white p-5 space-y-5">
       <div>
@@ -106,7 +94,7 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
         <p className="text-sm text-slate-600 mt-2 leading-7">🎯 هدف: {lesson.goal}</p>
         {weak && (
           <p className="mt-2 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-6">
-            🔁 طبق کارنامهٔ این درس هنوز ضعیف هستی. اول نکته‌ها و مثال‌ها را دوباره بخوان، بعد آزمون را تکرار کن.
+            🔁 در آزمون قبلی این درس ضعیف بودی. اول نکته‌ها و مثال‌ها را دوباره بخوان، بعد آزمون را تکرار کن.
           </p>
         )}
       </div>
@@ -130,7 +118,7 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
                 <p className="text-xs text-slate-500 mt-1">{e.fa}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <button onClick={() => speak(e.en)} className="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-black">🔊 گوش بده</button>
-                  <button onClick={() => listen(i, e.en)} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">
+                  <button data-testid={`hero-listen-${i}`} onClick={() => listen(i, e.en)} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">
                     {listening === i ? "🎙️ گوش می‌دهم..." : "🎤 بگو"}
                   </button>
                   {h && (
@@ -144,27 +132,6 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
           })}
         </div>
         {micError && <p className="text-xs text-rose-600 mt-2">{micError}</p>}
-      </section>
-
-      <section>
-        <h3 className="font-black text-sm mb-2">🎧 گوش کن (شنیداری)</h3>
-        {HERO_LISTENING[lesson.id] && (
-          <div className="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-3">
-            <p className="font-en text-sm font-bold leading-7" dir="ltr">{HERO_LISTENING[lesson.id].en}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <button onClick={() => speak(HERO_LISTENING[lesson.id].en)} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">🔊 پخش صدا</button>
-              <button onClick={() => setShowListenFa((v) => !v)} className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-black">
-                {showListenFa ? "پنهان کردن ترجمه" : "ترجمه را ببین"}
-              </button>
-              <button onClick={() => markListen(true)} className={`px-3 py-1.5 rounded-xl text-xs font-black ${listenMark === "yes" ? "bg-emerald-600 text-white" : "bg-emerald-100 text-emerald-700"}`}>✅ متوجه شدم</button>
-              <button onClick={() => markListen(false)} className={`px-3 py-1.5 rounded-xl text-xs font-black ${listenMark === "no" ? "bg-rose-600 text-white" : "bg-rose-100 text-rose-700"}`}>❌ متوجه نشدم</button>
-            </div>
-            {showListenFa && (
-              <p className="text-xs text-slate-600 mt-2 leading-6">ترجمه: {HERO_LISTENING[lesson.id].fa}</p>
-            )}
-            {listenNote && <p className="mt-2 text-xs font-bold text-slate-600 leading-6">{listenNote}</p>}
-          </div>
-        )}
       </section>
 
       <section>
@@ -192,18 +159,8 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
 
       <section>
         <h3 className="font-black text-sm mb-2">📝 آزمون کوتاه</h3>
-        {round.mode === "weak" && (
-          <p className="mb-2 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-6">
-            🔁 حالت مرور: طبق کارنامهٔ این درس ضعیف هستی، پس سؤال‌های ساده‌تر اول آمدند. با پاسخ‌های درست در دورهای بعد، آزمون سخت‌تر می‌شود.
-          </p>
-        )}
-        {round.mode === "strong" && (
-          <p className="mb-2 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 leading-6">
-            🔥 حالت چالش: طبق کارنامهٔ این درس قوی هستی، پس سؤال‌های سخت‌تر اول آمدند.
-          </p>
-        )}
         <div className="space-y-3">
-          {round.qs.map((q, i) => {
+          {quizQuestions.map((q, i) => {
             const p = picked[i];
             return (
               <div key={i} className="rounded-2xl border p-3">
@@ -225,18 +182,25 @@ function LessonView({ lesson, weak, done, note, stat, onDone, onQuizDone }: { le
           })}
         </div>
         {quizPicked > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <p className="text-sm font-black text-indigo-700">نتیجهٔ آزمون: {faNum(quizCorrect)} از {faNum(round.qs.length)} درست</p>
-            {quizPicked === round.qs.length && (
-              <button onClick={restartQuiz} className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-black">🔄 آزمون دوباره</button>
-            )}
+          <div className="mt-3 space-y-2">
+            <p className="text-sm font-black text-indigo-700">نتیجهٔ آزمون: {faNum(quizCorrect)} از {faNum(lesson.quiz.length)} درست</p>
+            <button
+              onClick={() => {
+                setQuizRestartTriggered(true);
+                setPicked({});
+              }}
+              className="text-xs font-black bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-xl border border-indigo-200 hover:bg-indigo-200 transition-colors"
+            data-testid="hero-quiz-restart"
+            >
+              🔁 آزمون دوباره
+            </button>
           </div>
         )}
       </section>
 
-      {note && <p className="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2">{note}</p>}
+      {note && <p data-testid="hero-review-note" className="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2">{note}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <button onClick={onDone} className={`px-4 py-2 rounded-xl text-sm font-black ${done ? "bg-emerald-100 text-emerald-700" : "bg-indigo-600 text-white"}`}>
+        <button data-testid="hero-lesson-complete" onClick={onDone} className={`px-4 py-2 rounded-xl text-sm font-black ${done ? "bg-emerald-100 text-emerald-700" : "bg-indigo-600 text-white"}`}>
           {done ? "✅ این درس را کامل کردی (برای لغو کلیک کن)" : "درس را کامل کردم ✓"}
         </button>
       </div>
@@ -284,7 +248,6 @@ function LevelExam({ level, onPass, onClose }: { level: HeroLevel; onPass: () =>
 export default function ZeroToHeroPage() {
   const [progress, setProgress] = useState<Progress>({});
   const [stats, setStats] = useState<Stats>({});
-  const [statsLoaded, setStatsLoaded] = useState(false);
   const [unlocked, setUnlocked] = useState<HeroLevel[]>(["A1"]);
   const [level, setLevel] = useState<HeroLevel>("A1");
   const [activeId, setActiveId] = useState(HERO_LESSONS[0].id);
@@ -297,21 +260,15 @@ export default function ZeroToHeroPage() {
   useEffect(() => {
     setProgress(readJson<Progress>(KEY, {}));
     setStats(readJson<Stats>(STATS_KEY, {}));
-    setStatsLoaded(true);
     const p = readJson<Progress>(KEY, {});
     const stored = readJson<HeroLevel[]>(UNLOCK_KEY, ["A1"]);
     const keep: HeroLevel[] = Array.isArray(stored) && stored.length ? stored : ["A1"];
     // کاربرانی که از قبل درس‌هایی را کامل کرده‌اند نباید دسترسی سطح‌هایشان را از دست بدهند.
     // سطح بعد فقط با آزمون پایان سطح (یا دسترسی ذخیره‌شدهٔ قبلی) باز می‌شود.
     const derived = new Set<HeroLevel>(["A1", ...keep]);
-    HERO_LEVELS.forEach((lv, i) => {
+    HERO_LEVELS.forEach((lv) => {
       const ls = HERO_LESSONS.filter((l) => l.level === lv.level);
       if (ls.some((l) => p[l.id])) derived.add(lv.level);
-      // سطح بعد فقط وقتی از پیشرفت قدیمی باز شود که همهٔ درس‌های این سطح کامل شده باشند.
-      if (ls.length > 0 && ls.every((l) => p[l.id])) {
-        const next = HERO_LEVELS[i + 1]?.level;
-        if (next) derived.add(next);
-      }
     });
     const merged = HERO_LEVELS.map((lv) => lv.level).filter((lv) => derived.has(lv));
     setUnlocked(merged);
@@ -321,6 +278,8 @@ export default function ZeroToHeroPage() {
   const goalLevels = GOALS.find((g) => g.id === goal)?.levels ?? GOALS[0].levels;
   const lessons = HERO_LESSONS.filter((l) => l.level === level && goalLevels.includes(l.level));
   const active = HERO_LESSONS.find((l) => l.id === activeId) ?? HERO_LESSONS[0];
+  const askedQuestions = readHeroAsked()[active.id] ?? [];
+  const quizQuestions = adaptiveLessonQuiz(active, stats[active.id], askedQuestions);
   const doneCount = HERO_LESSONS.filter((l) => progress[l.id]).length;
   const levelLessons = HERO_LESSONS.filter((l) => l.level === level);
   const levelDone = levelLessons.every((l) => progress[l.id]);
@@ -348,8 +307,9 @@ export default function ZeroToHeroPage() {
     }
   }
 
-  function quizDone(lesson: HeroLesson, correct: number, total: number, wrongs: { q: string; wrong: string; right: string }[]) {
-    const next = { ...stats, [lesson.id]: recordQuizStat(stats[lesson.id], correct, total) };
+  function quizDone(lesson: HeroLesson, correct: number, total: number, wrongs: { q: string; wrong: string; right: string }[], questions: HeroQuiz[]) {
+    recordHeroAsked(lesson, questions);
+    const next = { ...stats, [lesson.id]: { correct, total, at: Date.now() } };
     setStats(next);
     try { localStorage.setItem(STATS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
     if (wrongs.length) {
@@ -375,11 +335,12 @@ export default function ZeroToHeroPage() {
   // پیشنهاد امروز: درس ناتمام، اولویت با درس‌هایی که آزمونشان ضعیف بوده.
   const nextLesson = useMemo(() => {
     const pool = HERO_LESSONS.filter((l) => unlocked.includes(l.level) && !progress[l.id]);
-    const weak = pool.find((l) => quizMode(stats[l.id]) === "weak");
+    const weak = pool.find((l) => stats[l.id] && stats[l.id].correct < stats[l.id].total);
     return weak ?? pool[0] ?? null;
   }, [progress, unlocked, stats]);
 
-  const weakLessons = Object.values(stats).filter((s) => quizMode(s) === "weak").length;
+  const weakLessons = Object.values(stats).filter((s) => s.correct < s.total).length;
+  const mastery = useMemo(() => HERO_LESSONS.filter((l) => unlocked.includes(l.level)).map((l) => ({ lesson: l, mode: quizMode(stats[l.id]) })), [unlocked, stats]);
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
@@ -414,7 +375,7 @@ export default function ZeroToHeroPage() {
       )}
 
       {(() => {
-        const week = Object.values(stats).filter((s) => Date.now() - (s.at ?? 0) < 7 * 86400000);
+        const week = Object.values(stats).filter((s) => Date.now() - s.at < 7 * 86400000);
         if (!week.length) return null;
         const c = week.reduce((n, s) => n + s.correct, 0);
         const t = week.reduce((n, s) => n + s.total, 0);
@@ -428,6 +389,22 @@ export default function ZeroToHeroPage() {
           </div>
         );
       })()}
+
+      {mastery.length > 0 && (
+        <div className="rounded-3xl border bg-white p-4 mb-6">
+          <p className="font-black text-xs text-indigo-700 mb-2">📊 تسلط درس‌ها</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {mastery.map(({ lesson, mode }) => (
+              <div key={lesson.id} className="rounded-xl border p-2 text-xs">
+                <span className={`font-black ${mode === "weak" ? "text-rose-700" : mode === "strong" ? "text-emerald-700" : "text-slate-500"}`}>
+                  {mode === "weak" ? "ضعیف" : mode === "strong" ? "قوی" : "—"}
+                </span>
+                <span className="block mt-0.5 font-en text-[10px] text-slate-500">{lesson.titleEn}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-wrap justify-center gap-2 mb-4">
         {HERO_LEVELS.map((lv) => {
@@ -467,9 +444,12 @@ export default function ZeroToHeroPage() {
               <button onClick={() => setExamOpen(true)} className="w-full rounded-2xl bg-amber-500 text-white p-3 text-sm font-black">🏅 آزمون پایان سطح {level}</button>
             )}
           </div>
-          {statsLoaded ? <LessonView key={active.id} lesson={active} weak={quizMode(stats[active.id]) === "weak"} done={!!progress[active.id]} note={reviewNote} stat={stats[active.id]} onDone={() => toggleDone(active.id)} onQuizDone={(c, t, w) => quizDone(active, c, t, w)} /> : <div className="text-sm text-slate-500 text-center py-8">در حال بارگذاری آزمون...</div>}
+          <LessonView lesson={active} quizQuestions={quizQuestions} weak={!!stats[active.id] && stats[active.id].correct < stats[active.id].total} done={!!progress[active.id]} note={reviewNote} onDone={() => toggleDone(active.id)} onQuizDone={(c, t, w, qs) => quizDone(active, c, t, w, qs)} />
         </div>
       )}
+      <div className="mt-6 flex justify-center">
+        <BackupRestore />
+      </div>
     </div>
   );
 }
