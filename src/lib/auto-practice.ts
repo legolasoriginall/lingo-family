@@ -13,17 +13,23 @@ export function buildVocabQuiz(vocab: VocabItem[]): AutoQ[] {
   const out: AutoQ[] = [];
   vocab.forEach((v, i) => {
     const othersFa = pickOthers(vocab, 3, i).map((x) => x.fa);
-    out.push({
-      kind: "تکمیلی • واژه", qEn: `What does "${v.wordEn}" mean?`, qFa: `معنی «${v.wordEn}» چیست؟`,
-      options: shuffle([v.fa, ...othersFa]), answer: 0, explainFa: `${v.wordEn} یعنی ${v.fa}.`,
-    });
-    out[out.length - 1].answer = out[out.length - 1].options.indexOf(v.fa);
+    const faWrongs = Array.from(new Set(othersFa.filter((x) => x !== v.fa))).slice(0, 3);
+    const faOptions = shuffle([v.fa, ...faWrongs]);
+    if (faOptions.length >= 2) {
+      out.push({
+        kind: "تکمیلی • واژه", qEn: `What does \"${v.wordEn}\" mean?`, qFa: `معنی «${v.wordEn}» چیست؟`,
+        options: faOptions, answer: faOptions.indexOf(v.fa), explainFa: `${v.wordEn} یعنی ${v.fa}.`,
+      });
+    }
     const othersEn = pickOthers(vocab, 3, i).map((x) => x.wordEn);
-    const opts = shuffle([v.wordEn, ...othersEn]);
-    out.push({
-      kind: "تکمیلی • واژه", qEn: `How do you say «${v.fa}» in English?`, qFa: `«${v.fa}» به انگلیسی؟`,
-      options: opts, answer: opts.indexOf(v.wordEn), explainFa: `${v.fa} یعنی ${v.wordEn}. مثال: ${v.exampleEn}`,
-    });
+    const enWrongs = Array.from(new Set(othersEn.filter((x) => x !== v.wordEn))).slice(0, 3);
+    const enOptions = shuffle([v.wordEn, ...enWrongs]);
+    if (enOptions.length >= 2) {
+      out.push({
+        kind: "تکمیلی • واژه", qEn: `How do you say «${v.fa}» in English?`, qFa: `«${v.fa}» به انگلیسی؟`,
+        options: enOptions, answer: enOptions.indexOf(v.wordEn), explainFa: `${v.fa} یعنی ${v.wordEn}. مثال: ${v.exampleEn}`,
+      });
+    }
   });
   return shuffle(out).slice(0, 10);
 }
