@@ -9,6 +9,7 @@ const ENDPOINT_KEY = "lf_sync_endpoint";
 const TOKEN_KEY = "lf_sync_token";
 const LAST_SYNC_KEY = "lf_sync_last";
 const UID_KEY = "lf_sync_uid";
+const CHOICE_KEY = "lf_sync_choice";
 const SNAPSHOT_VERSION = 2;
 
 export function getSyncConfig(): { endpoint: string; token: string } {
@@ -28,7 +29,19 @@ export function setSyncConfig(endpoint: string, token: string): void {
     else localStorage.removeItem(ENDPOINT_KEY);
     if (token) localStorage.setItem(TOKEN_KEY, token.trim());
     else localStorage.removeItem(TOKEN_KEY);
+    // Remember that the user (or auto-default) has made a sync choice.
+    // This prevents CloudSync from re-enabling the default endpoint after disable.
+    localStorage.setItem(CHOICE_KEY, "1");
   } catch {}
+}
+
+/** True once a sync choice was made (configured or explicitly disabled). */
+export function hasSyncConfigChoice(): boolean {
+  try {
+    return localStorage.getItem(CHOICE_KEY) === "1";
+  } catch {
+    return false;
+  }
 }
 
 export function isSyncConfigured(): boolean {
@@ -65,7 +78,7 @@ export function collectSnapshot(): ProgressSnapshot {
       const k = localStorage.key(i);
       if (k && k.startsWith("lf_")) {
         // Exclude sync bookkeeping keys from the payload.
-        if (k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY || k === UID_KEY) continue;
+        if (k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY || k === UID_KEY || k === CHOICE_KEY) continue;
         const v = localStorage.getItem(k);
         if (v !== null) store[k] = v;
       }
@@ -79,7 +92,7 @@ export function applySnapshot(snap: ProgressSnapshot): boolean {
   try {
     for (const [k, v] of Object.entries(snap.store)) {
       if (!k.startsWith("lf_")) continue;
-      if (k === UID_KEY || k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY) continue;
+      if (k === UID_KEY || k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY || k === CHOICE_KEY) continue;
       if (typeof v === "string") localStorage.setItem(k, v);
       else if (v !== null) localStorage.setItem(k, JSON.stringify(v));
     }
@@ -101,7 +114,7 @@ export function mergeSnapshot(snap: ProgressSnapshot): boolean {
   try {
     for (const [k, v] of Object.entries(snap.store)) {
       if (!k.startsWith("lf_")) continue;
-      if (k === UID_KEY || k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY) continue;
+      if (k === UID_KEY || k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY || k === CHOICE_KEY) continue;
       if (k === "lf_core_known") {
         let local: string[] = [];
         try { local = JSON.parse(localStorage.getItem(k) || "[]"); } catch {}

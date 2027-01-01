@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PAGES_EXPORT } from "@/lib/asset";
-import { getSyncConfig, setSyncConfig, isSyncConfigured, syncNow, getLastSyncAt, getSyncUid, setSyncUid } from "@/lib/sync";
+import { getSyncConfig, setSyncConfig, isSyncConfigured, syncNow, getLastSyncAt, getSyncUid, setSyncUid, hasSyncConfigChoice } from "@/lib/sync";
 
 export function CloudSync() {
   const [endpoint, setEndpoint] = useState("");
@@ -16,6 +16,12 @@ export function CloudSync() {
   useEffect(() => {
     const cfg = getSyncConfig();
     let ep = cfg.endpoint;
+    // Default to the built-in backend in dev, but only if the user has never
+    // configured or disabled sync. Once disabled, the choice persists.
+    if (!ep && !PAGES_EXPORT && !hasSyncConfigChoice()) {
+      ep = "/api/sync";
+      setSyncConfig(ep, cfg.token);
+    }
     setEndpoint(ep);
     setToken(cfg.token);
     setLast(getLastSyncAt());

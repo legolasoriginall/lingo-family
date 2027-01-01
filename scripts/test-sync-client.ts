@@ -17,6 +17,7 @@ try { Object.defineProperty(globalThis, "navigator", { value: { onLine: false },
 import {
   setSyncConfig, setSyncUid, isSyncConfigured,
   pushProgress, pullProgress, collectSnapshot, mergeSnapshot,
+  hasSyncConfigChoice,
 } from "../src/lib/sync";
 
 describe("sync client", () => {
@@ -44,6 +45,15 @@ describe("sync client", () => {
     assert.equal(isSyncConfigured(), false);
     assert.equal(await pushProgress(), false);
     assert.equal(await pullProgress(), false);
+  });
+
+  test("disable persists: choice stays set after endpoint is cleared", () => {
+    assert.equal(hasSyncConfigChoice(), false);
+    setSyncConfig("http://localhost/api/sync", "");
+    assert.equal(hasSyncConfigChoice(), true);
+    setSyncConfig("", "");
+    assert.equal(hasSyncConfigChoice(), true);
+    assert.equal(isSyncConfigured(), false);
   });
 
   test("collectSnapshot excludes sync bookkeeping keys", () => {
