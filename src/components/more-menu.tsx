@@ -1,9 +1,11 @@
 "use client";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 type Item = { href: string; label: string };
+
+export type MoreGroup = { title: string; items: Item[] };
 
 const MemoItem = memo(function MemoItem({ item, onClose }: { item: Item; onClose: () => void }) {
   return (
@@ -18,19 +20,17 @@ const MemoItem = memo(function MemoItem({ item, onClose }: { item: Item; onClose
   );
 });
 
-/** Desktop "بیشتر" dropdown.
- *  Opens on hover (mouse) and on click/tap, and closes on Escape, outside click,
- *  link click or route change. The panel is anchored with `inset-inline-end` so
- *  it never leaves the viewport in an RTL layout.
- *  Visibility is driven only by state: the old CSS `group-hover` rule kept the
- *  panel visible after the user closed it or navigated, covering the page below. */
-export default function MoreMenu({ items }: { items: Item[] }) {
+export default function MoreMenu({ groups }: { groups: MoreGroup[] }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   const btnRef = useRef<HTMLButtonElement>(null);
   const hoverRef = useRef(false);
   const pathname = usePathname();
+  const [q, setQ] = useState("");
+  const [openGroups, setOpenGroups] = useState<Set<string>>(
+    () => new Set(groups.length ? [groups[0].title] : []),
+  );
 
   // Close when the route changes (e.g. browser back/forward).
   useEffect(() => {
@@ -56,6 +56,23 @@ export default function MoreMenu({ items }: { items: Item[] }) {
     };
   }, [open]);
 
+  const toggleGroup = useCallback((title: string) => {
+    setOpenGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(title)) next.delete(title);
+      else next.add(title);
+      return next;
+    });
+  }, []);
+
+  const query = q.trim();
+  const filtered = useMemo(() => {
+    if (!query) return null;
+    const out: Item[] = [];
+    for (const g of groups) for (const it of g.items) if (it.label.includes(query)) out.push(it);
+    return out;
+  }, [groups, query]);
+
   return (
     <div
       ref={wrapRef}
@@ -77,7 +94,6 @@ export default function MoreMenu({ items }: { items: Item[] }) {
         ref={btnRef}
         type="button"
         onClick={() => {
-          // با ماوس، باز شدن با hover انجام شده؛ کلیک نباید همان لحظه ببندد.
           if (hoverRef.current) { setOpen(true); return; }
           setOpen((v) => !v);
         }}
@@ -92,10 +108,52 @@ export default function MoreMenu({ items }: { items: Item[] }) {
           className="absolute top-full pt-2 z-50"
           style={{ insetInlineEnd: 0 }}
         >
-          <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-[min(27rem,calc(100vw-2rem))] text-right grid grid-cols-2 gap-0.5 max-h-[70vh] overflow-y-auto overscroll-contain scrollbar-cute" style={{ contentVisibility: "auto", containIntrinsicSize: "0 200px" }}>
-            {items.map((it) => (
-              <MemoItem key={it.href} item={it} onClose={close} />
-            ))}
+          <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-[min(27rem,calc(100vw-2rem))] text-right max-h-[70vh] overflow-y-auto overscroll-contain scrollbar-cute" style={{ contentVisibility: "auto", containIntrinsicSize: "0 200px" }}>
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="جست‌وجو در ابزارها…"
+              className="w-full mb-2 px-3 py-2 rounded-xl border border-indigo-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              aria-label="جست‌وجو در ابزارها"
+            />
+            {filtered ? (
+              filtered.length ? (
+                <div className="grid grid-cols-2 gap-0.5">
+                  {filtered.map((it) => (
+                    <MemoItem key={it.href} item={it} onClose={close} />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center text-sm text-slate-400 py-6">نتیجه‌ای یافت نشد.</p>
+              )
+            ) : (
+              <div className="space-y-1">
+                {groups.map((g) => {
+                  const isOpen = openGroups.has(g.title);
+                  return (
+                    <section key={g.title} className="rounded-xl overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => toggleGroup(g.title)}
+                        aria-expanded={isOpen}
+                        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm font-black text-indigo-700 bg-indigo-50/60 rounded-xl"
+                      >
+                        <span>{g.title}</span>
+                        <span className="text-[11px] text-slate-400">{isOpen ? "▾" : "▸"} {g.items.length}</span>
+                      </button>
+                      {isOpen && (
+                        <div className="grid grid-cols-2 gap-0.5 p-1">
+                          {g.items.map((it) => (
+                            <MemoItem key={it.href} item={it} onClose={close} />
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}

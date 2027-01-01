@@ -171,6 +171,66 @@ const MOBILE_NAV_ITEMS = [
   { href: "/dialogues", label: "💬 مکالمه‌های کوتاه", tone: "bg-lime-50 text-lime-900" },
 ];
 
+const MENU_CATEGORIES = [
+  "تمرین روزانه",
+  "گرامر",
+  "واژگان",
+  "مهارت‌ها",
+  "برنامه و پیشرفت",
+  "ابزارها و منابع",
+];
+
+const DAILY_SET = new Set([
+  "/daily", "/gap-fill", "/transform", "/error-log", "/mock-exam", "/translate",
+  "/plan", "/journey", "/beginner", "/kids", "/coloring", "/video-lessons",
+  "/can-do", "/roadmap", "/speaking", "/listening-comprehension", "/dictation",
+  "/study-planner",
+]);
+const GRAMMAR_SET = new Set([
+  "/tenses", "/irregular", "/phrasal-verbs", "/confusing-words", "/collocations",
+  "/prepositions", "/linking-words", "/verb-patterns", "/sentence-builders",
+  "/word-formation", "/spelling", "/minimal-pairs", "/homophones", "/us-vs-uk",
+  "/connected-speech", "/writing-templates", "/mistakes", "/grammar", "/tips",
+  "/strategies", "/functions", "/stress", "/wh-questions", "/adjectives",
+  "/dialogues", "/academic-words",
+]);
+const VOCAB_SET = new Set([
+  "/core-words", "/phrases", "/idioms", "/vocabulary", "/situations", "/small-talk",
+]);
+const SKILLS_SET = new Set([
+  "/reading", "/writing", "/writing-check", "/listening", "/review", "/pronunciation",
+  "/phonics",
+]);
+const PLAN_SET = new Set([
+  "/progress", "/placement", "/course", "/worksheets",
+]);
+
+function catOf(href: string): string {
+  if (DAILY_SET.has(href)) return "تمرین روزانه";
+  if (GRAMMAR_SET.has(href)) return "گرامر";
+  if (VOCAB_SET.has(href)) return "واژگان";
+  if (SKILLS_SET.has(href)) return "مهارت‌ها";
+  if (PLAN_SET.has(href)) return "برنامه و پیشرفت";
+  return "ابزارها و منابع";
+}
+
+type AnyItem = { href: string; label: string; tone?: string };
+function toGroups<T extends AnyItem>(items: T[]): { title: string; items: T[] }[] {
+  const buckets = new Map<string, T[]>();
+  for (const c of MENU_CATEGORIES) buckets.set(c, []);
+  for (const it of items) {
+    const c = catOf(it.href);
+    if (!buckets.has(c)) buckets.set(c, []);
+    buckets.get(c)!.push(it);
+  }
+  return MENU_CATEGORIES
+    .filter((c) => (buckets.get(c)?.length ?? 0) > 0)
+    .map((c) => ({ title: c, items: buckets.get(c)! }));
+}
+
+const MORE_MENU_GROUPS = toGroups(MORE_MENU_ITEMS);
+const MOBILE_NAV_GROUPS = toGroups(MOBILE_NAV_ITEMS);
+
 function Nav() {
   return (
     <header className="sticky top-0 z-50 glass border-b border-white/60 shadow-[0_8px_30px_-12px_rgba(79,70,229,.25)]">
@@ -191,7 +251,7 @@ function Nav() {
           <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/dictionary">📖 دیکشنری</Link>
           <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/placement">🎯 تعیین سطح</Link>
           <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/progress">📊 پیشرفت</Link>
-          <MoreMenu items={MORE_MENU_ITEMS} />
+          <MoreMenu groups={MORE_MENU_GROUPS} />
           <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/search">🔍 جست‌وجو</Link>
           <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/phonics">🔤 فونیکس</Link>
           <Link className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-700" href="/pronunciation">🔊 تلفظ</Link>
@@ -204,7 +264,7 @@ function Nav() {
           <Link href="/books" className="hidden sm:inline-flex items-center min-h-11 px-4 py-2.5 rounded-2xl btn-magic text-white text-sm font-black">شروع یادگیری ✨</Link>
         </div>
       </div>
-      <MobileNav items={MOBILE_NAV_ITEMS} />
+      <MobileNav groups={MOBILE_NAV_GROUPS} />
     </header>
   );
 }

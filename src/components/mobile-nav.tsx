@@ -1,9 +1,11 @@
 "use client";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 type Item = { href: string; label: string; tone: string };
+
+export type NavGroup = { title: string; items: Item[] };
 
 const MemoItem = memo(function MemoItem({ item, onClose }: { item: Item; onClose: () => void }) {
   return (
@@ -18,15 +20,16 @@ const MemoItem = memo(function MemoItem({ item, onClose }: { item: Item; onClose
   );
 });
 
-/** Mobile navigation: a toggle button + a real dropdown panel.
- *  Replaces the old horizontally-scrolling strip, whose partially visible links
- *  were untappable and whose taps scrolled the page instead of navigating. */
-export default function MobileNav({ items }: { items: Item[] }) {
+export default function MobileNav({ groups }: { groups: NavGroup[] }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const close = useCallback(() => setOpen(false), []);
+  const [q, setQ] = useState("");
+  const [openGroups, setOpenGroups] = useState<Set<string>>(
+    () => new Set(groups.length ? [groups[0].title] : []),
+  );
 
   // Close on route change (links also close it directly).
   useEffect(() => {
@@ -63,6 +66,23 @@ export default function MobileNav({ items }: { items: Item[] }) {
     };
   }, [open]);
 
+  const toggleGroup = useCallback((title: string) => {
+    setOpenGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(title)) next.delete(title);
+      else next.add(title);
+      return next;
+    });
+  }, []);
+
+  const query = q.trim();
+  const filtered = useMemo(() => {
+    if (!query) return null;
+    const out: Item[] = [];
+    for (const g of groups) for (const it of g.items) if (it.label.includes(query)) out.push(it);
+    return out;
+  }, [groups, query]);
+
   return (
     <div ref={wrapRef} className="md:hidden border-t border-indigo-50">
       <button
@@ -91,11 +111,51 @@ export default function MobileNav({ items }: { items: Item[] }) {
             id="mobile-nav-panel"
             className="absolute inset-x-0 top-0 z-10 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain scrollbar-cute border-t border-indigo-50 bg-white shadow-xl"
           >
-            <nav aria-label="فهرست ابزارها" className="grid grid-cols-2 gap-1.5 p-3" style={{ contentVisibility: "auto", containIntrinsicSize: "0 400px" }}>
-              {items.map((it) => (
-                <MemoItem key={it.href} item={it} onClose={close} />
-              ))}
-            </nav>
+            <div className="p-3 space-y-2" style={{ contentVisibility: "auto", containIntrinsicSize: "0 400px" }}>
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="جست‌وجو در ابزارها…"
+                className="w-full min-h-10 px-3 py-2 rounded-xl border border-indigo-100 text-[13px] font-bold focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                aria-label="جست‌وجو در ابزارها"
+              />
+              {filtered ? (
+                filtered.length ? (
+                  <nav aria-label="نتایج جست‌وجو" className="grid grid-cols-2 gap-1.5">
+                    {filtered.map((it) => (
+                      <MemoItem key={it.href} item={it} onClose={close} />
+                    ))}
+                  </nav>
+                ) : (
+                  <p className="text-center text-[13px] text-slate-400 py-6">نتیجه‌ای یافت نشد.</p>
+                )
+              ) : (
+                groups.map((g) => {
+                  const isOpen = openGroups.has(g.title);
+                  return (
+                    <section key={g.title} className="rounded-2xl border border-indigo-50 overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => toggleGroup(g.title)}
+                        aria-expanded={isOpen}
+                        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-[13px] font-black text-indigo-700 bg-indigo-50/60"
+                      >
+                        <span>{g.title}</span>
+                        <span className="text-[11px] text-slate-400">{isOpen ? "▾" : "▸"} {g.items.length}</span>
+                      </button>
+                      {isOpen && (
+                        <nav aria-label={g.title} className="grid grid-cols-2 gap-1.5 p-2">
+                          {g.items.map((it) => (
+                            <MemoItem key={it.href} item={it} onClose={close} />
+                          ))}
+                        </nav>
+                      )}
+                    </section>
+                  );
+                })
+              )}
+            </div>
           </div>
         </div>
       )}
