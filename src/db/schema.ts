@@ -105,6 +105,13 @@ export const placementResults = pgTable("placement_results", {
   createdAt: timestamp("created_at").defaultNow(),
 }, (t) => [index("placement_results_profile_idx").on(t.profileId)]);
 
+export const syncSnapshots = pgTable("sync_snapshots", {
+  id: serial("id").primaryKey(),
+  uid: text("uid").notNull().unique(),
+  snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (t) => [index("sync_snapshots_uid_idx").on(t.uid)]);
+
 export const wordProgress = pgTable("word_progress", {
   id: serial("id").primaryKey(),
   profileId: integer("profile_id"),

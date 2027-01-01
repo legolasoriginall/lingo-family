@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PAGES_EXPORT } from "@/lib/asset";
 import { getSyncConfig, setSyncConfig, isSyncConfigured, syncNow, getLastSyncAt } from "@/lib/sync";
 
 export function CloudSync() {
@@ -12,7 +13,13 @@ export function CloudSync() {
 
   useEffect(() => {
     const cfg = getSyncConfig();
-    setEndpoint(cfg.endpoint);
+    let ep = cfg.endpoint;
+    // In server (non-export) mode, default to the built-in minimal backend.
+    if (!ep && !PAGES_EXPORT) {
+      ep = "/api/sync";
+      setSyncConfig(ep, cfg.token);
+    }
+    setEndpoint(ep);
     setToken(cfg.token);
     setLast(getLastSyncAt());
   }, []);
