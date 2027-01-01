@@ -89,6 +89,28 @@ describe("sync api (in-memory)", () => {
     assert.equal((await after.json()).snapshot.at, "2027-01-03T00:00:00.000Z");
   });
 
+  test("PUT merges progress from concurrent snapshots instead of overwriting", async () => {
+    await PUT(put("m1", "tok", {
+      app: "lingo-family", v: 2, at: "2027-01-01T00:00:00.000Z",
+      store: {
+        lf_core_known: JSON.stringify(["apple"]),
+        lf_done: JSON.stringify({ "101": { score: 2, total: 5 } }),
+        lf_theme: "dark",
+      },
+    }));
+    await PUT(put("m1", "tok", {
+      app: "lingo-family", v: 2, at: "2027-01-01T00:00:01.000Z",
+      store: {
+        lf_core_known: JSON.stringify(["banana"]),
+        lf_done: JSON.stringify({ "101": { score: 4, total: 5 } }),
+      },
+    }));
+    const body = await (await GET(get("m1", "tok"))).json();
+    assert.deepEqual(JSON.parse(body.snapshot.store.lf_core_known).sort(), ["apple", "banana"]);
+    assert.equal(JSON.parse(body.snapshot.store.lf_done)["101"].score, 4);
+    assert.equal(body.snapshot.store.lf_theme, undefined); // settings follow the incoming snapshot
+  });
+
   test("shared SYNC_TOKEN: only the server token is accepted", async () => {
     process.env.SYNC_TOKEN = "server-secret";
 

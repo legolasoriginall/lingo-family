@@ -6,6 +6,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { syncSnapshots } from "@/db/schema";
+import { mergeSnapshotStores } from "@/lib/sync-merge";
 
 type Entry = { snapshot: unknown; token: string | null; updatedAt: string };
 
@@ -141,10 +142,11 @@ export async function PUT(req: Request) {
       }
       const now = new Date();
       if (existing) {
+        const merged = mergeSnapshotStores(existing.snapshot, snapshot);
         await db
           .update(syncSnapshots)
           .set({
-            snapshot: snapshot as Record<string, unknown>,
+            snapshot: merged as Record<string, unknown>,
             updatedAt: now,
             token: existing.token ?? (token || null),
           })
@@ -167,6 +169,7 @@ export async function PUT(req: Request) {
   if (!isAuthorized(token, existing?.token)) {
     return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: cors });
   }
-  memStore.set(uid, { snapshot, token: existing?.token ?? (token || null), updatedAt: new Date().toISOString() });
+  const merged = existing ? mergeSnapshotStores(existing.snapshot, snapshot) : snapshot;
+  memStore.set(uid, { snapshot: merged, token: existing?.token ?? (token || null), updatedAt: new Date().toISOString() });
   return Response.json({ ok: true }, { headers: cors });
 }

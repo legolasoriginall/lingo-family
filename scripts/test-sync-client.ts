@@ -190,4 +190,120 @@ describe("sync client", () => {
     const merged = JSON.parse(localStorage.getItem("lf_core_known")!);
     assert.deepEqual(merged.sort(), ["apple", "banana"]);
   });
+
+  test("three-way merge keeps edits made on different keys on two devices", () => {
+    localStorage.setItem("lf_sync_base", JSON.stringify({ lf_theme: "light", lf_accent: "en-US" }));
+    localStorage.setItem("lf_theme", "dark");
+    localStorage.setItem("lf_accent", "en-US");
+    const snap: any = {
+      app: "lingo-family", v: 2, at: new Date().toISOString(),
+      store: { lf_theme: "light", lf_accent: "en-GB" },
+    };
+    mergeSnapshot(snap);
+    assert.equal(localStorage.getItem("lf_theme"), "dark");
+    assert.equal(localStorage.getItem("lf_accent"), "en-GB");
+  });
+
+  test("three-way merge applies a remote delete only when local did not change", () => {
+    localStorage.setItem("lf_sync_base", JSON.stringify({ lf_a: "1", lf_b: "2" }));
+    localStorage.setItem("lf_a", "1");
+    localStorage.setItem("lf_b", "changed");
+    mergeSnapshot({ app: "lingo-family", v: 2, at: new Date().toISOString(), store: {} });
+    assert.equal(localStorage.getItem("lf_a"), null);
+    assert.equal(localStorage.getItem("lf_b"), "changed");
+  });
+
+  test("mergeSnapshot adds daily XP and profile XP growth from both devices over the base", () => {
+    localStorage.setItem("lf_sync_base", JSON.stringify({
+      lf_daily: JSON.stringify({ "2027-01-01": 10 }),
+      lf_profile: JSON.stringify({ name: "Ali", emoji: "🦊", xp: 100, streak: 3, lastDay: "2027-01-01" }),
+    }));
+    localStorage.setItem("lf_daily", JSON.stringify({ "2027-01-01": 15 }));
+    localStorage.setItem("lf_profile", JSON.stringify({ name: "Reza", emoji: "🦊", xp: 110, streak: 4, lastDay: "2027-01-02" }));
+    const snap: any = {
+      app: "lingo-family", v: 2, at: new Date().toISOString(),
+      store: {
+        lf_daily: JSON.stringify({ "2027-01-01": 12 }),
+        lf_profile: JSON.stringify({ name: "Ali", emoji: "🦊", xp: 105, streak: 5, lastDay: "2027-01-03" }),
+      },
+    };
+    mergeSnapshot(snap);
+    assert.equal(JSON.parse(localStorage.getItem("lf_daily")!)["2027-01-01"], 17);
+    const profile = JSON.parse(localStorage.getItem("lf_profile")!);
+    assert.equal(profile.xp, 115);
+    assert.equal(profile.name, "Reza");
+    assert.equal(profile.streak, 5);
+    assert.equal(profile.lastDay, "2027-01-03");
+  });
+
+  test("mergeSnapshot merges done scores, missions, learner counters and error logs", () => {
+    const base = {
+      lf_done: JSON.stringify({ "101": { score: 3, total: 5 } }),
+      lf_missions: JSON.stringify({ m1: true }),
+      lf_mission_checks: JSON.stringify({ m1: [0] }),
+      lf_learner_profile: JSON.stringify({ skills: { vocab: { total: 10, correct: 7, lastAt: "2027-01-01" } }, quizzes: 2, translations: 1, dictations: 0, recent: [] }),
+      lf_error_log: JSON.stringify([{ id: "e1", wrong: "a", right: "b", note: "", cat: "", created: 1, due: 1, box: 0, reviews: 1, mastered: false }]),
+    };
+    localStorage.setItem("lf_sync_base", JSON.stringify(base));
+    localStorage.setItem("lf_done", JSON.stringify({ "101": { score: 4, total: 5 }, "102": { score: 2, total: 5 } }));
+    localStorage.setItem("lf_missions", JSON.stringify({ m1: false, m2: true }));
+    localStorage.setItem("lf_mission_checks", JSON.stringify({ m1: [0, 1] }));
+    localStorage.setItem("lf_learner_profile", JSON.stringify({ skills: { vocab: { total: 13, correct: 9, lastAt: "2027-01-02" } }, quizzes: 3, translations: 1, dictations: 1, recent: [{ date: "2027-01-02", skill: "vocab", correct: 2, total: 3 }] }));
+    localStorage.setItem("lf_error_log", JSON.stringify([{ id: "e1", wrong: "a", right: "b", note: "", cat: "", created: 1, due: 1, box: 1, reviews: 2, mastered: false }]));
+    const snap: any = {
+      app: "lingo-family", v: 2, at: new Date().toISOString(),
+      store: {
+        lf_done: JSON.stringify({ "101": { score: 5, total: 5 }, "103": { score: 1, total: 5 } }),
+        lf_missions: JSON.stringify({ m1: true, m3: true }),
+        lf_mission_checks: JSON.stringify({ m1: [0], m2: [0] }),
+        lf_learner_profile: JSON.stringify({ skills: { vocab: { total: 11, correct: 8, lastAt: "2027-01-03" } }, quizzes: 3, translations: 2, dictations: 0, recent: [{ date: "2027-01-03", skill: "vocab", correct: 1, total: 2 }] }),
+        lf_error_log: JSON.stringify([{ id: "e2", wrong: "c", right: "d", note: "", cat: "", created: 2, due: 2, box: 0, reviews: 1, mastered: false }]),
+      },
+    };
+    mergeSnapshot(snap);
+    const done = JSON.parse(localStorage.getItem("lf_done")!);
+    assert.equal(done["101"].score, 5);
+    assert.equal(done["102"].score, 2);
+    assert.equal(done["103"].score, 1);
+    const missions = JSON.parse(localStorage.getItem("lf_missions")!);
+    assert.equal(missions.m1, false); // local uncheck stays; remote only changed other missions
+    assert.equal(missions.m2, true);
+    assert.equal(missions.m3, true);
+    const checks = JSON.parse(localStorage.getItem("lf_mission_checks")!);
+    assert.deepEqual(checks.m1.sort(), [0, 1]); // local changed m1
+    assert.deepEqual(checks.m2, [0]); // remote added m2
+    const profile = JSON.parse(localStorage.getItem("lf_learner_profile")!);
+    assert.equal(profile.quizzes, 4); // 2 base + 1 local + 1 remote
+    assert.equal(profile.translations, 2);
+    assert.equal(profile.dictations, 1);
+    assert.equal(profile.skills.vocab.total, 14); // 10 base + 3 local + 1 remote
+    assert.equal(profile.skills.vocab.correct, 10);
+    assert.equal(profile.recent.length, 2);
+    const errors = JSON.parse(localStorage.getItem("lf_error_log")!);
+    assert.equal(errors.length, 2);
+    assert.equal(errors.find((e: any) => e.id === "e1").reviews, 2);
+  });
+
+  test("syncNow saves the last synced state as the merge base", async () => {
+    try { Object.defineProperty(globalThis, "navigator", { value: { onLine: true }, writable: true, configurable: true }); } catch { (globalThis as any).navigator = { onLine: true }; }
+    setSyncConfig("http://localhost/api/sync", "tok");
+    localStorage.setItem("lf_sync_base", JSON.stringify({ lf_theme: "light" }));
+    localStorage.setItem("lf_theme", "dark");
+    const remote = { app: "lingo-family", v: 2, at: new Date().toISOString(), store: { lf_theme: "light" } };
+    const fakeFetch = async (_url: string, init?: RequestInit) => {
+      if (!init?.method || init.method === "GET") return new Response(JSON.stringify({ snapshot: remote }), { status: 200 });
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+    const prevFetch = globalThis.fetch;
+    globalThis.fetch = fakeFetch as typeof fetch;
+    try {
+      await syncNow();
+      const base = JSON.parse(localStorage.getItem("lf_sync_base")!);
+      assert.equal(base.lf_theme, "dark");
+      assert.ok(!("lf_sync_base" in base));
+      assert.ok(!("lf_sync_endpoint" in base));
+    } finally {
+      globalThis.fetch = prevFetch;
+    }
+  });
 });

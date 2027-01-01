@@ -1,3 +1,5 @@
+import { mergeStructuredValue } from "./sync-merge";
+
 export type ProgressSnapshot = {
   app: "lingo-family";
   v: number;
@@ -12,9 +14,48 @@ const UID_KEY = "lf_sync_uid";
 const CHOICE_KEY = "lf_sync_choice";
 const CODE_KEY = "lf_sync_code";
 const SECRET_KEY = "lf_sync_secret";
+const BASE_KEY = "lf_sync_base";
 const SNAPSHOT_VERSION = 2;
 // Keys that describe this device's sync identity and must not travel in a snapshot.
-const BOOKKEEPING = new Set([ENDPOINT_KEY, TOKEN_KEY, LAST_SYNC_KEY, UID_KEY, CHOICE_KEY, CODE_KEY, SECRET_KEY]);
+const BOOKKEEPING = new Set([ENDPOINT_KEY, TOKEN_KEY, LAST_SYNC_KEY, UID_KEY, CHOICE_KEY, CODE_KEY, SECRET_KEY, BASE_KEY]);
+
+type Store = Record<string, string>;
+
+function isDataKey(k: string): boolean {
+  return k.startsWith("lf_") && !BOOKKEEPING.has(k) && !k.startsWith("lf_sync_");
+}
+
+function readLocalStore(): Store {
+  const store: Store = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !isDataKey(k)) continue;
+      const v = localStorage.getItem(k);
+      if (v !== null) store[k] = v;
+    }
+  } catch {}
+  return store;
+}
+
+/** Last store that was confirmed on the server. Used for three-way merges. */
+function readBaseStore(): Store | null {
+  try {
+    const raw = localStorage.getItem(BASE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return parsed as Store;
+  } catch {
+    return null;
+  }
+}
+
+function saveBaseStore(store: Store): void {
+  try {
+    localStorage.setItem(BASE_KEY, JSON.stringify(store));
+  } catch {}
+}
 
 export function getSyncConfig(): { endpoint: string; token: string } {
   try {
@@ -173,19 +214,7 @@ export function getSyncAuthToken(): string {
 }
 
 export function collectSnapshot(): ProgressSnapshot {
-  const store: Record<string, string> = {};
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith("lf_")) {
-        // Exclude sync bookkeeping keys from the payload.
-        if (BOOKKEEPING.has(k)) continue;
-        const v = localStorage.getItem(k);
-        if (v !== null) store[k] = v;
-      }
-    }
-  } catch {}
-  return { app: "lingo-family", v: SNAPSHOT_VERSION, at: new Date().toISOString(), store };
+  return { app: "lingo-family", v: SNAPSHOT_VERSION, at: new Date().toISOString(), store: readLocalStore() };
 }
 
 function isValidSnapshot(snap: unknown): snap is ProgressSnapshot {
@@ -194,76 +223,52 @@ function isValidSnapshot(snap: unknown): snap is ProgressSnapshot {
   return typeof s.at === "string" && Number.isFinite(new Date(s.at).getTime());
 }
 
-function parseLocal<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function parseRemote<T>(value: unknown): T | null {
-  try {
-    const v = JSON.parse(typeof value === "string" ? value : JSON.stringify(value));
-    return v && typeof v === "object" ? (v as T) : null;
-  } catch {
-    return null;
-  }
-}
-
-type LeitnerEntry = { box: number; next: number; at?: number };
-
-/** Merge a remote snapshot into local storage instead of overwriting.
- *  - lf_core_known: union of arrays
- *  - lf_leitner: newest review per word wins (fallback: higher box)
- *  - lf_done: per-key higher score
- *  - other keys: remote wins only if remote is newer
+/** Merge a remote snapshot into local storage with a three-way merge.
+ *  - Changes made only on this device stay local.
+ *  - Changes made only on the other device are applied.
+ *  - When both changed the same key, per-key rules merge progress (unions,
+ *    higher scores, newer reviews, counters added over the last synced base).
+ *  - Keys with no merge rule keep the remote value when both sides changed.
  */
 export function mergeSnapshot(snap: ProgressSnapshot): boolean {
   if (!isValidSnapshot(snap)) return false;
   try {
+    const remote: Store = {};
     for (const [k, v] of Object.entries(snap.store)) {
-      if (!k.startsWith("lf_")) continue;
-      if (BOOKKEEPING.has(k)) continue;
-      if (k === "lf_core_known") {
-        const local = parseLocal<string[]>(k, []);
-        const remote = parseRemote<string[]>(v) ?? [];
-        const merged = Array.from(new Set([...(Array.isArray(local) ? local : []), ...(Array.isArray(remote) ? remote : [])]));
-        localStorage.setItem(k, JSON.stringify(merged));
-      } else if (k === "lf_leitner") {
-        const local = parseLocal<Record<string, LeitnerEntry>>(k, {});
-        const remote = parseRemote<Record<string, LeitnerEntry>>(v) ?? {};
-        const merged: Record<string, LeitnerEntry> = { ...local };
-        for (const [key, rv] of Object.entries(remote)) {
-          const lv = merged[key];
-          if (!lv) {
-            merged[key] = rv;
-          } else if (typeof lv.at === "number" || typeof rv.at === "number") {
-            // Newer review wins, so a recent mistake is not hidden by an older success.
-            merged[key] = (rv.at ?? 0) >= (lv.at ?? 0) ? rv : lv;
-          } else {
-            merged[key] = { box: Math.max(lv.box, rv.box), next: Math.max(lv.next, rv.next) };
-          }
+      if (!isDataKey(k)) continue;
+      remote[k] = typeof v === "string" ? v : JSON.stringify(v);
+    }
+    const local = readLocalStore();
+    const base = readBaseStore();
+    const keys = new Set([...Object.keys(local), ...Object.keys(remote), ...(base ? Object.keys(base) : [])]);
+    for (const k of keys) {
+      const hasL = k in local, hasR = k in remote, hasB = base !== null && k in base;
+      const l = local[k], r = remote[k], b = base?.[k];
+      let next: string | undefined;
+      let remove = false;
+      const localChanged = base === null ? true : hasL !== hasB || (hasL && l !== b);
+      const remoteChanged = base === null ? true : hasR !== hasB || (hasR && r !== b);
+
+      if (base === null) {
+        if (!hasL && hasR) next = r;
+        else if (hasL && hasR && l !== r) next = mergeStructuredValue(k, l, r, undefined) ?? r;
+      } else if (!localChanged) {
+        if (remoteChanged) {
+          if (hasR) next = r;
+          else if (hasL) remove = true;
         }
-        localStorage.setItem(k, JSON.stringify(merged));
-      } else if (k === "lf_done") {
-        const local = parseLocal<Record<string, { score: number; total: number }>>(k, {});
-        const remote = parseRemote<Record<string, { score: number; total: number }>>(v) ?? {};
-        const merged: Record<string, { score: number; total: number }> = { ...local };
-        for (const [key, rv] of Object.entries(remote)) {
-          const lv = merged[key];
-          if (!lv || (rv.score ?? 0) >= (lv.score ?? 0)) merged[key] = rv;
-        }
-        localStorage.setItem(k, JSON.stringify(merged));
-      } else {
-        // other keys: remote wins only if it is newer than the last sync
-        const last = getLastSyncAt();
-        if (!last || new Date(snap.at).getTime() >= new Date(last).getTime()) {
-          if (typeof v === "string") localStorage.setItem(k, v);
-          else if (v !== null) localStorage.setItem(k, JSON.stringify(v));
+      } else if (remoteChanged) {
+        if (!hasR) {
+          // Remote deleted the key while this device changed it: keep local progress.
+        } else if (!hasL) {
+          next = r;
+        } else if (l !== r) {
+          next = mergeStructuredValue(k, l, r, hasB ? b : undefined) ?? r;
         }
       }
+
+      if (remove) localStorage.removeItem(k);
+      else if (next !== undefined && next !== l) localStorage.setItem(k, next);
     }
     const last = getLastSyncAt();
     if (!last || new Date(snap.at).getTime() > new Date(last).getTime()) {
@@ -304,6 +309,7 @@ export async function pushProgress(): Promise<boolean> {
     });
     if (!res.ok) return false;
     localStorage.setItem(LAST_SYNC_KEY, snap.at);
+    saveBaseStore(snap.store);
     return true;
   } catch {
     return false;
