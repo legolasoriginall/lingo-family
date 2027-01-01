@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CORE_BANDS, CORE_WORDS, type CoreWord } from "@/lib/core-words";
 import { faNum } from "@/lib/stats";
-import { addXP } from "@/lib/client";
+import { addXP, shuffle } from "@/lib/client";
 import { useStoredValue, writeStored } from "@/lib/browser";
 import { leitnerReview, isDue, getLeitner } from "@/lib/advanced";
 import { SpeakButtons } from "@/components/speak";
@@ -37,6 +37,10 @@ export default function CoreWordsPage() {
   const [q, setQ] = useState("");
   const [onlyNew, setOnlyNew] = useState(false);
   const [dueOnly, setDueOnly] = useState(false);
+  const [reviewMode, setReviewMode] = useState(false);
+  const [reviewCards, setReviewCards] = useState<CoreWord[]>([]);
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const [reviewFlipped, setReviewFlipped] = useState(false);
 
   const toggle = (w: CoreWord) => {
     const next = new Set(known);
@@ -45,6 +49,39 @@ export default function CoreWordsPage() {
     writeStored(KNOWN_KEY, JSON.stringify([...next]));
     // Keep a parallel SRS schedule (keyed vw:<word>) without touching lf_core_known.
     leitnerReview(`vw:${w.en}`, adding);
+  };
+
+  const startReview = () => {
+    const due = CORE_WORDS.filter((w) => isDue(`vw:${w.en}`));
+    // Cap to a manageable session size.
+    const capped = shuffle(due).slice(0, 20);
+    setReviewCards(capped);
+    setReviewIndex(0);
+    setReviewFlipped(false);
+    setReviewMode(true);
+  };
+
+  const exitReview = () => {
+    setReviewMode(false);
+    setReviewCards([]);
+    setReviewIndex(0);
+    setReviewFlipped(false);
+  };
+
+  const markReview = (ok: boolean) => {
+    const w = reviewCards[reviewIndex];
+    if (!w) return;
+    leitnerReview(`vw:${w.en}`, ok);
+    if (ok && !known.has(w.en)) {
+      const next = new Set(known);
+      next.add(w.en);
+      writeStored(KNOWN_KEY, JSON.stringify([...next]));
+      addXP(2);
+    }
+    setReviewFlipped(false);
+    setTimeout(() => {
+      setReviewIndex((x) => x + 1);
+    }, 150);
   };
 
   const list = useMemo(() => {
@@ -83,6 +120,7 @@ export default function CoreWordsPage() {
             </div>
           </div>
           <Link href="/flashcards" className="px-4 py-2.5 rounded-xl bg-white text-indigo-700 text-xs font-black whitespace-nowrap">🃏 مرور فلش‌کارت</Link>
+          <button onClick={startReview} className="px-4 py-2.5 rounded-xl bg-amber-300 text-indigo-900 text-xs font-black whitespace-nowrap hover:bg-amber-200">🧠 مرور SRS واژگان</button>
         </div>
       </div>
 
@@ -155,6 +193,55 @@ export default function CoreWordsPage() {
         <Link href="/translate" className="rounded-2xl border border-teal-200 bg-teal-50 p-4 text-sm font-black text-teal-800 hover:bg-teal-100">🔁 تمرین ترجمه ←</Link>
         <Link href="/speaking" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-black text-amber-800 hover:bg-amber-100">🎤 تمرین صحبت با تشخیص گفتار ←</Link>
       </div>
+      {reviewMode && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="مرور SRS واژگان">
+          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl">
+            <div className="flex items-center justify-between mb-3">
+              <div className="text-sm font-black text-slate-700">🧠 مرور SRS واژگان</div>
+              <button onClick={exitReview} className="text-slate-400 hover:text-slate-700 text-xl" aria-label="بستن">✕</button>
+            </div>
+            {reviewCards.length === 0 && (
+              <div className="text-center text-sm text-slate-500 py-8">هیچ واژهٔ سررسیده‌ای نیست. بعداً دوباره بیا.</div>
+            )}
+            {reviewCards.length > 0 && reviewIndex >= reviewCards.length && (
+              <div className="text-center py-8">
+                <div className="text-2xl mb-2">🎉</div>
+                <div className="text-sm font-black text-slate-700">مرور امروز تمام شد!</div>
+                <button onClick={exitReview} className="mt-4 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-black">بستن</button>
+              </div>
+            )}
+            {reviewCards.length > 0 && reviewIndex < reviewCards.length && (() => {
+              const w = reviewCards[reviewIndex];
+              return (
+                <div>
+                  <div className="text-[11px] font-black text-slate-400 mb-2">{reviewIndex + 1} / {reviewCards.length}</div>
+                  <div className="rounded-2xl bg-indigo-50 border border-indigo-100 p-5 text-center">
+                    <div className="text-2xl font-black text-slate-900" dir="ltr">{w.en}</div>
+                    <div className="text-xs text-slate-400 font-mono mt-1" dir="ltr">{w.ph}</div>
+                    {reviewFlipped && (
+                      <>
+                        <div className="mt-3 text-base font-bold text-indigo-700">{w.fa}</div>
+                        <div className="mt-2 text-xs text-slate-600 leading-relaxed" dir="ltr">{w.exEn}</div>
+                      </>
+                    )}
+                  </div>
+                  <div className="mt-3 flex justify-center">
+                    <SpeakButtons text={w.en} variant="plain" />
+                  </div>
+                  {!reviewFlipped ? (
+                    <button onClick={() => setReviewFlipped(true)} className="mt-4 w-full px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-black">نمایش معنی</button>
+                  ) : (
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      <button onClick={() => markReview(false)} className="px-4 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-black">نمی‌دانم</button>
+                      <button onClick={() => markReview(true)} className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-black">بلدم</button>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
     </main>
   );
 }

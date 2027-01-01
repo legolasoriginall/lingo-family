@@ -1,4 +1,4 @@
-:HL["/lingo-family/_next/static/chunks/2yo1bt2j686gk.css","style"]
+:HL["/lingo-family/_next/static/chunks/1x9614cxpa8q0.css","style"]
 :HL["/lingo-family/fonts/Vazirmatn-Regular.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
 :HL["/lingo-family/fonts/Nunito.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
 :HL["/lingo-family/fonts/vazirmatn.css","style"]
@@ -6,4 +6,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"unitId","t":"d","k":"605","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"learn","h":64,"c":"$Q2"}]]
-0:{"b":"vX0F_CcTrWQ9POp4k2zay","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"Zw7MzlnBsJ88XcTeZew5L","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
