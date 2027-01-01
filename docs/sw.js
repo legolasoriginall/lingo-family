@@ -1,7 +1,8 @@
-/* Lingo Family Service Worker v4 — offline-first PWA.
+/* Lingo Family Service Worker v7 — offline-first PWA.
    - Serves fully offline after first visit (or after "download for offline").
    - Only successful (HTTP 200) responses are cached — errors never poison the cache.
-   - A failed precache file never blocks installation. */
+   - A failed precache file never blocks installation.
+   - No external CDN/fonts: all assets are self-hosted so the site works on national intranet. */
 var BASE = (function () {
   try {
     var p = self.location.pathname;
@@ -10,12 +11,16 @@ var BASE = (function () {
     return "";
   }
 })();
-var CACHE = "lingo-family-v6";
+var CACHE = "lingo-family-v7";
 var CORE = [
   BASE + "/", BASE + "/offline", BASE + "/kids", BASE + "/manifest.webmanifest",
   BASE + "/zero-to-hero", BASE + "/media", BASE + "/tutor",
   BASE + "/icons/icon-192.png", BASE + "/icons/icon-512.png",
   BASE + "/icons/maskable-512.png", BASE + "/icons/apple-touch-icon.png",
+  BASE + "/fonts/vazirmatn.css",
+  BASE + "/fonts/Vazirmatn-Regular.woff2",
+  BASE + "/fonts/Vazirmatn-Bold.woff2",
+  BASE + "/fonts/Vazirmatn-Medium.woff2",
 ];
 
 function putOk(cacheName, request, res) {
