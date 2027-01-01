@@ -25,6 +25,7 @@ import { MORE2_PHRASES } from "./essential-phrases-more2";
 import { MORE3_PHRASES } from "./essential-phrases-more3";
 import { MORE4_PHRASES } from "./essential-phrases-more4";
 import { MORE5_PHRASES } from "./essential-phrases-more5";
+import { MORE6_PHRASES } from "./essential-phrases-more6";
 import { WRITING_PROMPTS } from "./writing";
 import { US_UK_ITEMS } from "./us-vs-uk";
 import { CONNECTED_ITEMS } from "./connected-speech";
@@ -81,7 +82,7 @@ function compute() {
     grammarCards: GRAMMAR_CARDS.length,
     situations: SITUATIONS.length,
     situationLines: SITUATIONS.reduce((n, s) => n + s.lines.length, 0),
-    phrases: ESSENTIAL_PHRASES.length + MORE_PHRASES.length + MORE2_PHRASES.length + MORE3_PHRASES.length + MORE4_PHRASES.length + MORE5_PHRASES.length,
+    phrases: ESSENTIAL_PHRASES.length + MORE_PHRASES.length + MORE2_PHRASES.length + MORE3_PHRASES.length + MORE4_PHRASES.length + MORE5_PHRASES.length + MORE6_PHRASES.length,
     writing: WRITING_PROMPTS.length,
     usUk: US_UK_ITEMS.length,
     connectedSpeech: CONNECTED_ITEMS.length,
