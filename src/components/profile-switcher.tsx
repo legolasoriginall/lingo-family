@@ -18,7 +18,7 @@ export function ProfileSwitcher() {
 
   const onSwitch = (id: string) => {
     if (id === active) { setOpen(false); return; }
-    switchProfile(id);
+    if (!switchProfile(id)) { refresh(); return; }
     setActive(id);
     setOpen(false);
     window.location.reload();
@@ -28,8 +28,11 @@ export function ProfileSwitcher() {
     const name = prompt("نام پروفایل جدید (مثلاً نام کودک):");
     if (!name) return;
     const p = createProfile(name);
+    if (!p) { refresh(); return; }
     refresh();
-    onSwitch(p.id);
+    setActive(p.id);
+    setOpen(false);
+    window.location.reload();
   };
 
   const cur = profiles.find((p) => p.id === active);

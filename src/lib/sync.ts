@@ -17,7 +17,7 @@ const SECRET_KEY = "lf_sync_secret";
 const BASE_KEY = "lf_sync_base";
 const SNAPSHOT_VERSION = 2;
 // Keys that describe this device's sync identity and must not travel in a snapshot.
-const BOOKKEEPING = new Set([ENDPOINT_KEY, TOKEN_KEY, LAST_SYNC_KEY, UID_KEY, CHOICE_KEY, CODE_KEY, SECRET_KEY, BASE_KEY]);
+const BOOKKEEPING = new Set([ENDPOINT_KEY, TOKEN_KEY, LAST_SYNC_KEY, UID_KEY, CHOICE_KEY, CODE_KEY, SECRET_KEY, BASE_KEY, "lf_profiles_backup"]);
 
 type Store = Record<string, string>;
 
