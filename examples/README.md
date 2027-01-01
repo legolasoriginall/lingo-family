@@ -17,7 +17,7 @@ Then in the app → "همگام‌سازی ابری" → endpoint = `http://loca
 
 ## Auth
 
-Every request needs a non-empty bearer token. Send it as `Authorization: Bearer <token>` (also accepted: `X-Sync-Token` header or `?token=`).
+Every request needs a non-empty bearer token. Send it as `Authorization: Bearer <token>` (also accepted: `X-Sync-Token` header). A token in the query string is not accepted.
 
 - **Shared token (recommended):** set `SYNC_TOKEN=<secret>` on the server. Then every request must send that exact token. Enter the same value in the app's «توکن دسترسی» field.
 - **Per-bucket token (no `SYNC_TOKEN`):** the first request claims a bucket with its token, and later requests must present the same token. The app sends a token automatically: the sync code if one is set, otherwise a random per-device secret stored in `lf_sync_secret`.

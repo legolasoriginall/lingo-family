@@ -15,8 +15,8 @@ const store: Record<string, string> = {};
 try { Object.defineProperty(globalThis, "navigator", { value: { onLine: false }, writable: true, configurable: true }); } catch { (globalThis as any).navigator = { onLine: false }; }
 
 import {
-  setSyncConfig, setSyncUid, isSyncConfigured,
-  pushProgress, pullProgress, collectSnapshot, mergeSnapshot,
+  setSyncConfig, isSyncConfigured,
+  pushProgress, pullProgress, collectSnapshot, mergeSnapshot, syncNow,
   hasSyncConfigChoice, getSyncUid, getSyncCode, linkWithSyncCode, regenerateSyncUid,
   deriveSyncUid, normalizeSyncCode, isValidSyncCode, getSyncAuthToken,
 } from "../src/lib/sync";
@@ -29,14 +29,12 @@ describe("sync client", () => {
 
   test("offline fallback: push returns false when offline", async () => {
     setSyncConfig("http://localhost/api/sync", "");
-    setSyncUid("u1");
     const ok = await pushProgress();
     assert.equal(ok, false);
   });
 
   test("offline fallback: pull returns false when offline", async () => {
     setSyncConfig("http://localhost/api/sync", "");
-    setSyncUid("u1");
     const ok = await pullProgress();
     assert.equal(ok, false);
   });
@@ -135,6 +133,53 @@ describe("sync client", () => {
     const snap = collectSnapshot();
     assert.ok(!("lf_sync_secret" in snap.store));
     assert.ok(localStorage.getItem("lf_sync_secret"));
+  });
+
+  test("mergeSnapshot: newer Leitner review wins, even when the box is lower", () => {
+    localStorage.setItem("lf_leitner", JSON.stringify({ "book:apple": { box: 0, next: 1000, at: 200 } }));
+    const snap: any = {
+      app: "lingo-family", v: 2, at: new Date().toISOString(),
+      store: { lf_leitner: JSON.stringify({ "book:apple": { box: 3, next: 999999, at: 100 } }) },
+    };
+    assert.equal(mergeSnapshot(snap), true);
+    const merged = JSON.parse(localStorage.getItem("lf_leitner")!);
+    assert.equal(merged["book:apple"].box, 0); // the recent mistake is kept
+
+    // A newer remote review replaces the older local one.
+    const snap2: any = {
+      app: "lingo-family", v: 2, at: new Date(Date.now() + 1000).toISOString(),
+      store: { lf_leitner: JSON.stringify({ "book:apple": { box: 1, next: 5000, at: 300 } }) },
+    };
+    mergeSnapshot(snap2);
+    assert.equal(JSON.parse(localStorage.getItem("lf_leitner")!)["book:apple"].box, 1);
+  });
+
+  test("syncNow pulls before it pushes, so remote progress is not wiped", async () => {
+    try { Object.defineProperty(globalThis, "navigator", { value: { onLine: true }, writable: true, configurable: true }); } catch { (globalThis as any).navigator = { onLine: true }; }
+    setSyncConfig("http://localhost/api/sync", "tok");
+    localStorage.setItem("lf_core_known", JSON.stringify(["local"]));
+    const remote = { app: "lingo-family", v: 2, at: new Date().toISOString(), store: { lf_core_known: JSON.stringify(["remote"]) } };
+    const calls: { method: string; body?: string }[] = [];
+    const fakeFetch = async (_url: string, init?: RequestInit) => {
+      calls.push({ method: init?.method || "GET", body: typeof init?.body === "string" ? init.body : undefined });
+      if (!init?.method || init.method === "GET") {
+        return new Response(JSON.stringify({ snapshot: remote }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+    const prevFetch = globalThis.fetch;
+    globalThis.fetch = fakeFetch as typeof fetch;
+    try {
+      const r = await syncNow();
+      assert.deepEqual(r, { pulled: true, pushed: true });
+      assert.equal(calls[0].method, "GET");
+      assert.equal(calls[1].method, "PUT");
+      const pushed = JSON.parse(calls[1].body!);
+      const merged = JSON.parse(pushed.store.lf_core_known);
+      assert.deepEqual(merged.sort(), ["local", "remote"]); // push carries both sides
+    } finally {
+      globalThis.fetch = prevFetch;
+    }
   });
 
   test("mergeSnapshot unions lf_core_known", () => {

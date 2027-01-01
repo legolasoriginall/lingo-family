@@ -89,27 +89,29 @@ export function deriveSyncUid(code: string): string {
   return "c-" + a + b;
 }
 
+/** Random base36 id using the browser CSPRNG when available. */
+function randomId(prefix: string): string {
+  try {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return prefix + Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("");
+  } catch {
+    return prefix + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
+  }
+}
+
 /** Stable per-browser sync id. Generated once and stored in localStorage. */
 export function getSyncUid(): string {
   try {
     let uid = localStorage.getItem(UID_KEY);
     if (!uid) {
-      uid = "u-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      uid = randomId("u-");
       localStorage.setItem(UID_KEY, uid);
     }
     return uid;
   } catch {
     return "default";
   }
-}
-
-/** Replace the sync id (used to link devices to the same bucket). */
-export function setSyncUid(uid: string): void {
-  try {
-    const v = (uid || "").trim();
-    if (v) localStorage.setItem(UID_KEY, v);
-    else localStorage.removeItem(UID_KEY);
-  } catch {}
 }
 
 /** The user-chosen sync code for this device, or "" when the id was random. */
@@ -137,7 +139,7 @@ export function linkWithSyncCode(code: string): { ok: boolean; uid?: string; err
 
 /** Replace the id with a fresh random one and forget the old code. */
 export function regenerateSyncUid(): string {
-  const uid = "u-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  const uid = randomId("u-");
   try {
     localStorage.removeItem(CODE_KEY);
     localStorage.setItem(UID_KEY, uid);
@@ -150,7 +152,7 @@ function deviceSecret(): string {
   try {
     let s = localStorage.getItem(SECRET_KEY);
     if (!s) {
-      s = "t-" + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
+      s = randomId("t-");
       localStorage.setItem(SECRET_KEY, s);
     }
     return s;
@@ -186,66 +188,76 @@ export function collectSnapshot(): ProgressSnapshot {
   return { app: "lingo-family", v: SNAPSHOT_VERSION, at: new Date().toISOString(), store };
 }
 
-export function applySnapshot(snap: ProgressSnapshot): boolean {
-  if (!snap || snap.app !== "lingo-family" || typeof snap.store !== "object") return false;
+function isValidSnapshot(snap: unknown): snap is ProgressSnapshot {
+  const s = snap as Partial<ProgressSnapshot> | null;
+  if (!s || s.app !== "lingo-family" || typeof s.store !== "object" || s.store === null) return false;
+  return typeof s.at === "string" && Number.isFinite(new Date(s.at).getTime());
+}
+
+function parseLocal<T>(key: string, fallback: T): T {
   try {
-    for (const [k, v] of Object.entries(snap.store)) {
-      if (!k.startsWith("lf_")) continue;
-      if (BOOKKEEPING.has(k)) continue;
-      if (typeof v === "string") localStorage.setItem(k, v);
-      else if (v !== null) localStorage.setItem(k, JSON.stringify(v));
-    }
-    localStorage.setItem(LAST_SYNC_KEY, snap.at);
-    return true;
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
-    return false;
+    return fallback;
   }
 }
 
+function parseRemote<T>(value: unknown): T | null {
+  try {
+    const v = JSON.parse(typeof value === "string" ? value : JSON.stringify(value));
+    return v && typeof v === "object" ? (v as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+type LeitnerEntry = { box: number; next: number; at?: number };
+
 /** Merge a remote snapshot into local storage instead of overwriting.
  *  - lf_core_known: union of arrays
- *  - lf_leitner: per-key max box, latest next
+ *  - lf_leitner: newest review per word wins (fallback: higher box)
  *  - lf_done: per-key higher score
  *  - other keys: remote wins only if remote is newer
  */
 export function mergeSnapshot(snap: ProgressSnapshot): boolean {
-  if (!snap || snap.app !== "lingo-family" || typeof snap.store !== "object") return false;
+  if (!isValidSnapshot(snap)) return false;
   try {
     for (const [k, v] of Object.entries(snap.store)) {
       if (!k.startsWith("lf_")) continue;
       if (BOOKKEEPING.has(k)) continue;
       if (k === "lf_core_known") {
-        let local: string[] = [];
-        try { local = JSON.parse(localStorage.getItem(k) || "[]"); } catch {}
-        let remote: string[] = [];
-        try { remote = JSON.parse(typeof v === "string" ? v : JSON.stringify(v)); } catch {}
+        const local = parseLocal<string[]>(k, []);
+        const remote = parseRemote<string[]>(v) ?? [];
         const merged = Array.from(new Set([...(Array.isArray(local) ? local : []), ...(Array.isArray(remote) ? remote : [])]));
         localStorage.setItem(k, JSON.stringify(merged));
       } else if (k === "lf_leitner") {
-        let local: Record<string, { box: number; next: number }> = {};
-        try { local = JSON.parse(localStorage.getItem(k) || "{}"); } catch {}
-        let remote: Record<string, { box: number; next: number }> = {};
-        try { remote = JSON.parse(typeof v === "string" ? v : JSON.stringify(v)); } catch {}
-        const merged: Record<string, { box: number; next: number }> = { ...local };
-        for (const [key, rv] of Object.entries(remote || {})) {
+        const local = parseLocal<Record<string, LeitnerEntry>>(k, {});
+        const remote = parseRemote<Record<string, LeitnerEntry>>(v) ?? {};
+        const merged: Record<string, LeitnerEntry> = { ...local };
+        for (const [key, rv] of Object.entries(remote)) {
           const lv = merged[key];
-          if (!lv) merged[key] = rv;
-          else merged[key] = { box: Math.max(lv.box, rv.box), next: Math.max(lv.next, rv.next) };
+          if (!lv) {
+            merged[key] = rv;
+          } else if (typeof lv.at === "number" || typeof rv.at === "number") {
+            // Newer review wins, so a recent mistake is not hidden by an older success.
+            merged[key] = (rv.at ?? 0) >= (lv.at ?? 0) ? rv : lv;
+          } else {
+            merged[key] = { box: Math.max(lv.box, rv.box), next: Math.max(lv.next, rv.next) };
+          }
         }
         localStorage.setItem(k, JSON.stringify(merged));
       } else if (k === "lf_done") {
-        let local: Record<string, { score: number; total: number }> = {};
-        try { local = JSON.parse(localStorage.getItem(k) || "{}"); } catch {}
-        let remote: Record<string, { score: number; total: number }> = {};
-        try { remote = JSON.parse(typeof v === "string" ? v : JSON.stringify(v)); } catch {}
+        const local = parseLocal<Record<string, { score: number; total: number }>>(k, {});
+        const remote = parseRemote<Record<string, { score: number; total: number }>>(v) ?? {};
         const merged: Record<string, { score: number; total: number }> = { ...local };
-        for (const [key, rv] of Object.entries(remote || {})) {
+        for (const [key, rv] of Object.entries(remote)) {
           const lv = merged[key];
           if (!lv || (rv.score ?? 0) >= (lv.score ?? 0)) merged[key] = rv;
         }
         localStorage.setItem(k, JSON.stringify(merged));
       } else {
-        // other keys: last-write-wins by remote timestamp (remote wins if newer)
+        // other keys: remote wins only if it is newer than the last sync
         const last = getLastSyncAt();
         if (!last || new Date(snap.at).getTime() >= new Date(last).getTime()) {
           if (typeof v === "string") localStorage.setItem(k, v);
@@ -271,23 +283,23 @@ export function getLastSyncAt(): string | null {
   }
 }
 
-function authHeaders(token: string): Record<string, string> {
+function authHeaders(): Record<string, string> {
   const h: Record<string, string> = { "Content-Type": "application/json", "X-Sync-Uid": getSyncUid() };
-  const t = token || getSyncAuthToken();
+  const t = getSyncAuthToken();
   if (t) h["Authorization"] = `Bearer ${t}`;
   return h;
 }
 
 /** Upload current progress to the configured endpoint. Returns true on success. */
 export async function pushProgress(): Promise<boolean> {
-  const { endpoint, token } = getSyncConfig();
+  const { endpoint } = getSyncConfig();
   if (!endpoint) return false;
   if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
   try {
     const snap = collectSnapshot();
     const res = await fetch(endpoint, {
       method: "PUT",
-      headers: authHeaders(token),
+      headers: authHeaders(),
       body: JSON.stringify(snap),
     });
     if (!res.ok) return false;
@@ -298,29 +310,26 @@ export async function pushProgress(): Promise<boolean> {
   }
 }
 
-/** Download progress from the configured endpoint and apply if newer. Returns true on success. */
+/** Download progress from the configured endpoint and merge it into local storage. */
 export async function pullProgress(): Promise<boolean> {
-  const { endpoint, token } = getSyncConfig();
+  const { endpoint } = getSyncConfig();
   if (!endpoint) return false;
   if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
   try {
-    const res = await fetch(endpoint, { method: "GET", headers: authHeaders(token) });
+    const res = await fetch(endpoint, { method: "GET", headers: authHeaders() });
     if (!res.ok) return false;
     const body = (await res.json()) as { snapshot?: ProgressSnapshot | null; updatedAt?: string };
     const snap = body?.snapshot ?? null;
     if (!snap) return true; // no remote data yet; pull succeeded
-    if (snap.app !== "lingo-family") return false;
-    // Always merge (smart merge) instead of last-write-wins overwrite.
-    const ok = mergeSnapshot(snap);
-    return ok;
+    return mergeSnapshot(snap);
   } catch {
     return false;
   }
 }
 
-/** Push then pull: reconcile both directions. */
+/** Pull first, then push the merged result, so one device never wipes the other's progress. */
 export async function syncNow(): Promise<{ pushed: boolean; pulled: boolean }> {
-  const pushed = await pushProgress();
   const pulled = await pullProgress();
+  const pushed = await pushProgress();
   return { pushed, pulled };
 }

@@ -176,7 +176,7 @@ export function addLessonWordsToReview(lesson: HeroLesson, books: SeedBook[] = [
         changed = true;
         continue;
       }
-      leitner[key] = { box: 0, next: Date.now() };
+      leitner[key] = { box: 0, next: Date.now(), at: Date.now() };
       stored[key] = { ...w, lessonId: lesson.id, lessonIds: [lesson.id], leitnerKey: key };
       existingKeyByWord.set(low, key);
       existingWords.add(low);

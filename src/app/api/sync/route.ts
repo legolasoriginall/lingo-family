@@ -24,9 +24,7 @@ function uidFrom(req: Request, url: URL): string {
   return "default";
 }
 
-function tokenFrom(req: Request, url: URL): string {
-  const q = url.searchParams.get("token");
-  if (q) return q.slice(0, 128);
+function tokenFrom(req: Request): string {
   const auth = req.headers.get("authorization") || "";
   const m = auth.match(/^Bearer\s+(.+)$/i);
   if (m) return m[1].trim().slice(0, 128);
@@ -39,16 +37,28 @@ function sharedToken(): string {
   return (process.env.SYNC_TOKEN || "").trim().slice(0, 128);
 }
 
+function safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 // Every request needs a non-empty token. If SYNC_TOKEN is set on the server,
 // the request token must equal it. Otherwise the first request claims the
 // bucket with its token, and later requests must present the same token.
-function isAuthorized(token: string, storedToken: string | null | undefined): boolean {
+function hasSyncAuth(token: string): boolean {
   const shared = sharedToken();
-  if (shared) return token === shared;
-  if (!token) return false;
-  if (storedToken) return storedToken === token;
-  return true;
+  return shared ? safeEqual(token, shared) : !!token;
 }
+
+function isAuthorized(token: string, storedToken: string | null | undefined): boolean {
+  if (!hasSyncAuth(token)) return false;
+  if (sharedToken()) return true;
+  return !storedToken || safeEqual(storedToken, token);
+}
+
+const MAX_BODY = 1_000_000;
 
 // When the sync_snapshots table has not been created yet (for example an
 // existing database that only ran the baseline migration), the route falls
@@ -73,7 +83,7 @@ export async function OPTIONS() {
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const uid = uidFrom(req, url);
-  const token = tokenFrom(req, url);
+  const token = tokenFrom(req);
 
   const db = getDb();
   if (db) {
@@ -104,9 +114,12 @@ export async function GET(req: Request) {
 export async function PUT(req: Request) {
   const url = new URL(req.url);
   const uid = uidFrom(req, url);
-  const token = tokenFrom(req, url);
-  if (!isAuthorized(token, null)) {
+  const token = tokenFrom(req);
+  if (!hasSyncAuth(token)) {
     return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: cors });
+  }
+  if (Number(req.headers.get("content-length") || 0) > MAX_BODY) {
+    return Response.json({ ok: false, error: "snapshot too large" }, { status: 413, headers: cors });
   }
   let snapshot: unknown;
   try {

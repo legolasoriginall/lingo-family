@@ -33,9 +33,7 @@ function uidFrom(req, url) {
   return "default";
 }
 
-function tokenFrom(req, url) {
-  const q = url.searchParams.get("token");
-  if (q) return String(q).slice(0, 128);
+function tokenFrom(req) {
   const auth = req.headers["authorization"] || "";
   const m = String(auth).match(/^Bearer\s+(.+)$/i);
   if (m) return m[1].trim().slice(0, 128);
@@ -44,14 +42,26 @@ function tokenFrom(req, url) {
   return "";
 }
 
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 // Every request needs a non-empty token. If SYNC_TOKEN is set, the token must
 // equal it. Otherwise the first request claims the bucket with its token.
-function isAuthorized(token, storedToken) {
-  if (SHARED_TOKEN) return token === SHARED_TOKEN;
-  if (!token) return false;
-  if (storedToken) return storedToken === token;
-  return true;
+function hasSyncAuth(token) {
+  return SHARED_TOKEN ? safeEqual(token, SHARED_TOKEN) : !!token;
 }
+
+function isAuthorized(token, storedToken) {
+  if (!hasSyncAuth(token)) return false;
+  if (SHARED_TOKEN) return true;
+  return !storedToken || safeEqual(storedToken, token);
+}
+
+const MAX_BODY = 1_000_000;
 
 function send(res, status, body) {
   res.writeHead(status, {
@@ -83,7 +93,7 @@ const server = http.createServer((req, res) => {
   }
 
   const uid = uidFrom(req, url);
-  const token = tokenFrom(req, url);
+  const token = tokenFrom(req);
   const store = loadStore();
 
   if (req.method === "GET") {
@@ -97,9 +107,22 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method === "PUT") {
+    if (!hasSyncAuth(token)) {
+      send(res, 401, { ok: false, error: "unauthorized" });
+      return;
+    }
     let data = "";
-    req.on("data", (chunk) => (data += chunk));
+    let tooLarge = false;
+    req.on("data", (chunk) => {
+      if (tooLarge) return;
+      data += chunk;
+      if (data.length > MAX_BODY) tooLarge = true;
+    });
     req.on("end", () => {
+      if (tooLarge) {
+        send(res, 413, { ok: false, error: "snapshot too large" });
+        return;
+      }
       try {
         const snapshot = JSON.parse(data || "{}");
         if (!snapshot || typeof snapshot !== "object") {

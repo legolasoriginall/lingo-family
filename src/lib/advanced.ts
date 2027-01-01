@@ -1,5 +1,5 @@
 // Advanced helpers: Leitner 5-box SRS, pronunciation scoring, daily XP, search, daily challenge
-export type LeitnerBox = Record<string, { box: number; next: number }>;
+export type LeitnerBox = Record<string, { box: number; next: number; at?: number }>;
 
 const DAY = 86400000;
 export const LEITNER_GAPS = [0, 1, 3, 7, 14, 30]; // days per box 0..5
@@ -14,7 +14,8 @@ export function leitnerReview(key: string, known: boolean): number {
   const b = getLeitner();
   const cur = b[key]?.box ?? 0;
   const nb = known ? Math.min(5, cur + 1) : 0;
-  b[key] = { box: nb, next: Date.now() + LEITNER_GAPS[nb] * DAY };
+  const now = Date.now();
+  b[key] = { box: nb, next: now + LEITNER_GAPS[nb] * DAY, at: now };
   setLeitner(b);
   return nb;
 }

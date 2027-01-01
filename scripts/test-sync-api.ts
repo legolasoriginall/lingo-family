@@ -110,6 +110,21 @@ describe("sync api (in-memory)", () => {
     assert.equal(putOther.status, 200);
   });
 
+  test("token in the query string is not accepted", async () => {
+    await PUT(put("q1", "secret"));
+    const res = await GET(new Request("http://localhost/api/sync?uid=q1&token=secret"));
+    assert.equal(res.status, 401);
+  });
+
+  test("shared SYNC_TOKEN also opens a bucket claimed with another token", async () => {
+    await PUT(put("old", "old-token"));
+    process.env.SYNC_TOKEN = "server-secret";
+    const res = await GET(get("old", "server-secret"));
+    assert.equal(res.status, 200);
+    const resPut = await PUT(put("old", "server-secret", { ...SNAP, at: "2027-02-01T00:00:00.000Z" }));
+    assert.equal(resPut.status, 200);
+  });
+
   test("missing table guard: detects undefined_table (42P01) and falls back", () => {
     assert.equal(isMissingTableError({ code: "42P01", message: "relation \"sync_snapshots\" does not exist" }), true);
     assert.equal(isMissingTableError(new Error('relation "sync_snapshots" does not exist')), true);
