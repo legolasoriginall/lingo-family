@@ -1,7 +1,7 @@
 import { test, describe, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
-import { GET, PUT, __resetSyncStore } from "../src/app/api/sync/route";
+import { GET, PUT, __resetSyncStore, isMissingTableError } from "../src/app/api/sync/route";
 
 describe("sync api (in-memory)", () => {
   beforeEach(() => __resetSyncStore());
@@ -55,5 +55,12 @@ describe("sync api (in-memory)", () => {
     assert.equal(resWrong.status, 401);
     const resOk = await GET(new Request("http://localhost/api/sync?uid=t", { headers: { "Authorization": "Bearer secret" } }));
     assert.equal(resOk.status, 200);
+  });
+
+  test("missing table guard: detects undefined_table (42P01) and falls back", () => {
+    assert.equal(isMissingTableError({ code: "42P01", message: "relation \"sync_snapshots\" does not exist" }), true);
+    assert.equal(isMissingTableError(new Error('relation "sync_snapshots" does not exist')), true);
+    assert.equal(isMissingTableError({ code: "23505", message: "duplicate key" }), false);
+    assert.equal(isMissingTableError(null), false);
   });
 });

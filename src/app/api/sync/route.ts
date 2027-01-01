@@ -35,6 +35,16 @@ function tokenFrom(req: Request, url: URL): string {
   return "";
 }
 
+// When the sync_snapshots table has not been created yet (for example an
+// existing database that only ran the baseline migration), the route falls
+// back to the in-memory store instead of failing with a 500.
+export function isMissingTableError(err: unknown): boolean {
+  const e = err as { code?: string; message?: string } | null;
+  if (!e) return false;
+  if (e.code === "42P01") return true;
+  return /relation .*sync_snapshots.* does not exist/i.test(String(e.message ?? ""));
+}
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, PUT, OPTIONS",
@@ -52,17 +62,21 @@ export async function GET(req: Request) {
 
   const db = getDb();
   if (db) {
-    const rows = await db.select().from(syncSnapshots).where(eq(syncSnapshots.uid, uid)).limit(1);
-    const row = rows[0] ?? null;
-    if (row && row.token && row.token !== token) {
-      return Response.json({ snapshot: null, error: "unauthorized" }, { status: 401, headers: cors });
+    try {
+      const rows = await db.select().from(syncSnapshots).where(eq(syncSnapshots.uid, uid)).limit(1);
+      const row = rows[0] ?? null;
+      if (row && row.token && row.token !== token) {
+        return Response.json({ snapshot: null, error: "unauthorized" }, { status: 401, headers: cors });
+      }
+      return Response.json(
+        row
+          ? { snapshot: row.snapshot, updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : null }
+          : { snapshot: null },
+        { headers: cors }
+      );
+    } catch (err) {
+      if (!isMissingTableError(err)) throw err;
     }
-    return Response.json(
-      row
-        ? { snapshot: row.snapshot, updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : null }
-        : { snapshot: null },
-      { headers: cors }
-    );
   }
 
   const entry = memStore.get(uid) ?? null;
@@ -88,26 +102,30 @@ export async function PUT(req: Request) {
 
   const db = getDb();
   if (db) {
-    const rows = await db.select().from(syncSnapshots).where(eq(syncSnapshots.uid, uid)).limit(1);
-    const existing = rows[0] ?? null;
-    if (existing && existing.token && existing.token !== token) {
-      return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: cors });
+    try {
+      const rows = await db.select().from(syncSnapshots).where(eq(syncSnapshots.uid, uid)).limit(1);
+      const existing = rows[0] ?? null;
+      if (existing && existing.token && existing.token !== token) {
+        return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: cors });
+      }
+      const now = new Date();
+      if (existing) {
+        await db
+          .update(syncSnapshots)
+          .set({ snapshot: snapshot as Record<string, unknown>, updatedAt: now })
+          .where(eq(syncSnapshots.uid, uid));
+      } else {
+        await db.insert(syncSnapshots).values({
+          uid,
+          token: token || null,
+          snapshot: snapshot as Record<string, unknown>,
+          updatedAt: now,
+        });
+      }
+      return Response.json({ ok: true }, { headers: cors });
+    } catch (err) {
+      if (!isMissingTableError(err)) throw err;
     }
-    const now = new Date();
-    if (existing) {
-      await db
-        .update(syncSnapshots)
-        .set({ snapshot: snapshot as Record<string, unknown>, updatedAt: now })
-        .where(eq(syncSnapshots.uid, uid));
-    } else {
-      await db.insert(syncSnapshots).values({
-        uid,
-        token: token || null,
-        snapshot: snapshot as Record<string, unknown>,
-        updatedAt: now,
-      });
-    }
-    return Response.json({ ok: true }, { headers: cors });
   }
 
   const existing = memStore.get(uid) ?? null;

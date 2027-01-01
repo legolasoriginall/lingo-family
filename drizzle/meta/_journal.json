@@ -8,6 +8,13 @@
       "when": 1798839108691,
       "tag": "0000_strong_captain_cross",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798842417205,
+      "tag": "0001_sync_snapshots",
+      "breakpoints": true
     }
   ]
 }

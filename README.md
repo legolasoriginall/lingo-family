@@ -88,8 +88,8 @@ npm install
 # 2) تنظیم دیتابیس (فایل .env)
 # DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/app_db
 
-# 3) ساخت جدول‌ها
-npx drizzle-kit push
+# 3) ساخت جدول‌ها (فقط روی دیتابیس تازه)
+npx drizzle-kit migrate
 
 # 4) اجرا
 npm run dev
@@ -109,9 +109,18 @@ curl -X POST http://localhost:3000/api/seed
 - `profile_achievements` — ۱۳ مدال با اعطای خودکار سرور (`src/lib/achievements.ts`)
 - `placement_results` — تاریخچه نتایج تعیین سطح (نمره، CEFR، کتاب پیشنهادی)
 - `word_progress` — جعبه لایتنر هر واژه برای همگام‌سازی ابری فلش‌کارت‌ها
+- `sync_snapshots` — اسنپ‌شات همگام‌سازی ابری (اختیاری)
+
+### مهاجرت‌ها (migrations)
+
+- `drizzle/0000_strong_captain_cross.sql` یک **baseline کامل** است و همهٔ جدول‌ها را از صفر می‌سازد؛ آن را فقط روی دیتابیس **تازه** اجرا کنید (`npx drizzle-kit migrate`).
+- `drizzle/0001_sync_snapshots.sql` فقط جدول `sync_snapshots` را اضافه می‌کند و **افزایشی** است (`CREATE TABLE IF NOT EXISTS`). روی دیتابیس موجود نیازی به اجرای 0000 نیست؛ یکی از این دو را اجرا کنید:
+  - `npx drizzle-kit migrate` (فقط مهاجرت‌های اجرانشده را اعمال می‌کند)، یا
+  - `psql "$DATABASE_URL" -f drizzle/0001_sync_snapshots.sql`
+- اگر جدول `sync_snapshots` هنوز ساخته نشده باشد، مسیر `/api/sync` خطا نمی‌دهد و به‌طور موقت از حافظه (in-memory) استفاده می‌کند.
 
 ```bash
-npx drizzle-kit push        # ساخت/به‌روزرسانی جدول‌ها
+npx drizzle-kit migrate     # اجرای مهاجرت‌های اجرانشده
 npx tsx scripts/seed-db.ts  # سید کامل: ۷ کتاب، ۱۰۵ درس، ۱۲۶۲ واژه، ۵۲۵ تست
 curl localhost:3000/api/health  # وضعیت زنده دیتابیس (تعداد هر جدول + seeded)
 ```
