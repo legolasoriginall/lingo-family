@@ -11,6 +11,7 @@ import path from "node:path";
 
 const PORT = Number(process.env.PORT || 8787);
 const STORE_FILE = process.env.STORE_FILE || path.join(process.cwd(), "sync-store.json");
+const SHARED_TOKEN = (process.env.SYNC_TOKEN || "").trim().slice(0, 128);
 
 function loadStore() {
   try {
@@ -41,6 +42,15 @@ function tokenFrom(req, url) {
   const h = req.headers["x-sync-token"];
   if (h) return String(h).slice(0, 128);
   return "";
+}
+
+// Every request needs a non-empty token. If SYNC_TOKEN is set, the token must
+// equal it. Otherwise the first request claims the bucket with its token.
+function isAuthorized(token, storedToken) {
+  if (SHARED_TOKEN) return token === SHARED_TOKEN;
+  if (!token) return false;
+  if (storedToken) return storedToken === token;
+  return true;
 }
 
 function send(res, status, body) {
@@ -78,7 +88,7 @@ const server = http.createServer((req, res) => {
 
   if (req.method === "GET") {
     const entry = store[uid] || null;
-    if (entry && entry.token && entry.token !== token) {
+    if (!isAuthorized(token, entry && entry.token)) {
       send(res, 401, { snapshot: null, error: "unauthorized" });
       return;
     }
@@ -97,7 +107,7 @@ const server = http.createServer((req, res) => {
           return;
         }
         const existing = store[uid] || null;
-        if (existing && existing.token && existing.token !== token) {
+        if (!isAuthorized(token, existing && existing.token)) {
           send(res, 401, { ok: false, error: "unauthorized" });
           return;
         }
@@ -117,4 +127,7 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
   console.log(`Lingo sync server listening on http://localhost:${PORT}/sync`);
   console.log(`Store file: ${STORE_FILE}`);
+  console.log(SHARED_TOKEN
+    ? "Auth: shared SYNC_TOKEN (clients must send Authorization: Bearer <SYNC_TOKEN>)"
+    : "Auth: per-bucket token (first request claims the bucket; no SYNC_TOKEN set)");
 });

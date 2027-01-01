@@ -18,7 +18,7 @@ import {
   setSyncConfig, setSyncUid, isSyncConfigured,
   pushProgress, pullProgress, collectSnapshot, mergeSnapshot,
   hasSyncConfigChoice, getSyncUid, getSyncCode, linkWithSyncCode, regenerateSyncUid,
-  deriveSyncUid, normalizeSyncCode, isValidSyncCode,
+  deriveSyncUid, normalizeSyncCode, isValidSyncCode, getSyncAuthToken,
 } from "../src/lib/sync";
 
 describe("sync client", () => {
@@ -116,6 +116,25 @@ describe("sync client", () => {
     mergeSnapshot({ app: "lingo-family", v: 2, at: new Date().toISOString(), store: { lf_sync_code: "evil", lf_sync_uid: "evil" } });
     assert.equal(getSyncCode(), "mycode");
     assert.equal(getSyncUid(), deriveSyncUid("mycode"));
+  });
+
+  test("auth token: explicit token wins, then sync code, then a stable device secret", () => {
+    const first = getSyncAuthToken();
+    assert.ok(first.length >= 8);
+    assert.equal(getSyncAuthToken(), first); // stable per device
+
+    linkWithSyncCode("Family-2027");
+    assert.equal(getSyncAuthToken(), "family2027"); // same code → same token on every device
+
+    setSyncConfig("http://localhost/api/sync", "my-token");
+    assert.equal(getSyncAuthToken(), "my-token");
+  });
+
+  test("device secret is never included in snapshots", () => {
+    getSyncAuthToken();
+    const snap = collectSnapshot();
+    assert.ok(!("lf_sync_secret" in snap.store));
+    assert.ok(localStorage.getItem("lf_sync_secret"));
   });
 
   test("mergeSnapshot unions lf_core_known", () => {

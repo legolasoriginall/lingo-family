@@ -1,60 +1,113 @@
-import { test, describe, beforeEach } from "node:test";
+import { test, describe, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 
 import { GET, PUT, __resetSyncStore, isMissingTableError } from "../src/app/api/sync/route";
 
-describe("sync api (in-memory)", () => {
-  beforeEach(() => __resetSyncStore());
+const SNAP = { app: "lingo-family", v: 2, at: "2027-01-01T00:00:00.000Z", store: { "lf_core_known": "[\"apple\"]" } };
 
-  test("GET empty returns snapshot null", async () => {
-    const req = new Request("http://localhost/api/sync?uid=u1");
-    const res = await GET(req);
+function put(uid: string, token: string, snap: unknown = SNAP) {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  return new Request(`http://localhost/api/sync?uid=${uid}`, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(snap),
+  });
+}
+
+function get(uid: string, token = "") {
+  const headers: Record<string, string> = {};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  return new Request(`http://localhost/api/sync?uid=${uid}`, { headers });
+}
+
+describe("sync api (in-memory)", () => {
+  beforeEach(() => {
+    __resetSyncStore();
+    delete process.env.SYNC_TOKEN;
+  });
+  afterEach(() => {
+    delete process.env.SYNC_TOKEN;
+  });
+
+  test("GET empty returns snapshot null with a token", async () => {
+    const res = await GET(get("u1", "tok-1"));
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.snapshot, null);
   });
 
-  test("PUT success stores snapshot", async () => {
-    const snap = { app: "lingo-family", v: 2, at: "2027-01-01T00:00:00.000Z", store: { "lf_core_known": "[\"apple\"]" } };
-    const req = new Request("http://localhost/api/sync?uid=u1", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(snap),
-    });
-    const res = await PUT(req);
+  test("anonymous requests are rejected: GET and PUT without a token return 401", async () => {
+    const getRes = await GET(get("u1"));
+    assert.equal(getRes.status, 401);
+    const putRes = await PUT(put("u1", ""));
+    assert.equal(putRes.status, 401);
+    // Nothing was stored by the anonymous PUT.
+    const after = await GET(get("u1", "tok-1"));
+    assert.equal((await after.json()).snapshot, null);
+  });
+
+  test("PUT success stores snapshot and GET returns it", async () => {
+    const res = await PUT(put("u1", "tok-1"));
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { ok: true });
 
-    const getReq = new Request("http://localhost/api/sync?uid=u1");
-    const getRes = await GET(getReq);
+    const getRes = await GET(get("u1", "tok-1"));
     const body = await getRes.json();
-    assert.deepEqual(body.snapshot, snap);
+    assert.deepEqual(body.snapshot, SNAP);
   });
 
   test("uid separation: different uids do not see each other's data", async () => {
-    const snapA = { app: "lingo-family", v: 2, at: "2027-01-01T00:00:00.000Z", store: { "lf_core_known": "[\"apple\"]" } };
-    await PUT(new Request("http://localhost/api/sync?uid=A", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(snapA) }));
+    const snapA = { ...SNAP, at: "2027-01-01T00:00:00.000Z", store: { lf_core_known: "[\"apple\"]" } };
+    await PUT(put("A", "tok-a", snapA));
 
-    const resB = await GET(new Request("http://localhost/api/sync?uid=B"));
+    const resB = await GET(get("B", "tok-b"));
     assert.equal((await resB.json()).snapshot, null);
 
-    const snapB = { app: "lingo-family", v: 2, at: "2027-01-01T00:00:01.000Z", store: { "lf_core_known": "[\"banana\"]" } };
-    await PUT(new Request("http://localhost/api/sync?uid=B", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(snapB) }));
+    const snapB = { ...SNAP, at: "2027-01-01T00:00:01.000Z", store: { lf_core_known: "[\"banana\"]" } };
+    await PUT(put("B", "tok-b", snapB));
 
-    const resA = await GET(new Request("http://localhost/api/sync?uid=A"));
+    const resA = await GET(get("A", "tok-a"));
     assert.deepEqual((await resA.json()).snapshot, snapA);
   });
 
-  test("token auth: wrong token returns 401", async () => {
-    const snap = { app: "lingo-family", v: 2, at: "2027-01-01T00:00:00.000Z", store: {} };
-    await PUT(new Request("http://localhost/api/sync?uid=t", { method: "PUT", headers: { "Content-Type": "application/json", "Authorization": "Bearer secret" }, body: JSON.stringify(snap) }));
+  test("bucket token: first PUT claims the bucket; other tokens cannot read or overwrite", async () => {
+    await PUT(put("t", "secret"));
 
-    const resNo = await GET(new Request("http://localhost/api/sync?uid=t"));
+    const resNo = await GET(get("t"));
     assert.equal(resNo.status, 401);
-    const resWrong = await GET(new Request("http://localhost/api/sync?uid=t", { headers: { "Authorization": "Bearer wrong" } }));
+    const resWrong = await GET(get("t", "wrong"));
     assert.equal(resWrong.status, 401);
-    const resOk = await GET(new Request("http://localhost/api/sync?uid=t", { headers: { "Authorization": "Bearer secret" } }));
+    const resOk = await GET(get("t", "secret"));
     assert.equal(resOk.status, 200);
+
+    const putWrong = await PUT(put("t", "wrong", { ...SNAP, at: "2027-01-02T00:00:00.000Z" }));
+    assert.equal(putWrong.status, 401);
+    const putOk = await PUT(put("t", "secret", { ...SNAP, at: "2027-01-03T00:00:00.000Z" }));
+    assert.equal(putOk.status, 200);
+    const after = await GET(get("t", "secret"));
+    assert.equal((await after.json()).snapshot.at, "2027-01-03T00:00:00.000Z");
+  });
+
+  test("shared SYNC_TOKEN: only the server token is accepted", async () => {
+    process.env.SYNC_TOKEN = "server-secret";
+
+    const noTok = await GET(get("s1"));
+    assert.equal(noTok.status, 401);
+    const wrong = await GET(get("s1", "other"));
+    assert.equal(wrong.status, 401);
+    const putWrong = await PUT(put("s1", "other"));
+    assert.equal(putWrong.status, 401);
+
+    const putOk = await PUT(put("s1", "server-secret"));
+    assert.equal(putOk.status, 200);
+    const getOk = await GET(get("s1", "server-secret"));
+    assert.equal(getOk.status, 200);
+    assert.deepEqual((await getOk.json()).snapshot, SNAP);
+
+    // Any bucket works with the shared token, even one previously claimed.
+    const putOther = await PUT(put("s2", "server-secret"));
+    assert.equal(putOther.status, 200);
   });
 
   test("missing table guard: detects undefined_table (42P01) and falls back", () => {

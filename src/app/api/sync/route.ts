@@ -35,6 +35,21 @@ function tokenFrom(req: Request, url: URL): string {
   return "";
 }
 
+function sharedToken(): string {
+  return (process.env.SYNC_TOKEN || "").trim().slice(0, 128);
+}
+
+// Every request needs a non-empty token. If SYNC_TOKEN is set on the server,
+// the request token must equal it. Otherwise the first request claims the
+// bucket with its token, and later requests must present the same token.
+function isAuthorized(token: string, storedToken: string | null | undefined): boolean {
+  const shared = sharedToken();
+  if (shared) return token === shared;
+  if (!token) return false;
+  if (storedToken) return storedToken === token;
+  return true;
+}
+
 // When the sync_snapshots table has not been created yet (for example an
 // existing database that only ran the baseline migration), the route falls
 // back to the in-memory store instead of failing with a 500.
@@ -65,7 +80,7 @@ export async function GET(req: Request) {
     try {
       const rows = await db.select().from(syncSnapshots).where(eq(syncSnapshots.uid, uid)).limit(1);
       const row = rows[0] ?? null;
-      if (row && row.token && row.token !== token) {
+      if (!isAuthorized(token, row?.token)) {
         return Response.json({ snapshot: null, error: "unauthorized" }, { status: 401, headers: cors });
       }
       return Response.json(
@@ -80,7 +95,7 @@ export async function GET(req: Request) {
   }
 
   const entry = memStore.get(uid) ?? null;
-  if (entry && entry.token && entry.token !== token) {
+  if (!isAuthorized(token, entry?.token)) {
     return Response.json({ snapshot: null, error: "unauthorized" }, { status: 401, headers: cors });
   }
   return Response.json(entry ? { snapshot: entry.snapshot, updatedAt: entry.updatedAt } : { snapshot: null }, { headers: cors });
@@ -90,6 +105,9 @@ export async function PUT(req: Request) {
   const url = new URL(req.url);
   const uid = uidFrom(req, url);
   const token = tokenFrom(req, url);
+  if (!isAuthorized(token, null)) {
+    return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: cors });
+  }
   let snapshot: unknown;
   try {
     snapshot = await req.json();
@@ -105,14 +123,18 @@ export async function PUT(req: Request) {
     try {
       const rows = await db.select().from(syncSnapshots).where(eq(syncSnapshots.uid, uid)).limit(1);
       const existing = rows[0] ?? null;
-      if (existing && existing.token && existing.token !== token) {
+      if (!isAuthorized(token, existing?.token)) {
         return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: cors });
       }
       const now = new Date();
       if (existing) {
         await db
           .update(syncSnapshots)
-          .set({ snapshot: snapshot as Record<string, unknown>, updatedAt: now })
+          .set({
+            snapshot: snapshot as Record<string, unknown>,
+            updatedAt: now,
+            token: existing.token ?? (token || null),
+          })
           .where(eq(syncSnapshots.uid, uid));
       } else {
         await db.insert(syncSnapshots).values({
@@ -129,7 +151,7 @@ export async function PUT(req: Request) {
   }
 
   const existing = memStore.get(uid) ?? null;
-  if (existing && existing.token && existing.token !== token) {
+  if (!isAuthorized(token, existing?.token)) {
     return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: cors });
   }
   memStore.set(uid, { snapshot, token: existing?.token ?? (token || null), updatedAt: new Date().toISOString() });

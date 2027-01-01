@@ -11,9 +11,10 @@ const LAST_SYNC_KEY = "lf_sync_last";
 const UID_KEY = "lf_sync_uid";
 const CHOICE_KEY = "lf_sync_choice";
 const CODE_KEY = "lf_sync_code";
+const SECRET_KEY = "lf_sync_secret";
 const SNAPSHOT_VERSION = 2;
 // Keys that describe this device's sync identity and must not travel in a snapshot.
-const BOOKKEEPING = new Set([ENDPOINT_KEY, TOKEN_KEY, LAST_SYNC_KEY, UID_KEY, CHOICE_KEY, CODE_KEY]);
+const BOOKKEEPING = new Set([ENDPOINT_KEY, TOKEN_KEY, LAST_SYNC_KEY, UID_KEY, CHOICE_KEY, CODE_KEY, SECRET_KEY]);
 
 export function getSyncConfig(): { endpoint: string; token: string } {
   try {
@@ -144,6 +145,31 @@ export function regenerateSyncUid(): string {
   return uid;
 }
 
+/** Random per-device token used when the user did not set a token or code. */
+function deviceSecret(): string {
+  try {
+    let s = localStorage.getItem(SECRET_KEY);
+    if (!s) {
+      s = "t-" + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
+      localStorage.setItem(SECRET_KEY, s);
+    }
+    return s;
+  } catch {
+    return "";
+  }
+}
+
+/** Bearer token sent to the sync endpoint.
+ *  Priority: explicit token → sync code → random per-device secret.
+ *  The server rejects requests without a non-empty token. */
+export function getSyncAuthToken(): string {
+  const { token } = getSyncConfig();
+  if (token) return token;
+  const code = getSyncCode();
+  if (code) return code;
+  return deviceSecret();
+}
+
 export function collectSnapshot(): ProgressSnapshot {
   const store: Record<string, string> = {};
   try {
@@ -247,7 +273,8 @@ export function getLastSyncAt(): string | null {
 
 function authHeaders(token: string): Record<string, string> {
   const h: Record<string, string> = { "Content-Type": "application/json", "X-Sync-Uid": getSyncUid() };
-  if (token) h["Authorization"] = `Bearer ${token}`;
+  const t = token || getSyncAuthToken();
+  if (t) h["Authorization"] = `Bearer ${t}`;
   return h;
 }
 
