@@ -1,0 +1,75 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getSyncConfig, setSyncConfig, isSyncConfigured, syncNow, getLastSyncAt } from "@/lib/sync";
+
+export function CloudSync() {
+  const [endpoint, setEndpoint] = useState("");
+  const [token, setToken] = useState("");
+  const [status, setStatus] = useState<string>("");
+  const [busy, setBusy] = useState(false);
+  const [last, setLast] = useState<string | null>(null);
+
+  useEffect(() => {
+    const cfg = getSyncConfig();
+    setEndpoint(cfg.endpoint);
+    setToken(cfg.token);
+    setLast(getLastSyncAt());
+  }, []);
+
+  const save = () => {
+    setSyncConfig(endpoint, token);
+    setStatus("✅ تنظیمات ذخیره شد");
+  };
+
+  const clear = () => {
+    setSyncConfig("", "");
+    setEndpoint("");
+    setToken("");
+    setStatus("🗑️ همگام‌سازی غیرفعال شد");
+  };
+
+  const doSync = async () => {
+    setBusy(true);
+    setStatus("⏳ در حال همگام‌سازی...");
+    try {
+      const r = await syncNow();
+      setLast(getLastSyncAt());
+      if (r.pushed || r.pulled) setStatus("✅ همگام‌سازی انجام شد");
+      else if (!isSyncConfigured()) setStatus("⚠️ ابتدا endpoint را تنظیم کنید");
+      else setStatus("⚠️ آفلاین یا خطای شبکه");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div data-testid="cloud-sync" className="rounded-3xl bg-slate-900 text-white p-6 mt-4">
+      <div className="font-black text-lg">☁️ همگام‌سازی ابری (اختیاری)</div>
+      <p className="text-xs text-slate-300 mt-1 leading-6">
+        پیشرفت شما در localStorage ذخیره می‌شود (آفلاین). اگر یک endpoint (سرور/بک‌اند خودتان) دارید، آن را اینجا وارد کنید تا پیشرفت بین دستگاه‌ها همگام شود. بدون endpoint، همه‌چیز محلی می‌ماند.
+      </p>
+      <div className="mt-3 grid gap-2">
+        <input
+          value={endpoint}
+          onChange={(e) => setEndpoint(e.target.value)}
+          placeholder="https://your-server.com/api/progress"
+          className="px-3 py-2 rounded-xl text-sm text-slate-900 w-full"
+        />
+        <input
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+          placeholder="توکن دسترسی (اختیاری)"
+          className="px-3 py-2 rounded-xl text-sm text-slate-900 w-full"
+        />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button onClick={save} className="px-4 py-2 rounded-2xl bg-white/15 text-sm font-black">💾 ذخیره</button>
+        <button onClick={doSync} disabled={busy} className="px-4 py-2 rounded-2xl bg-emerald-500 text-white text-sm font-black disabled:opacity-50">🔄 همگام‌سازی</button>
+        <button onClick={clear} className="px-4 py-2 rounded-2xl bg-rose-500/30 text-sm font-black">🗑️ غیرفعال</button>
+      </div>
+      {status && <div className="mt-2 text-xs font-bold">{status}</div>}
+      {last && <div className="mt-1 text-[10px] text-slate-400">آخرین sync: {last}</div>}
+    </div>
+  );
+}

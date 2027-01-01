@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Viewport } from "next";
 import { PwaRegister, InstallPwa, PwaInstallButton } from "@/components/pwa";
+import { SyncAuto } from "@/components/sync-auto";
 import { OfflineBadge } from "@/components/offline";
 import { ThemeToggle, ThemeInit, GlobalKeys } from "@/components/theme";
 import { AccentToggle } from "@/components/speak";
@@ -283,6 +284,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:right-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-white focus:text-indigo-700 focus:shadow-lg focus:font-black">پرش به محتوا</a>
         <Nav />
         <PwaRegister />
+        <SyncAuto />
         <GlobalKeys />
         <main id="main-content" className="min-h-[70vh]" tabIndex={-1}>{children}</main>
         <InstallPwa />

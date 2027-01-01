@@ -9,6 +9,7 @@ import { PAGES_EXPORT } from "@/lib/asset";
 import { faNum } from "@/lib/fa-num";
 import { ResponsiveImg } from "@/components/responsive-img";
 import { BackupRestore } from "@/components/backup-restore";
+import { CloudSync } from "@/components/cloud-sync";
 
 const EMOJIS = ["🦊", "🐼", "🦁", "🐻", "🦄", "🐯", "🐬", "🦋", "🐸", "🐰", "🐨", "🦉"];
 
@@ -200,6 +201,7 @@ export default function ProgressClient({ books }: { books: SeedBook[] }) {
         <Link href="/flashcards" className="px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 text-sm font-black">مرور فلش‌کارت 🃏</Link>
         <BackupRestore />
       </div>
+      <CloudSync />
 
       <div className="mt-4 rounded-3xl bg-slate-900 text-white p-6">
         <div className="font-black">🧠 تحلیل هوشمند + پیشنهاد بعدی</div>
