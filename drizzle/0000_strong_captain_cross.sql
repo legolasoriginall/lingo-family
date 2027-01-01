@@ -73,6 +73,15 @@ CREATE TABLE "study_logs" (
 	"created_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
+CREATE TABLE "sync_snapshots" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"uid" text NOT NULL,
+	"token" text,
+	"snapshot" jsonb NOT NULL,
+	"updated_at" timestamp DEFAULT now(),
+	CONSTRAINT "sync_snapshots_uid_unique" UNIQUE("uid")
+);
+--> statement-breakpoint
 CREATE TABLE "units" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"book_id" integer NOT NULL,
@@ -118,6 +127,7 @@ CREATE INDEX "profile_achievements_profile_idx" ON "profile_achievements" USING 
 CREATE INDEX "progress_profile_idx" ON "progress" USING btree ("profile_id");--> statement-breakpoint
 CREATE INDEX "questions_unit_idx" ON "questions" USING btree ("unit_id");--> statement-breakpoint
 CREATE INDEX "study_logs_profile_idx" ON "study_logs" USING btree ("profile_id");--> statement-breakpoint
+CREATE INDEX "sync_snapshots_uid_idx" ON "sync_snapshots" USING btree ("uid");--> statement-breakpoint
 CREATE INDEX "units_book_idx" ON "units" USING btree ("book_id");--> statement-breakpoint
 CREATE INDEX "vocab_unit_idx" ON "vocab" USING btree ("unit_id");--> statement-breakpoint
 CREATE INDEX "word_progress_profile_idx" ON "word_progress" USING btree ("profile_id");

@@ -1,13 +1,19 @@
-// Minimal in-memory backend for Lingo Family cloud sync (dev/test, no DB).
+// Cloud sync backend for Lingo Family.
+// Uses the sync_snapshots table when DATABASE_URL is set; otherwise falls back
+// to an in-memory Map so tests and local dev work without a database.
 // Mirrors examples/sync-server.mjs contract. Not available in static export.
+
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { syncSnapshots } from "@/db/schema";
 
 type Entry = { snapshot: unknown; token: string | null; updatedAt: string };
 
-const store: Map<string, Entry> = (globalThis as any).__lf_sync_store ?? new Map();
-(globalThis as any).__lf_sync_store = store;
+const memStore: Map<string, Entry> = (globalThis as any).__lf_sync_store ?? new Map();
+(globalThis as any).__lf_sync_store = memStore;
 
 export function __resetSyncStore(): void {
-  store.clear();
+  memStore.clear();
 }
 
 function uidFrom(req: Request, url: URL): string {
@@ -43,7 +49,23 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const uid = uidFrom(req, url);
   const token = tokenFrom(req, url);
-  const entry = store.get(uid) ?? null;
+
+  const db = getDb();
+  if (db) {
+    const rows = await db.select().from(syncSnapshots).where(eq(syncSnapshots.uid, uid)).limit(1);
+    const row = rows[0] ?? null;
+    if (row && row.token && row.token !== token) {
+      return Response.json({ snapshot: null, error: "unauthorized" }, { status: 401, headers: cors });
+    }
+    return Response.json(
+      row
+        ? { snapshot: row.snapshot, updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : null }
+        : { snapshot: null },
+      { headers: cors }
+    );
+  }
+
+  const entry = memStore.get(uid) ?? null;
   if (entry && entry.token && entry.token !== token) {
     return Response.json({ snapshot: null, error: "unauthorized" }, { status: 401, headers: cors });
   }
@@ -63,10 +85,35 @@ export async function PUT(req: Request) {
   if (!snapshot || typeof snapshot !== "object") {
     return Response.json({ ok: false, error: "invalid snapshot" }, { status: 400, headers: cors });
   }
-  const existing = store.get(uid) ?? null;
+
+  const db = getDb();
+  if (db) {
+    const rows = await db.select().from(syncSnapshots).where(eq(syncSnapshots.uid, uid)).limit(1);
+    const existing = rows[0] ?? null;
+    if (existing && existing.token && existing.token !== token) {
+      return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: cors });
+    }
+    const now = new Date();
+    if (existing) {
+      await db
+        .update(syncSnapshots)
+        .set({ snapshot: snapshot as Record<string, unknown>, updatedAt: now })
+        .where(eq(syncSnapshots.uid, uid));
+    } else {
+      await db.insert(syncSnapshots).values({
+        uid,
+        token: token || null,
+        snapshot: snapshot as Record<string, unknown>,
+        updatedAt: now,
+      });
+    }
+    return Response.json({ ok: true }, { headers: cors });
+  }
+
+  const existing = memStore.get(uid) ?? null;
   if (existing && existing.token && existing.token !== token) {
     return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: cors });
   }
-  store.set(uid, { snapshot, token: existing?.token ?? (token || null), updatedAt: new Date().toISOString() });
+  memStore.set(uid, { snapshot, token: existing?.token ?? (token || null), updatedAt: new Date().toISOString() });
   return Response.json({ ok: true }, { headers: cors });
 }

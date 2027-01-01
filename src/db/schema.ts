@@ -114,6 +114,14 @@ export const wordProgress = pgTable("word_progress", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (t) => [index("word_progress_profile_idx").on(t.profileId)]);
 
+export const syncSnapshots = pgTable("sync_snapshots", {
+  id: serial("id").primaryKey(),
+  uid: text("uid").notNull().unique(),
+  token: text("token"),
+  snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (t) => [index("sync_snapshots_uid_idx").on(t.uid)]);
+
 export type Book = typeof books.$inferSelect;
 export type Unit = typeof units.$inferSelect;
 export type Vocab = typeof vocab.$inferSelect;
