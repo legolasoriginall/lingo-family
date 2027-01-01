@@ -169,7 +169,7 @@ function authHeaders(token: string): Record<string, string> {
 export async function pushProgress(): Promise<boolean> {
   const { endpoint, token } = getSyncConfig();
   if (!endpoint) return false;
-  if (typeof navigator !== "undefined" && !navigator.onLine) return false;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
   try {
     const snap = collectSnapshot();
     const res = await fetch(endpoint, {
@@ -189,12 +189,14 @@ export async function pushProgress(): Promise<boolean> {
 export async function pullProgress(): Promise<boolean> {
   const { endpoint, token } = getSyncConfig();
   if (!endpoint) return false;
-  if (typeof navigator !== "undefined" && !navigator.onLine) return false;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
   try {
     const res = await fetch(endpoint, { method: "GET", headers: authHeaders(token) });
     if (!res.ok) return false;
-    const snap = (await res.json()) as ProgressSnapshot;
-    if (!snap || snap.app !== "lingo-family") return false;
+    const body = (await res.json()) as { snapshot?: ProgressSnapshot | null; updatedAt?: string };
+    const snap = body?.snapshot ?? null;
+    if (!snap) return true; // no remote data yet; pull succeeded
+    if (snap.app !== "lingo-family") return false;
     // Always merge (smart merge) instead of last-write-wins overwrite.
     const ok = mergeSnapshot(snap);
     return ok;
