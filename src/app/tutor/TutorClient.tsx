@@ -171,8 +171,15 @@ export default function TutorClient({ books }: { books: SeedBook[] }) {
   const [roleplay, setRoleplay] = useState<{ rp: Roleplay; i: number; score: number; done: boolean } | null>(null);
   const [cefr, setCefr] = useState("");
   const [aiDisabled, setAiDisabled] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState<boolean | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const chatLoaded = useRef(false);
+
+  useEffect(() => {
+    const w = window as any;
+    setVoiceSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
+  }, []);
 
   useEffect(() => {
     if (!PAGES_EXPORT) fetch("/api/achievements").then((r) => r.json()).then((d) => { if (d?.placed?.cefr) setCefr(d.placed.cefr); }).catch(() => {});
@@ -324,20 +331,41 @@ export default function TutorClient({ books }: { books: SeedBook[] }) {
   };
 
   const startVoice = () => {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { alert("مرورگر شما از ورودی صوتی پشتیبانی نمی‌کند."); return; }
-    const rec = new SR();
+    const w = typeof window !== "undefined" ? (window as any) : null;
+    const SR = w ? w.SpeechRecognition || w.webkitSpeechRecognition : null;
+    if (!SR) {
+      setVoiceSupported(false);
+      setListening(false);
+      inputRef.current?.focus();
+      return;
+    }
+    let rec: any;
+    try {
+      rec = new SR();
+    } catch {
+      setVoiceSupported(false);
+      setListening(false);
+      inputRef.current?.focus();
+      return;
+    }
     rec.lang = "fa-IR";
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     setListening(true);
     rec.onresult = (e: any) => {
-      const t = e.results?.[0]?.[0]?.transcript || "";
-      if (t) { setInput(t); send(t); }
+      const t = String(e.results?.[0]?.[0]?.transcript ?? "").trim();
+      setListening(false);
+      if (!t) return;
+      setInput(t);
+      send(t);
     };
     rec.onerror = () => setListening(false);
     rec.onend = () => setListening(false);
-    try { rec.start(); } catch { setListening(false); }
+    try { rec.start(); } catch {
+      setListening(false);
+      setVoiceSupported(false);
+      inputRef.current?.focus();
+    }
   };
 
   const send = async (raw: string) => {
@@ -640,11 +668,14 @@ export default function TutorClient({ books }: { books: SeedBook[] }) {
             ))}
           </div>
           <div className="flex gap-2">
-            <input data-testid="tutor-input" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(input)}
+            <input ref={inputRef} data-testid="tutor-input" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(input)}
               placeholder="...از استاد بپرس (مثل: apple یعنی چی؟ / قبض آب را چطور بگم؟)" className="flex-1 px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold text-sm" />
-            <button onClick={startVoice} className={`px-4 py-3 rounded-2xl font-black text-sm ${listening ? "bg-rose-500 text-white animate-pulse" : "bg-slate-100 text-slate-600"}`} title="ورودی صوتی">🎤</button>
+            <button onClick={startVoice} aria-label="ورودی صوتی" aria-disabled={voiceSupported === false} className={`px-4 py-3 rounded-2xl font-black text-sm ${listening ? "bg-rose-500 text-white animate-pulse" : voiceSupported === false ? "bg-slate-50 text-slate-300" : "bg-slate-100 text-slate-600"}`} title={voiceSupported === false ? "ورودی صوتی در این مرورگر نیست؛ تایپ کن" : "ورودی صوتی"}>🎤</button>
             <button data-testid="tutor-send" onClick={() => send(input)} className="px-5 py-3 rounded-2xl btn-magic text-white font-black">➤</button>
           </div>
+          {voiceSupported === false && (
+            <p data-testid="voice-fallback" className="mt-1.5 text-[10px] font-bold text-slate-400">🎤 ورودی صوتی در این مرورگر نیست؛ سوال را همین‌جا تایپ کن.</p>
+          )}
         </div>
       </div>
       <p className="text-center text-[11px] text-slate-400 font-bold mt-3">استاد هوهو همه مطالب {faNum(STATS.books)} کتاب را بلد است و بدون اینترنت هم جواب می‌دهد 🦉✨</p>
