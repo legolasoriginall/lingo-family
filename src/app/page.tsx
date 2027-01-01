@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
 import type { DueWordEntry } from "@/components/due-cards";
 import { InstallPwa } from "@/components/pwa";
+import { AdaptiveNext } from "@/components/adaptive-next";
 import { ResponsiveImg } from "@/components/responsive-img";
 import { tipOfDay } from "@/lib/study-tips";
 import { idiomOfDay } from "@/lib/idioms";
@@ -312,6 +313,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <AdaptiveNext />
 
       {/* PWA INSTALL */}
       <section className="max-w-4xl mx-auto px-4 mt-14">
