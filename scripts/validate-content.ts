@@ -120,6 +120,15 @@ const stats = {
   grammarCards: GRAMMAR_CARDS.length,
 };
 console.log(JSON.stringify(stats, null, 2));
+// Schema checks for study tips (keep types and content honest).
+for (const t of ALL_TIPS) {
+  if (!t || typeof t !== "object") { issues.push("tip: invalid shape"); continue; }
+  if (typeof t.e !== "string" || !t.e.trim()) issues.push(`tip missing emoji: ${String(t.t ?? "?")}`);
+  if (typeof t.cat !== "string" || !t.cat.trim()) issues.push(`tip missing cat: ${String(t.t ?? "?")}`);
+  if (typeof t.t !== "string" || !t.t.trim()) issues.push("tip missing title");
+  if (typeof t.d !== "string" || !t.d.trim()) issues.push(`tip missing desc: ${String(t.t ?? "?")}`);
+}
+
 const missingLinks = [...new Set(COURSE_STEPS.flatMap((c) => [c.learn.href, c.practice.href]))].filter(
   (h) => !existsSync(`src/app${h}/page.tsx`),
 );

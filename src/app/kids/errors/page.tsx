@@ -2,21 +2,22 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useStoredValue } from "@/lib/browser";
-import { KIDS_ERRORS_KEY, KIDS_STATS_KEY, loadKidErrors, removeKidError, clearKidErrors, loadKidsStats, summarizeKidsTopics, weakKidsTopics, type KidError } from "@/lib/kids-progress";
+import { KIDS_ERRORS_KEY, KIDS_STATS_KEY, loadKidErrors, removeKidError, clearKidErrors, loadKidsStats, summarizeKidsTopics, weakKidsTopics, type KidError, type KidsStats } from "@/lib/kids-progress";
 
 export default function KidsErrorsPage() {
   const raw = useStoredValue(KIDS_ERRORS_KEY);
   const statsRaw = useStoredValue(KIDS_STATS_KEY);
-  const [errors, setErrors] = useState<KidError[]>(() => loadKidErrors());
+  const [errors, setErrors] = useState<KidError[]>([]);
+  const [stats, setStats] = useState<KidsStats | null>(null);
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const stats = loadKidsStats();
-  const topics = summarizeKidsTopics(stats);
-  const weak = weakKidsTopics(stats);
-  void statsRaw;
+  const topics = stats ? summarizeKidsTopics(stats) : [];
+  const weak = stats ? weakKidsTopics(stats) : [];
 
-  // هم‌گام‌سازی با حافظهٔ مرورگر هنگام تغییر مقدار ذخیره‌شده (فقط سمت کلاینت).
+  // هم‌گام‌سازی با حافظهٔ مرورگر بعد از mount (فقط سمت کلاینت) تا hydration خطا ندهد.
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setErrors(loadKidErrors()); }, [raw]);
+  useEffect(() => { setErrors(raw ? loadKidErrors() : []); }, [raw]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { try { setStats(loadKidsStats()); } catch {} }, [statsRaw]);
 
   const toggleReveal = (id: string) => setRevealed((p) => ({ ...p, [id]: !p[id] }));
 

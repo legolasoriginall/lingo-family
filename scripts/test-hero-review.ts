@@ -57,8 +57,8 @@ test("finishing a lesson adds key words to leitner once, and undo removes them",
 
 test("a word already in the review cards is not added again, and a second completion adds nothing", () => {
   mem.clear();
-  const firstLesson = HERO_LESSONS.find((l) => l.id === "a2-past")!;
-  const secondLesson = HERO_LESSONS.find((l) => l.id === "b1-opinion")!;
+  const firstLesson = HERO_LESSONS.find((l) => l.id === "a1-hello")!;
+  const secondLesson = HERO_LESSONS.find((l) => l.id === "a1-alphabet")!;
   const firstWords = keyWordsOfLesson(firstLesson);
   const secondWords = keyWordsOfLesson(secondLesson);
   const shared = secondWords.filter((w) => firstWords.some((x) => x.en === w.en));
@@ -134,8 +134,8 @@ test("auto review-card add and remove flow keeps other lessons' cards", () => {
 
 test("undoing a shared review word keeps the card while another completed lesson still needs it", () => {
   mem.clear();
-  const l1 = HERO_LESSONS.find((l) => l.id === "a2-past")!;
-  const l2 = HERO_LESSONS.find((l) => l.id === "b1-opinion")!;
+  const l1 = HERO_LESSONS.find((l) => l.id === "a1-hello")!;
+  const l2 = HERO_LESSONS.find((l) => l.id === "a1-alphabet")!;
   const shared = keyWordsOfLesson(l2).filter((w) => keyWordsOfLesson(l1).some((x) => x.en === w.en));
   assert.ok(shared.length > 0, "lessons must share at least one key word");
   // هر دو درس کامل شده‌اند.

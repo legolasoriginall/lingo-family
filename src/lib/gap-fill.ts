@@ -1,4 +1,6 @@
-import { PRACTICE_SENTENCES, TRANSLATE_SENTENCES, type PracticeSentence } from "./practice-data";
+import type { PracticeSentence } from "./practice-utils";
+
+export type GapFillData = { practice: PracticeSentence[]; translate: PracticeSentence[] };
 import { READING_PASSAGES } from "./reading-passages";
 
 export type GapSource = "practice" | "translate" | "reading" | "all";
@@ -26,7 +28,7 @@ const STOP = new Set([
   "more", "most", "only", "other", "such", "these", "those", "here", "well", "even", "back",
 ]);
 
-function rowsFor(source: GapSource): Row[] {
+function rowsFor(source: GapSource, data: GapFillData): Row[] {
   const fromPractice = (list: PracticeSentence[], tag: string): Row[] =>
     list.map((s, i) => ({ en: s.en, fa: s.fa, source: s.source, level: s.level, tag: `${tag}-${i}` }));
   const fromReading = (): Row[] =>
@@ -37,10 +39,10 @@ function rowsFor(source: GapSource): Row[] {
       level: ["A1", "A2", "B1", "B2", "C1", "C2"].indexOf(p.level),
       tag: p.id,
     }));
-  if (source === "practice") return fromPractice(PRACTICE_SENTENCES, "p");
-  if (source === "translate") return fromPractice(TRANSLATE_SENTENCES, "t");
+  if (source === "practice") return fromPractice(data.practice, "p");
+  if (source === "translate") return fromPractice(data.translate, "t");
   if (source === "reading") return fromReading();
-  return [...fromPractice(PRACTICE_SENTENCES, "p"), ...fromReading()];
+  return [...fromPractice(data.practice, "p"), ...fromReading()];
 }
 
 function matchesLevel(level: number, band: GapLevel): boolean {
@@ -85,8 +87,8 @@ function buildPool(rows: Row[]): string[] {
   return [...set];
 }
 
-export function buildGapQuestions(source: GapSource, band: GapLevel, count = 10, offset = 0): GapQ[] {
-  const all = rowsFor(source);
+export function buildGapQuestions(source: GapSource, band: GapLevel, count: number, offset: number, data: GapFillData): GapQ[] {
+  const all = rowsFor(source, data);
   const filtered = all.filter((r) => matchesLevel(r.level, band));
   const rows = filtered.length >= count ? filtered : all;
   const pool = buildPool(rows);

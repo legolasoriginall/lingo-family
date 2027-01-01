@@ -46,7 +46,7 @@ export const LEARN_PHASES: LearnPhase[] = [
     milestone: "می‌توانم متن کوتاه را بفهمم و خلاصه کنم." },
   { n: 9, cefr: "B1", title: "مکالمهٔ روزمره", goal: "۲ دقیقه دربارهٔ یک موضوع معمولی حرف بزنم.", weeks: 3, minutesPerDay: 25,
     dailyTasks: ["یک نقش‌آفرینی را تا آخر اجرا کن", "یک دقیقه بی‌وقفه بگو", "نظرت را با I think… / because… بگو", "به یک گفت‌وگو گوش بده و تکرار کن", "۵ فعل عبارتی به کار ببر"],
-    resources: [{ href: "/speaking", label: "تمرین صحبت 🎤" }, { href: "/roleplay", label: "نقش‌آفرینی 🎭" }],
+    resources: [{ href: "/speaking", label: "تمرین صحبت 🎤" }, { href: "/tutor", label: "نقش‌آفرینی در معلم هوشمند 🎭" }],
     milestone: "می‌توانم ۲ دقیقه دربارهٔ یک موضوع حرف بزنم." },
   { n: 10, cefr: "B1+", title: "نظر دادن و دلیل آوردن", goal: "نظر بدهم، مقایسه کنم و دلیل بیاورم.", weeks: 2, minutesPerDay: 25,
     dailyTasks: ["however، although، because of را در ۵ جمله به کار ببر", "دو چیز را مقایسه کن", "در ۵ جمله نظر بده و دلیل بیاور", "یک متن B1 بخوان و سؤالش را جواب بده", "اشتباه‌های رایج را تمرین کن"],

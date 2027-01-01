@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 type Item = { href: string; label: string; tone: string };
 
@@ -11,6 +12,12 @@ export default function MobileNav({ items }: { items: Item[] }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
+
+  // Close on route change (links also close it directly).
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   // Close on outside click, Escape, or route change.
   useEffect(() => {

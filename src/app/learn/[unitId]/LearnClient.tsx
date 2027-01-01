@@ -4,12 +4,10 @@ import Link from "next/link";
 import { speak, addXP, getAccent, markUnitDone } from "@/lib/client";
 import { SpeakButtons } from "@/components/speak";
 import { pronunciationScore } from "@/lib/advanced";
-import { SEED_BOOKS } from "@/lib/family-data";
 import { ShareButton } from "@/components/extras";
 import { buildVocabQuiz, type AutoQ } from "@/lib/auto-practice";
 import type { LessonData } from "@/lib/lesson";
 import { fastReady, isFast, wfScore } from "@/lib/fast-engine";
-import { allLessonIds } from "@/lib/lesson";
 import { PAGES_EXPORT } from "@/lib/asset";
 import { ResponsiveImg } from "@/components/responsive-img";
 import { faNum } from "@/lib/fa-num";
@@ -17,7 +15,7 @@ import { faNum } from "@/lib/fa-num";
 type V = { id: number; wordEn: string; fa: string; phonetic: string; exampleEn: string; exampleFa: string; emoji: string; pos: string };
 type Q = { id: number; kind: string; qEn: string; qFa: string; options: string[]; answer: number; explainFa: string };
 
-export default function LearnClient({ unitId, initial }: { unitId: string; initial: LessonData }) {
+export default function LearnClient({ unitId, initial, prevId, nextId, seedNav }: { unitId: string; initial: LessonData; prevId?: string; nextId?: string; seedNav: { prev?: number; next?: number; bookSlug?: string } | null }) {
   const data = initial;
   const [missed, setMissed] = useState<Q[]>([]);
   const [tab, setTab] = useState<"vocab" | "story" | "grammar" | "quiz" | "speak" | "extra">("vocab");
@@ -152,33 +150,14 @@ export default function LearnClient({ unitId, initial }: { unitId: string; initi
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
       if (tab !== "quiz" || finished) return;
       const n = ["1", "2", "3", "4"].indexOf(e.key);
-      if (n >= 0 && n < questions.length) answer(n);
+      if (n >= 0 && n < questions[qi]?.options.length) answer(n);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const nid = Number(unitId);
-  const isSeedMode = nid >= 100;
-  const starterIds = allLessonIds().filter((id) => Number(id) < 100);
-  const starterIdx = starterIds.indexOf(unitId);
-  const prevId = isSeedMode ? undefined : starterIdx > 0 ? starterIds[starterIdx - 1] : undefined;
-  const nextId = isSeedMode ? undefined : starterIdx >= 0 && starterIdx < starterIds.length - 1 ? starterIds[starterIdx + 1] : undefined;
-  const seedNav = (() => {
-    if (!isSeedMode || !data) return null;
-    const b = (data.book as { slug?: string } | null);
-    const slug = b?.slug;
-    const sb = SEED_BOOKS.find((x) => x.slug === slug);
-    if (!sb) return null;
-    const pos = (data.unit as unknown as { position?: number }).position ?? 1;
-    return {
-      prev: pos > 1 ? sb.level * 100 + (pos - 1) : undefined,
-      next: pos < sb.units.length ? sb.level * 100 + (pos + 1) : undefined,
-      bookSlug: sb.slug,
-    };
-  })();
 
-  const tabs = [["vocab", "🔤 واژگان"], ["story", "📖 داستان مصور"], ["grammar", "🧠 گرامر"], ["quiz", "📝 آزمون"], ["extra", "📝 تکمیلی"], ["speak", "🎤 مکالمه"]] as const;
+  const tabs = [["vocab", "🔤 واژگان"], ["story", "📖 داستان مصور"], ["grammar", "🧠 گرامر"], ["extra", "📝 تکمیلی"], ["quiz", "📝 آزمون"], ["speak", "🎤 مکالمه"]] as const;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6">
@@ -436,9 +415,10 @@ function ExtraQuiz({ vocab, unitTitle }: { vocab: V[]; unitTitle: string }) {
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
       if (fin) return;
       const n = ["1", "2", "3", "4"].indexOf(e.key);
-      if (n >= 0 && picked === null) {
+      const cur = qs[qi];
+      if (n >= 0 && cur && picked === null && n < cur.options.length) {
         setPicked(n);
-        if (n === qs[qi].answer) { setScore((s) => s + 1); addXP(5, "lesson"); }
+        if (n === cur.answer) { setScore((s) => s + 1); addXP(5, "lesson"); }
       }
     };
     window.addEventListener("keydown", onKey);

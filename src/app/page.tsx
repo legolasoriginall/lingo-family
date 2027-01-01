@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { SEED_BOOKS } from "@/lib/family-data";
+import type { DueWordEntry } from "@/components/due-cards";
 import { InstallPwa } from "@/components/pwa";
 import { ResponsiveImg } from "@/components/responsive-img";
-import { WordOfDay } from "@/components/extras";
 import { tipOfDay } from "@/lib/study-tips";
 import { idiomOfDay } from "@/lib/idioms";
 import { ALL_PACK_WORDS, WORD_PACKS } from "@/lib/word-packs";
@@ -11,6 +11,10 @@ import { WRITING_PROMPTS } from "@/lib/writing";
 import { STATS, faNum } from "@/lib/stats";
 import { DueCards } from "@/components/due-cards";
 import { DailyReminder } from "@/components/reminders";
+
+const BOOK_WORDS: DueWordEntry[] = SEED_BOOKS.flatMap((b) =>
+  b.units.flatMap((u) => u.vocab.map((v): DueWordEntry => [`${b.slug}:${v.en}`, v.en, v.fa])),
+);
 
 function TipOfDay() {
   const t = tipOfDay();
@@ -105,7 +109,7 @@ const FEATURES = [
 
 const STEPS = [
   { n: "۱", t: "تعیین سطح کن", d: "۳ دقیقه آزمون بده تا بفهمی از کدام کتاب شروع کنی.", link: "/placement", c: "from-amber-400 to-orange-500" },
-  { n: "۲", t: "کتابت را انتخاب کن", d: `${faNum(STATS.books)} سطح از استارتر تا ۵؛ هر کتاب ${faNum(STATS.lessons / STATS.books)} درس تصویری.`, link: "/books", c: "from-blue-500 to-indigo-600" },
+  { n: "۲", t: "کتابت را انتخاب کن", d: `${faNum(STATS.books)} سطح از استارتر تا ۶؛ هر کتاب ${faNum(STATS.lessons / STATS.books)} درس تصویری.`, link: "/books", c: "from-blue-500 to-indigo-600" },
   { n: "۳", t: "درس بخوان و گوش بده", d: "واژه → داستان مصور → گرامر → تمرین، همه در یک صفحه.", link: "/books", c: "from-emerald-500 to-teal-600" },
   { n: "۴", t: "بازی و مرور", d: "با فلش‌کارت و بازی تثبیت کن و XP جمع کن.", link: "/games", c: "from-fuchsia-500 to-pink-600" },
 ];
@@ -169,7 +173,7 @@ export default function Home() {
       </section>
 
       <div className="max-w-7xl mx-auto px-4 mt-6"><DailyReminder /></div>
-      <DueCards />
+      <DueCards bookWords={BOOK_WORDS} />
 
       {/* BOOKS */}
       <section className="max-w-7xl mx-auto px-4 mt-12">
@@ -194,8 +198,8 @@ export default function Home() {
                 <p className="mt-2 text-[13px] text-slate-500 leading-6">{b.tagline}</p>
                 <div className="mt-3 flex items-center gap-2 text-[12px] font-bold">
                   <span className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">📖 {faNum(b.units.length)} درس</span>
-                  <span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">🔤 {faNum(b.units.length * 8)} واژه</span>
-                  <span className="bg-amber-50 text-amber-700 px-3 py-1 rounded-full">📝 {faNum(b.units.length * 5)} تست</span>
+                  <span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">🔤 {faNum(b.units.reduce((n, u) => n + u.vocab.length, 0))} واژه</span>
+                  <span className="bg-amber-50 text-amber-700 px-3 py-1 rounded-full">📝 {faNum(b.units.reduce((n, u) => n + u.questions.length, 0))} تست</span>
                 </div>
               </div>
             </Link>

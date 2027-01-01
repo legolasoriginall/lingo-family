@@ -2,36 +2,41 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { SEED_BOOKS } from "@/lib/family-data";
 import { ALL_PACK_WORDS } from "@/lib/word-packs";
 import { getLeitner, isDue } from "@/lib/advanced";
-import { readHeroReviewWords } from "@/lib/hero-review";
 
 type DueCard = { key: string; en: string; fa: string };
+export type DueWordEntry = [key: string, en: string, fa: string];
 
-function buildWordMap(): Map<string, { en: string; fa: string }> {
-  const map = new Map<string, { en: string; fa: string }>();
-  for (const b of SEED_BOOKS) {
-    for (const u of b.units) {
-      for (const v of u.vocab) {
-        map.set(`${b.slug}:${v.en}`, { en: v.en, fa: v.fa });
-      }
-    }
+const HERO_REVIEW_KEY = "lf_hero_review_words";
+
+function readHeroWords(): Record<string, { en: string; fa: string }> {
+  try {
+    const raw = typeof window !== "undefined" ? localStorage.getItem(HERO_REVIEW_KEY) : null;
+    const obj = raw ? JSON.parse(raw) : {};
+    return obj && typeof obj === "object" ? (obj as Record<string, { en: string; fa: string }>) : {};
+  } catch {
+    return {};
   }
+}
+
+function buildWordMap(bookWords: DueWordEntry[]): Map<string, { en: string; fa: string }> {
+  const map = new Map<string, { en: string; fa: string }>();
+  for (const [key, en, fa] of bookWords) map.set(key, { en, fa });
   for (const w of ALL_PACK_WORDS) {
     map.set(`pack:${w.pack}:${w.en}`, { en: w.en, fa: w.fa });
   }
-  for (const [key, w] of Object.entries(readHeroReviewWords())) {
+  for (const [key, w] of Object.entries(readHeroWords())) {
     map.set(key, { en: w.en, fa: w.fa });
   }
   return map;
 }
 
-export function DueCards() {
+export function DueCards({ bookWords }: { bookWords: DueWordEntry[] }) {
   const [cards, setCards] = useState<DueCard[]>([]);
 
   useEffect(() => {
-    const map = buildWordMap();
+    const map = buildWordMap(bookWords);
     const leitner = getLeitner();
     const due: DueCard[] = [];
     for (const key of Object.keys(leitner)) {
@@ -41,7 +46,7 @@ export function DueCards() {
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCards(due.slice(0, 8));
-  }, []);
+  }, [bookWords]);
 
   if (cards.length === 0) return null;
 

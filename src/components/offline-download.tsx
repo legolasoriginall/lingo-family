@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
-import { SEED_BOOKS } from "@/lib/family-data";
 import { useStoredValue, writeStored } from "@/lib/browser";
 import { asset } from "@/lib/asset";
 
-export function OfflineDownload() {
+export type OfflineBook = { slug: string; level: number; cover: string; units: { position: number; image: string }[] };
+
+export function OfflineDownload({ books }: { books: OfflineBook[] }) {
   const [st, setSt] = useState<"idle" | "busy" | "done">("idle");
   const [pct, setPct] = useState(0);
   const ready = useStoredValue("lf_offline_ready") === "1";
@@ -17,7 +18,7 @@ export function OfflineDownload() {
       "/dictionary", "/placement", "/phonics", "/pronunciation", "/tutor", "/progress",
       "/manifest.webmanifest",
     ].map(asset);
-    SEED_BOOKS.forEach((b) => {
+    books.forEach((b) => {
       urls.push(asset(`/books/${b.slug}`));
       urls.push(asset(b.cover));
       b.units.forEach((u) => {
@@ -28,7 +29,7 @@ export function OfflineDownload() {
     // Resized WebP variants that the pages actually request (by screen width).
     const webp = (p: string, widths: number[]) =>
       widths.forEach((w) => urls.push(asset(String(p).replace(/\.(jpe?g|png)$/i, `-${w}.webp`))));
-    SEED_BOOKS.forEach((b) => webp(b.cover, [320, 480, 720]));
+    books.forEach((b) => webp(b.cover, [320, 480, 720]));
     ["hero-kids", "story-family", "story-school", "story-adventure"].forEach((n) => webp(`/images/${n}.jpg`, [480, 800, 1200]));
     urls.push(
       asset("/images/hero-kids.jpg"),

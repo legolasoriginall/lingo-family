@@ -1,5 +1,5 @@
 /** افزودن خودکار واژه‌های کلیدی درس‌های صفر تا صد به کارت‌های مرور فاصله‌دار (لایتنر). */
-import { SEED_BOOKS } from "./family-data";
+import type { SeedBook } from "./family-types";
 import { ALL_PACK_WORDS } from "./word-packs";
 import type { HeroLesson } from "./hero-course";
 import { getLeitner, setLeitner } from "./advanced";
@@ -7,7 +7,7 @@ import { getLeitner, setLeitner } from "./advanced";
 export const HERO_REVIEW_KEY = "lf_hero_review_words";
 export const HERO_KEY_PREFIX = "hero:";
 
-export type HeroReviewWord = { en: string; fa: string; ph: string; exEn: string; emoji: string; lessonId: string; leitnerKey?: string };
+export type HeroReviewWord = { en: string; fa: string; ph: string; exEn: string; emoji: string; lessonId: string; lessonIds?: string[]; leitnerKey?: string };
 
 const STOP = new Set([
   "the", "and", "but", "for", "with", "that", "this", "have", "has", "was", "were", "are", "not",
@@ -15,9 +15,9 @@ const STOP = new Set([
   "would", "could", "should", "will", "can", "one", "two", "out", "all", "too", "very", "more", "most",
 ]);
 
-function wordMap() {
+function wordMap(books: SeedBook[] = []) {
   const map = new Map<string, { fa: string; ph: string; exEn: string; emoji: string }>();
-  for (const b of SEED_BOOKS) {
+  for (const b of books) {
     for (const u of b.units) {
       for (const v of u.vocab) {
         const k = v.en.toLowerCase();
@@ -88,8 +88,8 @@ const LESSON_KEY_WORDS: Record<string, [string, string][]> = {
 };
 
 /** واژه‌های کلیدی درس: اول فهرست واژه‌های خود درس، بعد واژه‌های واژه‌نامه‌ای مثال‌ها. */
-export function keyWordsOfLesson(lesson: HeroLesson, limit = 4): { en: string; fa: string; ph: string; exEn: string; emoji: string }[] {
-  const map = wordMap();
+export function keyWordsOfLesson(lesson: HeroLesson, limit = 4, books: SeedBook[] = []): { en: string; fa: string; ph: string; exEn: string; emoji: string }[] {
+  const map = wordMap(books);
   const found: { en: string; fa: string; ph: string; exEn: string; emoji: string }[] = [];
   const seen = new Set<string>();
   const add = (en: string, fa: string) => {
@@ -126,10 +126,10 @@ export function keyWordsOfLesson(lesson: HeroLesson, limit = 4): { en: string; f
 }
 
 /** وقتی کاربر درسی را کامل می‌کند: واژه‌های کلیدی به لایتنر اضافه می‌شوند؛ بدون تکرار. */
-export function addLessonWordsToReview(lesson: HeroLesson): number {
+export function addLessonWordsToReview(lesson: HeroLesson, books: SeedBook[] = []): number {
   if (typeof window === "undefined") return 0;
   try {
-    const words = keyWordsOfLesson(lesson);
+    const words = keyWordsOfLesson(lesson, 4, books);
     if (!words.length) return 0;
     const leitner = getLeitner();
     const stored = readHeroReviewWords();
@@ -148,25 +148,36 @@ export function addLessonWordsToReview(lesson: HeroLesson): number {
     let changed = false;
     for (const w of words) {
       const key = heroKey(w.en);
-      // اگر کارت دوره برای این واژه از قبل هست، دوباره اضافه نمی‌شود.
-      if (stored[key]) continue;
+      // اگر کارت دوره برای این واژه از قبل هست، دوباره اضافه نمی‌شود؛ اما درس جدید به فهرست درس‌های نیازمند اضافه می‌گردد.
+      if (stored[key]) {
+        const prev = stored[key];
+        const ids = Array.isArray(prev.lessonIds) && prev.lessonIds.length
+          ? [...prev.lessonIds]
+          : (prev.lessonId ? [prev.lessonId] : []);
+        if (!ids.includes(lesson.id)) {
+          ids.push(lesson.id);
+          stored[key] = { ...prev, lessonIds: ids, lessonId: prev.lessonId || lesson.id };
+          changed = true;
+        }
+        continue;
+      }
       const low = w.en.toLowerCase();
       const existingKey = existingKeyByWord.get(low);
       if (existingKey) {
         // واژه از قبل در یک دستهٔ دیگر هست: کارت دوره نمایش داده می‌شود، اما ورودی تکراری در لایتنر ساخته نمی‌شود.
-        stored[key] = { ...w, lessonId: lesson.id, leitnerKey: existingKey };
+        stored[key] = { ...w, lessonId: lesson.id, lessonIds: [lesson.id], leitnerKey: existingKey };
         added += 1;
         changed = true;
         continue;
       }
       if (leitner[key]) {
-        stored[key] = { ...w, lessonId: lesson.id, leitnerKey: key };
+        stored[key] = { ...w, lessonId: lesson.id, lessonIds: [lesson.id], leitnerKey: key };
         added += 1;
         changed = true;
         continue;
       }
       leitner[key] = { box: 0, next: Date.now() };
-      stored[key] = { ...w, lessonId: lesson.id, leitnerKey: key };
+      stored[key] = { ...w, lessonId: lesson.id, lessonIds: [lesson.id], leitnerKey: key };
       existingKeyByWord.set(low, key);
       existingWords.add(low);
       added += 1;
@@ -190,9 +201,17 @@ export function removeLessonWordsFromReview(lesson: HeroLesson): void {
     const leitner = getLeitner();
     let changed = false;
     for (const [key, w] of Object.entries(stored)) {
-      if (w.lessonId !== lesson.id) continue;
-      const inOtherLesson = Object.entries(stored).some(([k, x]) => k !== key && x.lessonId !== lesson.id && x.en === w.en);
-      if (inOtherLesson) continue;
+      const ids = Array.isArray(w.lessonIds) && w.lessonIds.length
+        ? [...w.lessonIds]
+        : (w.lessonId ? [w.lessonId] : []);
+      if (!ids.includes(lesson.id)) continue;
+      const newIds = ids.filter((id) => id !== lesson.id);
+      if (newIds.length > 0) {
+        // درس دیگری هنوز به این واژه نیاز دارد: کارت می‌ماند.
+        stored[key] = { ...w, lessonIds: newIds, lessonId: newIds[0] };
+        changed = true;
+        continue;
+      }
       const lk = w.leitnerKey || key;
       const otherUses = Object.entries(stored).some(([k, x]) => k !== key && (x.leitnerKey || k) === lk);
       delete stored[key];

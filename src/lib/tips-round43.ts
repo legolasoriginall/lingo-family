@@ -1,0 +1,29 @@
+import type { StudyTip } from "./study-tips";
+
+export const TIP_JOB_INTERVIEW = "💼 انگلیسی برای مصاحبهٔ شغلی";
+
+export const ROUND43_TIP_CATS = [TIP_JOB_INTERVIEW] as const;
+
+/** ۲۰ نکتهٔ تازه برای مصاحبهٔ شغلی به انگلیسی — آماده‌سازی، پاسخ، زبان بدن و پیگیری. */
+export const TIPS_ROUND43: StudyTip[] = [
+  { e: "📄", cat: TIP_JOB_INTERVIEW, t: "رزومه را با افعال عمل (action verbs) بنویس", d: "به‌جای «was responsible for» از «led, built, reduced, launched» استفاده کن. هر بولت یک فعل قوی + نتیجهٔ قابل اندازه‌گیری داشته باشد («reduced costs by 18%»). رزومهٔ کوتاه و دقیق بهتر از طولانی و مبهم است." },
+  { e: "🎯", cat: TIP_JOB_INTERVIEW, t: "روش STAR را برای پاسخ به سؤال‌های رفتاری تمرین کن", d: "Situation، Task، Action، Result. هر پاسخ را ۹۰ ثانیه‌ای بساز: ۱۵ ثانیه زمینه، ۳۰ ثانیه کار تو، ۳۰ ثانیه اقدام، ۱۵ ثانیه نتیجهٔ اندازه‌گیری‌شده. سه داستان آماده (موفقیت، شکست، کار تیمی) داشته باش." },
+  { e: "🗣️", cat: TIP_JOB_INTERVIEW, t: "پاسخ به «Tell me about yourself» را حفظِ کامل کن", d: "فرمول Present-Past-Future: الان چه کار می‌کنی، قبلش چه تجربه‌ای داشتی، چرا این شغل. ۶۰–۹۰ ثانیه، نه بیشتر. این پاسخ اولین تأثیر است؛ باید روان و بدون «um/uh» باشد." },
+  { e: "🤔", cat: TIP_JOB_INTERVIEW, t: "«What is your weakness?» را با رشد پاسخ بده", d: "یک ضعف واقعی ولی غیرحیاتی بگو و بلافاصله طرح بهبودش را شرح بده: «I used to struggle with public speaking; I joined Toastmasters and now present monthly.» پاسخ «کمال‌گرایی» کلیشه‌ای و غیرقابل‌باور است." },
+  { e: "💡", cat: TIP_JOB_INTERVIEW, t: "برای «Why do you want this job?» تحقیق کن", d: "سه دلیل مشخص: چیزی در شرکت/محصول، چیزی در نقش، چیزی در مسیر شغلی تو. واژهٔ عمومی «growth opportunity» نگو؛ بگو «your recent expansion into X matches my experience in Y». تحقیق = اعتماد." },
+  { e: "❓", cat: TIP_JOB_INTERVIEW, t: "سؤال‌های خودت را از قبل آماده کن", d: "حداقل ۵ سؤال بپرس: «What does success look like in 90 days?»، «What's the biggest challenge?»، «How does the team measure performance?». پرسیدن سؤال نشان می‌دهد علاقه‌مند و حرفه‌ای هستی؛ «no questions» بدترین پاسخ است." },
+  { e: "💰", cat: TIP_JOB_INTERVIEW, t: "در مورد حقوق با بازهٔ تحقیق‌شده صحبت کن", d: "قبل از مصاحبه، محدودهٔ بازار را در Glassdoor/Levels.fyi ببین. پاسخ: «Based on my research and experience, I'm looking for X–Y.» اگر زود پرسیدند، بازه بده نه عدد تک؛ و بپرس «Is that in line with your budget?»" },
+  { e: "🤝", cat: TIP_JOB_INTERVIEW, t: "زبان بدن را هماهنگ با کلام نگه دار", d: "تماس چشمی پایدار ولی نه خیره؛ لبخند کوتاه هنگام سلام؛ دست‌ها روی میز یا col (نه جیب). نشستن کمی به جلو (lean in) علاقه نشان می‌دهد. زبان بدن ناهماهنگ با کلام، بی‌اعتمادی می‌سازد." },
+  { e: "🎧", cat: TIP_JOB_INTERVIEW, t: "گوش دادن فعال را تمرین کن", d: "قبل از پاسخ، ۱–۲ ثانیه مکث کن (نشانهٔ فکر). خلاصهٔ کوتاه پرسش: «So you're asking about…» سؤال را دقیق بگیر. پاسخ‌های طولانی و بی‌ربط از نداشتن گوش دادن می‌آیند." },
+  { e: "📝", cat: TIP_JOB_INTERVIEW, t: "نکته‌برداری در مصاحبه را بپذیر", d: "گفتن «May I take notes?» حرفه‌ای است. نکته‌برداری کوتاه (نه تایپ طولانی) توجه و احترام نشان می‌دهد. بعد از مصاحبه، یادداشت‌ها را به ایمیل پیگیری تبدیل کن." },
+  { e: "📧", cat: TIP_JOB_INTERVIEW, t: "ایمیل پیگیری (thank-you note) در ۲۴ ساعت بفرست", d: "کوتاه، شخصی و مرجع به یک نکتهٔ خاص مصاحبه: «I enjoyed our discussion about X; it reinforced my interest.» این ایمیل گاهی تفاوت‌ساز است و نشان می‌دهد حرفه‌ای و سپاس‌گزاری." },
+  { e: "🚫", cat: TIP_JOB_INTERVIEW, t: "از «we» به‌جای «I» در پاسخ‌های STAR استفاده نکن", d: "مصاحبه‌کننده می‌خواهد بداند تو چه کردی. «We launched the project» را به «I led the launch; my role was…» تبدیل کن. اعتبار تیم را هم بده ولی سهم خودت را واضح بگو." },
+  { e: "🔄", cat: TIP_JOB_INTERVIEW, t: "برای «Tell me about a failure» ساختار شکست+درس آماده کن", d: "یک شکست واقعی (نه «too perfectionist»)، علت، اقدام اصلاحی، و نتیجهٔ بعدی. مصاحبه‌کننده به دنبال خودآگاهی و رشد است، نه بی‌عیبی. شکست‌های کوچک و قابل‌درس دادن بهترین‌اند." },
+  { e: "🌐", cat: TIP_JOB_INTERVIEW, t: "برای مصاحبهٔ آنلاین محیط و نور را چک کن", d: "دوربین در سطح چشم، نور رو به رو (نه پشت)، پس‌زمینهٔ خنثی، هدفون با میکروفون. ۱۰ دقیقه قبل وارد شو و صدا/تصویر را تست کن. لباس کامل (نه فقط بالا) بپوش — آرامش می‌دهد." },
+  { e: "⏱️", cat: TIP_JOB_INTERVIEW, t: "پاسخ‌ها را بین ۶۰ تا ۱۲۰ ثانیه نگه دار", d: "کوتاه‌تر از ۶۰ ثانیه = سطحی؛ طولانی‌تر از ۱۲۰ = گم شدن. تمرین با تایمر: پاسخ STAR را ضبط کن و گوش بده. حذف جزئیات اضافه، پاسخ را تیزتر می‌کند." },
+  { e: "🧩", cat: TIP_JOB_INTERVIEW, t: "برای سؤال‌های فنی «think aloud» کن", d: "مصاحبه‌کننده فرایند فکر را می‌خواهد نه فقط جواب. «Let me think out loud…» و مراحل را بگو. اگر گیر کردی: «I don't know the exact answer, but here's how I'd find it.» صداقت + روش > جواب حفظی." },
+  { e: "🤝", cat: TIP_JOB_INTERVIEW, t: "نام مصاحبه‌کننده را تکرار کن", d: "«That's a great question, Sarah.» استفادهٔ طبیعی از نام، گرما و احترام ایجاد می‌کند. نام را در ابتدای مصاحبه یادداشت کن اگر فراموش کردی. بیش از ۲–۳ بار در کل مصاحبه کافی است." },
+  { e: "🚪", cat: TIP_JOB_INTERVIEW, t: "ورود و خروج را هم تمرین کن", d: "سلامِ اول: «Hi, I'm …, thank you for having me.» لبخند، دست دادن (یا سلام کلامی در آنلاین)، تشکر. خروج: «Thank you for your time; I'm excited about the opportunity.» این قاب‌ها اولین و آخرین تأثیر را می‌سازند." },
+  { e: "🧭", cat: TIP_JOB_INTERVIEW, t: "اگر سؤالی را نفهمیدی، شفاف‌سازی بخواه", d: "«Could you clarify what you mean by X?» یا «Are you asking about Y or Z?» بهتر از پاسخ به سؤال اشتباه است. شفاف‌سازی حرفه‌ای است، نه ضعف؛ مصاحبه‌کننده ترجیح می‌دهد دقیق پاسخ بگیرد." },
+  { e: "🌱", cat: TIP_JOB_INTERVIEW, t: "پس از رد شدن، ایمیل درخواست بازخورد بفرست", d: "«Thank you for the opportunity; I'd welcome any feedback to improve.» بسیاری پاسخ می‌دهند. بازخورد واقعی از مصاحبه‌کننده، ارزشمندتر از هر دورهٔ آمادگی است و رابطه را زنده نگه می‌دارد." },
+];

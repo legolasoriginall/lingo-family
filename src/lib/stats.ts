@@ -1,4 +1,4 @@
-import { SEED_BOOKS } from "./family-data";
+import familyCounts from "../../content/family/counts.json";
 import { ALL_PACK_WORDS } from "./word-packs";
 import { ALL_TIPS, ALL_TIP_CATS } from "./study-tips-all";
 import { IDIOMS } from "./idioms";
@@ -33,7 +33,6 @@ import { FUNCTIONS } from "./functions";
 import { STRESS_RULES } from "./stress-rules";
 import { METHODS } from "./methods";
 import { COURSE_STEPS, COURSE_STAGES } from "./course";
-import { DICTATION_SENTENCES, PRACTICE_SENTENCES, TRANSLATE_SENTENCES, WORKSHEET_SOURCES } from "./practice-data";
 import { CORE_WORDS } from "./core-words";
 import { EXAM_LEVELS } from "./mock-exams";
 import { TRANSFORM_ITEMS } from "./transform";
@@ -44,18 +43,11 @@ import { VIDEO_LESSONS, VIDEO_TOTAL_STEPS } from "./video-lessons";
 import { KIDS_ALPHABET, KIDS_NUMBERS, KIDS_ORDINALS, KIDS_COLORS, KIDS_DAYS, KIDS_MONTHS, KIDS_SHAPES, KIDS_FAMILY, KIDS_PHRASES, KIDS_POEMS } from "./kids";
 
 function compute() {
-  let bookWords = 0;
-  let lessons = 0;
-  let questions = 0;
-  SEED_BOOKS.forEach((b) => b.units.forEach((u) => {
-    bookWords += u.vocab.length;
-    lessons += 1;
-    questions += u.questions.length;
-  }));
+  const { books, lessons, stories, bookWords, questions, practiceSentences, dictationSentences, translateSentences, worksheetSources } = familyCounts;
   return {
-    books: SEED_BOOKS.length,
+    books,
     lessons,
-    stories: lessons,
+    stories,
     bookWords,
     packWords: ALL_PACK_WORDS.length,
     words: bookWords + ALL_PACK_WORDS.length,
@@ -93,12 +85,12 @@ function compute() {
     academicWords: ACADEMIC_WORDS.length,
     missions: CAN_DO_MISSIONS.length,
     roleplays: ROLEPLAYS_ALL.length,
-    practiceSentences: PRACTICE_SENTENCES.length,
-    dictationSentences: DICTATION_SENTENCES.length,
-    translateSentences: TRANSLATE_SENTENCES.length,
-    worksheetSources: WORKSHEET_SOURCES.length,
+    practiceSentences,
+    dictationSentences,
+    translateSentences,
+    worksheetSources,
     coreWords: CORE_WORDS.length,
-    speakingSentences: PRACTICE_SENTENCES.length,
+    speakingSentences: practiceSentences,
     examLevels: EXAM_LEVELS.length,
     transformItems: TRANSFORM_ITEMS.length,
     smallTalk: SMALL_TALK.length,

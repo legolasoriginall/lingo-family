@@ -16,6 +16,13 @@ export const metadata: Metadata = {
   openGraph: { title: `${TITLE} | لینگو فمیلی`, description: DESCRIPTION },
 };
 
+const OFFLINE_BOOKS = SEED_BOOKS.map((b) => ({
+  slug: b.slug,
+  level: b.level,
+  cover: b.cover,
+  units: b.units.map((u) => ({ position: u.position, image: u.image })),
+}));
+
 export default function BooksPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
@@ -25,7 +32,7 @@ export default function BooksPage() {
         <div className="mt-4 inline-flex gap-2 text-xs font-black flex-wrap justify-center">
           <Link href="/placement" className="px-4 py-2 rounded-full bg-indigo-600 text-white">🎯 نمی‌دانی از کجا؟ تعیین سطح</Link>
           <Link href="/dictionary" className="px-4 py-2 rounded-full bg-white border">📖 جست‌وجو در واژه‌ها</Link>
-          <OfflineDownload />
+          <OfflineDownload books={OFFLINE_BOOKS} />
         </div>
       </div>
       <div className="mt-8 grid md:grid-cols-2 gap-6">

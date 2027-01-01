@@ -1,6 +1,6 @@
-import type { SeedVocab } from "./family-data";
+import type { SeedVocab, UnitExtra } from "./family-types";
 
-export type UnitExtra = { vocab: SeedVocab[]; phrases: { en: string; fa: string }[] };
+export type { UnitExtra };
 
 const V = (en: string, fa: string, ph: string, exEn: string, exFa: string, emoji: string, pos: string): SeedVocab =>
   ({ en, fa, ph, exEn, exFa, emoji, pos });

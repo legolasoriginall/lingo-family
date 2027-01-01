@@ -1,5 +1,5 @@
 import { diffWords, tokenize, type DiffToken } from "./dictation";
-import { normSentence } from "./practice-data";
+import { normSentence } from "./practice-utils";
 import { levenshtein } from "./advanced";
 
 export type TranslationCheck = {

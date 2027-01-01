@@ -1,4 +1,4 @@
-import { SEED_BOOKS } from "./family-data";
+import type { SeedBook } from "./family-types";
 
 export type PlanTask = { label: string; href: string };
 export type PlanDay = {
@@ -7,15 +7,6 @@ export type PlanDay = {
 
 const L = (level: number, pos: number) => `/learn/${level * 100 + pos}`;
 
-function unitTitle(level: number, pos: number): string {
-  const b = SEED_BOOKS.find((x) => x.level === level);
-  const u = b?.units.find((x) => x.position === pos);
-  return u ? `${b?.titleFa} • درس ${pos}: ${u.titleFa}` : `درس ${pos}`;
-}
-
-function lessonTask(level: number, pos: number): PlanTask {
-  return { label: `📖 ${unitTitle(level, pos)}`, href: L(level, pos) };
-}
 
 const TIPS = [
   "گوش بده اول، بعد بخوان — مغز با صدا سریع‌تر نقشه می‌سازد.",
@@ -50,7 +41,13 @@ const TIPS = [
   "امروز قهرمان شدی! مسیر بعدی: سطح ۲ تا ۵. ادامه بده!",
 ];
 
-export function build30DayPlan(): PlanDay[] {
+export function build30DayPlan(books: SeedBook[]): PlanDay[] {
+  const unitTitle = (level: number, pos: number): string => {
+    const b = books.find((x) => x.level === level);
+    const u = b?.units.find((x) => x.position === pos);
+    return u ? `${b?.titleFa} • درس ${pos}: ${u.titleFa}` : `درس ${pos}`;
+  };
+  const lessonTask = (level: number, pos: number): PlanTask => ({ label: `📖 ${unitTitle(level, pos)}`, href: L(level, pos) });
   const D = (day: number, title: string, focus: string, tasks: PlanTask[]): PlanDay => ({
     day, title, focus, tip: TIPS[day - 1] ?? "", tasks,
   });
@@ -96,7 +93,7 @@ export function build30DayPlan(): PlanDay[] {
   ];
 }
 
-export function planProgress(done: string[]): { done: number; total: number; pct: number } {
-  const total = build30DayPlan().reduce((s, d) => s + d.tasks.length, 0);
+export function planProgress(done: string[], days: PlanDay[]): { done: number; total: number; pct: number } {
+  const total = days.reduce((s, d) => s + d.tasks.length, 0);
   return { done: done.length, total, pct: Math.round((done.length / total) * 100) };
 }

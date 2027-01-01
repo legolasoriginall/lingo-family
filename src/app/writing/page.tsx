@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { WRITING_PROMPTS, WRITING_LEVELS, promptOfDay, checkWriting, type WritingPrompt, type WritingCheck } from "@/lib/writing";
 import { LINT_RULES } from "@/lib/writing-lint";
@@ -9,7 +9,9 @@ import { addXP } from "@/lib/client";
 import { faNum } from "@/lib/stats";
 export default function WritingPage() {
   const [level, setLevel] = useState<string>("همه");
-  const [prompt, setPrompt] = useState<WritingPrompt>(() => promptOfDay());
+  const [prompt, setPrompt] = useState<WritingPrompt>(WRITING_PROMPTS[0]);
+  // موضوع روز به تاریخ دستگاه وابسته است؛ بعد از mount انتخاب می‌شود تا hydration خطا ندهد.
+  useEffect(() => { setPrompt(promptOfDay()); }, []);
   const [text, setText] = useState("");
   const [result, setResult] = useState<WritingCheck | null>(null);
   const bestRaw = useStoredValue("lf_writing_best");

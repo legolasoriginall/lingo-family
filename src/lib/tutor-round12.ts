@@ -6,7 +6,7 @@
  * چون «ترجمه» به‌تنهایی در intentهای عمومی هست و نباید تمرین را ببلعد.
  */
 import { buildGapQuestions, type GapQ } from "./gap-fill";
-import { TRANSLATE_SENTENCES } from "./practice-data";
+import { PRACTICE_SENTENCES, TRANSLATE_SENTENCES } from "./practice-data";
 import { checkTranslation, maskSentence } from "./translate";
 import { normEn } from "./advanced";
 import { faNum } from "./stats";
@@ -19,7 +19,7 @@ const STOP = /(?:^|\s)(?:تمام|بس|کافیه|پایان)(?:\s|$)|تمامش
 
 function pickGap(excludeId?: string): GapQ | null {
   for (let i = 0; i < 6; i++) {
-    const qs = buildGapQuestions("all", "all", 1, Math.floor(Math.random() * 500));
+    const qs = buildGapQuestions("all", "all", 1, Math.floor(Math.random() * 500), { practice: PRACTICE_SENTENCES, translate: TRANSLATE_SENTENCES });
     const q = qs[0];
     if (q && q.id !== excludeId) return q;
   }

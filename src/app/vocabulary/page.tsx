@@ -37,7 +37,7 @@ export default function VocabularyPage() {
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🗂️ واژه‌نامهٔ موضوعی</h1>
       <p className="text-center text-slate-500 text-sm mt-1">
-        {faNum(ALL_PACK_WORDS.length)} واژهٔ تازه در {faNum(WORD_PACKS.length)} بستهٔ موضوعی، جدا از ۷۲۰ واژهٔ کتاب‌ها — با تلفظ و مثال
+        {faNum(ALL_PACK_WORDS.length)} واژهٔ تازه در {faNum(WORD_PACKS.length)} بستهٔ موضوعی، جدا از واژه‌های کتاب‌ها — با تلفظ و مثال
       </p>
 
       <div className="mt-5 max-w-3xl mx-auto rounded-3xl btn-magic text-white p-5 flex gap-3 items-center">

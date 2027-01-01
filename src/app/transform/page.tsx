@@ -32,6 +32,7 @@ export default function TransformPage() {
   const [i, setI] = useState(0);
   const [typed, setTyped] = useState("");
   const [checked, setChecked] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const [hint, setHint] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
 
@@ -46,7 +47,7 @@ export default function TransformPage() {
   const diff = q && checked ? diffWords(q.answerEn, typed) : null;
 
   const reset = (t: TransformType | "all" = type, l: string = level) => {
-    setType(t); setLevel(l); setI(0); setTyped(""); setChecked(false); setHint(false); setCorrectCount(0);
+    setType(t); setLevel(l); setI(0); setTyped(""); setChecked(false); setRevealed(false); setHint(false); setCorrectCount(0);
   };
 
   const check = () => {
@@ -62,11 +63,11 @@ export default function TransformPage() {
   const next = () => {
     if (i + 1 >= list.length) {
       if (correctCount > best) writeStored(BEST_KEY, String(correctCount));
-      setI(0); setTyped(""); setChecked(false); setHint(false); setCorrectCount(0);
+      setI(0); setTyped(""); setChecked(false); setRevealed(false); setHint(false); setCorrectCount(0);
       return;
     }
     setI((n) => n + 1);
-    setTyped(""); setChecked(false); setHint(false);
+    setTyped(""); setChecked(false); setRevealed(false); setHint(false);
   };
 
   const pct = Math.round((done.size / TRANSFORM_ITEMS.length) * 100);
@@ -127,7 +128,7 @@ export default function TransformPage() {
             <label className="text-xs font-black text-slate-500 block mb-1.5">جملهٔ تبدیل‌شده را بنویس:</label>
             <input
               value={typed}
-              onChange={(e) => { setTyped(e.target.value); setChecked(false); }}
+              onChange={(e) => { setTyped(e.target.value); setChecked(false); setRevealed(false); }}
               onKeyDown={(e) => { if (e.key === "Enter" && !checked) check(); }}
               disabled={checked}
               dir="ltr"
@@ -140,7 +141,7 @@ export default function TransformPage() {
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={check} disabled={checked || !typed.trim()} className={`px-5 py-2.5 rounded-xl text-xs font-black ${checked || !typed.trim() ? "bg-slate-100 text-slate-400" : "btn-magic text-white"}`}>بررسی کن ✓</button>
             <button type="button" onClick={() => setHint(true)} className="px-4 py-2.5 rounded-xl bg-amber-50 text-amber-800 text-xs font-black">💡 سرنخ</button>
-            <button type="button" onClick={() => { setChecked(true); setTyped(q.answerEn); }} className="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-black">👁️ پاسخ را ببین</button>
+            <button type="button" onClick={() => { setChecked(true); setRevealed(true); }} className="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-black">👁️ پاسخ را ببین</button>
             {checked && <button type="button" onClick={next} className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-black">{i + 1 >= list.length ? "شروع دورهٔ بعدی ↻" : "بعدی ←"}</button>}
           </div>
 
@@ -149,9 +150,9 @@ export default function TransformPage() {
           )}
 
           {checked && (
-            <div className={`mt-4 rounded-2xl border p-4 ${ok ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"}`}>
-              <div className="font-black text-sm">{ok ? "🎉 دقیقاً درست است!" : "✏️ نزدیک بود؛ تفاوت‌ها را ببین:"}</div>
-              {!ok && diff && <div className="mt-3"><DiffTokens tokens={diff.tokens} /></div>}
+            <div className={`mt-4 rounded-2xl border p-4 ${!revealed && ok ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"}`}>
+              <div className="font-black text-sm">{revealed ? "👁️ پاسخ نمونه — نوشته‌ات را با آن مقایسه کن:" : ok ? "🎉 دقیقاً درست است!" : "✏️ نزدیک بود؛ تفاوت‌ها را ببین:"}</div>
+              {(!ok || revealed) && diff && <div className="mt-3"><DiffTokens tokens={diff.tokens} /></div>}
               <div className="mt-3 text-xs font-black text-slate-500">پاسخِ نمونه:</div>
               <div className="mt-1 font-en text-[15px] font-black text-emerald-800" dir="ltr" style={{ textAlign: "left" }}>{q.answerEn}</div>
               {(q.alternatives?.length ?? 0) > 0 && (

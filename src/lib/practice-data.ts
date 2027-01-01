@@ -1,4 +1,7 @@
 import { SEED_BOOKS } from "./family-data";
+import { normSentence, wordCount, LEVEL_BANDS, type PracticeSentence } from "./practice-utils";
+export { normSentence, wordCount, LEVEL_BANDS } from "./practice-utils";
+export type { PracticeSentence, LevelBand } from "./practice-utils";
 import { ALL_PACK_WORDS, WORD_PACKS } from "./word-packs";
 import { ESSENTIAL_PHRASES } from "./essential-phrases";
 import { MORE_PHRASES } from "./essential-phrases-more";
@@ -10,30 +13,8 @@ import { SITUATIONS } from "./situations";
  * همه از داده‌های موجود (کتاب‌ها، واژه‌نامهٔ موضوعی، موقعیت‌ها و عبارت‌های کاربردی)
  * ساخته می‌شوند تا هیچ محتوای دست‌نویسی تکراری‌ای اضافه نشود.
  */
-export type PracticeSentence = {
-  en: string;
-  fa: string;
-  source: string;
-  level: number; // 0..5 هماهنگ با سطح کتاب‌ها
-};
-
 const PACK_LEVEL: Record<string, number> = { "پایه": 0, "متوسط": 3, "پیشرفته": 5 };
 const SIT_LEVEL: Record<string, number> = { "پایه": 0, "متوسط": 2, "پیشرفته": 4 };
-
-/** یکسان‌سازی جمله برای مقایسه (حروف کوچک، حذف نقطه‌گذاری اضافه). */
-export function normSentence(s: string): string {
-  return (s || "")
-    .toLowerCase()
-    .replace(/[’‘`]/g, "'")
-    .replace(/[^a-z0-9' ]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-export function wordCount(s: string): number {
-  const n = normSentence(s);
-  return n ? n.split(" ").length : 0;
-}
 
 function cleanEn(s: string): string {
   return (s || "").replace(/\s+/g, " ").trim();
@@ -95,15 +76,6 @@ export const TRANSLATE_SENTENCES: PracticeSentence[] = PRACTICE_SENTENCES.filter
   const wc = wordCount(s.en);
   return wc >= 2 && wc <= 10 && s.en.length <= 70;
 });
-
-export type LevelBand = "all" | "easy" | "mid" | "hard";
-
-export const LEVEL_BANDS: { id: LevelBand; label: string; test: (lv: number) => boolean }[] = [
-  { id: "all", label: "همه", test: () => true },
-  { id: "easy", label: "پایه (استارتر تا ۱)", test: (lv) => lv <= 1 },
-  { id: "mid", label: "متوسط (۲ تا ۳)", test: (lv) => lv >= 2 && lv <= 3 },
-  { id: "hard", label: "پیشرفته (۴ تا ۶)", test: (lv) => lv >= 4 },
-];
 
 /** ---------- منابع کاربرگ (هر درس کتاب یا هر بستهٔ واژه‌نامه) ---------- */
 

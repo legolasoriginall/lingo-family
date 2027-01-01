@@ -1,5 +1,6 @@
 import { round5Answer } from "./tutor-round5";
 import { tutorZero, nextHeroStepNumber } from "./tutor-zero";
+import { tutorRound44 } from "./tutor-round44";
 import { LEARN_PHASES, learnZeroOverview, COMMON_PITFALLS, SUCCESS_TIPS } from "./learn-zero";
 import { learningGuideOverview, LEARNING_PITFALLS, LEARNING_TIPS, DAILY_PLAN, WEEKLY_PLAN, PRONUNCIATION_TIPS, VOCAB_STRATEGY, GRAMMAR_STRATEGY, WRITING_TIPS, EXAM_TIPS } from "./learning-guide";
 import { tutorExtra6 } from "./tutor-extra6";
@@ -476,6 +477,10 @@ export function smartAnswer(raw: string, opts: TutorOpts = {}): TutorReplyFull |
   // پیش از extra6 تا «صفر تا صد» به مسیر ۱۲۰ گامی قدیمی نرود.
   const zero = tutorZero(q, { ...opts, step: nextHeroStepNumber() });
   if (zero) return zero;
+
+  // ---- intentهای صفر تا صد (دور ۴۴) — پیش از جست‌وجوی واژه تا سایه نشوند ----
+  const z44 = tutorRound44(q, opts);
+  if (z44) return withCtx(z44, ctx);
 
   // ---- راهنمای کامل یادگیری (منبع learning-guide) — پیش از بلوک صفر تا صد تا پاسخ کامل بدهد ----
   if (/راهنمای کامل یادگیری|راهنمای یادگیری|نکات یادگیری|نکته.?های? یادگیری|اصول یادگیری/i.test(q)) {

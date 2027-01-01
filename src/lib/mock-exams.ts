@@ -1,4 +1,4 @@
-import { SEED_BOOKS } from "./family-data";
+import type { SeedBook } from "./family-types";
 import { READING_PASSAGES, type ReadingLevel } from "./reading-passages";
 import { GRAMMAR_CARDS } from "./grammar-plus";
 import { CORE_WORDS } from "./core-words";
@@ -54,9 +54,9 @@ function sample<T>(arr: T[], n: number): T[] {
 
 /* ---------------- بانک‌های سؤال ---------------- */
 
-function bookQuestions(levels: number[]): ExamQ[] {
+function bookQuestions(levels: number[], books: SeedBook[]): ExamQ[] {
   const out: ExamQ[] = [];
-  for (const b of SEED_BOOKS) {
+  for (const b of books) {
     if (!levels.includes(b.level)) continue;
     for (const u of b.units) {
       u.questions.forEach((q, qi) => {
@@ -80,9 +80,9 @@ function bookQuestions(levels: number[]): ExamQ[] {
 
 type WordEntry = { en: string; fa: string; source: string };
 
-function bookWords(levels: number[]): WordEntry[] {
+function bookWords(levels: number[], books: SeedBook[]): WordEntry[] {
   const out: WordEntry[] = [];
-  for (const b of SEED_BOOKS) {
+  for (const b of books) {
     if (!levels.includes(b.level)) continue;
     for (const u of b.units) {
       for (const v of u.vocab) out.push({ en: v.en, fa: v.fa, source: `${b.titleFa} • درس ${u.position}` });
@@ -210,13 +210,13 @@ function grammarCardQuestions(levels: string[], n: number): ExamQ[] {
 
 /* ---------------- آزمون ---------------- */
 
-export function buildExam(level: ExamLevel, count = EXAM_QUESTION_COUNT): ExamQ[] {
+export function buildExam(level: ExamLevel, books: SeedBook[], count = EXAM_QUESTION_COUNT): ExamQ[] {
   const info = EXAM_LEVELS.find((l) => l.id === level) ?? EXAM_LEVELS[0];
   const parts: ExamQ[] = [];
 
   if (info.bookLevels.length) {
-    const words = bookWords(info.bookLevels);
-    const bank = bookQuestions(info.bookLevels);
+    const words = bookWords(info.bookLevels, books);
+    const bank = bookQuestions(info.bookLevels, books);
     parts.push(...vocabQuestions(words, info.mix.vocab));
     parts.push(...sample(bank.filter((q) => q.skill === "grammar"), info.mix.grammar));
     const readFromBooks = sample(bank.filter((q) => q.skill === "reading"), 2);
@@ -243,7 +243,7 @@ export function buildExam(level: ExamLevel, count = EXAM_QUESTION_COUNT): ExamQ[
 
   if (uniq.length < count) {
     const extra = info.bookLevels.length
-      ? [...bookQuestions(info.bookLevels), ...readingQuestions(info.readingLevels)]
+      ? [...bookQuestions(info.bookLevels, books), ...readingQuestions(info.readingLevels)]
       : [
         ...readingQuestions(info.readingLevels),
         ...(info.id === "C2" ? coreVocabQuestions([4, 5], 12) : glossVocabQuestions(info.readingLevels, 10)),

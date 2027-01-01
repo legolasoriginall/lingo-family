@@ -218,10 +218,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeInit />
       </head>
       <body className="min-h-screen">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:right-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-white focus:text-indigo-700 focus:shadow-lg focus:font-black">پرش به محتوا</a>
         <Nav />
         <PwaRegister />
         <GlobalKeys />
-        <main className="min-h-[70vh]">{children}</main>
+        <main id="main-content" className="min-h-[70vh]" tabIndex={-1}>{children}</main>
         <InstallPwa />
         <footer className="mt-16 bg-slate-900 text-slate-200 relative overflow-hidden">
           <div className="h-1.5 bg-gradient-to-l from-orange-400 via-fuchsia-500 to-indigo-600" />

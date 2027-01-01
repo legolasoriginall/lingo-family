@@ -67,19 +67,6 @@ export default function KidsPage() {
   const [mcHint, setMcHint] = useState(false);
   const [mcAwarded, setMcAwarded] = useState(false);
   const [matchAwarded, setMatchAwarded] = useState(false);
-  useEffect(() => {
-    try {
-      setCbMode(localStorage.getItem("lf_kids_cb") === "1");
-      const raw = localStorage.getItem("lf_kids_streak");
-      const s = raw ? JSON.parse(raw) : {};
-      let fr = Number(localStorage.getItem("lf_kids_freeze") || 0);
-      if (!localStorage.getItem("lf_kids_freeze")) { fr = 1; localStorage.setItem("lf_kids_freeze", "1"); }
-      setFreeze(fr);
-      const today = new Date().toISOString().slice(0, 10);
-      if (s && s.lastDate === today) { setStreak(s.streak || 0); setDailyDone(true); }
-      else { setStreak(s?.streak || 0); setDailyDone(false); }
-    } catch {}
-  }, []);
   const mcStartRef = useRef<number | null>(null);
   const matchStartRef = useRef<number | null>(null);
   const roundErrorsRef = useRef(0);
@@ -125,6 +112,19 @@ export default function KidsPage() {
   const [streak, setStreak] = useState(0);
   const [freeze, setFreeze] = useState(0);
   const [dailyDone, setDailyDone] = useState(false);
+  useEffect(() => {
+    try {
+      setCbMode(localStorage.getItem("lf_kids_cb") === "1");
+      const raw = localStorage.getItem("lf_kids_streak");
+      const s = raw ? JSON.parse(raw) : {};
+      let fr = Number(localStorage.getItem("lf_kids_freeze") || 0);
+      if (!localStorage.getItem("lf_kids_freeze")) { fr = 1; localStorage.setItem("lf_kids_freeze", "1"); }
+      setFreeze(fr);
+      const today = new Date().toISOString().slice(0, 10);
+      if (s && s.lastDate === today) { setStreak(s.streak || 0); setDailyDone(true); }
+      else { setStreak(s?.streak || 0); setDailyDone(false); }
+    } catch {}
+  }, []);
   const matchItems = useMemo(() => {
     const pool =
       matchTopic === "shapes" ? KIDS_SHAPES :
