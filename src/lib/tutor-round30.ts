@@ -67,7 +67,7 @@ export function tutorRound30(raw: string): TutorReply | null {
 
   return {
     text,
-    link: { href: "/core-words", label: "۵۰۰ واژهٔ طلایی ✨" },
+    link: { href: "/core-words", label: "واژه‌های طلایی ✨" },
     chips: ["یک واژه پیشرفته یادم بده", "برنامه هفتگی بساز", "من کجای مسیرم؟"],
   };
 }

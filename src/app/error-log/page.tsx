@@ -24,13 +24,17 @@ export default function ErrorLogPage() {
   const [checked, setChecked] = useState(false);
   const [msg, setMsg] = useState("");
   const [lastGraded, setLastGraded] = useState<{ ok: boolean; entry: ErrorEntry } | null>(null);
+  const [reviewId, setReviewId] = useState<string | null>(null);
 
   const raw = useStoredValue(ERROR_LOG_KEY);
   const entries = useMemo(() => readErrorLog(raw), [raw]);
   const due = useMemo(() => dueErrors(entries), [entries]);
   const dueIds = useMemo(() => new Set(due.map((e) => e.id)), [due]);
   const masteredCount = entries.filter((e) => e.mastered).length;
-  const current = due[0] ?? null;
+  // وقتی جواب ثبت شد، همان مورد را نشان بده تا با به‌روز شدن صف، سؤال زیر دست کاربر عوض نشود.
+  const current = checked && lastGraded
+    ? lastGraded.entry
+    : (reviewId ? entries.find((e) => e.id === reviewId) ?? due[0] ?? null : due[0] ?? null);
   const ok = current ? errorMatches(typed, current) : false;
   const diff = current && checked ? diffWords(current.right, typed) : null;
 
@@ -68,8 +72,8 @@ export default function ErrorLogPage() {
   };
 
   const nextReview = () => {
-    setTyped(""); setChecked(false);
-    if (due.length <= 1) setMode("list");
+    setTyped(""); setChecked(false); setLastGraded(null); setReviewId(null);
+    if (!due.length) setMode("list");
   };
 
   return (
@@ -92,7 +96,7 @@ export default function ErrorLogPage() {
 
       <div className="mt-6 flex flex-wrap gap-2">
         <button type="button" onClick={() => { setMode("list"); setChecked(false); setTyped(""); }} className={`px-4 py-2.5 rounded-xl text-xs font-black ${mode === "list" ? "bg-indigo-600 text-white" : "bg-white border text-slate-600"}`}>📋 فهرست اشتباه‌ها</button>
-        <button type="button" onClick={() => { setMode("review"); setChecked(false); setTyped(""); setLastGraded(null); }} className={`px-4 py-2.5 rounded-xl text-xs font-black ${mode === "review" ? "bg-indigo-600 text-white" : "bg-white border text-slate-600"}`}>🔁 مرور امروز ({faNum(due.length)})</button>
+        <button type="button" onClick={() => { setReviewId(null); setMode("review"); setChecked(false); setTyped(""); setLastGraded(null); }} className={`px-4 py-2.5 rounded-xl text-xs font-black ${mode === "review" ? "bg-indigo-600 text-white" : "bg-white border text-slate-600"}`}>🔁 مرور امروز ({faNum(due.length)})</button>
         <Link href="/writing-check" className="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-black">🪄 اضافه‌کردن خودکار از تصحیح‌گر ←</Link>
       </div>
 
@@ -212,7 +216,7 @@ export default function ErrorLogPage() {
                   </div>
                   {e.note && <div className="mt-1 text-[12px] text-slate-600">{e.note}</div>}
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => setMode("review")} className="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-black">🔁 مرور کن</button>
+                    <button type="button" onClick={() => { setReviewId(e.id); setMode("review"); setChecked(false); setTyped(""); setLastGraded(null); }} className="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-black">🔁 مرور کن</button>
                     {!e.mastered && <button type="button" onClick={() => masterNow(e)} className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-black">✓ بلدم</button>}
                     <button type="button" onClick={() => remove(e)} className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-black">🗑️ حذف</button>
                     <SpeakButtons text={e.right} variant="plain" />

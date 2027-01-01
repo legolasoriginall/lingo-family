@@ -258,6 +258,7 @@ export default function ZeroToHeroClient({ books }: { books: SeedBook[] }) {
   const [reviewNote, setReviewNote] = useState("");
   const [nowTs, setNowTs] = useState(0);
   const [quizNonce, setQuizNonce] = useState(0);
+  const [askedQuestions, setAskedQuestions] = useState<string[]>([]);
 
   useEffect(() => { setReviewNote(""); }, [activeId]);
 
@@ -283,10 +284,13 @@ export default function ZeroToHeroClient({ books }: { books: SeedBook[] }) {
   const goalLevels = GOALS.find((g) => g.id === goal)?.levels ?? GOALS[0].levels;
   const lessons = HERO_LESSONS.filter((l) => l.level === level && goalLevels.includes(l.level));
   const active = HERO_LESSONS.find((l) => l.id === activeId) ?? HERO_LESSONS[0];
-  const askedQuestions = readHeroAsked()[active.id] ?? [];
+
+  // سؤال‌های پرسیده‌شده فقط بعد از mount خوانده می‌شوند تا hydration خطا ندهد.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setAskedQuestions(readHeroAsked()[active.id] ?? []); }, [active.id, quizNonce]);
   // آزمون را در طول یک دور ثابت نگه دار؛ بعد از پاسخ‌دادن، آمار عوض می‌شود و نباید سؤال‌ها زیر دست کاربر جابه‌جا شوند.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const quizQuestions = useMemo(() => adaptiveLessonQuiz(active, stats[active.id], askedQuestions), [active.id, quizNonce]);
+  const quizQuestions = useMemo(() => adaptiveLessonQuiz(active, stats[active.id], askedQuestions), [active.id, quizNonce, askedQuestions]);
   const doneCount = HERO_LESSONS.filter((l) => progress[l.id]).length;
   const levelLessons = HERO_LESSONS.filter((l) => l.level === level);
   const levelDone = levelLessons.every((l) => progress[l.id]);

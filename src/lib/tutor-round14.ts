@@ -58,7 +58,7 @@ export function tutorRound14(raw: string): TutorReplyFull | null {
       return {
         text: `↔️ متضاد:\n${p[0]} (${p[1]}) ↔ ${p[2]} (${p[3]})\n\nمثال:\n• The box is big, but the bag is small.\n  جعبه بزرگ است، ولی کیف کوچک است.\n\n💡 متضادها را جفت‌جفت یاد بگیر — حافظهٔ مقایسه‌ای قوی‌تر است!`,
         speakEn: `${p[0]} and ${p[2]}`,
-        link: { href: "/learn/13", label: "درس متضادها 📖" },
+        link: { href: "/vocabulary", label: "واژه‌نامه 📖" },
         chips: ["آزمون متضاد 📝", "مترادف‌ها 🔁", "یه کلمه دیگه 🎲"],
         ctx: null,
       };

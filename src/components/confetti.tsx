@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const COLORS = ["#f59e0b", "#ef4444", "#22c55e", "#3b82f6", "#8b5cf6", "#ec4899", "#06b6d4", "#facc15"];
 
@@ -9,6 +9,8 @@ type Piece = { left: number; delay: number; color: string; size: number; round: 
 /** جشن کانفتی — یک‌بار اجرا می‌شود و بعد از ۳ ثانیه ناپدید می‌شود. */
 export function Confetti({ show, onDone }: { show: boolean; onDone?: () => void }) {
   const [pieces, setPieces] = useState<Piece[]>([]);
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
   useEffect(() => {
     if (!show) return;
     const ps: Piece[] = Array.from({ length: 70 }, () => ({
@@ -21,9 +23,9 @@ export function Confetti({ show, onDone }: { show: boolean; onDone?: () => void 
     // قطعه‌ها فقط در مرورگر و یک‌بار هنگام نمایش تولید می‌شوند (تصادفی)؛ نمی‌توان به رندر منتقل کرد.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPieces(ps);
-    const t = setTimeout(() => { setPieces([]); onDone?.(); }, 3200);
+    const t = setTimeout(() => { setPieces([]); doneRef.current?.(); }, 3200);
     return () => clearTimeout(t);
-  }, [show, onDone]);
+  }, [show]);
   if (!pieces.length) return null;
   return (
     <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden>

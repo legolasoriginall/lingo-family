@@ -7,6 +7,7 @@
  */
 import { CORE_BANDS, CORE_WORDS } from "./core-words";
 import { findAntonymPair, type TutorReply } from "./tutor";
+import { faNum } from "./fa-num";
 
 /** نشانهٔ صریح درخواستِ کارت مطالعهٔ واژه. */
 const INTENT =
@@ -36,7 +37,7 @@ export function tutorRound29(raw: string): TutorReply | null {
         "📇 کارت مطالعهٔ واژه\n" +
         "نام واژهٔ انگلیسی را همراه درخواستت بنویس؛ مثلاً «کارت واژه بساز برای book».\n" +
         "من معنی، تلفظ، سطح، مثال، متضاد و سه تمرین را در یک کارت برایت می‌چینم.",
-      link: { href: "/core-words", label: "۵۰۰ واژهٔ طلایی ✨" },
+      link: { href: "/core-words", label: "واژه‌های طلایی ✨" },
       chips: ["کارت واژه time بساز", "یک واژه پیشرفته یادم بده", "چطور بگم کتاب؟"],
     };
   }
@@ -51,7 +52,7 @@ export function tutorRound29(raw: string): TutorReply | null {
     return {
       text:
         `📇 کارت مطالعهٔ واژه: «${word}»\n` +
-        "این واژه در فهرست ۵۰۰ واژهٔ طلایی نبود، ولی همین روش را برایش اجرا کن:\n" +
+        `این واژه در فهرست ${faNum(CORE_WORDS.length)} واژهٔ طلایی نبود، ولی همین روش را برایش اجرا کن:\n` +
         `• معنی فارسی را از دیکشنری بگیر و کنار واژه بنویس.\n` +
         `• تلفظ را با دیکشنری آنلاین گوش کن و سه بار بلند تکرار کن.\n` +
         `• یک مثالِ ساده بساز: «I use ${first} every day.»\n` +

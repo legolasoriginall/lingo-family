@@ -4,15 +4,16 @@ import Link from "next/link";
 import { SpeakButtons } from "@/components/speak";
 import { STATS, faNum } from "@/lib/stats";
 import { KidsAutoplay } from "@/components/kids-autoplay";
-import { readStored } from "@/lib/browser";
+import { readStored, useStoredValue } from "@/lib/browser";
 import {
   KIDS_BADGES_KEY,
+  KIDS_STATS_KEY,
   bumpKidsBadges,
   parseKidsBadges,
+  parseKidsStats,
   recordKidsQuizAnswer,
   recordKidsMatchAnswer,
   recordKidError,
-  loadKidsStats,
   type KidsMatchTopic,
 } from "@/lib/kids-progress";
 import {
@@ -40,6 +41,8 @@ function topicSeed(topic: string, salt = 0): number {
 export default function KidsPage() {
   const [mounted, setMounted] = useState(false);
   const [badges, setBadges] = useState(0);
+  const statsRaw = useStoredValue(KIDS_STATS_KEY);
+  const kidsStats = useMemo(() => parseKidsStats(statsRaw), [statsRaw]);
   useEffect(() => {
     setMounted(true); // eslint-disable-line react-hooks/set-state-in-effect
     const refresh = () => setBadges(parseKidsBadges(readStored(KIDS_BADGES_KEY)));
@@ -220,8 +223,7 @@ export default function KidsPage() {
   const playWord = (text: string) => { try { window.speechSynthesis?.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.8; window.speechSynthesis?.speak(u); } catch {} };
   const isTopicUnlocked = (id: string) => {
     if (id === "colors" || id === "shapes") return true;
-    const s = loadKidsStats();
-    const c = s.match.colors; const sh = s.match.shapes;
+    const c = kidsStats.match.colors; const sh = kidsStats.match.shapes;
     const cTot = (c?.correct || 0) + (c?.wrong || 0);
     const shTot = (sh?.correct || 0) + (sh?.wrong || 0);
     const cOk = !!c && cTot >= 4 && c.correct / Math.max(1, cTot) >= 0.8;
@@ -479,7 +481,7 @@ export default function KidsPage() {
             <button onClick={() => { setTwoPlayer((v) => !v); setPlayers([0,0]); setCurrentPlayer(0); }} className={`px-3 py-1 rounded-xl border ${twoPlayer ? "bg-indigo-100 border-indigo-400" : "bg-white"}`}>{twoPlayer ? "👥 دو نفره: روشن" : "👥 دو نفره: خاموش"}</button>
             <button onClick={() => { const n = !cbMode; setCbMode(n); try { localStorage.setItem("lf_kids_cb", n ? "1" : "0"); } catch {} }} className={`px-3 py-1 rounded-xl border ${cbMode ? "bg-indigo-100 border-indigo-400" : "bg-white"}`}>{cbMode ? "🎨 کم‌بینا: روشن" : "🎨 کم‌بینا: خاموش"}</button>
             <button onClick={shuffleAgain} className="px-3 py-1 rounded-xl bg-white border">🔀 دوباره چینش</button>
-            {(() => { const s = loadKidsStats(); const b = s.match[matchTopic as KidsMatchTopic]?.best; return b ? <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">🏆 بهترین: {faNum(b)}s</span> : null; })()}
+            {(() => { const b = kidsStats.match[matchTopic as KidsMatchTopic]?.best; return b ? <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">🏆 بهترین: {faNum(b)}s</span> : null; })()}
           </div>
           <div className="mb-3 flex flex-wrap gap-2 justify-center text-xs font-black">
             <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">🔥 استریک: {faNum(streak)} روز</span>

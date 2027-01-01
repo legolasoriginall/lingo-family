@@ -17,12 +17,14 @@ export default function ProgressClient({ books }: { books: SeedBook[] }) {
   const [name, setName] = useState("");
   const [week, setWeek] = useState<{ label: string; xp: number }[]>([]);
   const [reminder, setReminder] = useState(false);
+  const [dailyOk, setDailyOk] = useState(false);
   // خواندن داده‌های محلی بعد از mount تا HTML سرور با کلاینت تفاوت نداشته باشد.
   useEffect(() => {
     try { setProfile(getProfile()); } catch {}
     try { setDone(getDone()); } catch {}
     try { setWeek(weeklySeries()); } catch {}
     try { setReminder(localStorage.getItem("lf_reminder") === "1"); } catch {}
+    try { setDailyOk(localStorage.getItem("lf_daily_done") === dailySeed()); } catch {}
   }, []);
   const [cert, setCert] = useState<string | null>(null);
   const [medals, setMedals] = useState<{ key: string; emoji: string; title: string; desc: string; earned: boolean }[] | null>(null);
@@ -49,7 +51,7 @@ export default function ProgressClient({ books }: { books: SeedBook[] }) {
 
   const totalUnits = books.reduce((s, b) => s + b.units.length, 0);
   const doneCount = Object.keys(done).length;
-  const pct = Math.round((doneCount / totalUnits) * 100);
+  const pct = totalUnits > 0 ? Math.round((doneCount / totalUnits) * 100) : 0;
   const xp = profile.xp || doneCount * 40;
   const level = xp > 2000 ? "🏆 قهرمان" : xp > 1000 ? "🌟 حرفه‌ای" : xp > 400 ? "🚀 فعال" : xp > 100 ? "🌱 در حال رشد" : "🐣 تازه‌کار";
   const maxW = Math.max(10, ...week.map((w) => w.xp));
@@ -88,10 +90,10 @@ export default function ProgressClient({ books }: { books: SeedBook[] }) {
   };
 
   const badges = [
-    { e: "🔥", t: "۷ روز پیاپی", ok: (profile.streak || 0) >= 1 },
+    { e: "🔥", t: "۷ روز پیاپی", ok: (profile.streak || 0) >= 7 },
     { e: "📖", t: "۵ درس", ok: doneCount >= 5 },
     { e: "🎯", t: "نمره کامل", ok: Object.values(done).some((d) => d.score === d.total && d.total > 0) },
-    { e: "📅", t: "چالش روزانه", ok: (() => { try { return localStorage.getItem("lf_daily_done") === dailySeed(); } catch { return false; } })() },
+    { e: "📅", t: "چالش روزانه", ok: dailyOk },
     { e: "🏆", t: "اتمام یک کتاب", ok: completedBooks.length > 0 },
     { e: "🌟", t: "۱۰۰۰ XP", ok: xp >= 1000 },
   ];

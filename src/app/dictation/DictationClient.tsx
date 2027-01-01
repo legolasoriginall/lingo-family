@@ -95,7 +95,7 @@ export default function DictationClient({ DICTATION_SENTENCES }: { DICTATION_SEN
             ))}
           </div>
 
-          <div className="font-black mb-2 mt-5">لحجه تلفظ (یا از بالای صفحه انتخاب کن)</div>
+          <div className="font-black mb-2 mt-5">لهجه تلفظ (یا از بالای صفحه انتخاب کن)</div>
           <div className="flex gap-2 flex-wrap text-sm font-black">
             {(["en-US", "en-GB"] as const).map((a) => (
               <button
@@ -133,7 +133,7 @@ export default function DictationClient({ DICTATION_SENTENCES }: { DICTATION_SEN
             شروع {COUNT.toLocaleString("fa-IR")} جمله 🎯
           </button>
           <p className="text-[11px] text-slate-400 mt-2 text-center">
-            با هدفون یا بلندگو گوش کن. می‌توانی هر جمله را با هر لحجه و هر سرعتی دوباره پخش کنی.
+            با هدفون یا بلندگو گوش کن. می‌توانی هر جمله را با هر لهجه و هر سرعتی دوباره پخش کنی.
           </p>
         </div>
       )}
@@ -159,7 +159,7 @@ export default function DictationClient({ DICTATION_SENTENCES }: { DICTATION_SEN
                 title="پخش جمله"
               />
             </div>
-            <div className="text-xs font-black text-slate-400 mt-2">برای شنیدن دوباره بزن — با هر لحجه‌ای که می‌خواهی</div>
+            <div className="text-xs font-black text-slate-400 mt-2">برای شنیدن دوباره بزن — با هر لهجه‌ای که می‌خواهی</div>
           </div>
 
           <input

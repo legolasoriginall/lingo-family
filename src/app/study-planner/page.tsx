@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { buildWeeklyPlan, GOAL_LABEL, MINUTES_LABEL, type PlanGoal, type PlanMinutes } from "@/lib/study-planner";
 import { faNum } from "@/lib/stats";
@@ -20,6 +20,7 @@ function readJSON<T>(raw: string | null, fallback: T): T {
 }
 
 type Cfg = { goal: PlanGoal; minutes: PlanMinutes; level: string };
+const DEFAULT_CFG: Cfg = { goal: "zero", minutes: 20, level: "" };
 
 export default function StudyPlannerPage() {
   const cfgRaw = useStoredValue(CFG_KEY);
@@ -28,16 +29,24 @@ export default function StudyPlannerPage() {
   const lessonsRaw = useStoredValue("lf_done");
   const profileRaw = useStoredValue("lf_profile");
 
-  const saved = useMemo(() => readJSON<Cfg>(cfgRaw, { goal: "zero", minutes: 20, level: "تعیین‌نشده" }), [cfgRaw]);
   const checked = useMemo(() => new Set<string>(readJSON<string[]>(doneRaw, [])), [doneRaw]);
   const knownCore = useMemo(() => readJSON<string[]>(coreRaw, []).length, [coreRaw]);
   const doneLessons = useMemo(() => Object.keys(readJSON<Record<string, unknown>>(lessonsRaw, {})).length, [lessonsRaw]);
   const savedLevel = useMemo(() => readJSON<{ cefr?: string }>(profileRaw, {}).cefr, [profileRaw]);
 
-  const [goal, setGoal] = useState<PlanGoal>(saved.goal);
-  const [minutes, setMinutes] = useState<PlanMinutes>(saved.minutes);
-  const [level, setLevel] = useState<string>(saved.level && LEVELS.includes(saved.level) ? saved.level : savedLevel || "تعیین‌نشده");
+  const [goal, setGoal] = useState<PlanGoal>("zero");
+  const [minutes, setMinutes] = useState<PlanMinutes>(20);
+  const [level, setLevel] = useState<string>("تعیین‌نشده");
   const [built, setBuilt] = useState(false);
+
+  // تنظیمات ذخیره‌شده بعد از mount وارد فرم می‌شوند تا هم hydration امن باشد هم انتخاب قبلی کاربر برگردد.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => {
+    const c = readJSON<Cfg>(cfgRaw, DEFAULT_CFG);
+    setGoal(c.goal);
+    setMinutes(c.minutes);
+    setLevel(c.level && LEVELS.includes(c.level) ? c.level : savedLevel || "تعیین‌نشده");
+  }, [cfgRaw, savedLevel]);
 
   const plan = useMemo(() => buildWeeklyPlan({ goal, minutes, level, knownCore, doneLessons }), [goal, minutes, level, knownCore, doneLessons]);
   const allTasks = plan.days.flatMap((d) => d.tasks.map((t) => `${d.day}:${t.id}`));

@@ -68,7 +68,7 @@ export default function GapFillClient({ practice, translate }: { practice: Pract
     setHint(false);
   };
 
-  const pct = best > 0 ? Math.round((score / list.length) * 100) : 0;
+  const pct = list.length ? Math.round((score / list.length) * 100) : 0;
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-8">

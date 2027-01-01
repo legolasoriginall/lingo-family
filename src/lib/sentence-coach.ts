@@ -113,7 +113,7 @@ export function coachSentence(gotRaw: string, target: string, formula?: string, 
 
   const natural = target;
   const nextHint = passed
-    ? "✅ عالی! حالا همین جمله را با لحجهٔ 🇺🇸 و 🇬🇧 بلند بگو تا دهانت به آن عادت کند."
+    ? "✅ عالی! حالا همین جمله را با لهجهٔ 🇺🇸 و 🇬🇧 بلند بگو تا دهانت به آن عادت کند."
     : `💡 الگو: ${formula || target}\n${tip || "قبل از نوشتن، ترتیبِ فکر را درست بچین."}`;
 
   return { score, tags, notes, target, got: gotRaw.trim(), natural, passed, nextHint };

@@ -88,7 +88,7 @@ export default function AcademicWordsPage() {
       </div>
 
       <div className="text-xs font-black text-slate-500 px-1">
-        {faNum(list.length)} واژه یافت‌شده • هر واژه را با هر دو لحجه بشنو و در یک جملهٔ خودت به کار ببر
+        {faNum(list.length)} واژه یافت‌شده • هر واژه را با هر دو لهجه بشنو و در یک جملهٔ خودت به کار ببر
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {list.map((x) => <AcademicCard key={x.id} x={x} />)}

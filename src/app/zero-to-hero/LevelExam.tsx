@@ -42,16 +42,24 @@ function lessonQuestionsForLevel(level: HeroLevel): HeroQuiz[] {
 
 export function LevelExam({ level, onPass, onClose }: { level: HeroLevel; onPass: () => void; onClose: () => void; setAsked?: (qId: string) => void }) {
   const pool = useMemo(() => lessonQuestionsForLevel(level), [level]);
-  const asked = useMemo(() => {
+  const [asked, setAsked] = useState<Set<string>>(() => new Set());
+  const [askedReady, setAskedReady] = useState(false);
+
+  // سؤال‌های پرسیده‌شده فقط بعد از mount خوانده می‌شوند تا رندر سرور و کلاینت یکی بماند.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => {
     const all = readExamAsked();
-    return Array.isArray(all[level]) ? new Set(all[level]) : new Set<string>();
+    setAsked(new Set(Array.isArray(all[level]) ? all[level] : []));
+    setAskedReady(true);
   }, [level]);
 
-  const fresh = pool.filter((q) => !asked.has(q.q));
-  const selected: HeroQuiz[] = fresh.length >= pool.length ? pool : fresh;
-  const questions = selected.length ? selected : pool.slice(0, Math.max(1, pool.length));
+  const questions = useMemo(() => {
+    const fresh = pool.filter((q) => !asked.has(q.q));
+    const selected: HeroQuiz[] = fresh.length >= pool.length ? pool : fresh;
+    return selected.length ? selected : pool.slice(0, Math.max(1, pool.length));
+  }, [pool, asked]);
 
-  useEffect(() => { recordExamAsked(level, questions); }, [level, questions]);
+  useEffect(() => { if (askedReady) recordExamAsked(level, questions); }, [askedReady, level, questions]);
 
   const [picked, setPicked] = useState<Record<number, number>>({});
   const examDone = Object.keys(picked).length === questions.length;
@@ -59,7 +67,9 @@ export function LevelExam({ level, onPass, onClose }: { level: HeroLevel; onPass
   const pass = examDone && correct >= Math.ceil(questions.length * 2 / 3);
   const nextLevel = HERO_LEVELS[HERO_LEVELS.findIndex((l) => l.level === level) + 1]?.level;
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setPicked({}); }, [level, questions]);
+  useEffect(() => { if (pass) onPass(); }, [pass, onPass]);
 
   return (
     <div className="rounded-3xl border-2 border-indigo-200 bg-indigo-50/40 p-5 space-y-3">
@@ -68,7 +78,7 @@ export function LevelExam({ level, onPass, onClose }: { level: HeroLevel; onPass
         <button onClick={onClose} className="text-xs font-black text-slate-500">بستن ✕</button>
       </div>
       {questions.length === 0 ? (
-        <p className="text-sm text-slate-500">برای این سطح سؤالی定義 نشده.</p>
+        <p className="text-sm text-slate-500">برای این سطح سؤالی تعریف نشده.</p>
       ) : (
         questions.map((q, i) => (
           <div key={i} className="rounded-2xl border bg-white p-3">

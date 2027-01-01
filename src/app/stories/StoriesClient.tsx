@@ -20,7 +20,7 @@ export default function StoriesClient({ books }: { books: SeedBook[] }) {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-black text-center">📚 فهرست هر ۹۰ داستان</h1>
+      <h1 className="text-3xl font-black text-center">📚 فهرست هر ۱۰۵ داستان</h1>
       <p className="text-center text-slate-500 text-sm mt-1">هر داستان یک ماجراست: بخوان، گوش بده، ترجمه را ببین — روی داستان بزن و وارد درس شو</p>
       <div className="mt-5 max-w-xl mx-auto flex gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جست‌وجوی داستان..." className="flex-1 px-5 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold shadow text-sm" />

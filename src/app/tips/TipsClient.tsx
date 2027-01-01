@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { StudyTip } from "@/lib/study-tips";
 import { dailySeed, seededPick } from "@/lib/advanced";
+import { useClientValue } from "@/lib/browser";
 import { faNum } from "@/lib/fa-num";
 import { tipLevelOf, TIP_LEVELS, type TipLevel } from "@/lib/tips-level-map";
 
@@ -15,10 +16,12 @@ export default function TipsClient({ tips, cats }: Props) {
   const [cat, setCat] = useState<string>("همه");
   const [q, setQ] = useState("");
   const [lvl, setLvl] = useState<TipLevel>("همه");
+  // تاریخ امروز فقط بعد از hydration خوانده می‌شود تا صفحهٔ استاتیک با روز جدید ناهم‌خوانی نداشته باشد.
+  const todaySeed = useClientValue(() => dailySeed(), "");
   const today = useMemo(() => {
-    const list = seededPick(tips, 1, dailySeed() + "-tip-all");
+    const list = seededPick(tips, 1, todaySeed + "-tip-all");
     return list[0] ?? tips[0];
-  }, [tips]);
+  }, [tips, todaySeed]);
   const list = tips.filter(
     (t) =>
       (cat === "همه" || t.cat === cat) &&

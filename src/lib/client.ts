@@ -85,7 +85,12 @@ export function stopSpeak() {
 export function getProfile() {
   try {
     const raw = localStorage.getItem("lf_profile");
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === "object" && !Array.isArray(p)) {
+        return { name: "زبان‌آموز", emoji: "🦊", xp: 0, streak: 1, ...p };
+      }
+    }
   } catch {}
   return { name: "زبان‌آموز", emoji: "🦊", xp: 0, streak: 1 };
 }
@@ -94,7 +99,11 @@ export function addXP(amount: number, activity: string = "study") {
     const p = getProfile();
     p.xp = (p.xp || 0) + amount;
     const today = new Date().toDateString();
-    if (p.lastDay !== today) { p.streak = (p.streak || 0) + 1; p.lastDay = today; }
+    if (p.lastDay !== today) {
+      // اولین فعالیت روز اول استریک را ۲ نکند؛ فقط روز بعد از فعالیت قبلی یک روز اضافه شود.
+      p.streak = p.lastDay ? (p.streak || 0) + 1 : Math.max(1, p.streak || 1);
+      p.lastDay = today;
+    }
     localStorage.setItem("lf_profile", JSON.stringify(p));
     try {
       const d = JSON.parse(localStorage.getItem("lf_daily") || "{}");

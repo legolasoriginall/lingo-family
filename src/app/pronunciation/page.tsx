@@ -87,7 +87,7 @@ export default function Pronunciation() {
         صداهای انگلیسی را بشناس، با مثال‌ها تکرار کن و با جفت‌های حداقلی تفاوت‌ها را بشنو • روی هر کارت بزن تا تلفظ شود
       </p>
       <div className="mt-4 max-w-2xl mx-auto bg-white border border-indigo-100 rounded-2xl p-3 flex items-center justify-between gap-3 flex-wrap shadow-sm">
-        <div className="text-[12px] font-bold text-slate-600">🎙️ <b>دو لحجه در کل سایت:</b> هر جا صدای انگلیسی پخش می‌شود، 🇺🇸 آمریکایی و 🇬🇧 بریتانیایی را جداگانه بشنو. برای پخش خودکار (بازی، دیکته، داستان) لحجه پیش‌فرضت را اینجا انتخاب کن:</div>
+        <div className="text-[12px] font-bold text-slate-600">🎙️ <b>دو لهجه در کل سایت:</b> هر جا صدای انگلیسی پخش می‌شود، 🇺🇸 آمریکایی و 🇬🇧 بریتانیایی را جداگانه بشنو. برای پخش خودکار (بازی، دیکته، داستان) لهجه پیش‌فرضت را اینجا انتخاب کن:</div>
         <AccentToggle showLabel />
       </div>
 

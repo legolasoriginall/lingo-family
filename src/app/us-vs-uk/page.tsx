@@ -69,10 +69,10 @@ export default function UsVsUkPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-5">
       <div className="bg-gradient-to-l from-blue-600 via-indigo-600 to-violet-600 text-white rounded-3xl p-5 shadow-lg">
-        <div className="text-xs font-black opacity-80">یک زبان، دو لحجه و دو فرهنگ</div>
+        <div className="text-xs font-black opacity-80">یک زبان، دو لهجه و دو فرهنگ</div>
         <h1 className="text-2xl font-black mt-1">🇺🇸🇬🇧 {faNum(STATS.usUk)} تفاوت واقعی آمریکایی و بریتانیایی</h1>
         <p className="text-sm opacity-90 mt-1 leading-6">
-          واژه، املا، گرامر، تلفظ، عبارت و نوشتار — هر مورد با جملهٔ نمونه و دکمهٔ شنیدنِ هر دو لحجه تا گوشت تفاوت را بشناسد.
+          واژه، املا، گرامر، تلفظ، عبارت و نوشتار — هر مورد با جملهٔ نمونه و دکمهٔ شنیدنِ هر دو لهجه تا گوشت تفاوت را بشناسد.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href="/tutor" className="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-black hover:bg-white/30">🦉 آزمون US/UK بگیر</Link>
@@ -104,7 +104,7 @@ export default function UsVsUkPage() {
       </div>
 
       <div className="text-xs font-black text-slate-500 px-1">
-        {faNum(list.length)} مورد یافت‌شده • روی 🇺🇸 یا 🇬🇧 بزن و جمله را با همان لحجه بشنو
+        {faNum(list.length)} مورد یافت‌شده • روی 🇺🇸 یا 🇬🇧 بزن و جمله را با همان لهجه بشنو
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {list.map((x) => <UsUkCard key={x.id} x={x} />)}

@@ -628,7 +628,7 @@ export default function TutorClient({ books }: { books: SeedBook[] }) {
           </div>
         </div>
       </div>
-      <p className="text-center text-[11px] text-slate-400 font-bold mt-3">استاد هوهو همه مطالب ۶ کتاب را بلد است و بدون اینترنت هم جواب می‌دهد 🦉✨</p>
+      <p className="text-center text-[11px] text-slate-400 font-bold mt-3">استاد هوهو همه مطالب {faNum(STATS.books)} کتاب را بلد است و بدون اینترنت هم جواب می‌دهد 🦉✨</p>
     </div>
   );
 }

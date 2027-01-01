@@ -73,6 +73,7 @@ export default function SpeakingClient({ PRACTICE_SENTENCES }: { PRACTICE_SENTEN
 
   const recRef = useRef<RecognitionLike | null>(null);
   const heardRef = useRef("");
+  const errRef = useRef("");
   const bestRaw = useStoredValue("lf_speaking_best");
   const best = Number(bestRaw || 0);
   const supported = useClientValue(() => {
@@ -123,6 +124,7 @@ export default function SpeakingClient({ PRACTICE_SENTENCES }: { PRACTICE_SENTEN
       rec.continuous = false;
       rec.maxAlternatives = 1;
       heardRef.current = "";
+      errRef.current = "";
       rec.onresult = (e) => {
         let txt = "";
         for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
@@ -131,13 +133,15 @@ export default function SpeakingClient({ PRACTICE_SENTENCES }: { PRACTICE_SENTEN
       };
       rec.onerror = (e) => {
         setListening(false);
-        setError(errFa(e.error));
+        const msg = errFa(e.error);
+        errRef.current = msg;
+        setError(msg);
       };
       rec.onend = () => {
         setListening(false);
         const t = heardRef.current.trim();
         if (t) evaluate(t);
-        else if (!error) setError("صدایی نشنیدم. دوباره بزن و بلندتر بگو.");
+        else if (!errRef.current) setError("صدایی نشنیدم. دوباره بزن و بلندتر بگو.");
       };
       setTranscript("");
       setResult(null);

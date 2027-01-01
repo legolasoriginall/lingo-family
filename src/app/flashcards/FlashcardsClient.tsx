@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { SeedBook } from "@/lib/family-types";
 import { WORD_PACKS, PACK_LEVELS } from "@/lib/word-packs";
 import { faNum } from "@/lib/fa-num";
-import { getLeitner, leitnerReview, isDue, LEITNER_GAPS } from "@/lib/advanced";
+import { getLeitner, leitnerReview, LEITNER_GAPS } from "@/lib/advanced";
 
 import { SpeakButtons } from "@/components/speak";
 import { addXP, shuffle, syncWord } from "@/lib/client";
@@ -54,6 +54,9 @@ export default function FlashcardsClient({ books }: { books: SeedBook[] }) {
   const [packLevel, setPackLevel] = useState("همه");
   const [mode, setMode] = useState<"due" | "all">("due");
   const [cards, setCards] = useState<Card[]>([]);
+  const [dueCount, setDueCount] = useState(0);
+  const [boxCounts, setBoxCounts] = useState<number[]>([0, 0, 0, 0, 0, 0]);
+  const [leit, setLeit] = useState<Record<string, { box: number; next: number }>>({});
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [streak, setStreak] = useState(0);
@@ -62,8 +65,13 @@ export default function FlashcardsClient({ books }: { books: SeedBook[] }) {
 
   const build = (src: Source, lv: string, pl: string, m: string) => {
     const all = pool(src, lv, pl, books);
-    const leit = getLeitner();
-    const withDue = all.map((c) => ({ c, due: !leit[c.key] || Date.now() >= (leit[c.key]?.next ?? 0), box: leit[c.key]?.box ?? 0 }));
+    const saved = getLeitner();
+    const withDue = all.map((c) => ({ c, due: !saved[c.key] || Date.now() >= (saved[c.key]?.next ?? 0), box: saved[c.key]?.box ?? 0 }));
+    const counts = [0, 0, 0, 0, 0, 0];
+    for (const x of withDue) counts[Math.min(5, Math.max(0, x.box))] += 1;
+    setLeit(saved);
+    setBoxCounts(counts);
+    setDueCount(withDue.filter((x) => x.due).length);
     const filtered = m === "due" ? withDue.filter((x) => x.due) : withDue;
     const sorted = filtered.sort((a, b) => a.box - b.box);
     setCards(shuffle(sorted.map((x) => x.c)));
@@ -73,16 +81,8 @@ export default function FlashcardsClient({ books }: { books: SeedBook[] }) {
   useEffect(() => { const t = setTimeout(() => build(source, level, packLevel, mode), 0); return () => clearTimeout(t); }, [ver, source, level, packLevel, mode]);
 
   const c = cards[i % (cards.length || 1)];
-  const leit = getLeitner();
 
   const selection = useMemo(() => pool(source, level, packLevel, books), [source, level, packLevel, books]);
-
-  const dueCount = useMemo(() => {
-    let n = 0;
-    for (const x of selection) if (isDue(x.key)) n++;
-    void ver;
-    return n;
-  }, [selection, ver]);
 
   const mark = (ok: boolean) => {
     if (!c) return;
@@ -102,14 +102,6 @@ export default function FlashcardsClient({ books }: { books: SeedBook[] }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
-
-  const boxCounts = useMemo(() => {
-    const counts = [0, 0, 0, 0, 0, 0];
-         const l = getLeitner();
-     for (const x of selection) counts[l[x.key]?.box ?? 0]++;
-     void ver;
-     return counts;
-   }, [selection, ver]);
 
   const totalCards = selection.length;
   const sourceLabel = source === "books" ? "کتاب‌ها" : source === "packs" ? "بسته‌های موضوعی" : source === "hero" ? "دورهٔ صفر تا صد" : "کتاب‌ها + بسته‌ها + دوره";

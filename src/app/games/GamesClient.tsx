@@ -18,13 +18,13 @@ export default function GamesClient({ books }: { books: SeedBook[] }) {
   const sentences: { s: string; book: string; unit: string }[] = useMemo(() => {
     const a: { s: string; book: string; unit: string }[] = [];
     books.forEach((b) => b.units.forEach((u) => storySentences(u.storyEn).forEach((s) => a.push({ s, book: b.titleFa, unit: u.titleFa }))));
-    return shuffle(a).slice(0, 20);
-  }, []);
+    return seededPick(a, 20, "games-sentences");
+  }, [books]);
   const words: W[] = useMemo(() => {
     const a: W[] = [];
     books.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => a.push({ en: v.en, fa: v.fa, emoji: v.emoji }))));
-    return shuffle(a).slice(0, 12);
-  }, []);
+    return seededPick(a, 12, "games-words");
+  }, [books]);
   const [doneToday, setDoneToday] = useState(false);
   useEffect(() => { setDoneToday(dailyDone()); }, []);
   return (

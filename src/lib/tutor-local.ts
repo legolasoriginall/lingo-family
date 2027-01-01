@@ -97,7 +97,7 @@ export function getUnitData(level: number, pos: number, books: SeedBook[]) {
   return null;
 }
 
-/** Level-filtered quiz pool: easy (Starter-1), mid (2-3), hard (4-5). */
+/** Level-filtered quiz pool: easy (Starter-1), mid (2-3), hard (4-6). */
 export function quizForLevel(q: string, books: SeedBook[], n = 5): { list: TutorQuizQ[]; label: string } | null {
   const lvls: { re: RegExp; levels: number[]; label: string }[] = [
     { re: /سخت|پیشرفته|سطح (۴|4|۵|5|۶|6)|B1|A2\+/, levels: [4, 5, 6], label: "سخت (سطح ۴ تا ۶)" },

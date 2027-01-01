@@ -75,9 +75,9 @@ export function buildWeeklyPlan(opts: {
   const known = opts.knownCore ?? 0;
   const done = opts.doneLessons ?? 0;
   const level = opts.level || "تعیین‌نشده";
-  const band = known < 100 ? 1 : known < 200 ? 2 : known < 300 ? 3 : 4;
+  const band = known < 100 ? 1 : known < 200 ? 2 : known < 300 ? 3 : known < 400 ? 4 : known < 500 ? 5 : 6;
   const wordFocus = known >= CORE_WORDS.length
-    ? "واژه‌های قدرت C1/C2 و باند ۴ را مرور کن"
+    ? "همهٔ واژه‌های طلایی را با فلش‌کارت مرور کن"
     : `۱۰ واژه از باند ${band} «واژه‌های طلایی» + تیک «بلدم»`;
   const lessonHint = done < 10
     ? `درس «${done + 1}» از مسیر ${STATS.lessons} درسه را شروع کن`

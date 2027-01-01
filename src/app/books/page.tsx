@@ -28,7 +28,7 @@ export default function BooksPage() {
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="text-center">
         <h1 className="text-3xl md:text-4xl font-black">📚 {TITLE}</h1>
-        <p className="text-slate-500 mt-2 text-sm md:text-base">۶ سطح کامل • {faNum(COUNTS.lessons)} درس تصویری • {faNum(COUNTS.bookWords)} واژهٔ کتاب • {faNum(COUNTS.questions)} آزمون — سطحت را انتخاب کن و وارد ماجرا شو</p>
+        <p className="text-slate-500 mt-2 text-sm md:text-base">{faNum(COUNTS.books)} کتاب کامل • {faNum(COUNTS.lessons)} درس تصویری • {faNum(COUNTS.bookWords)} واژهٔ کتاب • {faNum(COUNTS.questions)} آزمون — سطحت را انتخاب کن و وارد ماجرا شو</p>
         <div className="mt-4 inline-flex gap-2 text-xs font-black flex-wrap justify-center">
           <Link href="/placement" className="px-4 py-2 rounded-full bg-indigo-600 text-white">🎯 نمی‌دانی از کجا؟ تعیین سطح</Link>
           <Link href="/dictionary" className="px-4 py-2 rounded-full bg-white border">📖 جست‌وجو در واژه‌ها</Link>
@@ -40,7 +40,7 @@ export default function BooksPage() {
           <div key={b.slug} className="shine bg-white rounded-[1.8rem] overflow-hidden border shadow-lg card-hover grid sm:grid-cols-[220px_1fr]">
             <div className="relative">
               <ResponsiveImg src={b.cover} alt={b.titleFa} variant="cover" sizes="(min-width: 640px) 220px, 100vw" className="w-full h-full min-h-[200px] object-cover" />
-                                <span className="absolute top-3 right-3 text-xs font-black px-3 py-1 rounded-full text-white" style={{ background: b.color }}>سطح {faNum(i)} • {b.cefr}</span>
+                                <span className="absolute top-3 right-3 text-xs font-black px-3 py-1 rounded-full text-white" style={{ background: b.color }}>{b.level === 0 ? "استارتر" : `سطح ${faNum(b.level)}`} • {b.cefr}</span>
             </div>
             <div className="p-6">
               <div className="font-black text-xl">{b.titleFa}</div>

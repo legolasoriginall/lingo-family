@@ -66,7 +66,7 @@ export function AccentToggle({ showLabel = false }: { showLabel?: boolean }) {
     speak("Hello", a);
   };
   return (
-    <div className="flex items-center h-11 rounded-2xl bg-indigo-50/80 border border-indigo-100 p-1 gap-0.5 shrink-0 whitespace-nowrap" role="group" aria-label="لحجه تلفظ">
+    <div className="flex items-center h-11 rounded-2xl bg-indigo-50/80 border border-indigo-100 p-1 gap-0.5 shrink-0 whitespace-nowrap" role="group" aria-label="لهجه تلفظ">
       {(["en-US", "en-GB"] as Accent[]).map((a) => {
         const active = accent === a;
         return (
@@ -75,7 +75,7 @@ export function AccentToggle({ showLabel = false }: { showLabel?: boolean }) {
             type="button"
             onClick={() => set(a)}
             aria-pressed={active}
-            title={`لحجه ${ACCENT_NAME[a]} (${a})`}
+            title={`لهجه ${ACCENT_NAME[a]} (${a})`}
             className={`inline-flex items-center gap-1 h-full min-w-11 justify-center px-2 rounded-xl text-xs font-black transition whitespace-nowrap shrink-0 ${active ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
           >
             <AccentFlag accent={a} />

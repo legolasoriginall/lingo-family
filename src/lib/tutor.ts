@@ -1,4 +1,7 @@
 import { SEED_BOOKS } from "./family-data";
+import { faNum } from "./fa-num";
+const BOOK_WORD_COUNT = SEED_BOOKS.reduce((n, b) => n + b.units.reduce((m, u) => m + u.vocab.length, 0), 0);
+const STORY_COUNT = SEED_BOOKS.reduce((n, b) => n + b.units.length, 0);
 import { seededPick, dailySeed, getLeitner, levenshtein } from "./advanced";
 import { randomTip, STUDY_TIPS } from "./study-tips";
 import { ESSENTIAL_PHRASES } from "./essential-phrases";
@@ -607,7 +610,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
   if (/واژه.?نامه|واژه.?های? موضوعی|لغات موضوعی|بسته.?های? واژه|دیکشنری موضوعی|واژه.?های? تازه/.test(q)) {
     const top = WORD_PACKS.slice(0, 6).map((p) => `${p.emoji} ${p.titleFa}`).join(" • ");
     return withCtx({
-      text: `🗂️ واژه‌نامهٔ موضوعی: ${ALL_PACK_WORDS.length} واژهٔ تازه در ${WORD_PACKS.length} بستهٔ موضوعی — جدا از ۷۲۰ واژهٔ کتاب‌ها!\nمثل: ${top} …\n\nهمه با تلفظ، معنی و مثال. برو ببین!`,
+      text: `🗂️ واژه‌نامهٔ موضوعی: ${ALL_PACK_WORDS.length} واژهٔ تازه در ${WORD_PACKS.length} بستهٔ موضوعی — جدا از ${faNum(BOOK_WORD_COUNT)} واژهٔ کتاب‌ها!\nمثل: ${top} …\n\nهمه با تلفظ، معنی و مثال. برو ببین!`,
       link: { href: "/vocabulary", label: "باز کردن واژه‌نامهٔ موضوعی 🗂️" },
       chips: ["🗣️ جمله‌های موقعیتی", "🎧 تمرین شنیداری", "یه کلمه یادم بده 🎲"],
     }, ctx);
@@ -707,7 +710,7 @@ export function answerQuery(raw: string, opts: TutorOpts = {}): TutorReplyFull {
     const missing = wa ? pair[1] : pair[0];
     if (one) {
       return withCtx({
-        text: `⚖️ «${missing}» هنوز توی ۷۲۰ واژه کتاب‌های ما نیست، ولی «${one.en}» را خوب بلدم:\n• ${one.en} یعنی «${one.fa}» ${one.emoji}\n  مثال: ${one.exEn}\n\nاگه جمله‌ای داری که توش دیده‌ش، بنویس تا با هم حدس بزنیم! 🔍`,
+        text: `⚖️ «${missing}» هنوز توی ${faNum(BOOK_WORD_COUNT)} واژه کتاب‌های ما نیست، ولی «${one.en}» را خوب بلدم:\n• ${one.en} یعنی «${one.fa}» ${one.emoji}\n  مثال: ${one.exEn}\n\nاگه جمله‌ای داری که توش دیده‌ش، بنویس تا با هم حدس بزنیم! 🔍`,
         speakEn: one.en,
         chips: ["یه کلمه دیگه 🎲", "از من آزمون بگیر 📝"],
       }, { kind: "word", en: one.en });
@@ -943,7 +946,7 @@ ${fa}
   }
   if (/فهرست داستان|همه داستان|لیست داستان|داستان‌ها|نقشه داستان/.test(q)) {
     return withCtx({
-      text: `📚 فهرست هر ۹۰ داستان اینجاست: با تصویر، جست‌وجو و لینک مستقیم هر درس — بخوان و گوش بده!`,
+      text: `📚 فهرست هر ${faNum(STORY_COUNT)} داستان اینجاست: با تصویر، جست‌وجو و لینک مستقیم هر درس — بخوان و گوش بده!`,
       link: { href: "/stories", label: "فهرست داستان‌ها 📚" },
       chips: ["یه داستان بگو 📖", "📅 برنامه امروز"],
     }, ctx);
@@ -1072,7 +1075,7 @@ ${fa}
         }, { kind: "word", en: cw.en });
       }
       return withCtx({
-        text: `🤔 «${cand}» را در ۷۲۰ واژه پیدا نکردم. حروفش را یکی‌یکی چک کن!`,
+        text: `🤔 «${cand}» را در ${faNum(BOOK_WORD_COUNT)} واژه پیدا نکردم. حروفش را یکی‌یکی چک کن!`,
         chips: ["یه کلمه یادم بده 🎲", "🗣️ جمله‌های کاربردی"],
       }, ctx);
     }

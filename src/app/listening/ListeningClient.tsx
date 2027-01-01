@@ -13,7 +13,7 @@ const LEVELS = [
   { id: "all", label: "همه", test: () => true },
   { id: "easy", label: "آسان (استارتر-۱)", test: (lv: number) => lv <= 1 },
   { id: "mid", label: "متوسط (۲-۳)", test: (lv: number) => lv >= 2 && lv <= 3 },
-  { id: "hard", label: "سخت (۴-۵)", test: (lv: number) => lv >= 4 },
+  { id: "hard", label: "سخت (۴-۶)", test: (lv: number) => lv >= 4 },
 ];
 
 const PACK_LEVEL: Record<string, number> = { "پایه": 0, "متوسط": 3, "پیشرفته": 5 };
@@ -101,7 +101,7 @@ export default function ListeningClient({ books }: { books: SeedBook[] }) {
               <button key={l.id} onClick={() => setLevel(l.id)} className={`px-4 py-2 rounded-full border ${level === l.id ? "bg-indigo-600 text-white" : "bg-white"}`}>{l.label}</button>
             ))}
           </div>
-          <div className="font-black mb-2 mt-5">لحجه تلفظ (یا از بالای صفحه انتخاب کن)</div>
+          <div className="font-black mb-2 mt-5">لهجه تلفظ (یا از بالای صفحه انتخاب کن)</div>
           <div className="flex gap-2 flex-wrap text-sm font-black">
             {(["en-US", "en-GB"] as const).map((a) => (
               <button key={a} onClick={() => setAccent(a)} className={`px-4 py-2 rounded-full border ${accent === a ? "bg-indigo-600 text-white" : "bg-white"}`}>{a === "en-US" ? "🇺🇸 آمریکایی" : "🇬🇧 بریتانیایی"}</button>
@@ -128,7 +128,7 @@ export default function ListeningClient({ books }: { books: SeedBook[] }) {
             <div className="flex justify-center">
               <SpeakButtons text={cur.item.sentence} variant="labeled" rate={speed} onPlay={() => setPlayed(true)} usLabel="🇺🇸 پخش آمریکایی" gbLabel="🇬🇧 پخش بریتانیایی" />
             </div>
-            <div className="text-xs font-black text-slate-400 mt-2">برای شنیدن دوباره با هر لحجه بزن</div>
+            <div className="text-xs font-black text-slate-400 mt-2">برای شنیدن دوباره با هر لهجه بزن</div>
           </div>
           <div className="mt-4 font-black text-center">کدام واژه در جمله شنیده شد؟</div>
           <div className="mt-3 grid sm:grid-cols-2 gap-2">
