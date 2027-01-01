@@ -10,9 +10,10 @@ var BASE = (function () {
     return "";
   }
 })();
-var CACHE = "lingo-family-v5";
+var CACHE = "lingo-family-v6";
 var CORE = [
   BASE + "/", BASE + "/offline", BASE + "/kids", BASE + "/manifest.webmanifest",
+  BASE + "/zero-to-hero", BASE + "/media", BASE + "/tutor",
   BASE + "/icons/icon-192.png", BASE + "/icons/icon-512.png",
   BASE + "/icons/maskable-512.png", BASE + "/icons/apple-touch-icon.png",
 ];
