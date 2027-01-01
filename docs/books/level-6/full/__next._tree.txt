@@ -1,6 +1,8 @@
-:HL["/lingo-family/_next/static/chunks/2rmkdkw05oqqk.css","style"]
+:HL["/lingo-family/_next/static/chunks/1s6dra7mf5ogm.css","style"]
 :HL["/lingo-family/fonts/Vazirmatn-Regular.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
+:HL["/lingo-family/fonts/Nunito.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
 :HL["/lingo-family/fonts/vazirmatn.css","style"]
+:HL["/lingo-family/fonts/nunito.css","style"]
 :HL["/lingo-family/images/book-6.svg","image"]
 :HL["/lingo-family/images/story-adventure-480.webp","image"]
 :HL["/lingo-family/images/story-adventure.jpg","image"]
@@ -8,4 +10,4 @@
 3:[["children",{"s":"full","h":96,"c":"$Q4"}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"level-6","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"books","h":64,"c":"$Q2"}]]
-0:{"b":"knyyLSxEnmboRPERhw0v7","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"2LEtddw1VClvg3JQ1OYcn","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
