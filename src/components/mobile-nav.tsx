@@ -1,9 +1,22 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 type Item = { href: string; label: string; tone: string };
+
+const MemoItem = memo(function MemoItem({ item, onClose }: { item: Item; onClose: () => void }) {
+  return (
+    <Link
+      href={item.href}
+      onClick={onClose}
+      className={`min-h-11 flex items-center px-3 py-2.5 rounded-xl text-[13px] font-bold leading-5 ${item.tone} hover:brightness-95 active:scale-[.98]`}
+      style={{ contentVisibility: "auto", containIntrinsicSize: "0 44px" }}
+    >
+      {item.label}
+    </Link>
+  );
+});
 
 /** Mobile navigation: a toggle button + a real dropdown panel.
  *  Replaces the old horizontally-scrolling strip, whose partially visible links
@@ -13,6 +26,7 @@ export default function MobileNav({ items }: { items: Item[] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const close = useCallback(() => setOpen(false), []);
 
   // Close on route change (links also close it directly).
   useEffect(() => {
@@ -77,16 +91,9 @@ export default function MobileNav({ items }: { items: Item[] }) {
             id="mobile-nav-panel"
             className="absolute inset-x-0 top-0 z-10 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain scrollbar-cute border-t border-indigo-50 bg-white shadow-xl"
           >
-            <nav aria-label="فهرست ابزارها" className="grid grid-cols-2 gap-1.5 p-3">
+            <nav aria-label="فهرست ابزارها" className="grid grid-cols-2 gap-1.5 p-3" style={{ contentVisibility: "auto", containIntrinsicSize: "0 400px" }}>
               {items.map((it) => (
-                <Link
-                  key={it.href}
-                  href={it.href}
-                  onClick={() => setOpen(false)}
-                  className={`min-h-11 flex items-center px-3 py-2.5 rounded-xl text-[13px] font-bold leading-5 ${it.tone} hover:brightness-95 active:scale-[.98] transition`}
-                >
-                  {it.label}
-                </Link>
+                <MemoItem key={it.href} item={it} onClose={close} />
               ))}
             </nav>
           </div>

@@ -1,9 +1,22 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 type Item = { href: string; label: string };
+
+const MemoItem = memo(function MemoItem({ item, onClose }: { item: Item; onClose: () => void }) {
+  return (
+    <Link
+      href={item.href}
+      onClick={onClose}
+      className="block px-3 py-2 rounded-xl text-sm hover:bg-indigo-50 hover:text-indigo-700"
+      style={{ contentVisibility: "auto", containIntrinsicSize: "0 36px" }}
+    >
+      {item.label}
+    </Link>
+  );
+});
 
 /** Desktop "بیشتر" dropdown.
  *  Opens on hover (mouse) and on click/tap, and closes on Escape, outside click,
@@ -14,6 +27,7 @@ type Item = { href: string; label: string };
 export default function MoreMenu({ items }: { items: Item[] }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
   const btnRef = useRef<HTMLButtonElement>(null);
   const hoverRef = useRef(false);
   const pathname = usePathname();
@@ -78,16 +92,9 @@ export default function MoreMenu({ items }: { items: Item[] }) {
           className="absolute top-full pt-2 z-50"
           style={{ insetInlineEnd: 0 }}
         >
-          <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-[min(27rem,calc(100vw-2rem))] text-right grid grid-cols-2 gap-0.5 max-h-[70vh] overflow-y-auto overscroll-contain scrollbar-cute">
+          <div className="bg-white border border-indigo-100 rounded-2xl shadow-2xl p-2 w-[min(27rem,calc(100vw-2rem))] text-right grid grid-cols-2 gap-0.5 max-h-[70vh] overflow-y-auto overscroll-contain scrollbar-cute" style={{ contentVisibility: "auto", containIntrinsicSize: "0 200px" }}>
             {items.map((it) => (
-              <Link
-                key={it.href}
-                href={it.href}
-                onClick={() => setOpen(false)}
-                className="block px-3 py-2 rounded-xl text-sm hover:bg-indigo-50 hover:text-indigo-700"
-              >
-                {it.label}
-              </Link>
+              <MemoItem key={it.href} item={it} onClose={close} />
             ))}
           </div>
         </div>

@@ -1,4 +1,4 @@
-/* Lingo Family Service Worker v7 — offline-first PWA.
+/* Lingo Family Service Worker v8 — offline-first PWA.
    - Serves fully offline after first visit (or after "download for offline").
    - Only successful (HTTP 200) responses are cached — errors never poison the cache.
    - A failed precache file never blocks installation.

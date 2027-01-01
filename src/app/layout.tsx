@@ -226,7 +226,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <GlobalKeys />
         <main id="main-content" className="min-h-[70vh]" tabIndex={-1}>{children}</main>
         <InstallPwa />
-        <footer className="mt-16 bg-slate-900 text-slate-200 relative overflow-hidden">
+        <footer className="mt-16 bg-slate-900 text-slate-200 relative overflow-hidden" style={{ contentVisibility: "auto", containIntrinsicSize: "0 600px" }}>
           <div className="h-1.5 bg-gradient-to-l from-orange-400 via-fuchsia-500 to-indigo-600" />
           <div className="orb w-96 h-96 bg-fuchsia-600/20 -top-20 -left-20 anim-drift" />
           <div className="orb w-80 h-80 bg-indigo-600/25 bottom-0 right-1/4 anim-drift" style={{ animationDelay: "3s" }} />

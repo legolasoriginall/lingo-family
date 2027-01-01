@@ -275,7 +275,7 @@ export default function Home() {
       </section>
 
       {/* FEATURES */}
-      <section className="max-w-7xl mx-auto px-4 mt-14">
+      <section className="max-w-7xl mx-auto px-4 mt-14" style={{ contentVisibility: "auto", containIntrinsicSize: "0 800px" }}>
         <h2 className="text-2xl md:text-3xl font-black text-center">⚡ چرا لینگو فمیلی پیشرفته‌ترین است؟</h2>
         <p className="text-center text-slate-500 text-sm mt-2">{faNum(FEATURES.length)} قابلیت که همه پیشنهادها را یکجا اجرا می‌کند</p>
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
