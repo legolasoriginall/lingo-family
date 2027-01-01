@@ -1,6 +1,6 @@
-:HL["/lingo-family/_next/static/chunks/00kn904e8wwc9.css","style"]
+:HL["/lingo-family/_next/static/chunks/1uajo59r25m90.css","style"]
 :HL["https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"flashcards","h":64,"c":"$Q2"}]]
-0:{"b":"ULokQ1K0I2MQKcnt7ldp-","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"zPD8-KHR5J_SdmyV10MIa","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
