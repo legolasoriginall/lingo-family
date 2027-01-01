@@ -6,8 +6,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"unitId","t":"d","k":"201","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"learn","h":64,"c":"$Q2"}]]
-<<<<<<< HEAD
-0:{"b":"wSbhWwAG3kQpsjlKVe8AJ","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
-=======
-0:{"b":"m7T-ccw_0V1JtF-7il3wM","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
->>>>>>> origin/main
+0:{"b":"fwvODeYSJAHco7aymHp2H","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
