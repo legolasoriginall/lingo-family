@@ -14,26 +14,24 @@ export function OfflineDownload({ books }: { books: OfflineBook[] }) {
     setSt("busy");
     setPct(0);
     const toolPages = [
-      "/daily", "/core-words", "/gap-fill", "/transform", "/error-log", "/study-planner",
-      "/speaking", "/listening-comprehension", "/mock-exam", "/dictation", "/translate",
-      "/worksheets", "/plan", "/roadmap", "/journey", "/beginner", "/kids", "/coloring",
-      "/video-lessons", "/can-do", "/us-vs-uk", "/connected-speech", "/stress",
-      "/academic-words", "/phrases", "/grammar", "/tips", "/idioms", "/phrasal-verbs",
-      "/confusing-words", "/collocations", "/prepositions", "/linking-words", "/verb-patterns",
-      "/sentence-builders", "/word-formation", "/spelling", "/minimal-pairs", "/homophones",
-      "/writing-templates", "/reading", "/review", "/vocabulary", "/situations", "/small-talk",
-      "/functions", "/methods", "/course", "/writing", "/writing-check", "/listening",
-      "/search", "/phonics", "/pronunciation", "/tutor", "/mistakes", "/parents",
-      "/tenses", "/wh-questions", "/adjectives", "/irregular", "/dialogues", "/zero-to-hero",
-      "/core-words", "/media", "/books", "/flashcards", "/games", "/dictionary",
-      "/placement", "/progress",
+      "/academic-words", "/adjectives", "/beginner", "/books", "/can-do",
+      "/coloring", "/collocations", "/confusing-words", "/connected-speech", "/core-words",
+      "/course", "/daily", "/dialogues", "/dictionary", "/dictation", "/error-log",
+      "/flashcards", "/functions", "/gap-fill", "/games", "/grammar", "/homophones",
+      "/idioms", "/irregular", "/journey", "/kids", "/listening", "/listening-comprehension",
+      "/linking-words", "/media", "/methods", "/minimal-pairs", "/mistakes", "/mock-exam",
+      "/parents", "/phrases", "/phrasal-verbs", "/phonics", "/placement", "/plan",
+      "/prepositions", "/progress", "/pronunciation", "/reading", "/review", "/roadmap",
+      "/search", "/sentence-builders", "/situations", "/small-talk", "/speaking", "/spelling",
+      "/stress", "/study-planner", "/tenses", "/tips", "/transform", "/translate",
+      "/tutor", "/us-vs-uk", "/verb-patterns", "/video-lessons", "/vocabulary",
+      "/wh-questions", "/word-formation", "/worksheets", "/writing", "/writing-check",
+      "/writing-templates", "/zero-to-hero",
     ];
-    const urls: string[] = [
-      "/", "/offline", "/books", "/flashcards", "/games",
-      "/dictionary", "/placement", "/phonics", "/pronunciation", "/tutor", "/progress",
-      "/manifest.webmanifest",
-      ...toolPages,
-    ].map(asset);
+    const basePages = ["/", "/offline", "/manifest.webmanifest"];
+    const urls: string[] = [...new Set([...basePages, ...toolPages])]
+      .sort()
+      .map(asset);
     books.forEach((b) => {
       urls.push(asset(`/books/${b.slug}`));
       urls.push(asset(b.cover));
@@ -52,6 +50,11 @@ export function OfflineDownload({ books }: { books: OfflineBook[] }) {
       asset("/icons/icon-192.png"), asset("/icons/icon-512.png"),
       asset("/wasm/lingo_core.js"), asset("/wasm/lingo_core_bg.wasm")
     );
+    // Remove any duplicates (e.g. a book cover that equals a tool page) so the
+    // progress bar stays accurate and nothing is downloaded twice.
+    const uniqueUrls = Array.from(new Set(urls));
+    urls.length = 0;
+    urls.push(...uniqueUrls);
     let done = 0;
     const batch = 6;
     for (let i = 0; i < urls.length; i += batch) {
