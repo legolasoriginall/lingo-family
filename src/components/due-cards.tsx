@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ALL_PACK_WORDS } from "@/lib/word-packs";
+import { SEED_BOOKS } from "@/lib/family-data";
 import { getLeitner, isDue } from "@/lib/advanced";
 
 type DueCard = { key: string; en: string; fa: string };
@@ -32,7 +33,11 @@ function buildWordMap(bookWords: DueWordEntry[]): Map<string, { en: string; fa: 
   return map;
 }
 
-export function DueCards({ bookWords }: { bookWords: DueWordEntry[] }) {
+const BOOK_WORDS: DueWordEntry[] = SEED_BOOKS.flatMap((b) =>
+  b.units.flatMap((u) => u.vocab.map((v): DueWordEntry => [`${b.slug}:${v.en}`, v.en, v.fa])),
+);
+
+export function DueCards({ bookWords = BOOK_WORDS }: { bookWords?: DueWordEntry[] }) {
   const [cards, setCards] = useState<DueCard[]>([]);
 
   useEffect(() => {
