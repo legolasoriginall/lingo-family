@@ -5,4 +5,8 @@
 :HL["/lingo-family/fonts/nunito.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"idioms","h":64,"c":"$Q2"}]]
+<<<<<<< HEAD
 0:{"b":"72_FqCwOlnZ5jw4x3JHfQ","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+=======
+0:{"b":"S4OaCjaw1Wmxa8lErO8Ns","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+>>>>>>> origin/main
