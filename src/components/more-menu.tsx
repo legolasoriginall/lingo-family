@@ -12,7 +12,7 @@ const MemoItem = memo(function MemoItem({ item, onClose }: { item: Item; onClose
     <Link
       href={item.href}
       onClick={onClose}
-      className="block px-3 py-2 rounded-xl text-sm hover:bg-indigo-50 hover:text-indigo-700"
+      className="block px-3 py-2 rounded-xl text-sm hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
       style={{ contentVisibility: "auto", containIntrinsicSize: "0 36px" }}
     >
       {item.label}
@@ -119,7 +119,7 @@ export default function MoreMenu({ groups }: { groups: MoreGroup[] }) {
             />
             {filtered ? (
               filtered.length ? (
-                <div className="grid grid-cols-2 gap-0.5">
+                <div className="grid grid-cols-2 gap-0.5" aria-live="polite">
                   {filtered.map((it) => (
                     <MemoItem key={it.href} item={it} onClose={close} />
                   ))}
@@ -137,13 +137,14 @@ export default function MoreMenu({ groups }: { groups: MoreGroup[] }) {
                         type="button"
                         onClick={() => toggleGroup(g.title)}
                         aria-expanded={isOpen}
-                        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm font-black text-indigo-700 bg-indigo-50/60 rounded-xl"
+                        aria-controls={`more-menu-group-${g.title}`}
+                        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm font-black text-indigo-700 bg-indigo-50/60 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                       >
                         <span>{g.title}</span>
-                        <span className="text-[11px] text-slate-400">{isOpen ? "▾" : "▸"} {g.items.length}</span>
+                        <span className="text-[11px] text-slate-400"><span aria-hidden="true">{isOpen ? "▾" : "▸"}</span> {g.items.length}</span>
                       </button>
                       {isOpen && (
-                        <div className="grid grid-cols-2 gap-0.5 p-1">
+                        <div id={`more-menu-group-${g.title}`} className="grid grid-cols-2 gap-0.5 p-1">
                           {g.items.map((it) => (
                             <MemoItem key={it.href} item={it} onClose={close} />
                           ))}

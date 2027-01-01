@@ -12,7 +12,7 @@ const MemoItem = memo(function MemoItem({ item, onClose }: { item: Item; onClose
     <Link
       href={item.href}
       onClick={onClose}
-      className={`min-h-11 flex items-center px-3 py-2.5 rounded-xl text-[13px] font-bold leading-5 ${item.tone} hover:brightness-95 active:scale-[.98]`}
+      className={`min-h-11 flex items-center px-3 py-2.5 rounded-xl text-[13px] font-bold leading-5 ${item.tone} hover:brightness-95 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400`}
       style={{ contentVisibility: "auto", containIntrinsicSize: "0 44px" }}
     >
       {item.label}
@@ -122,7 +122,7 @@ export default function MobileNav({ groups }: { groups: NavGroup[] }) {
               />
               {filtered ? (
                 filtered.length ? (
-                  <nav aria-label="نتایج جست‌وجو" className="grid grid-cols-2 gap-1.5">
+                  <nav aria-label="نتایج جست‌وجو" aria-live="polite" className="grid grid-cols-2 gap-1.5">
                     {filtered.map((it) => (
                       <MemoItem key={it.href} item={it} onClose={close} />
                     ))}
@@ -139,13 +139,14 @@ export default function MobileNav({ groups }: { groups: NavGroup[] }) {
                         type="button"
                         onClick={() => toggleGroup(g.title)}
                         aria-expanded={isOpen}
-                        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-[13px] font-black text-indigo-700 bg-indigo-50/60"
+                        aria-controls={`mobile-nav-group-${g.title}`}
+                        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-[13px] font-black text-indigo-700 bg-indigo-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                       >
                         <span>{g.title}</span>
-                        <span className="text-[11px] text-slate-400">{isOpen ? "▾" : "▸"} {g.items.length}</span>
+                        <span className="text-[11px] text-slate-400"><span aria-hidden="true">{isOpen ? "▾" : "▸"}</span> {g.items.length}</span>
                       </button>
                       {isOpen && (
-                        <nav aria-label={g.title} className="grid grid-cols-2 gap-1.5 p-2">
+                        <nav id={`mobile-nav-group-${g.title}`} aria-label={g.title} className="grid grid-cols-2 gap-1.5 p-2">
                           {g.items.map((it) => (
                             <MemoItem key={it.href} item={it} onClose={close} />
                           ))}

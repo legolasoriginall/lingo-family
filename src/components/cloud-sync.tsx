@@ -54,12 +54,14 @@ export function CloudSync() {
           value={endpoint}
           onChange={(e) => setEndpoint(e.target.value)}
           placeholder="https://your-server.com/api/progress"
+          aria-label="آدرس endpoint همگام‌سازی"
           className="px-3 py-2 rounded-xl text-sm text-slate-900 w-full"
         />
         <input
           value={token}
           onChange={(e) => setToken(e.target.value)}
           placeholder="توکن دسترسی (اختیاری)"
+          aria-label="توکن دسترسی"
           className="px-3 py-2 rounded-xl text-sm text-slate-900 w-full"
         />
       </div>
@@ -68,7 +70,7 @@ export function CloudSync() {
         <button onClick={doSync} disabled={busy} className="px-4 py-2 rounded-2xl bg-emerald-500 text-white text-sm font-black disabled:opacity-50">🔄 همگام‌سازی</button>
         <button onClick={clear} className="px-4 py-2 rounded-2xl bg-rose-500/30 text-sm font-black">🗑️ غیرفعال</button>
       </div>
-      {status && <div className="mt-2 text-xs font-bold">{status}</div>}
+      {status && <div className="mt-2 text-xs font-bold" role="status" aria-live="polite">{status}</div>}
       {last && <div className="mt-1 text-[10px] text-slate-400">آخرین sync: {last}</div>}
     </div>
   );
