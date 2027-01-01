@@ -10,7 +10,10 @@ const TOKEN_KEY = "lf_sync_token";
 const LAST_SYNC_KEY = "lf_sync_last";
 const UID_KEY = "lf_sync_uid";
 const CHOICE_KEY = "lf_sync_choice";
+const CODE_KEY = "lf_sync_code";
 const SNAPSHOT_VERSION = 2;
+// Keys that describe this device's sync identity and must not travel in a snapshot.
+const BOOKKEEPING = new Set([ENDPOINT_KEY, TOKEN_KEY, LAST_SYNC_KEY, UID_KEY, CHOICE_KEY, CODE_KEY]);
 
 export function getSyncConfig(): { endpoint: string; token: string } {
   try {
@@ -48,6 +51,43 @@ export function isSyncConfigured(): boolean {
   return !!getSyncConfig().endpoint;
 }
 
+/** Normalize a user-typed sync code: lowercase, English digits, no spaces/dashes. */
+export function normalizeSyncCode(code: string): string {
+  return (code || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\s\-_]+/g, "");
+}
+
+export function isValidSyncCode(code: string): boolean {
+  const c = normalizeSyncCode(code);
+  return c.length >= 4 && c.length <= 64;
+}
+
+// cyrb53: small deterministic hash. The same code always gives the same bucket.
+function cyrb53(str: string, seed = 0): number {
+  let h1 = 0xdeadbeef ^ seed;
+  let h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+
+/** Derive a stable sync id from a user-provided code. */
+export function deriveSyncUid(code: string): string {
+  const c = normalizeSyncCode(code);
+  const a = cyrb53(c, 1).toString(36).padStart(11, "0");
+  const b = cyrb53(c, 2).toString(36).padStart(11, "0");
+  return "c-" + a + b;
+}
+
 /** Stable per-browser sync id. Generated once and stored in localStorage. */
 export function getSyncUid(): string {
   try {
@@ -71,6 +111,39 @@ export function setSyncUid(uid: string): void {
   } catch {}
 }
 
+/** The user-chosen sync code for this device, or "" when the id was random. */
+export function getSyncCode(): string {
+  try {
+    return localStorage.getItem(CODE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+/** Link this device to a bucket by code. Same code → same bucket on any device. */
+export function linkWithSyncCode(code: string): { ok: boolean; uid?: string; error?: string } {
+  if (!isValidSyncCode(code)) return { ok: false, error: "کد باید حداقل ۴ نویسه باشد" };
+  const c = normalizeSyncCode(code);
+  const uid = deriveSyncUid(c);
+  try {
+    localStorage.setItem(CODE_KEY, c);
+    localStorage.setItem(UID_KEY, uid);
+  } catch {
+    return { ok: false, error: "ذخیره در مرورگر ممکن نشد" };
+  }
+  return { ok: true, uid };
+}
+
+/** Replace the id with a fresh random one and forget the old code. */
+export function regenerateSyncUid(): string {
+  const uid = "u-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  try {
+    localStorage.removeItem(CODE_KEY);
+    localStorage.setItem(UID_KEY, uid);
+  } catch {}
+  return uid;
+}
+
 export function collectSnapshot(): ProgressSnapshot {
   const store: Record<string, string> = {};
   try {
@@ -78,7 +151,7 @@ export function collectSnapshot(): ProgressSnapshot {
       const k = localStorage.key(i);
       if (k && k.startsWith("lf_")) {
         // Exclude sync bookkeeping keys from the payload.
-        if (k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY || k === UID_KEY || k === CHOICE_KEY) continue;
+        if (BOOKKEEPING.has(k)) continue;
         const v = localStorage.getItem(k);
         if (v !== null) store[k] = v;
       }
@@ -92,7 +165,7 @@ export function applySnapshot(snap: ProgressSnapshot): boolean {
   try {
     for (const [k, v] of Object.entries(snap.store)) {
       if (!k.startsWith("lf_")) continue;
-      if (k === UID_KEY || k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY || k === CHOICE_KEY) continue;
+      if (BOOKKEEPING.has(k)) continue;
       if (typeof v === "string") localStorage.setItem(k, v);
       else if (v !== null) localStorage.setItem(k, JSON.stringify(v));
     }
@@ -114,7 +187,7 @@ export function mergeSnapshot(snap: ProgressSnapshot): boolean {
   try {
     for (const [k, v] of Object.entries(snap.store)) {
       if (!k.startsWith("lf_")) continue;
-      if (k === UID_KEY || k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY || k === CHOICE_KEY) continue;
+      if (BOOKKEEPING.has(k)) continue;
       if (k === "lf_core_known") {
         let local: string[] = [];
         try { local = JSON.parse(localStorage.getItem(k) || "[]"); } catch {}

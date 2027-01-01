@@ -17,7 +17,8 @@ try { Object.defineProperty(globalThis, "navigator", { value: { onLine: false },
 import {
   setSyncConfig, setSyncUid, isSyncConfigured,
   pushProgress, pullProgress, collectSnapshot, mergeSnapshot,
-  hasSyncConfigChoice,
+  hasSyncConfigChoice, getSyncUid, getSyncCode, linkWithSyncCode, regenerateSyncUid,
+  deriveSyncUid, normalizeSyncCode, isValidSyncCode,
 } from "../src/lib/sync";
 
 describe("sync client", () => {
@@ -64,6 +65,57 @@ describe("sync client", () => {
     assert.ok(!("lf_sync_endpoint" in snap.store));
     assert.ok(!("lf_sync_uid" in snap.store));
     assert.equal(snap.store["lf_core_known"], JSON.stringify(["apple"]));
+  });
+
+  test("sync code: deterministic id, same code after storage clear", () => {
+    assert.equal(deriveSyncUid("ali-home"), deriveSyncUid("  ALI-Home "));
+    assert.equal(normalizeSyncCode(" Ali - Home "), "alihome");
+    assert.equal(normalizeSyncCode("۱۲۳۴"), "1234");
+    assert.notEqual(deriveSyncUid("ali-home"), deriveSyncUid("sara-home"));
+    assert.ok(deriveSyncUid("ali-home").length <= 64);
+  });
+
+  test("sync code: invalid codes are rejected", () => {
+    assert.equal(isValidSyncCode("abc"), false);
+    assert.equal(isValidSyncCode("    "), false);
+    assert.equal(isValidSyncCode("abcd"), true);
+    const r = linkWithSyncCode("ab");
+    assert.equal(r.ok, false);
+    assert.ok(r.error);
+  });
+
+  test("sync code: link recovers same uid after storage is cleared", () => {
+    const r1 = linkWithSyncCode("Family-2027");
+    assert.equal(r1.ok, true);
+    assert.equal(getSyncUid(), r1.uid);
+    assert.equal(getSyncCode(), "family2027");
+
+    localStorage.clear();
+    const fresh = getSyncUid();
+    assert.notEqual(fresh, r1.uid); // clearing storage starts a new random bucket
+
+    const r2 = linkWithSyncCode("family2027");
+    assert.equal(r2.ok, true);
+    assert.equal(getSyncUid(), r1.uid); // entering the code restores the old bucket
+  });
+
+  test("sync code: regenerate gives a new uid and forgets the code", () => {
+    linkWithSyncCode("my-code");
+    const old = getSyncUid();
+    const uid = regenerateSyncUid();
+    assert.notEqual(uid, old);
+    assert.equal(getSyncUid(), uid);
+    assert.equal(getSyncCode(), "");
+  });
+
+  test("collectSnapshot/mergeSnapshot never carry the sync code key", () => {
+    linkWithSyncCode("my-code");
+    localStorage.setItem("lf_core_known", JSON.stringify(["apple"]));
+    const snap = collectSnapshot();
+    assert.ok(!("lf_sync_code" in snap.store));
+    mergeSnapshot({ app: "lingo-family", v: 2, at: new Date().toISOString(), store: { lf_sync_code: "evil", lf_sync_uid: "evil" } });
+    assert.equal(getSyncCode(), "mycode");
+    assert.equal(getSyncUid(), deriveSyncUid("mycode"));
   });
 
   test("mergeSnapshot unions lf_core_known", () => {
