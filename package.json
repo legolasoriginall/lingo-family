@@ -10,6 +10,7 @@
     "test": "node --import tsx --test scripts/test-kids-beginner.ts scripts/test-tutor-guide.ts scripts/test-learning-guide-dups.ts scripts/test-kids-match.ts scripts/test-hero-review.ts scripts/test-hero-quiz.ts scripts/test-hero-listening.ts scripts/test-tutor-round44.ts",
     "test:e2e": "playwright test",
     "counts": "tsx scripts/gen-counts.ts",
+    "sync-server": "node examples/sync-server.mjs",
     "add-tip": "tsx scripts/add-study-tip.ts",
     "prebuild": "npm run counts"
   },
