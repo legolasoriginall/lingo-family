@@ -41,7 +41,7 @@ footer li a { overflow-wrap: anywhere; word-break: break-word; }
 footer ul { min-width: 0; }
 footer .max-w-7xl > div { min-width: 0; }
 
-.font-en { font-family: "Segoe UI", "Vazirmatn", Tahoma, sans-serif; direction: ltr; }
+.font-en { font-family: "Nunito", "Vazirmatn", sans-serif; direction: ltr; }
 
 /* ---------- surfaces ---------- */
 .glass { background: rgba(255,255,255,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
@@ -188,7 +188,7 @@ img { user-select: none; }
 .ws-sheet h2 { font-size: 1rem; font-weight: 900; color: #1e1b4b; margin: 0 0 .25rem; }
 .ws-note { font-size: 11px; color: #64748b; margin-bottom: .5rem; }
 .ws-num { font-family: "Nunito", sans-serif; font-weight: 900; color: #4f46e5; min-width: 1.4rem; display: inline-block; }
-.ws-en { font-family: "Segoe UI", "Vazirmatn", Tahoma, sans-serif; font-weight: 800; direction: ltr; unicode-bidi: isolate; }
+.ws-en { font-family: "Nunito", "Vazirmatn", sans-serif; font-weight: 800; direction: ltr; unicode-bidi: isolate; }
 .ws-trace-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #cbd5e1; min-width: 0; }
 .ws-word-info { width: 105px; flex-shrink: 0; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; min-width: 0; }
 .ws-word-info span:last-child { overflow-wrap: anywhere; }
@@ -275,14 +275,14 @@ img { user-select: none; }
 .book-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .book-hero-cap { position: absolute; inset-inline: 0; bottom: 0; background: linear-gradient(transparent, rgba(15,23,42,.86)); color: #fff; padding: 28px 12px 10px; font-size: 14px; font-weight: 900; }
 .book-hero-cap span { font-family: "Nunito", sans-serif; direction: ltr; display: inline-block; font-size: 11px; color: rgba(255,255,255,.78); margin-inline-start: 6px; }
-.book-story-en { font-family: "Segoe UI", "Vazirmatn", Tahoma, sans-serif; direction: ltr; text-align: left; font-size: 15px; line-height: 1.9; font-weight: 700; color: #1e293b; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 12px 14px; }
+.book-story-en { font-family: "Nunito", "Vazirmatn", sans-serif; direction: ltr; text-align: left; font-size: 15px; line-height: 1.9; font-weight: 700; color: #1e293b; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 12px 14px; }
 .book-story-fa { font-size: 13.5px; line-height: 2.05; color: #475569; padding: 10px 2px 0; }
 .book-phrases { margin-top: 10px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 9px 11px; background: #f8fafc; }
 .book-box-title { font-size: 12px; font-weight: 900; color: #312e81; margin-bottom: 6px; }
 .book-box-title .book-en { font-size: 11px; color: #64748b; }
 .book-phrases-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 .book-phrases-grid > div { background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 9px; min-width: 0; }
-.book-en { font-family: "Segoe UI", "Vazirmatn", Tahoma, sans-serif; direction: ltr; font-weight: 800; }
+.book-en { font-family: "Nunito", "Vazirmatn", sans-serif; direction: ltr; font-weight: 800; }
 .book-fa { font-size: 11.5px; color: #64748b; line-height: 1.7; }
 .book-vocab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .book-word { display: flex; gap: 9px; align-items: flex-start; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 10px; min-width: 0; background: #fff; }

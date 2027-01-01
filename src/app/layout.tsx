@@ -214,7 +214,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="fa" dir="rtl">
       <head>
         <link rel="preload" href={asset("/fonts/Vazirmatn-Regular.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={asset("/fonts/Nunito.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="stylesheet" href={asset("/fonts/vazirmatn.css")} />
+        <link rel="stylesheet" href={asset("/fonts/nunito.css")} />
         <ThemeInit />
       </head>
       <body className="min-h-screen">
