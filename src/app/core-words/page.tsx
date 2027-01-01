@@ -71,13 +71,10 @@ export default function CoreWordsPage() {
   const markReview = (ok: boolean) => {
     const w = reviewCards[reviewIndex];
     if (!w) return;
-    leitnerReview(`vw:${w.en}`, ok);
-    if (ok && !known.has(w.en)) {
-      const next = new Set(known);
-      next.add(w.en);
-      writeStored(KNOWN_KEY, JSON.stringify([...next]));
-      addXP(2);
-    }
+    const nb = leitnerReview(`vw:${w.en}`, ok);
+    // Mirror the flashcards Leitner flow: only the SRS box changes,
+    // lf_core_known is left untouched.
+    if (ok) addXP(nb >= 5 ? 5 : 2);
     setReviewFlipped(false);
     setTimeout(() => {
       setReviewIndex((x) => x + 1);
