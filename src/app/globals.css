@@ -187,21 +187,21 @@ img { user-select: none; }
 .ws-sheet { margin-top: 1rem; }
 .ws-sheet h2 { font-size: 1rem; font-weight: 900; color: #1e1b4b; margin: 0 0 .25rem; }
 .ws-note { font-size: 11px; color: #64748b; margin-bottom: .5rem; }
-.ws-num { font-family: "Nunito", sans-serif; font-weight: 900; color: #4f46e5; min-width: 1.4rem; display: inline-block; }
+.ws-num { font-family: "Nunito", "Vazirmatn", sans-serif; font-weight: 900; color: #4f46e5; min-width: 1.4rem; display: inline-block; }
 .ws-en { font-family: "Nunito", "Vazirmatn", sans-serif; font-weight: 800; direction: ltr; unicode-bidi: isolate; }
 .ws-trace-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #cbd5e1; min-width: 0; }
 .ws-word-info { width: 105px; flex-shrink: 0; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; min-width: 0; }
 .ws-word-info span:last-child { overflow-wrap: anywhere; }
 .ws-trace-lines { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; direction: ltr; flex-wrap: wrap; }
-.ws-trace { font-family: "Nunito", sans-serif; font-weight: 800; font-size: clamp(13px, 4.4vw, 21px); letter-spacing: .12em; color: #cbd5e1; white-space: nowrap; }
+.ws-trace { font-family: "Nunito", "Vazirmatn", sans-serif; font-weight: 800; font-size: clamp(13px, 4.4vw, 21px); letter-spacing: .12em; color: #cbd5e1; white-space: nowrap; }
 .ws-line { flex: 1; min-width: 60px; border-bottom: 1.5px solid #94a3b8; height: 28px; }
 .ws-match { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; }
 .ws-match-col { display: flex; flex-direction: column; min-width: 0; }
 .ws-match-item { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: 1px dotted #cbd5e1; font-size: 15px; font-weight: 700; min-width: 0; flex-wrap: wrap; }
 .ws-match-item .ws-en { font-size: 16px; overflow-wrap: anywhere; }
-.ws-blank { margin-inline-start: auto; color: #94a3b8; font-family: "Nunito", sans-serif; font-size: 12px; }
+.ws-blank { margin-inline-start: auto; color: #94a3b8; font-family: "Nunito", "Vazirmatn", sans-serif; font-size: 12px; }
 .ws-bank { display: flex; flex-wrap: wrap; gap: 6px; border: 1.5px dashed #a5b4fc; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; background: #f8fafc; }
-.ws-bank span { font-family: "Nunito", sans-serif; font-weight: 800; font-size: 13px; background: #eef2ff; color: #3730a3; border-radius: 6px; padding: 2px 9px; }
+.ws-bank span { font-family: "Nunito", "Vazirmatn", sans-serif; font-weight: 800; font-size: 13px; background: #eef2ff; color: #3730a3; border-radius: 6px; padding: 2px 9px; }
 .ws-fill-item { display: flex; gap: 6px; align-items: baseline; padding: 6px 0; border-bottom: 1px dotted #cbd5e1; font-size: 15px; min-width: 0; flex-wrap: wrap; }
 .ws-fill-item .ws-en { overflow-wrap: anywhere; }
 .ws-dict-item { display: flex; gap: 6px; padding: 8px 0; min-width: 0; }
@@ -253,7 +253,7 @@ img { user-select: none; }
 .book-cover-img { width: 132mm; height: 132mm; object-fit: cover; border-radius: 18px; border: 6px solid rgba(255,255,255,.35); box-shadow: 0 24px 55px rgba(0,0,0,.35); background: #fff; }
 .book-cover-bottom { text-align: center; }
 .book-cover-title { font-size: 34px; font-weight: 900; line-height: 1.3; }
-.book-cover-en { font-family: "Nunito", sans-serif; direction: ltr; font-size: 16px; font-weight: 800; color: rgba(255,255,255,.8); margin-top: 4px; }
+.book-cover-en { font-family: "Nunito", "Vazirmatn", sans-serif; direction: ltr; font-size: 16px; font-weight: 800; color: rgba(255,255,255,.8); margin-top: 4px; }
 .book-cover-tag { font-size: 15px; font-weight: 800; margin-top: 10px; color: rgba(255,255,255,.95); }
 .book-cover-meta { font-size: 12px; font-weight: 800; margin-top: 10px; color: rgba(255,255,255,.82); }
 .book-cover-desc { font-size: 12px; line-height: 2; margin: 10px auto 0; max-width: 150mm; color: rgba(255,255,255,.8); }
@@ -261,7 +261,7 @@ img { user-select: none; }
 .book-kicker { font-size: 11px; font-weight: 900; color: #4f46e5; margin-bottom: 2px; }
 .book-h1 { font-size: 25px; font-weight: 900; line-height: 1.35; }
 .book-h2 { font-size: 19px; font-weight: 900; line-height: 1.45; }
-.book-h2 span { font-family: "Nunito", sans-serif; direction: ltr; display: inline-block; font-size: 12px; color: #64748b; font-weight: 800; margin-inline-start: 6px; }
+.book-h2 span { font-family: "Nunito", "Vazirmatn", sans-serif; direction: ltr; display: inline-block; font-size: 12px; color: #64748b; font-weight: 800; margin-inline-start: 6px; }
 .book-level-chip { color: #fff; font-size: 11px; font-weight: 900; padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
 .book-toc-sub { text-align: center; font-size: 12px; color: #64748b; font-weight: 700; margin: -2px 0 10px; }
 .book-toc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
@@ -270,11 +270,11 @@ img { user-select: none; }
 .book-toc-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .book-toc-num { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 11px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
 .book-toc-title { font-weight: 900; font-size: 11px; line-height: 1.6; padding: 6px 7px 0; }
-.book-toc-en { font-family: "Nunito", sans-serif; direction: ltr; text-align: left; font-size: 9px; color: #94a3b8; font-weight: 800; padding: 1px 7px 6px; }
+.book-toc-en { font-family: "Nunito", "Vazirmatn", sans-serif; direction: ltr; text-align: left; font-size: 9px; color: #94a3b8; font-weight: 800; padding: 1px 7px 6px; }
 .book-hero { position: relative; border-radius: 14px; overflow: hidden; height: 62mm; background: #eef2ff; margin-bottom: 12px; }
 .book-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .book-hero-cap { position: absolute; inset-inline: 0; bottom: 0; background: linear-gradient(transparent, rgba(15,23,42,.86)); color: #fff; padding: 28px 12px 10px; font-size: 14px; font-weight: 900; }
-.book-hero-cap span { font-family: "Nunito", sans-serif; direction: ltr; display: inline-block; font-size: 11px; color: rgba(255,255,255,.78); margin-inline-start: 6px; }
+.book-hero-cap span { font-family: "Nunito", "Vazirmatn", sans-serif; direction: ltr; display: inline-block; font-size: 11px; color: rgba(255,255,255,.78); margin-inline-start: 6px; }
 .book-story-en { font-family: "Nunito", "Vazirmatn", sans-serif; direction: ltr; text-align: left; font-size: 15px; line-height: 1.9; font-weight: 700; color: #1e293b; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 12px 14px; }
 .book-story-fa { font-size: 13.5px; line-height: 2.05; color: #475569; padding: 10px 2px 0; }
 .book-phrases { margin-top: 10px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 9px 11px; background: #f8fafc; }
@@ -288,11 +288,11 @@ img { user-select: none; }
 .book-word { display: flex; gap: 9px; align-items: flex-start; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 10px; min-width: 0; background: #fff; }
 .book-word-emoji { font-size: 31px; line-height: 1; width: 36px; text-align: center; flex-shrink: 0; }
 .book-word-body { min-width: 0; flex: 1; }
-.book-word-en { font-family: "Nunito", sans-serif; direction: ltr; text-align: left; font-size: 14px; font-weight: 900; color: #1e1b4b; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.book-word-en { font-family: "Nunito", "Vazirmatn", sans-serif; direction: ltr; text-align: left; font-size: 14px; font-weight: 900; color: #1e1b4b; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .book-word-ph { font-size: 9.5px; color: #6366f1; font-weight: 700; }
 .book-word-fa { font-size: 12px; font-weight: 800; color: #334155; line-height: 1.65; }
 .book-word-fa span { color: #94a3b8; font-weight: 700; font-size: 9.5px; }
-.book-word-ex { font-family: "Nunito", sans-serif; direction: ltr; text-align: left; font-size: 11px; color: #475569; line-height: 1.6; margin-top: 2px; }
+.book-word-ex { font-family: "Nunito", "Vazirmatn", sans-serif; direction: ltr; text-align: left; font-size: 11px; color: #475569; line-height: 1.6; margin-top: 2px; }
 .book-word-exfa { font-size: 10.5px; color: #94a3b8; line-height: 1.6; }
 .book-grammar { margin-top: 10px; border: 1.5px solid #c7d2fe; border-radius: 12px; padding: 9px 11px; background: #eef2ff; break-inside: avoid; }
 .book-grammar p { font-size: 12px; line-height: 1.9; color: #3730a3; margin: 0 0 7px; }
