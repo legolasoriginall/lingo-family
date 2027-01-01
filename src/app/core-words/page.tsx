@@ -5,6 +5,7 @@ import { CORE_BANDS, CORE_WORDS, type CoreWord } from "@/lib/core-words";
 import { faNum } from "@/lib/stats";
 import { addXP } from "@/lib/client";
 import { useStoredValue, writeStored } from "@/lib/browser";
+import { leitnerReview, isDue, getLeitner } from "@/lib/advanced";
 import { SpeakButtons } from "@/components/speak";
 
 const KNOWN_KEY = "lf_core_known";
@@ -35,12 +36,15 @@ export default function CoreWordsPage() {
   const [band, setBand] = useState<1 | 2 | 3 | 4 | 5 | 6 | 0>(0);
   const [q, setQ] = useState("");
   const [onlyNew, setOnlyNew] = useState(false);
+  const [dueOnly, setDueOnly] = useState(false);
 
   const toggle = (w: CoreWord) => {
     const next = new Set(known);
-    if (next.has(w.en)) next.delete(w.en);
-    else { next.add(w.en); addXP(2); }
+    const adding = !next.has(w.en);
+    if (adding) { next.add(w.en); addXP(2); } else { next.delete(w.en); }
     writeStored(KNOWN_KEY, JSON.stringify([...next]));
+    // Keep a parallel SRS schedule (keyed vw:<word>) without touching lf_core_known.
+    leitnerReview(`vw:${w.en}`, adding);
   };
 
   const list = useMemo(() => {
@@ -48,6 +52,12 @@ export default function CoreWordsPage() {
     return CORE_WORDS.filter((w) => {
       if (band && w.band !== band) return false;
       if (onlyNew && known.has(w.en)) return false;
+      if (dueOnly) {
+        const key = `vw:${w.en}`;
+        const entry = getLeitner()[key];
+        if (!entry) return false; // only reviewed words can be "due"
+        if (!isDue(key)) return false;
+      }
       if (!needle) return true;
       return w.en.toLowerCase().includes(needle) || w.fa.includes(q.trim()) || w.exEn.toLowerCase().includes(needle);
     });
@@ -103,6 +113,10 @@ export default function CoreWordsPage() {
         <label className="mr-auto flex items-center gap-2 text-xs font-black text-slate-600 cursor-pointer select-none">
           <input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} className="accent-indigo-600 w-4 h-4" />
           فقط بلد نیستم
+        </label>
+        <label className="flex items-center gap-2 text-xs font-black text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" checked={dueOnly} onChange={(e) => setDueOnly(e.target.checked)} className="accent-indigo-600 w-4 h-4" />
+          فقط سررسیده‌ها (SRS)
         </label>
       </div>
 
