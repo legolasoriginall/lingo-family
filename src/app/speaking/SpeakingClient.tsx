@@ -162,6 +162,7 @@ export default function SpeakingClient({ PRACTICE_SENTENCES }: { PRACTICE_SENTEN
 
   const pct = result?.pct ?? 0;
   const scoreColor = pct >= 85 ? "bg-emerald-500" : pct >= 60 ? "bg-amber-500" : "bg-rose-500";
+  const missedWords = (result?.tokens ?? []).filter((t) => t.status === "missing" || t.status === "wrong").map((t) => t.text).filter(Boolean).slice(0, 4);
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
@@ -258,6 +259,11 @@ export default function SpeakingClient({ PRACTICE_SENTENCES }: { PRACTICE_SENTEN
           <div className="mt-2">
             <DiffLegend />
           </div>
+          {missedWords.length > 0 && (
+            <div className="mt-3 rounded-2xl bg-amber-50 border border-amber-200 p-3 text-[12px] leading-6 text-amber-800">
+              🎯 واژه‌های هدف برای تمرین: {missedWords.join(" • ")}
+            </div>
+          )}
 
           <div className="mt-4 flex gap-2 flex-wrap">
             <button onClick={nextSentence} className="px-5 py-2.5 rounded-xl btn-magic text-white text-xs font-black">جملهٔ بعدی ➜</button>

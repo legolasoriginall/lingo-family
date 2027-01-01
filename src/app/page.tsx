@@ -11,6 +11,7 @@ import { WRITING_PROMPTS } from "@/lib/writing";
 import { STATS, faNum } from "@/lib/stats";
 import { DueCards } from "@/components/due-cards";
 import { DailyReminder } from "@/components/reminders";
+import { NextStep } from "@/components/next-step";
 
 const BOOK_WORDS: DueWordEntry[] = SEED_BOOKS.flatMap((b) =>
   b.units.flatMap((u) => u.vocab.map((v): DueWordEntry => [`${b.slug}:${v.en}`, v.en, v.fa])),
@@ -173,6 +174,7 @@ export default function Home() {
       </section>
 
       <div className="max-w-7xl mx-auto px-4 mt-6"><DailyReminder /></div>
+      <NextStep />
       <DueCards bookWords={BOOK_WORDS} />
 
       {/* BOOKS */}
