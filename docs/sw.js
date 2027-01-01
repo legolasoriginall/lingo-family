@@ -114,7 +114,7 @@ self.addEventListener("fetch", function (event) {
         return fetch(request).then(function (res) {
           putOk(CACHE, request, res);
           return res;
-        });
+        }).catch(function () { return caches.match(request); });
       })
     );
     return;

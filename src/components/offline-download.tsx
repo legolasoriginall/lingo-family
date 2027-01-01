@@ -13,10 +13,26 @@ export function OfflineDownload({ books }: { books: OfflineBook[] }) {
   const start = async () => {
     setSt("busy");
     setPct(0);
+    const toolPages = [
+      "/daily", "/core-words", "/gap-fill", "/transform", "/error-log", "/study-planner",
+      "/speaking", "/listening-comprehension", "/mock-exam", "/dictation", "/translate",
+      "/worksheets", "/plan", "/roadmap", "/journey", "/beginner", "/kids", "/coloring",
+      "/video-lessons", "/can-do", "/us-vs-uk", "/connected-speech", "/stress",
+      "/academic-words", "/phrases", "/grammar", "/tips", "/idioms", "/phrasal-verbs",
+      "/confusing-words", "/collocations", "/prepositions", "/linking-words", "/verb-patterns",
+      "/sentence-builders", "/word-formation", "/spelling", "/minimal-pairs", "/homophones",
+      "/writing-templates", "/reading", "/review", "/vocabulary", "/situations", "/small-talk",
+      "/functions", "/methods", "/course", "/writing", "/writing-check", "/listening",
+      "/search", "/phonics", "/pronunciation", "/tutor", "/mistakes", "/parents",
+      "/tenses", "/wh-questions", "/adjectives", "/irregular", "/dialogues", "/zero-to-hero",
+      "/core-words", "/media", "/books", "/flashcards", "/games", "/dictionary",
+      "/placement", "/progress",
+    ];
     const urls: string[] = [
       "/", "/offline", "/books", "/flashcards", "/games",
       "/dictionary", "/placement", "/phonics", "/pronunciation", "/tutor", "/progress",
       "/manifest.webmanifest",
+      ...toolPages,
     ].map(asset);
     books.forEach((b) => {
       urls.push(asset(`/books/${b.slug}`));
