@@ -89,6 +89,66 @@ export function applySnapshot(snap: ProgressSnapshot): boolean {
   }
 }
 
+/** Merge a remote snapshot into local storage instead of overwriting.
+ *  - lf_core_known: union of arrays
+ *  - lf_leitner: per-key max box, latest next
+ *  - lf_done: per-key higher score
+ *  - other keys: remote wins only if remote is newer
+ */
+export function mergeSnapshot(snap: ProgressSnapshot): boolean {
+  if (!snap || snap.app !== "lingo-family" || typeof snap.store !== "object") return false;
+  try {
+    for (const [k, v] of Object.entries(snap.store)) {
+      if (!k.startsWith("lf_")) continue;
+      if (k === "lf_core_known") {
+        let local: string[] = [];
+        try { local = JSON.parse(localStorage.getItem(k) || "[]"); } catch {}
+        let remote: string[] = [];
+        try { remote = JSON.parse(typeof v === "string" ? v : JSON.stringify(v)); } catch {}
+        const merged = Array.from(new Set([...(Array.isArray(local) ? local : []), ...(Array.isArray(remote) ? remote : [])]));
+        localStorage.setItem(k, JSON.stringify(merged));
+      } else if (k === "lf_leitner") {
+        let local: Record<string, { box: number; next: number }> = {};
+        try { local = JSON.parse(localStorage.getItem(k) || "{}"); } catch {}
+        let remote: Record<string, { box: number; next: number }> = {};
+        try { remote = JSON.parse(typeof v === "string" ? v : JSON.stringify(v)); } catch {}
+        const merged: Record<string, { box: number; next: number }> = { ...local };
+        for (const [key, rv] of Object.entries(remote || {})) {
+          const lv = merged[key];
+          if (!lv) merged[key] = rv;
+          else merged[key] = { box: Math.max(lv.box, rv.box), next: Math.max(lv.next, rv.next) };
+        }
+        localStorage.setItem(k, JSON.stringify(merged));
+      } else if (k === "lf_done") {
+        let local: Record<string, { score: number; total: number }> = {};
+        try { local = JSON.parse(localStorage.getItem(k) || "{}"); } catch {}
+        let remote: Record<string, { score: number; total: number }> = {};
+        try { remote = JSON.parse(typeof v === "string" ? v : JSON.stringify(v)); } catch {}
+        const merged: Record<string, { score: number; total: number }> = { ...local };
+        for (const [key, rv] of Object.entries(remote || {})) {
+          const lv = merged[key];
+          if (!lv || (rv.score ?? 0) >= (lv.score ?? 0)) merged[key] = rv;
+        }
+        localStorage.setItem(k, JSON.stringify(merged));
+      } else {
+        // other keys: last-write-wins by remote timestamp (remote wins if newer)
+        const last = getLastSyncAt();
+        if (!last || new Date(snap.at).getTime() >= new Date(last).getTime()) {
+          if (typeof v === "string") localStorage.setItem(k, v);
+          else if (v !== null) localStorage.setItem(k, JSON.stringify(v));
+        }
+      }
+    }
+    const last = getLastSyncAt();
+    if (!last || new Date(snap.at).getTime() > new Date(last).getTime()) {
+      localStorage.setItem(LAST_SYNC_KEY, snap.at);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function getLastSyncAt(): string | null {
   try {
     return localStorage.getItem(LAST_SYNC_KEY);
@@ -133,14 +193,9 @@ export async function pullProgress(): Promise<boolean> {
     if (!res.ok) return false;
     const snap = (await res.json()) as ProgressSnapshot;
     if (!snap || snap.app !== "lingo-family") return false;
-    const last = getLastSyncAt();
-    // Apply if remote is newer (or we have never synced).
-    if (!last || new Date(snap.at).getTime() > new Date(last).getTime()) {
-      const ok = applySnapshot(snap);
-      if (ok) localStorage.setItem(LAST_SYNC_KEY, snap.at);
-      return ok;
-    }
-    return true;
+    // Always merge (smart merge) instead of last-write-wins overwrite.
+    const ok = mergeSnapshot(snap);
+    return ok;
   } catch {
     return false;
   }

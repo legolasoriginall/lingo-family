@@ -123,6 +123,14 @@ export default function ProgressClient({ books }: { books: SeedBook[] }) {
           <div className="mt-2 h-3 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${Math.min(100, (xp / 2000) * 100)}%` }} /></div>
           <div className="text-[11px] font-bold text-slate-400 mt-1">تا قهرمان: {faNum(Math.max(0, 2000 - xp))} XP مانده</div>
           <button onClick={toggleReminder} className={`mt-3 px-4 py-2 rounded-2xl text-xs font-black ${reminder ? "bg-emerald-100 text-emerald-700" : "bg-slate-100"}`}>{reminder ? "🔔 یادآور روزانه فعال است" : "🔕 فعال‌سازی یادآور مطالعه"}</button>
+          <button onClick={() => window.print()} className="mt-2 px-4 py-2 rounded-2xl text-xs font-black bg-rose-100 text-rose-700">🖨️ گزارش PDF برای والدین</button>
+          <button onClick={async () => {
+            const text = `من در لینگو فمیلی ${faNum(xp)} XP کسب کردم و ${faNum(doneCount)} درس را تمام کردم! 🦊📚`;
+            try {
+              if (navigator.share) await navigator.share({ title: "پیشرفت من در لینگو فمیلی", text, url: window.location.origin });
+              else { await navigator.clipboard.writeText(text); alert("کپی شد!"); }
+            } catch {}
+          }} className="mt-2 px-4 py-2 rounded-2xl text-xs font-black bg-indigo-100 text-indigo-700">📤 اشتراک‌گذاری دستاوردها</button>
         </div>
         <div className="bg-white rounded-3xl p-6 border shadow text-center">
           <div className="font-black text-sm text-slate-500">📈 فعالیت ۷ روز اخیر</div>

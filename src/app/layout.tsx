@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Viewport } from "next";
 import { PwaRegister, InstallPwa, PwaInstallButton } from "@/components/pwa";
+import { UpdatePrompt } from "@/components/update-prompt";
+import { ProfileSwitcher } from "@/components/profile-switcher";
 import { SyncAuto } from "@/components/sync-auto";
 import { OfflineBadge } from "@/components/offline";
 import { ThemeToggle, ThemeInit, GlobalKeys } from "@/components/theme";
@@ -288,6 +290,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <GlobalKeys />
         <main id="main-content" className="min-h-[70vh]" tabIndex={-1}>{children}</main>
         <InstallPwa />
+        <UpdatePrompt />
+        <ProfileSwitcher />
         <footer className="mt-16 bg-slate-900 text-slate-200 relative overflow-hidden" style={{ contentVisibility: "auto", containIntrinsicSize: "0 600px" }}>
           <div className="h-1.5 bg-gradient-to-l from-orange-400 via-fuchsia-500 to-indigo-600" />
           <div className="orb w-96 h-96 bg-fuchsia-600/20 -top-20 -left-20 anim-drift" />

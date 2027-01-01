@@ -157,6 +157,7 @@ function GramStep({ pick, onNext, books }: { pick: LessonPick; onNext: () => voi
 export default function TutorClient({ books }: { books: SeedBook[] }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
+  const [listening, setListening] = useState(false);
   const [chips, setChips] = useState<string[]>(["🗣️ «ممنون» به انگلیسی چی میشه؟", "📊 گزارش پیشرفتم", "🪄 این متن را تصحیح کن: I am agree with you and I have 20 years old.", "🚀 از صفر شروع کن", "📅 مرور امروز", "🧭 من کجای مسیرم؟", "🔍 چرا اشتباه کردم: I have 20 years old.", "🧭 برنامه هفتگی بساز", "✍️ این جمله را حرفه‌ای‌تر کن: I want to talk to you.", "🎓 یک واژه پیشرفته یادم بده", "📓 دفتر اشتباهاتم را مرور کن", "🔄 تمرین تبدیل جمله", "💎 چالش واژهٔ امروز", ...TUTOR_CHIPS, "🧭 مسیر صفر تا صد", "📅 چالش ۳۰ روزه", "🧩 فعل عبارتی", "🔀 فرق کلمات", "🚫 اشتباه رایج", "🧱 هم‌نشینی", "📍 حرف اضافه", "🏗️ ساختار جمله", "🧬 ساخت واژه", "✍️ تمرین جمله‌سازی", "🔤 املا", "🎧 تلفظ مشابه", "✉️ الگوی نوشتاری", "📖 متن بخوان", "🎭 نقش‌آفرینی", "📊 پروفایلم رو تحلیل کن", "🎯 آزمون تطبیقی", "🇺🇸🇬🇧 آزمون US/UK", "🎓 آزمون آکادمیک", "🎙️ آزمون گفتار پیوسته"]);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
@@ -320,6 +321,23 @@ export default function TutorClient({ books }: { books: SeedBook[] }) {
     setRp({ ...rp, step: next });
     rpSay(rp0.turns[next]);
     setChips(next + 1 >= rp0.turns.length ? ["پایان 🎬"] : ["بعدی ▶", "تمام ⏹"]);
+  };
+
+  const startVoice = () => {
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) { alert("مرورگر شما از ورودی صوتی پشتیبانی نمی‌کند."); return; }
+    const rec = new SR();
+    rec.lang = "fa-IR";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    setListening(true);
+    rec.onresult = (e: any) => {
+      const t = e.results?.[0]?.[0]?.transcript || "";
+      if (t) { setInput(t); send(t); }
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    try { rec.start(); } catch { setListening(false); }
   };
 
   const send = async (raw: string) => {
@@ -624,6 +642,7 @@ export default function TutorClient({ books }: { books: SeedBook[] }) {
           <div className="flex gap-2">
             <input data-testid="tutor-input" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(input)}
               placeholder="...از استاد بپرس (مثل: apple یعنی چی؟ / قبض آب را چطور بگم؟)" className="flex-1 px-4 py-3 rounded-2xl border-2 border-indigo-100 focus:border-indigo-400 outline-none font-bold text-sm" />
+            <button onClick={startVoice} className={`px-4 py-3 rounded-2xl font-black text-sm ${listening ? "bg-rose-500 text-white animate-pulse" : "bg-slate-100 text-slate-600"}`} title="ورودی صوتی">🎤</button>
             <button data-testid="tutor-send" onClick={() => send(input)} className="px-5 py-3 rounded-2xl btn-magic text-white font-black">➤</button>
           </div>
         </div>
