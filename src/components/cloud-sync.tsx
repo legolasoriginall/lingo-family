@@ -16,11 +16,6 @@ export function CloudSync() {
   useEffect(() => {
     const cfg = getSyncConfig();
     let ep = cfg.endpoint;
-    // In server (non-export) mode, default to the built-in minimal backend.
-    if (!ep && !PAGES_EXPORT) {
-      ep = "/api/sync";
-      setSyncConfig(ep, cfg.token);
-    }
     setEndpoint(ep);
     setToken(cfg.token);
     setLast(getLastSyncAt());

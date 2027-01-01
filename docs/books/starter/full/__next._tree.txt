@@ -14,8 +14,4 @@
 3:[["children",{"s":"full","h":96,"c":"$Q4"}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"starter","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"books","h":64,"c":"$Q2"}]]
-<<<<<<< HEAD
-0:{"b":"kA9GiUUxrgrJixphe-dEU","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
-=======
-0:{"b":"6ztb1V1tWums4RMEjPi9w","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
->>>>>>> origin/main
+0:{"b":"xtTRFAQ2FEyPwsRjQdUtq","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
