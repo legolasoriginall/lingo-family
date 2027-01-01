@@ -65,7 +65,7 @@ export function collectSnapshot(): ProgressSnapshot {
       const k = localStorage.key(i);
       if (k && k.startsWith("lf_")) {
         // Exclude sync bookkeeping keys from the payload.
-        if (k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY) continue;
+        if (k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY || k === UID_KEY) continue;
         const v = localStorage.getItem(k);
         if (v !== null) store[k] = v;
       }
@@ -79,6 +79,7 @@ export function applySnapshot(snap: ProgressSnapshot): boolean {
   try {
     for (const [k, v] of Object.entries(snap.store)) {
       if (!k.startsWith("lf_")) continue;
+      if (k === UID_KEY || k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY) continue;
       if (typeof v === "string") localStorage.setItem(k, v);
       else if (v !== null) localStorage.setItem(k, JSON.stringify(v));
     }
@@ -100,6 +101,7 @@ export function mergeSnapshot(snap: ProgressSnapshot): boolean {
   try {
     for (const [k, v] of Object.entries(snap.store)) {
       if (!k.startsWith("lf_")) continue;
+      if (k === UID_KEY || k === ENDPOINT_KEY || k === TOKEN_KEY || k === LAST_SYNC_KEY) continue;
       if (k === "lf_core_known") {
         let local: string[] = [];
         try { local = JSON.parse(localStorage.getItem(k) || "[]"); } catch {}
