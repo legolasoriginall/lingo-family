@@ -108,6 +108,7 @@ export const placementResults = pgTable("placement_results", {
 export const syncSnapshots = pgTable("sync_snapshots", {
   id: serial("id").primaryKey(),
   uid: text("uid").notNull().unique(),
+  token: text("token"),
   snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (t) => [index("sync_snapshots_uid_idx").on(t.uid)]);

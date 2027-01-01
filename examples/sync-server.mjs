@@ -32,12 +32,23 @@ function uidFrom(req, url) {
   return "default";
 }
 
+function tokenFrom(req, url) {
+  const q = url.searchParams.get("token");
+  if (q) return String(q).slice(0, 128);
+  const auth = req.headers["authorization"] || "";
+  const m = String(auth).match(/^Bearer\s+(.+)$/i);
+  if (m) return m[1].trim().slice(0, 128);
+  const h = req.headers["x-sync-token"];
+  if (h) return String(h).slice(0, 128);
+  return "";
+}
+
 function send(res, status, body) {
   res.writeHead(status, {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, PUT, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Sync-Uid",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Sync-Uid, X-Sync-Token",
   });
   res.end(JSON.stringify(body));
 }
@@ -50,7 +61,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(204, {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, PUT, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Sync-Uid",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Sync-Uid, X-Sync-Token",
     });
     res.end();
     return;
@@ -62,10 +73,15 @@ const server = http.createServer((req, res) => {
   }
 
   const uid = uidFrom(req, url);
+  const token = tokenFrom(req, url);
   const store = loadStore();
 
   if (req.method === "GET") {
     const entry = store[uid] || null;
+    if (entry && entry.token && entry.token !== token) {
+      send(res, 401, { snapshot: null, error: "unauthorized" });
+      return;
+    }
     send(res, 200, entry ? { snapshot: entry.snapshot, updatedAt: entry.updatedAt } : { snapshot: null });
     return;
   }
@@ -80,7 +96,12 @@ const server = http.createServer((req, res) => {
           send(res, 400, { ok: false, error: "invalid snapshot" });
           return;
         }
-        store[uid] = { snapshot, updatedAt: new Date().toISOString() };
+        const existing = store[uid] || null;
+        if (existing && existing.token && existing.token !== token) {
+          send(res, 401, { ok: false, error: "unauthorized" });
+          return;
+        }
+        store[uid] = { snapshot, token: existing?.token || token || null, updatedAt: new Date().toISOString() };
         saveStore(store);
         send(res, 200, { ok: true });
       } catch (e) {

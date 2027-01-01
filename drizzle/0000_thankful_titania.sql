@@ -76,6 +76,7 @@ CREATE TABLE "study_logs" (
 CREATE TABLE "sync_snapshots" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"uid" text NOT NULL,
+	"token" text,
 	"snapshot" jsonb NOT NULL,
 	"updated_at" timestamp DEFAULT now(),
 	CONSTRAINT "sync_snapshots_uid_unique" UNIQUE("uid")

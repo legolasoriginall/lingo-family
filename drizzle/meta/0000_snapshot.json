@@ -1,5 +1,5 @@
 {
-  "id": "db31d381-1487-46dc-a76e-f24bce7acbec",
+  "id": "e68f4d96-f129-450f-a60c-f8e0da5d8b29",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -535,6 +535,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "snapshot": {
           "name": "snapshot",
