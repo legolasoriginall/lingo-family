@@ -2,6 +2,7 @@ import type { SeedBook } from "./family-types";
 import { READING_PASSAGES, type ReadingLevel } from "./reading-passages";
 import { GRAMMAR_CARDS } from "./grammar-plus";
 import { CORE_WORDS } from "./core-words";
+import type { Difficulty } from "./adaptive";
 
 export type ExamLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 export type ExamSkill = "vocab" | "grammar" | "reading";
@@ -210,27 +211,46 @@ function grammarCardQuestions(levels: string[], n: number): ExamQ[] {
 
 /* ---------------- آزمون ---------------- */
 
-export function buildExam(level: ExamLevel, books: SeedBook[], count = EXAM_QUESTION_COUNT): ExamQ[] {
+function adjustedMix(mix: { vocab: number; grammar: number; reading: number }, difficulty: Difficulty) {
+  if (difficulty === "easy") {
+    return {
+      vocab: Math.max(1, Math.ceil(mix.vocab * 1.3)),
+      grammar: mix.grammar,
+      reading: Math.max(1, Math.floor(mix.reading * 0.5)),
+    };
+  }
+  if (difficulty === "hard") {
+    return {
+      vocab: Math.max(1, Math.floor(mix.vocab * 0.7)),
+      grammar: Math.ceil(mix.grammar * 1.2),
+      reading: Math.ceil(mix.reading * 1.4),
+    };
+  }
+  return mix;
+}
+
+export function buildExam(level: ExamLevel, books: SeedBook[], count = EXAM_QUESTION_COUNT, difficulty: Difficulty = "normal"): ExamQ[] {
   const info = EXAM_LEVELS.find((l) => l.id === level) ?? EXAM_LEVELS[0];
+  const mix = adjustedMix(info.mix, difficulty);
   const parts: ExamQ[] = [];
 
   if (info.bookLevels.length) {
     const words = bookWords(info.bookLevels, books);
     const bank = bookQuestions(info.bookLevels, books);
-    parts.push(...vocabQuestions(words, info.mix.vocab));
-    parts.push(...sample(bank.filter((q) => q.skill === "grammar"), info.mix.grammar));
+    parts.push(...vocabQuestions(words, mix.vocab));
+    parts.push(...sample(bank.filter((q) => q.skill === "grammar"), mix.grammar));
     const readFromBooks = sample(bank.filter((q) => q.skill === "reading"), 2);
     parts.push(...readFromBooks);
-    parts.push(...sample(readingQuestions(info.readingLevels), Math.max(0, info.mix.reading - readFromBooks.length)));
+    parts.push(...sample(readingQuestions(info.readingLevels), Math.max(0, mix.reading - readFromBooks.length)));
   } else {
     if (info.id === "C2") {
-      parts.push(...coreVocabQuestions([4, 5], info.mix.vocab));
-      parts.push(...grammarCardQuestions(["C1", "C2"], info.mix.grammar));
+      parts.push(...coreVocabQuestions([4, 5], mix.vocab));
+      parts.push(...grammarCardQuestions(["C1", "C2"], mix.grammar));
     } else {
-      parts.push(...glossVocabQuestions(info.readingLevels, info.mix.vocab));
-      parts.push(...grammarCardQuestions(info.id === "C1" ? [...info.readingLevels, "C2"] : info.readingLevels, info.mix.grammar));
+      parts.push(...glossVocabQuestions(info.readingLevels, mix.vocab));
+      parts.push(...grammarCardQuestions(info.id === "C1" ? [...info.readingLevels, "C2"] : info.readingLevels, mix.grammar));
     }
-    parts.push(...sample(readingQuestions(info.readingLevels), info.mix.reading));
+    parts.push(...sample(readingQuestions(info.readingLevels), mix.reading));
   }
 
   // حذف تکراری‌ها و رساندن به تعداد نهایی

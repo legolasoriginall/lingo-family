@@ -9,6 +9,7 @@ import { ESSENTIAL_PHRASES } from "@/lib/essential-phrases";
 import { MORE_PHRASES } from "@/lib/essential-phrases-more";
 import { MORE2_PHRASES } from "@/lib/essential-phrases-more2";
 import { dailyDone, markDailyDone, seededPick } from "@/lib/advanced";
+import { adaptiveQuestionCount, difficultyLabel, getAdaptiveLevel, recordAdaptiveScore, type Difficulty } from "@/lib/adaptive";
 import { addXP, getProfile } from "@/lib/client";
 import { readStored, useClientValue, useStoredValue, writeStored } from "@/lib/browser";
 import { SpeakButtons } from "@/components/speak";
@@ -16,6 +17,7 @@ import { ShareButton } from "@/components/extras";
 
 const TASKS_KEY = "lf_daily_tasks";
 const BONUS_KEY = "lf_daily_bonus";
+const DAILY_TOTAL_KEY = "lf_daily_total";
 
 const TASKS = [
   { id: "word", label: "واژهٔ امروز را بخوان و تلفظش را گوش بده", emoji: "📖" },
@@ -24,7 +26,7 @@ const TASKS = [
   { id: "tip", label: "نکتهٔ امروز را بخوان", emoji: "💡" },
   { id: "dictation", label: "یک دور تمرین دیکته", emoji: "🎧" },
   { id: "translate", label: "یک دور تمرین ترجمه", emoji: "🔁" },
-  { id: "quiz", label: "چالش ۵ سوالی امروز", emoji: "🎯" },
+  { id: "quiz", label: "چالش امروز (بر اساس سطح تو)", emoji: "🎯" },
 ] as const;
 
 type TaskId = (typeof TASKS)[number]["id"];
@@ -33,7 +35,7 @@ type WordItem = {
   en: string; fa: string; ph: string; emoji: string; exEn: string; exFa: string; src: string;
 };
 type QuizItem = {
-  qEn: string; qFa: string; options: string[]; answer: number; explainFa: string; bookFa: string;
+  qEn: string; qFa: string; options: string[]; answer: number; explainFa: string; bookFa: string; level: number;
 };
 
 function TaskButton({ done, onClick, label }: { done: boolean; onClick: () => void; label: string }) {
@@ -67,7 +69,10 @@ export default function DailyClient({ books }: { books: SeedBook[] }) {
   const profileJson = useClientValue(() => JSON.stringify(getProfile()), "");
   const tasksRaw = useStoredValue(TASKS_KEY);
   const scoreRaw = useStoredValue("lf_daily_score");
+  const dailyTotalRaw = useStoredValue(DAILY_TOTAL_KEY);
   const clientDone = useClientValue(() => (dailyDone() ? "1" : ""), "");
+  const adaptive = useClientValue<Difficulty>(() => getAdaptiveLevel(), "normal");
+  const quizCount = adaptiveQuestionCount(5, adaptive);
   const [, setTick] = useState(0);
 
   const wordPool = useMemo<WordItem[]>(() => {
@@ -85,9 +90,18 @@ export default function DailyClient({ books }: { books: SeedBook[] }) {
 
   const quizPool = useMemo<QuizItem[]>(() => {
     const out: QuizItem[] = [];
-    books.forEach((b) => b.units.forEach((u) => u.questions.forEach((q) => out.push({ ...q, bookFa: b.titleFa }))));
+    books.forEach((b) => b.units.forEach((u) => u.questions.forEach((q) => out.push({ ...q, bookFa: b.titleFa, level: b.level }))));
     return out;
   }, [books]);
+
+  const adaptiveQuizPool = useMemo(() => {
+    const focused = adaptive === "easy"
+      ? quizPool.filter((q) => q.level <= 2)
+      : adaptive === "hard"
+        ? quizPool.filter((q) => q.level >= 4)
+        : quizPool;
+    return focused.length >= quizCount ? focused : quizPool;
+  }, [quizPool, adaptive, quizCount]);
 
   const phrasePool = useMemo(() => [...ESSENTIAL_PHRASES, ...MORE_PHRASES, ...MORE2_PHRASES], []);
 
@@ -97,9 +111,9 @@ export default function DailyClient({ books }: { books: SeedBook[] }) {
     const phrase = seededPick(phrasePool, 1, `${today}-phrase`)[0];
     const idiom = seededPick(IDIOMS, 1, `${today}-idiom`)[0];
     const tip = seededPick(ALL_TIPS, 1, `${today}-tip`)[0];
-    const quiz = seededPick(quizPool, 5, today);
+    const quiz = seededPick(adaptiveQuizPool, quizCount, `${today}-${adaptive}`);
     return { word, phrase, idiom, tip, quiz };
-  }, [today, wordPool, phrasePool, quizPool]);
+  }, [today, wordPool, phrasePool, adaptiveQuizPool, quizCount, adaptive]);
 
   const profile = useMemo(() => {
     try {
@@ -142,9 +156,12 @@ export default function DailyClient({ books }: { books: SeedBook[] }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [qScore, setQScore] = useState(0);
   const [qFin, setQFin] = useState<boolean | null>(null);
+  const [finishedTotal, setFinishedTotal] = useState<number | null>(null);
   const fin = qFin ?? clientDone === "1";
   const quiz = picks?.quiz ?? [];
   const q = quiz[qi];
+  const shownTotal = finishedTotal
+    ?? (Number(dailyTotalRaw) > 0 ? Number(dailyTotalRaw) : clientDone === "1" ? 5 : quiz.length || quizCount);
 
   const answer = (n: number) => {
     if (picked !== null || fin || !q) return;
@@ -159,9 +176,13 @@ export default function DailyClient({ books }: { books: SeedBook[] }) {
   const nextQuestion = () => {
     if (!quiz.length) return;
     if (qi + 1 >= quiz.length) {
+      const total = quiz.length;
       writeStored("lf_daily_score", String(qScore));
+      writeStored(DAILY_TOTAL_KEY, String(total));
+      recordAdaptiveScore(qScore, total);
       markDailyDone();
       addXP(50, "daily");
+      setFinishedTotal(total);
       setQFin(true);
       if (!doneTasks.includes("quiz")) toggleTask("quiz");
       setTick((t) => t + 1);
@@ -194,9 +215,12 @@ export default function DailyClient({ books }: { books: SeedBook[] }) {
       {/* خلاصهٔ امروز */}
       <div className="mt-5 rounded-3xl glass-strong p-5">
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-2 text-sm font-black">
+          <div className="flex items-center gap-2 text-sm font-black flex-wrap">
             <span className="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800">🔥 استریک: {(profile?.streak ?? 0).toLocaleString("fa-IR")} روز</span>
             <span className="px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-800">⭐ {(profile?.xp ?? 0).toLocaleString("fa-IR")} XP</span>
+            <span data-testid="adaptive-level" className="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-black">
+              🎚️ سطح چالش: {difficultyLabel(adaptive)} • {quizCount.toLocaleString("fa-IR")} سوال
+            </span>
           </div>
           <div className="text-sm font-black text-slate-600">
             {doneCount.toLocaleString("fa-IR")} از {TASKS.length.toLocaleString("fa-IR")} کار انجام شد
@@ -309,10 +333,10 @@ export default function DailyClient({ books }: { books: SeedBook[] }) {
             <div className="text-5xl">🏅</div>
             <div className="font-black text-xl mt-2">چالش امروز تمام شد!</div>
             <p className="text-sm text-slate-500 mt-1">
-              نمره‌ات: {(scoreRaw ?? String(qScore)).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)])} از ۵ • فردا یک چالش تازه می‌آید 🔥
+              نمره‌ات: {(scoreRaw ?? String(qScore)).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)])} از {shownTotal.toLocaleString("fa-IR")} • فردا یک چالش تازه می‌آید 🔥
             </p>
             <div className="mt-4 flex justify-center gap-3 flex-wrap">
-              <ShareButton text={`📅 چالش روزانه لینگو فمیلی: ${scoreRaw ?? qScore} از ۵ 🏅 رکورد من را بزن!`} />
+              <ShareButton text={`📅 چالش روزانه لینگو فمیلی: ${scoreRaw ?? qScore} از ${shownTotal} 🏅 رکورد من را بزن!`} />
               <Link href="/games" className="px-5 py-2.5 rounded-2xl bg-white border font-black text-sm">🎮 بازی‌های بیشتر</Link>
             </div>
           </div>

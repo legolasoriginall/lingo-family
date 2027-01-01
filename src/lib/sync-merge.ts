@@ -419,6 +419,7 @@ const ARRAY_UNION_KEYS = new Set([
   "lf_plan30",
   "lf_study_plan_done",
   "lf_video_watched",
+  "lf_adaptive_scores",
 ]);
 
 const BEST_NUMBER_KEYS = new Set([

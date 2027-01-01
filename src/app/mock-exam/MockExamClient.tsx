@@ -4,8 +4,9 @@ import Link from "next/link";
 import { EXAM_LEVELS, EXAM_PASS_SCORE, EXAM_QUESTION_COUNT, buildExam, examSkillFa, examVerdict, type ExamLevel, type ExamQ, type ExamSkill } from "@/lib/mock-exams";
 import type { SeedBook } from "@/lib/family-types";
 import { addXP } from "@/lib/client";
-import { useStoredValue, writeStored } from "@/lib/browser";
+import { useClientValue, useStoredValue, writeStored } from "@/lib/browser";
 import { faNum } from "@/lib/stats";
+import { adaptiveQuestionCount, difficultyLabel, getAdaptiveLevel, recordAdaptiveScore, type Difficulty } from "@/lib/adaptive";
 
 const LEVEL_STYLE: Record<ExamLevel, string> = {
   A1: "from-emerald-400 to-teal-600",
@@ -29,10 +30,12 @@ export default function MockExamClient({ books }: { books: SeedBook[] }) {
   const best = useMemo<Record<string, number>>(() => {
     try { return JSON.parse(bestRaw || "{}"); } catch { return {}; }
   }, [bestRaw]);
+  const adaptive = useClientValue<Difficulty>(() => getAdaptiveLevel(), "normal");
+  const examCount = adaptiveQuestionCount(EXAM_QUESTION_COUNT, adaptive);
 
   const start = (lv: ExamLevel) => {
     setLevel(lv);
-    setQuestions(buildExam(lv, books, EXAM_QUESTION_COUNT));
+    setQuestions(buildExam(lv, books, examCount, adaptive));
     setIndex(0);
     setAnswers({});
     setDone(false);
@@ -48,6 +51,7 @@ export default function MockExamClient({ books }: { books: SeedBook[] }) {
       const prev = Number(best[level] || 0);
       if (pct > prev) writeStored("lf_mock_best", JSON.stringify({ ...best, [level]: pct }));
     }
+    recordAdaptiveScore(correct, questions.length);
     addXP(5, "mock-exam");
     setDone(true);
   };
@@ -70,8 +74,13 @@ export default function MockExamClient({ books }: { books: SeedBook[] }) {
       <div className="max-w-5xl mx-auto px-4 py-8">
         <h1 className="text-3xl font-black text-center">🧪 آزمون‌های سطح‌بندی‌شده</h1>
         <p className="text-center text-slate-500 text-sm mt-1">
-          برای هر سطح CEFR یک آزمون {faNum(EXAM_QUESTION_COUNT)} سؤالی؛ نمرهٔ بالای {faNum(EXAM_PASS_SCORE)}٪ یعنی آمادهٔ سطح بعد. سؤال‌ها از درس‌ها، واژه‌ها و متن‌های همین اپ ساخته می‌شوند.
+          برای هر سطح CEFR یک آزمون {faNum(examCount)} سؤالی؛ نمرهٔ بالای {faNum(EXAM_PASS_SCORE)}٪ یعنی آمادهٔ سطح بعد. سؤال‌ها از درس‌ها، واژه‌ها و متن‌های همین اپ ساخته می‌شوند.
         </p>
+        <div className="mt-3 flex justify-center">
+          <span data-testid="adaptive-level" className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-black">
+            🎚️ سطح فعلی: {difficultyLabel(adaptive)} • {faNum(examCount)} سوال
+          </span>
+        </div>
 
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {EXAM_LEVELS.map((lv) => {
@@ -88,7 +97,7 @@ export default function MockExamClient({ books }: { books: SeedBook[] }) {
                 <div className="mt-3 font-black text-lg">{lv.titleFa}</div>
                 <div className="text-[12px] text-slate-500 mt-1 leading-6">{lv.descFa}</div>
                 <div className="mt-3 flex items-center justify-between text-[11px] font-black">
-                  <span className="px-2 py-1 rounded-full bg-slate-100 text-slate-600">{faNum(EXAM_QUESTION_COUNT)} سؤال</span>
+                  <span className="px-2 py-1 rounded-full bg-slate-100 text-slate-600">{faNum(examCount)} سؤال</span>
                   {score > 0 ? (
                     <span className={`px-2 py-1 rounded-full ${score >= 80 ? "bg-emerald-50 text-emerald-700" : score >= EXAM_PASS_SCORE ? "bg-amber-50 text-amber-700" : "bg-rose-50 text-rose-600"}`}>
                       بهترین نمره: {faNum(score)}٪
@@ -205,6 +214,7 @@ export default function MockExamClient({ books }: { books: SeedBook[] }) {
     <div className="max-w-2xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="font-black text-lg">🧪 آزمون {level}</div>
+        <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-black">🎚️ {difficultyLabel(adaptive)}</span>
         <button onClick={backToLevels} className="text-[11px] font-black text-slate-500 bg-white border px-3 py-1.5 rounded-xl">انصراف</button>
       </div>
 

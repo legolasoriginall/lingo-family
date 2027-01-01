@@ -5,11 +5,13 @@ import { speak, addXP, shuffle } from "@/lib/client";
 import { seededPick, dailySeed, dailyDone, markDailyDone } from "@/lib/advanced";
 import { fastReady, wfPick } from "@/lib/fast-engine";
 import { ShareButton } from "@/components/extras";
+import { useClientValue } from "@/lib/browser";
+import { adaptiveQuestionCount, difficultyLabel, getAdaptiveLevel, recordAdaptiveScore, type Difficulty } from "@/lib/adaptive";
 import { storySentences, normSentence } from "@/lib/auto-practice";
 
 import { SpeakButtons } from "@/components/speak";
 type W = { en: string; fa: string; emoji: string };
-type DQ = { qEn: string; qFa: string; options: string[]; answer: number; explainFa: string; bookFa: string };
+type DQ = { qEn: string; qFa: string; options: string[]; answer: number; explainFa: string; bookFa: string; level: number };
 
 export default function GamesClient({ books }: { books: SeedBook[] }) {
   const [game, setGame] = useState<"scramble" | "memory" | "spelling" | "speed" | "daily" | "sentence">("daily");
@@ -41,23 +43,37 @@ export default function GamesClient({ books }: { books: SeedBook[] }) {
 }
 
 function DailyChallenge({ tick, books }: { tick: number; books: SeedBook[] }) {
+  const adaptive = useClientValue<Difficulty>(() => getAdaptiveLevel(), "normal");
+  const count = adaptiveQuestionCount(5, adaptive);
   const [qs, setQs] = useState<DQ[]>([]);
   const [seed, setSeed] = useState("");
-  useEffect(() => {
-    const t = setTimeout(() => {
-      const pool: DQ[] = [];
-      books.forEach((b) => b.units.forEach((u) => u.questions.forEach((q) => pool.push({ ...q, bookFa: b.titleFa }))));
-      const s = dailySeed();
-      setSeed(s);
-      const idx = wfPick(pool.length, 5, s);
-      setQs(idx ? idx.map((i) => pool[i]).filter(Boolean).slice(0, 5) : seededPick(pool, 5, s));
-    }, 0);
-    return () => clearTimeout(t);
-  }, [tick, books]);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [fin, setFin] = useState(() => { try { return dailyDone(); } catch { return false; } });
+  const [finishedTotal, setFinishedTotal] = useState<number | null>(null);
+  useEffect(() => {
+    if (fin) return;
+    const t = setTimeout(() => {
+      const all: DQ[] = [];
+      books.forEach((b) => b.units.forEach((u) => u.questions.forEach((q) => all.push({ ...q, bookFa: b.titleFa, level: b.level }))));
+      const focused = adaptive === "easy"
+        ? all.filter((q) => q.level <= 2)
+        : adaptive === "hard"
+          ? all.filter((q) => q.level >= 4)
+          : all;
+      const pool = focused.length >= count ? focused : all;
+      const s = dailySeed();
+      setSeed(s);
+      const idx = wfPick(pool.length, count, s);
+      setQs(idx ? idx.map((j) => pool[j]).filter(Boolean).slice(0, count) : seededPick(pool, count, s));
+      setI(0);
+      setPicked(null);
+      setScore(0);
+      setFinishedTotal(null);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [tick, books, adaptive, count, fin]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -73,16 +89,27 @@ function DailyChallenge({ tick, books }: { tick: number; books: SeedBook[] }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+  const total = qs.length || count;
   const q = qs[i];
-  if (!q) return <div className="bg-white rounded-3xl p-8 border shadow text-center max-w-xl mx-auto text-sm font-black text-slate-400">در حال آماده‌سازی چالش امروز…</div>;
   if (fin) {
     const s = Number(localStorage.getItem("lf_daily_score") || score);
-    return <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-10 text-center max-w-xl mx-auto anim-pop"><div className="text-6xl">🏅</div><div className="font-black text-2xl mt-2">چالش امروز تمام شد!</div><p className="text-sm text-slate-500 mt-1">نمره‌ات: {s} از ۵ • فردا یک چالش جدید می‌آید 🔥 استریکت را نگه دار!</p><div className="mt-4"><ShareButton text={`📅 چالش روزانه لینگو فمیلی: ${s} از ۵ 🏅 رکورد من را بزن!`} /></div></div>;
+    const finTotal = finishedTotal ?? (Number(localStorage.getItem("lf_daily_total") || 0) || 5);
+    return (
+      <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-10 text-center max-w-xl mx-auto anim-pop">
+        <div className="text-6xl">🏅</div>
+        <div className="font-black text-2xl mt-2">چالش امروز تمام شد!</div>
+        <div className="mt-2"><span data-testid="adaptive-level" className="inline-block px-3 py-1 rounded-full bg-white border border-emerald-200 text-emerald-800 text-[11px] font-black">🎚️ سطح چالش: {difficultyLabel(adaptive)}</span></div>
+        <p className="text-sm text-slate-500 mt-1">نمره‌ات: {s} از {finTotal} • فردا یک چالش جدید می‌آید 🔥 استریکت را نگه دار!</p>
+        <div className="mt-4"><ShareButton text={`📅 چالش روزانه لینگو فمیلی: ${s} از ${finTotal} 🏅 رکورد من را بزن!`} /></div>
+      </div>
+    );
   }
+  if (!q) return <div className="bg-white rounded-3xl p-8 border shadow text-center max-w-xl mx-auto text-sm font-black text-slate-400">در حال آماده‌سازی چالش امروز…</div>;
   return (
     <div className="bg-white rounded-3xl p-6 md:p-8 border shadow max-w-xl mx-auto">
-      <div className="flex justify-between text-xs font-black"><span>📅 چالش {seed || "—"} • سوال {i + 1} از ۵</span><span>⭐ {score}</span></div>
-      <div className="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${((i + 1) / 5) * 100}%` }} /></div>
+      <div className="mb-2 flex justify-end"><span data-testid="adaptive-level" className="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black">🎚️ سطح چالش: {difficultyLabel(adaptive)} • {total} سوال</span></div>
+      <div className="flex justify-between text-xs font-black"><span>📅 چالش {seed || "—"} • سوال {i + 1} از {total}</span><span>⭐ {score}</span></div>
+      <div className="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${((i + 1) / total) * 100}%` }} /></div>
       <div className="mt-3 text-[11px] font-black bg-amber-50 text-amber-800 inline-block px-3 py-1 rounded-full">{q.bookFa}</div>
       <div className="mt-2 font-black">{q.qFa}</div>
       <div className="font-en font-bold" dir="ltr" style={{ textAlign: "left" }}>{q.qEn}</div>
@@ -94,9 +121,15 @@ function DailyChallenge({ tick, books }: { tick: number; books: SeedBook[] }) {
       </div>
       {picked !== null && <div className="mt-2 text-[13px] bg-amber-50 border rounded-2xl p-3">💡 {q.explainFa}</div>}
       <button disabled={picked === null} onClick={() => {
-        if (i + 1 >= 5) { try { localStorage.setItem("lf_daily_score", String(score)); } catch {} markDailyDone(); addXP(50, "daily"); setFin(true); }
-        else { setI((x) => x + 1); setPicked(null); }
-      }} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{i + 1 >= 5 ? "🏁 پایان + ۵۰ XP جایزه" : "بعدی ←"}</button>
+        if (i + 1 >= total) {
+          try { localStorage.setItem("lf_daily_score", String(score)); localStorage.setItem("lf_daily_total", String(total)); } catch {}
+          recordAdaptiveScore(score, total);
+          markDailyDone();
+          addXP(50, "daily");
+          setFinishedTotal(total);
+          setFin(true);
+        } else { setI((x) => x + 1); setPicked(null); }
+      }} className="mt-4 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{i + 1 >= total ? "🏁 پایان + ۵۰ XP جایزه" : "بعدی ←"}</button>
     </div>
   );
 }
