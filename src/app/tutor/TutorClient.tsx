@@ -17,6 +17,7 @@ import { usUkQuiz } from "@/lib/us-vs-uk";
 import { academicQuiz } from "@/lib/academic-words";
 import { connectedQuiz } from "@/lib/connected-speech";
 import { PAGES_EXPORT } from "@/lib/asset";
+import { adaptiveQuestionCount, difficultyLabel, getAdaptiveLevel, recordAdaptiveScore, type Difficulty } from "@/lib/adaptive";
 
 import { SpeakButtons } from "@/components/speak";
 type Msg = { role: "user" | "tutor"; text: string; speakEn?: string; link?: { href: string; label: string } };
@@ -25,7 +26,7 @@ type LStep = { t: "word"; en: string; fa: string; ph: string; exEn: string; emoj
   | { t: "wq"; en: string; fa: string; options: string[]; answer: number }
   | { t: "story"; text: string } | { t: "sq"; q: TutorQuizQ }
   | { t: "gram" } | { t: "gq"; q: TutorQuizQ } | { t: "done" };
-type Lesson = { pick: LessonPick; steps: LStep[]; i: number; picked: number | null; score: number; checks: number };
+type Lesson = { pick: LessonPick; steps: LStep[]; i: number; picked: number | null; score: number; checks: number; level: Difficulty };
 type Drill = { id: string; fa: string; en: string; formula: string; tip: string; tries: number };
 
 const FA_DIGITS = ["۱", "۲", "۳", "۴"];
@@ -63,6 +64,7 @@ function LessonPanel({ lesson, onPick, onNext, books }: {
 }) {
   const s = lesson.steps[lesson.i];
   const total = lesson.steps.length;
+  const totalQuestions = lesson.steps.filter((st) => st.t === "wq" || st.t === "sq" || st.t === "gq").length;
   const bar = Math.round(((lesson.i + 1) / total) * 100);
   const q = (s.t === "sq" || s.t === "gq") ? s.q : s.t === "wq"
     ? { qEn: `What does "${s.en}" mean?`, qFa: `«${s.en}» یعنی چی؟`, options: s.options, answer: s.answer, explainFa: `${s.en} یعنی ${s.fa}.`, bookFa: "", unitFa: "" } as TutorQuizQ
@@ -72,6 +74,7 @@ function LessonPanel({ lesson, onPick, onNext, books }: {
       <div className="flex justify-between text-[11px] font-black text-slate-500">
         <span>📖 تدریس: {lesson.pick.titleFa} • قدم {lesson.i + 1} از {total}</span><span>⭐ {lesson.score}</span>
       </div>
+      <div className="mt-1 flex justify-end"><span data-testid="adaptive-level" className="inline-block px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-black">🎚️ سطح: {difficultyLabel(lesson.level)} • {faNum(totalQuestions)} سوال</span></div>
       <div className="mt-1.5 h-2 bg-amber-50 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500" style={{ width: `${bar}%` }} /></div>
       {s.t === "word" && (
         <div className="mt-2 text-center">
@@ -228,21 +231,28 @@ export default function TutorClient({ books }: { books: SeedBook[] }) {
     const found = getUnitData(pick.level, pick.pos, books);
     if (!found) return;
     const { b, u } = found;
-    const teach = u.vocab.slice(0, 4);
+    const level = getAdaptiveLevel();
+    const quizTarget = adaptiveQuestionCount(4, level);
+    const includeGrammarQ = level !== "easy";
+    const wordQCount = Math.max(0, quizTarget - 1 - (includeGrammarQ ? 1 : 0));
+    const teach = u.vocab.slice(0, level === "easy" ? 3 : level === "hard" ? 5 : 4);
+    const wrongCount = level === "easy" ? 2 : 3;
     const steps: LStep[] = [];
     teach.forEach((v) => steps.push({ t: "word", en: v.en, fa: v.fa, ph: v.ph, exEn: v.exEn, emoji: v.emoji }));
-    shuffle([...teach]).slice(0, 2).forEach((v) => {
-      const options = shuffle([v.fa, ...shuffle(u.vocab.filter((x) => x.en !== v.en)).slice(0, 3).map((x) => x.fa)]);
+    shuffle([...u.vocab]).slice(0, wordQCount).forEach((v) => {
+      const options = shuffle([v.fa, ...shuffle(u.vocab.filter((x) => x.en !== v.en)).slice(0, wrongCount).map((x) => x.fa)]);
       steps.push({ t: "wq", en: v.en, fa: v.fa, options, answer: options.indexOf(v.fa) });
     });
     steps.push({ t: "story", text: u.storyEn.split(".").slice(0, 2).join(". ").trim() + "." });
     const rq = u.questions.find((x) => x.kind === "reading") ?? u.questions[0];
     steps.push({ t: "sq", q: { ...rq, bookFa: b.titleFa, unitFa: u.titleFa, level: b.level, pos: u.position } });
     steps.push({ t: "gram" });
-    const gq = u.questions.find((x) => x.kind === "grammar") ?? u.questions[1] ?? u.questions[0];
-    steps.push({ t: "gq", q: { ...gq, bookFa: b.titleFa, unitFa: u.titleFa, level: b.level, pos: u.position } });
+    if (includeGrammarQ) {
+      const gq = u.questions.find((x) => x.kind === "grammar") ?? u.questions[1] ?? u.questions[0];
+      steps.push({ t: "gq", q: { ...gq, bookFa: b.titleFa, unitFa: u.titleFa, level: b.level, pos: u.position } });
+    }
     steps.push({ t: "done" });
-    setLesson({ pick, steps, i: 0, picked: null, score: 0, checks: 0 });
+    setLesson({ pick, steps, i: 0, picked: null, score: 0, checks: 0, level });
     push({ role: "tutor", text: `📖 باشه! قدم‌به‌قدم درس «${pick.titleFa}» (${pick.bookFa}) را با هم می‌خوانیم:${pick.review ? "\n(مرور دوباره برای قوی‌تر شدن! 💪)" : ""}\nقدم ۱ از ${steps.length}: واژه‌ها! خوب گوش بده و تکرار کن 🗣️`, speakEn: teach[0]?.en });
     if (teach[0]) speak(teach[0].en);
   };
@@ -262,6 +272,8 @@ export default function TutorClient({ books }: { books: SeedBook[] }) {
     const s = lesson.steps[lesson.i];
     if ((s.t === "wq" || s.t === "sq" || s.t === "gq") && lesson.picked === null) return;
     if (lesson.i + 1 >= lesson.steps.length) {
+      const totalQ = lesson.steps.filter((st) => st.t === "wq" || st.t === "sq" || st.t === "gq").length;
+      recordAdaptiveScore(lesson.score, totalQ);
       addXP(40, "tutor");
       const found = getUnitData(lesson.pick.level, lesson.pick.pos, books);
       push({ role: "tutor", text: `🎉 آفرین! تدریس «${lesson.pick.titleFa}» تمام شد!\nنمره تمرین‌ها: ${lesson.score} ✅\nحالا برو درس کامل را بخوان و آزمون بده تا تثبیت شود!`, link: found ? { href: `/learn/${lesson.pick.level * 100 + lesson.pick.pos}`, label: "رفتن به درس کامل 📖" } : undefined });

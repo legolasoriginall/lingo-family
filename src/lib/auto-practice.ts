@@ -8,8 +8,8 @@ function pickOthers<T>(arr: T[], n: number, exclude: number): T[] {
   return idx.slice(0, n).map((i) => arr[i]);
 }
 
-/** Builds EN→FA + FA→EN quizzes from a unit's vocab (shuffled, max 10). */
-export function buildVocabQuiz(vocab: VocabItem[]): AutoQ[] {
+/** Builds EN→FA + FA→EN quizzes from a unit's vocab (shuffled, default max 10). */
+export function buildVocabQuiz(vocab: VocabItem[], limit = 10): AutoQ[] {
   const out: AutoQ[] = [];
   vocab.forEach((v, i) => {
     const othersFa = pickOthers(vocab, 3, i).map((x) => x.fa);
@@ -31,7 +31,7 @@ export function buildVocabQuiz(vocab: VocabItem[]): AutoQ[] {
       });
     }
   });
-  return shuffle(out).slice(0, 10);
+  return shuffle(out).slice(0, Math.max(1, Math.round(limit)));
 }
 
 export function shuffle<T>(arr: T[]): T[] {

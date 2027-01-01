@@ -11,6 +11,8 @@ import { fastReady, isFast, wfScore } from "@/lib/fast-engine";
 import { PAGES_EXPORT } from "@/lib/asset";
 import { ResponsiveImg } from "@/components/responsive-img";
 import { faNum } from "@/lib/fa-num";
+import { adaptiveQuestionCount, difficultyLabel, getAdaptiveLevel, recordAdaptiveScore, type Difficulty } from "@/lib/adaptive";
+import { useClientValue } from "@/lib/browser";
 
 type V = { id: number; wordEn: string; fa: string; phonetic: string; exampleEn: string; exampleFa: string; emoji: string; pos: string };
 type Q = { id: number; kind: string; qEn: string; qFa: string; options: string[]; answer: number; explainFa: string };
@@ -23,6 +25,7 @@ export default function LearnClient({ unitId, initial, prevId, nextId, seedNav }
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [finishedTotal, setFinishedTotal] = useState(0);
   const [showFa, setShowFa] = useState(true);
   const [taught, setTaught] = useState<string[]>([]);
   const [teachBonus, setTeachBonus] = useState(false);
@@ -34,6 +37,7 @@ export default function LearnClient({ unitId, initial, prevId, nextId, seedNav }
   const [pron, setPron] = useState<{ pct: number; tip: string } | null>(null);
   const [slow, setSlow] = useState(false);
   const [fast, setFast] = useState(false);
+  const adaptive = useClientValue<Difficulty>(() => getAdaptiveLevel(), "normal");
   useEffect(() => { fastReady().then(() => setFast(isFast())); }, []);
 
   useEffect(() => {
@@ -44,7 +48,7 @@ export default function LearnClient({ unitId, initial, prevId, nextId, seedNav }
         setMissed(JSON.parse(localStorage.getItem(`lf_miss_${unitId}`) || "[]"));
       } catch { setTaught([]); setMissed([]); }
       setTab("vocab");
-      setQi(0); setPicked(null); setScore(0); setFinished(false);
+      setQi(0); setPicked(null); setScore(0); setFinished(false); setFinishedTotal(0);
       setFlashI(0); setFlipped(false); setKnown([]); setHeard(""); setPron(null); setRecording(false);
     }, 0);
     return () => clearTimeout(t);
@@ -78,7 +82,25 @@ export default function LearnClient({ unitId, initial, prevId, nextId, seedNav }
   const u = data.unit as { titleFa: string; titleEn: string; themeFa: string; storyTitleEn: string; storyTitleFa: string; storyEn: string; storyFa: string; storyImage: string; grammarTitleEn: string; grammarTitleFa: string; grammarExplainFa: string; grammarExamples: { en: string; fa: string }[]; keyPhrases: { en: string; fa: string }[] };
   const book = data.book as { titleFa: string; slug: string; color: string } | null;
   const vocab = data.vocab;
-  const questions = data.questions;
+  const quizQuestions = useMemo<Q[]>(() => {
+    const base = data.questions;
+    const count = adaptiveQuestionCount(base.length || 5, adaptive);
+    let pool: Q[] = base;
+    if (count > base.length) {
+      const extra: Q[] = buildVocabQuiz(
+        vocab.map((v) => ({ wordEn: v.wordEn, fa: v.fa, exampleEn: v.exampleEn })),
+        count - base.length + 4
+      )
+        .filter((aq) => !base.some((b) => b.qEn === aq.qEn))
+        .slice(0, count - base.length)
+        .map((aq, i) => ({ ...aq, id: -(i + 1), unitId: Number(unitId) }));
+      pool = [...base, ...extra];
+    }
+    const selected = pool.slice(0, count);
+    return adaptive === "easy" ? selected.map(softenQuestion) : selected;
+  }, [data.questions, vocab, adaptive, unitId]);
+  const questions = quizQuestions;
+  const totalQuestions = finished && finishedTotal > 0 ? finishedTotal : questions.length;
 
   const answer = (idx: number) => {
     if (picked !== null) return;
@@ -103,8 +125,10 @@ export default function LearnClient({ unitId, initial, prevId, nextId, seedNav }
   const nextQ = () => {
     if (qi + 1 >= questions.length) {
       setFinished(true);
+      setFinishedTotal(questions.length);
       const sc = score;
       markUnitDone(Number(unitId), sc, questions.length);
+      recordAdaptiveScore(sc, questions.length);
       // also record under the stable seed id so progress + tutor see it in every mode
       try {
         const lv = (data.book as unknown as { level?: number } | null)?.level;
@@ -168,6 +192,7 @@ export default function LearnClient({ unitId, initial, prevId, nextId, seedNav }
           <div className="text-xs font-bold text-slate-500 mt-1">🎯 موضوع: {u.themeFa} • {faNum(vocab.length)} واژه • {faNum(questions.length)} تست</div>
         </div>
         <div className="flex gap-2 text-xs font-black flex-wrap no-print">
+          <span data-testid="adaptive-level" className="px-4 py-2 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">🎚️ سطح: {difficultyLabel(adaptive)} • {faNum(questions.length)} تست</span>
           <button onClick={() => setShowFa(!showFa)} className="min-h-11 px-4 py-2 rounded-full bg-white border shadow">{showFa ? "🙈 مخفی کردن ترجمه" : "🐵 نمایش ترجمه"}</button>
           <button onClick={() => setSlow((s) => !s)} className="min-h-11 px-4 py-2 rounded-full bg-white border shadow">{slow ? "⚡ سرعت عادی" : "🐢 پخش شمرده"}</button>
           <SpeakButtons text={u.storyEn} rate={slow ? 1 : 0.55} usLabel="🇺🇸 پخش کل داستان" gbLabel="🇬🇧 پخش کل داستان" />
@@ -318,14 +343,14 @@ export default function LearnClient({ unitId, initial, prevId, nextId, seedNav }
             </div>
           ) : (
             <div className="bg-white rounded-3xl p-8 border shadow text-center anim-pop">
-              <div className="text-6xl">{score >= questions.length * 0.8 ? "🏆" : score >= questions.length * 0.5 ? "🎉" : "💪"}</div>
-              <h3 className="mt-3 font-black text-2xl">نمره‌ات: {faNum(score)} از {faNum(questions.length)}</h3>
-              <p className="text-sm text-slate-500 mt-1">{score >= questions.length * 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : score >= questions.length * 0.5 ? "خوب پیش می‌روی! یک بار دیگر داستان را بخوان 📖" : "اشکالی ندارد! اول فلش‌کارت‌ها را مرور کن 🃏"}</p>
+              <div className="text-6xl">{score >= totalQuestions * 0.8 ? "🏆" : score >= totalQuestions * 0.5 ? "🎉" : "💪"}</div>
+              <h3 className="mt-3 font-black text-2xl">نمره‌ات: {faNum(score)} از {faNum(totalQuestions)}</h3>
+              <p className="text-sm text-slate-500 mt-1">{score >= totalQuestions * 0.8 ? "فوق‌العاده! درس بعد را باز کن 🚀" : score >= totalQuestions * 0.5 ? "خوب پیش می‌روی! یک بار دیگر داستان را بخوان 📖" : "اشکالی ندارد! اول فلش‌کارت‌ها را مرور کن 🃏"}</p>
               <div className="mt-4 flex justify-center gap-2 flex-wrap items-center">
-                <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFinished(false); setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} }} className="min-h-11 px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 تلاش دوباره</button>
+                <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFinished(false); setFinishedTotal(0); setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} }} className="min-h-11 px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 تلاش دوباره</button>
                 <button onClick={() => selectTab("vocab")} className="min-h-11 px-6 py-2.5 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-sm">مرور واژه‌ها 🔤</button>
                 {book && <Link href={`/books/${book.slug}`} className="min-h-11 px-6 py-2.5 rounded-2xl btn-magic text-white font-black text-sm">درس بعد ←</Link>}
-                <ShareButton text={`🦊 نمره من در «${u.titleFa}»: ${score} از ${questions.length} 🏆 تو هم بیا بازی کن!`} />
+                <ShareButton text={`🦊 نمره من در «${u.titleFa}»: ${score} از ${totalQuestions} 🏆 تو هم بیا بازی کن!`} />
               </div>
               <p className="text-[11px] text-slate-400 font-bold mt-3">💡 با کلیدهای ۱ تا ۴ هم می‌توانی جواب بدهی ⌨️</p>
               {missed.length > 0 && (
@@ -341,7 +366,7 @@ export default function LearnClient({ unitId, initial, prevId, nextId, seedNav }
                       </div>
                     ))}
                   </div>
-                  <button onClick={() => { setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} setQi(0); setScore(0); setPicked(null); setFinished(false); addXP(5, "lesson"); }} className="mt-3 min-h-11 px-5 py-2 rounded-2xl bg-rose-500 text-white text-sm font-black">🧹 پاک و تلاش دوباره</button>
+                  <button onClick={() => { setMissed([]); try { localStorage.removeItem(`lf_miss_${unitId}`); } catch {} setQi(0); setScore(0); setPicked(null); setFinished(false); setFinishedTotal(0); addXP(5, "lesson"); }} className="mt-3 min-h-11 px-5 py-2 rounded-2xl bg-rose-500 text-white text-sm font-black">🧹 پاک و تلاش دوباره</button>
                 </div>
               )}
             </div>
@@ -403,12 +428,30 @@ export default function LearnClient({ unitId, initial, prevId, nextId, seedNav }
   );
 }
 
+function softenQuestion<T extends { options: string[]; answer: number }>(q: T): T {
+  if (q.options.length <= 3) return q;
+  const correct = q.options[q.answer];
+  if (correct === undefined) return q;
+  const wrong = q.options.filter((_, i) => i !== q.answer).slice(0, 2);
+  const options = [wrong[0], correct, wrong[1]].filter((x): x is string => typeof x === "string");
+  return { ...q, options, answer: options.indexOf(correct) } as T;
+}
+
 function ExtraQuiz({ vocab, unitTitle }: { vocab: V[]; unitTitle: string }) {
-  const [qs] = useState<AutoQ[]>(() => buildVocabQuiz(vocab.map((v) => ({ wordEn: v.wordEn, fa: v.fa, exampleEn: v.exampleEn }))));
+  const adaptive = useClientValue<Difficulty>(() => getAdaptiveLevel(), "normal");
+  const qs = useMemo<AutoQ[]>(() => {
+    const list = buildVocabQuiz(
+      vocab.map((v) => ({ wordEn: v.wordEn, fa: v.fa, exampleEn: v.exampleEn })),
+      adaptiveQuestionCount(10, adaptive)
+    );
+    return adaptive === "easy" ? list.map(softenQuestion) : list;
+  }, [vocab, adaptive]);
   const [qi, setQi] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [fin, setFin] = useState(false);
+  const [finTotal, setFinTotal] = useState(0);
+  const total = fin && finTotal > 0 ? finTotal : qs.length;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -428,18 +471,19 @@ function ExtraQuiz({ vocab, unitTitle }: { vocab: V[]; unitTitle: string }) {
   if (fin) return (
     <div className="bg-white rounded-3xl p-8 border shadow text-center anim-pop">
       <div className="text-6xl">📝</div>
-      <h3 className="mt-2 font-black text-2xl">تکمیلی: {faNum(score)} از {faNum(qs.length)}</h3>
-      <p className="text-sm text-slate-500 mt-1">{score >= qs.length * 0.8 ? "واژه‌ها ملکه ذهنته! 👑" : "چند واژه را در فلش‌کارت مرور کن 🃏"}</p>
+      <h3 className="mt-2 font-black text-2xl">تکمیلی: {faNum(score)} از {faNum(total)}</h3>
+      <p className="text-sm text-slate-500 mt-1">{score >= total * 0.8 ? "واژه‌ها ملکه ذهنته! 👑" : "چند واژه را در فلش‌کارت مرور کن 🃏"}</p>
       <div className="mt-4 flex justify-center gap-2 flex-wrap items-center">
-        <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFin(false); }} className="min-h-11 px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 دوباره</button>
-        <ShareButton text={`📝 آزمون تکمیلی «${unitTitle}»: ${score} از ${qs.length} 🦊`} />
+        <button onClick={() => { setQi(0); setScore(0); setPicked(null); setFin(false); setFinTotal(0); }} className="min-h-11 px-6 py-2.5 rounded-2xl bg-slate-100 font-black text-sm">🔁 دوباره</button>
+        <ShareButton text={`📝 آزمون تکمیلی «${unitTitle}»: ${score} از ${total} 🦊`} />
       </div>
     </div>
   );
   const q = qs[qi];
   return (
     <div className="bg-white rounded-3xl p-6 md:p-8 border shadow">
-      <div className="flex items-center justify-between text-xs font-black"><span>تکمیلی {faNum(qi + 1)} از {faNum(qs.length)} (خودکار از واژه‌های همین درس ✨)</span><span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">⭐ {score}</span></div>
+      <div className="mb-2 flex justify-end"><span data-testid="adaptive-level" className="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black">🎚️ سطح: {difficultyLabel(adaptive)} • {faNum(total)} سوال</span></div>
+      <div className="flex items-center justify-between text-xs font-black"><span>تکمیلی {faNum(qi + 1)} از {faNum(total)} (خودکار از واژه‌های همین درس ✨)</span><span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">⭐ {score}</span></div>
       <div className="mt-2 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-l from-amber-400 to-orange-500 transition-all" style={{ width: `${((qi + 1) / qs.length) * 100}%` }} /></div>
       <div className="mt-3 font-black">{q.qFa}</div>
       <div className="mt-1 font-en font-bold" dir="ltr" style={{ textAlign: "left" }}>{q.qEn}</div>
@@ -451,7 +495,7 @@ function ExtraQuiz({ vocab, unitTitle }: { vocab: V[]; unitTitle: string }) {
         })}
       </div>
       {picked !== null && <div className="mt-3 text-[13px] bg-amber-50 border border-amber-200 rounded-2xl p-3">💡 {q.explainFa}</div>}
-      <button disabled={picked === null} onClick={() => { if (qi + 1 >= qs.length) { setFin(true); addXP(20, "lesson"); } else { setQi((i) => i + 1); setPicked(null); } }} className="mt-4 min-h-11 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{qi + 1 >= qs.length ? "🏁 پایان" : "بعدی ←"}</button>
+      <button disabled={picked === null} onClick={() => { if (qi + 1 >= qs.length) { setFinTotal(qs.length); recordAdaptiveScore(score, qs.length); setFin(true); addXP(20, "lesson"); } else { setQi((i) => i + 1); setPicked(null); } }} className="mt-4 min-h-11 w-full py-3 rounded-2xl btn-magic text-white font-black disabled:opacity-40">{qi + 1 >= qs.length ? "🏁 پایان" : "بعدی ←"}</button>
     </div>
   );
 }
