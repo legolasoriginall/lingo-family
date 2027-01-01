@@ -8,6 +8,7 @@ export type ProgressSnapshot = {
 const ENDPOINT_KEY = "lf_sync_endpoint";
 const TOKEN_KEY = "lf_sync_token";
 const LAST_SYNC_KEY = "lf_sync_last";
+const UID_KEY = "lf_sync_uid";
 const SNAPSHOT_VERSION = 2;
 
 export function getSyncConfig(): { endpoint: string; token: string } {
@@ -32,6 +33,29 @@ export function setSyncConfig(endpoint: string, token: string): void {
 
 export function isSyncConfigured(): boolean {
   return !!getSyncConfig().endpoint;
+}
+
+/** Stable per-browser sync id. Generated once and stored in localStorage. */
+export function getSyncUid(): string {
+  try {
+    let uid = localStorage.getItem(UID_KEY);
+    if (!uid) {
+      uid = "u-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      localStorage.setItem(UID_KEY, uid);
+    }
+    return uid;
+  } catch {
+    return "default";
+  }
+}
+
+/** Replace the sync id (used to link devices to the same bucket). */
+export function setSyncUid(uid: string): void {
+  try {
+    const v = (uid || "").trim();
+    if (v) localStorage.setItem(UID_KEY, v);
+    else localStorage.removeItem(UID_KEY);
+  } catch {}
 }
 
 export function collectSnapshot(): ProgressSnapshot {
@@ -74,7 +98,7 @@ export function getLastSyncAt(): string | null {
 }
 
 function authHeaders(token: string): Record<string, string> {
-  const h: Record<string, string> = { "Content-Type": "application/json" };
+  const h: Record<string, string> = { "Content-Type": "application/json", "X-Sync-Uid": getSyncUid() };
   if (token) h["Authorization"] = `Bearer ${token}`;
   return h;
 }
