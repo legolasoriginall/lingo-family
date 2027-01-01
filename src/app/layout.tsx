@@ -213,8 +213,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
       <head>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
-        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+        <link rel="preload" href={asset("/fonts/Vazirmatn-Regular.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={asset("/fonts/vazirmatn.css")} />
         <ThemeInit />
       </head>
       <body className="min-h-screen">
