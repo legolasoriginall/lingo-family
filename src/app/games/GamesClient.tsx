@@ -25,8 +25,7 @@ export default function GamesClient({ books }: { books: SeedBook[] }) {
     books.forEach((b) => b.units.forEach((u) => u.vocab.forEach((v) => a.push({ en: v.en, fa: v.fa, emoji: v.emoji }))));
     return seededPick(a, 12, "games-words");
   }, [books]);
-  const [doneToday, setDoneToday] = useState(false);
-  useEffect(() => { setDoneToday(dailyDone()); }, []);
+  const [doneToday, setDoneToday] = useState(() => { try { return dailyDone(); } catch { return false; } });
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-black text-center">🎮 پارک بازی واژگان</h1>
@@ -54,12 +53,11 @@ function DailyChallenge({ tick, books }: { tick: number; books: SeedBook[] }) {
       setQs(idx ? idx.map((i) => pool[i]).filter(Boolean).slice(0, 5) : seededPick(pool, 5, s));
     }, 0);
     return () => clearTimeout(t);
-  }, [tick]);
+  }, [tick, books]);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
-  const [fin, setFin] = useState(false);
-  useEffect(() => { setFin(dailyDone()); }, []);
+  const [fin, setFin] = useState(() => { try { return dailyDone(); } catch { return false; } });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;

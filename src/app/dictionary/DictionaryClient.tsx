@@ -35,7 +35,7 @@ export default function DictionaryClient({ books }: { books: SeedBook[] }) {
     if (PAGES_EXPORT) { applyLocal(); return; }
     fetch(`/api/dictionary?q=${encodeURIComponent(qq)}`).then((r) => r.json()).then((d) => { setResults(d.results || []); setTotal(d.total || 0); setLoading(false); }).catch(applyLocal);
   };
-  useEffect(() => { search(""); }, []);
+  useEffect(() => { search(""); }, [books]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">

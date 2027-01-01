@@ -31,7 +31,7 @@ export default function DictationClient({ DICTATION_SENTENCES }: { DICTATION_SEN
   const pool = useMemo(() => {
     const test = LEVEL_BANDS.find((b) => b.id === band)?.test ?? (() => true);
     return DICTATION_SENTENCES.filter((s) => test(s.level));
-  }, [band]);
+  }, [band, DICTATION_SENTENCES]);
 
   const cur = items[idx];
 

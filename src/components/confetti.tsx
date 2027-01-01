@@ -10,7 +10,9 @@ type Piece = { left: number; delay: number; color: string; size: number; round: 
 export function Confetti({ show, onDone }: { show: boolean; onDone?: () => void }) {
   const [pieces, setPieces] = useState<Piece[]>([]);
   const doneRef = useRef(onDone);
-  doneRef.current = onDone;
+  useEffect(() => {
+    doneRef.current = onDone;
+  });
   useEffect(() => {
     if (!show) return;
     const ps: Piece[] = Array.from({ length: 70 }, () => ({

@@ -45,7 +45,7 @@ export default function ReviewClient({ books }: { books: SeedBook[] }) {
 
   const scopeLabel = useMemo(
     () => (book === "all" ? "همه کتاب‌ها" : books.find((b) => b.slug === book)?.titleFa ?? ""),
-    [book],
+    [book, books],
   );
 
   const start = () => {

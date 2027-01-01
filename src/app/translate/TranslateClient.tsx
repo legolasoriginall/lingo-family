@@ -132,7 +132,7 @@ export default function TranslateClient({ TRANSLATE_SENTENCES }: { TRANSLATE_SEN
 
           <input
             value={typed}
-            onChange={(e) => setTyped(e.target.value)}
+            onChange={(e) => { setTyped(e.target.value); if (result) setResult(null); }}
             onKeyDown={(e) => {
               if (e.key !== "Enter") return;
               e.preventDefault();

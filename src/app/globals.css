@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Keyboard focus visibility for all interactive elements. */
+:focus-visible {
+  outline: 3px solid var(--brand-1);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
 :root {
   --ink: #0f172a;
   --brand-1: #4f46e5;

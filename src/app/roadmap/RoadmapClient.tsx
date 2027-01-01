@@ -68,7 +68,7 @@ export default function RoadmapClient({ books }: { books: SeedBook[] }) {
     const out: { en: string; fa: string; emoji: string }[] = [];
     for (const b of books) { for (const u of b.units) { for (const v of u.vocab) { if (out.length >= 100) break; out.push({ en: v.en, fa: v.fa, emoji: v.emoji }); } if (out.length >= 100) break; } if (out.length >= 100) break; }
     return out;
-  }, []);
+  }, [books]);
 
   const doneStages = STAGES.filter((s) => { const c = s.check(stat); return c.have >= c.need; }).length;
 

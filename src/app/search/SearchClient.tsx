@@ -84,7 +84,7 @@ export default function SearchClient({ books }: { books: SeedBook[] }) {
         ...KIDS_PHRASES.filter((k) => k.en.toLowerCase().includes(needle) || k.fa.includes(q.trim())).map((k) => ({ en: k.en, fa: k.fa, kind: "جمله", emoji: "🗣️" })),
       ].slice(0, 12),
     };
-  }, [q]);
+  }, [q, books]);
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">

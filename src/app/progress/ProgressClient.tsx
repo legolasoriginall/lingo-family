@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { SeedBook } from "@/lib/family-types";
 import { getProfile, getDone } from "@/lib/client";
+import { writeStored } from "@/lib/browser";
 import { weeklySeries, dailySeed } from "@/lib/advanced";
 import { PAGES_EXPORT } from "@/lib/asset";
 import { faNum } from "@/lib/fa-num";
@@ -17,14 +18,13 @@ export default function ProgressClient({ books }: { books: SeedBook[] }) {
   const [name, setName] = useState("");
   const [week, setWeek] = useState<{ label: string; xp: number }[]>([]);
   const [reminder, setReminder] = useState(false);
-  const [dailyOk, setDailyOk] = useState(false);
+  const [dailyOk, setDailyOk] = useState(() => { try { return localStorage.getItem("lf_daily_done") === dailySeed(); } catch { return false; } });
   // خواندن داده‌های محلی بعد از mount تا HTML سرور با کلاینت تفاوت نداشته باشد.
   useEffect(() => {
     try { setProfile(getProfile()); } catch {}
     try { setDone(getDone()); } catch {}
     try { setWeek(weeklySeries()); } catch {}
     try { setReminder(localStorage.getItem("lf_reminder") === "1"); } catch {}
-    try { setDailyOk(localStorage.getItem("lf_daily_done") === dailySeed()); } catch {}
   }, []);
   const [cert, setCert] = useState<string | null>(null);
   const [medals, setMedals] = useState<{ key: string; emoji: string; title: string; desc: string; earned: boolean }[] | null>(null);
@@ -59,19 +59,19 @@ export default function ProgressClient({ books }: { books: SeedBook[] }) {
   const completedBooks = useMemo(() => books.filter((b) => {
     const ids = b.units.map((u) => b.level * 100 + u.position);
     return ids.every((id) => done[String(id)]);
-  }), [done]);
+  }), [done, books]);
 
   const saveName = () => {
     if (!name.trim()) return;
     const p = { ...profile, name: name.trim() };
-    localStorage.setItem("lf_profile", JSON.stringify(p));
+    writeStored("lf_profile", JSON.stringify(p));
     setProfile(p); setName("");
     if (!PAGES_EXPORT) fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: p.name }) }).catch(() => {});
   };
 
   const pickEmoji = (e: string) => {
     const p = { ...profile, emoji: e };
-    localStorage.setItem("lf_profile", JSON.stringify(p));
+    writeStored("lf_profile", JSON.stringify(p));
     setProfile(p);
     if (!PAGES_EXPORT) fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ emoji: e }) }).catch(() => {});
   };
@@ -83,9 +83,9 @@ export default function ProgressClient({ books }: { books: SeedBook[] }) {
           const perm = await Notification.requestPermission();
           if (perm === "granted") { new Notification("🦊 لینگو فمیلی", { body: "یادآور فعال شد! هر روز همین موقع ۱۵ دقیقه انگلیسی بخوان 📚" }); }
         }
-        localStorage.setItem("lf_reminder", "1");
+        writeStored("lf_reminder", "1");
         setReminder(true);
-      } else { localStorage.setItem("lf_reminder", "0"); setReminder(false); }
+      } else { writeStored("lf_reminder", "0"); setReminder(false); }
     } catch {}
   };
 

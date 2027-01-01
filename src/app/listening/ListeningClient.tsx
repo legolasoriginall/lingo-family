@@ -41,7 +41,7 @@ export default function ListeningClient({ books }: { books: SeedBook[] }) {
       en: w.en, fa: w.fa, sentence: w.exEn, sentenceFa: w.exFa, level: PACK_LEVEL[w.level] ?? 2,
     }));
     return out.filter((x) => x.sentence.length > 8);
-  }, []);
+  }, [books]);
 
   const accent = useAccent();
   const [level, setLevel] = useState("all");

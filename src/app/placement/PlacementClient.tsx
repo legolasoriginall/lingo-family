@@ -44,7 +44,7 @@ export default function PlacementClient({ books }: { books: SeedBook[] }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [done, i, picked]);
+  }, [done, i, picked, allQ]);
 
   if (done) {
     const pct = score / allQ.length;

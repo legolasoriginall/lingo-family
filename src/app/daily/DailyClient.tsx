@@ -81,13 +81,13 @@ export default function DailyClient({ books }: { books: SeedBook[] }) {
       src: `واژه‌نامه • ${w.packFa}`,
     }));
     return out;
-  }, []);
+  }, [books]);
 
   const quizPool = useMemo<QuizItem[]>(() => {
     const out: QuizItem[] = [];
     books.forEach((b) => b.units.forEach((u) => u.questions.forEach((q) => out.push({ ...q, bookFa: b.titleFa }))));
     return out;
-  }, []);
+  }, [books]);
 
   const phrasePool = useMemo(() => [...ESSENTIAL_PHRASES, ...MORE_PHRASES, ...MORE2_PHRASES], []);
 
